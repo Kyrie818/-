@@ -67,7 +67,7 @@ onMounted(() => {
 });
 </script>
 
-<style scoped> 
+<style> 
 .title{
   align-self: center;
 }
@@ -80,5 +80,8 @@ onMounted(() => {
   flex-direction: column;
   flex-grow: 1;
   display: flex;
+}
+.n-layout .n-layout-scroll-container {
+  overflow-x: unset;  
 }
 </style>

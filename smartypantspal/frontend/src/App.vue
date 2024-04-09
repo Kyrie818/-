@@ -95,12 +95,12 @@ onMounted(() => {
   });
 })
 </script>
-<style scoped>
+<style >
 .app{
   height: 100vh; 
   flex-direction: column;
   display: flex ;
 
 }
-
+ 
 </style>
