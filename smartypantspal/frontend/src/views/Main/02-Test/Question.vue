@@ -3,7 +3,7 @@
     <n-scrollbar style="max-height: 93vh">
       <n-flex justify="space-around" size="large">
         <n-flex class="table" vertical justify="space-around">
-          <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="inputsLocked" v-model:QuestionObj="value" v-model:AnswerObj="answer_value"  />
+          <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="inputsLocked" v-model:QuestionObj="QuestionObj" v-model:AnswerObj="answer_value"  />
         </n-flex>
       </n-flex>
     </n-scrollbar>
@@ -18,9 +18,9 @@ import axios from 'axios';
 import router from '@/router';
 
 const inputsLocked = ref(false); // 交卷後鎖定
-const value= defineModel("QuestionObj")
+const QuestionObj= defineModel("QuestionObj")
 const childComponentRefs = ref({});
-console.log(value.value)
+console.log(QuestionObj.value)
 const props = defineProps({
   NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
   totalScoreForChoiceQuestions: Number // 明确指定为Number类型
@@ -35,7 +35,7 @@ let totalScoreForChoiceQuestions =  defineModel("totalScoreForChoiceQuestions")
 console.log(totalScoreForChoiceQuestions.value)
 const emit = defineEmits(['update:totalScoreForChoiceQuestions']); // 定义事件以更新父组件的值
 const childRef = ref(null)//控制Question card 的 record改變選項顏色
-const items = computed(() => transformData(value.value)) 
+const items = computed(() => transformData(QuestionObj.value)) 
 function shuffleArray(array) {
   const arrayCopy = [...array]; // 创建原数组的副本
   for (let i = arrayCopy.length - 1; i > 0; i--) {
@@ -46,14 +46,14 @@ function shuffleArray(array) {
   return arrayCopy; // 返回随机化后的副本
 }
 
-function transformData(value) {
-  if (!Array.isArray(value)) {
+function transformData(QuestionObj) {
+  if (!Array.isArray(QuestionObj)) {
     console.error('Expected an array');
     return [];
   }
 
-  // 使用shuffleArray的返回值，而不是原地修改value数组
-  const shuffledValue = shuffleArray(value);
+  // 使用shuffleArray的返回值，而不是原地修改QuestionObj数组
+  const shuffledValue = shuffleArray(QuestionObj);
 
   return shuffledValue.map((item, index) => {
     const degreeMap = { "容易": "easy", "中等": "median", "困难": "hard" };
@@ -209,9 +209,9 @@ watch(answer_value, (newValue, oldValue) => {
   if (newValue && newValue.length > 0) {
     logUserInputs();
     correctAnswers();
-    totalScoreForChoiceQuestions=totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
-    emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
-    console.log(totalScoreForChoiceQuestions)
+    // totalScoreForChoiceQuestions=totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
+    // emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
+    // console.log(totalScoreForChoiceQuestions)
   }
 }, {
   immediate: false, // 如果你希望在挂载时即使是空数组也触发，可以设置为 true
