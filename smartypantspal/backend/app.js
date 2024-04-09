@@ -1,0 +1,95 @@
+var createError = require('http-errors');
+var express = require('express');
+var path = require('path');
+// var cookieParser = require('cookie-parser');
+var logger = require('morgan');
+const cors = require('cors');
+var indexRouter = require('./src/server/routes/index'); //引入 routes下的index.js 並宣告為變數 indexRouter
+var usersRouter = require('./src/server/routes/users');
+var api = require('./src/server/routes/article.route');
+const session = require('express-session');
+var imgupload = require('./routes/imgupload');
+var app = express();
+const cookieParser = require('cookie-parser');
+// view engine setup
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'jade');
+app.use(cookieParser());
+app.use(session({
+  secret: 'secret',
+  resave: false,
+  saveUninitialized: true,
+  // sameSite: 'None', // 如果你的站点使用 HTTPS，确保同时设置 secure: true
+  cookie: {
+    secure: process.env.NODE_ENV === "production", // 仅在生产环境中启用
+    // secure: false, // 仅在 HTTPS 下使用
+    httpOnly:false,
+    sameSite: 'lax', // 允许在跨站請求中发送 cookie
+  }
+  // key: 'SESSION_ID',
+  //name:'likeid',//返回客户端key的名称，默认为connect_sid
+	// secret: 'secret',//secret(必要選項)：用來簽章 sessionID 的cookie, 可以是一secret字串或是多個secret組成的一個陣列。如果是陣列, 只有第一個元素會被 簽到 sessionID cookie裡。而在驗證請求中的簽名時，才會考慮所有元素。
+	// resave: true,//強制將session存回 session store, 即使它沒有被修改。預設是 true
+	// saveUninitialized: false,//強制將未初始化的session存回 session store，未初始化的意思是它是新的而且未被修改。
+  // sameSite: 'None'
+//   store:new mongoStore({//将session数据存储到mongo数据库中
+//     url:'mongodb://localhost:27017/college', //数据库地址
+//     touchAfter:24*3600  //多长时间往数据库中更新存储一次，除了在会话数据上更改了某些数据除外
+// })
+}));
+
+
+// CORS 配置
+const corsOptions = {
+  origin: 'http://127.0.0.1:5173', // 你的前端应用的来源
+  credentials: true // 允许发送cookies
+};
+
+// https://ithelp.ithome.com.tw/articles/10187464
+// app.use(cors());
+app.use(cors(corsOptions));
+app.use(logger('dev'));
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+// app.use(cookieParser());
+app.use(express.static(path.join(__dirname, 'public'))); //設定抓取public裡的靜態檔案
+app.get('/', function(request, response) {
+	// Render login template
+	response.sendFile(path.join(__dirname + '/public/login.html'));
+
+});
+// 套件引入
+app.use('/aos', express.static(path.join(__dirname, 'node_modules/aos/dist')))
+app.use('/simplelightbox', express.static(path.join(__dirname, 'node_modules/simplelightbox/dist')))
+app.use('/table', express.static(path.join(__dirname, 'node_modules/datatables.net-responsive')))
+app.use('/xlsx', express.static(path.join(__dirname, 'node_modules/xlsx/dist')))
+app.use('/bootstrap4.6.1', express.static(path.join(__dirname, 'node_modules/bootstrap/dist/css')))
+app.use('/datatablebs4', express.static(path.join(__dirname, 'node_modules/datatables.net-responsive-bs4/css')))
+//路徑
+app.use('/', indexRouter); //將上面引入檔案路由設定
+app.use('/users', usersRouter);
+app.use('/api', api);
+app.use('/img', imgupload);
+// catch 404 and forward to error handler
+app.use(function(req, res, next) {
+  next(createError(404));
+});
+
+// error handler
+app.use(function(err, req, res, next) {
+  // set locals, only providing error in development
+  res.locals.message = err.message;
+  res.locals.error = req.app.get('env') === 'development' ? err : {};
+  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || "*");
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Content-Length, Authorization, Accept,X-Requested-With,X-App-Id, X-Token');
+  res.setHeader('Access-Control-Allow-Methods', 'PUT,POST,GET,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Max-Age', '3600');
+  // render the error page
+  res.status(err.status || 500);
+  res.render('error');
+});
+
+
+
+module.exports = app;

@@ -1,0 +1,46 @@
+ 
+  .wraper {
+      width: 10%;
+      float:left;
+      /* margin-right:100px; */
+      height: 91.9%;
+      border-right: 2px solid;
+  }
+  .timelist{
+    padding: 0 0 0 100px;
+    height: 91.9%;
+    width: 90%;
+    margin: 0 auto;
+    float:right;
+  }
+ 
+  .cart>li>a{
+      border:1px solid gray;	
+      width: auto;
+      color:gray;
+      font-weight:600;
+      font-size: 16px;
+      padding: 0px;
+  }
+  .cart>li>a:hover,.cart>li>a.active{
+      background: gray;
+      color:#fff;
+  }
+  .cart a{
+      display: block;
+      text-decoration: none;	
+  }
+  .cart ul{
+      display: none;
+  }
+  .cart ul li{
+      margin:0px;
+  }
+  .cart ul li a{
+      color:#000;
+  }
+  .cart ul li a:hover{
+    background: gainsboro;
+    cursor: pointer; 
+}
+ 

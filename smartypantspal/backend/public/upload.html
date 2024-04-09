@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+
+    <head>
+        <meta charset="utf-8"> 
+        <title>鞋業開發系統</title>
+        <link rel="stylesheet" type="text/css" href="stylesheets/bootstrap.min.css">
+        <script src="https://use.fontawesome.com/releases/v5.15.4/js/all.js" crossorigin="anonymous"></script>
+        <link rel="stylesheet" href="stylesheets/style.css">
+        <link rel="stylesheet" href="stylesheets/navbar.css">
+        <link rel="stylesheet" href="stylesheets/uploadstyle.css">
+        <link rel="stylesheet" href="https://uicdn.toast.com/tui.context-menu/latest/tui-context-menu.css"/>
+        <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.4/xlsx.min.js"/> -->
+        <script src="https://uicdn.toast.com/tui.context-menu/latest/tui-context-menu.js"></script>
+        <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+        <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    </head>
+    <body>
+        <div class="modal fade" id="tablenote" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="myModalLabel">
+                    欄位註解
+                  </h4>
+                </div>
+                <div class="modal-body">
+                  <p>內容:</p>
+                  <textarea id="notetext" rows="6"cols="55"></textarea>
+                  <!-- <input type="text" class="form-control" aria-label="Username" aria-describedby="basic-addon1" id="notetext"> -->
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="setnote()">確定	</button>
+                
+                </div>
+              </div><!-- /.modal-content -->
+            </div><!-- /.modal -->
+          </div>
+        <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="myModalLabel">
+                            編輯流水號
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        <p>流水號:</p>
+                        <input type="text" class="form-control" aria-label="Username" aria-describedby="basic-addon1" id="modoltext">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="modolbutton()">確定	</button>
+                    
+                    </div>
+                </div><!-- /.modal-content -->
+            </div><!-- /.modal -->
+        </div>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <!-- 首頁icon左上角 -->
+                <a class="navbar-brand" ><img src="images/icon.png" style="height: 50px;"></a>
+                <!-- 縮放視窗是 會有button 手機板畫面-->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#linkbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <!-- 第二部分 桌機畫面 -->
+                <div class="collapse navbar-collapse " id="linkbar">
+                    <!-- 列出內容 -->
+                    <!-- navbar-nav 將導覽列設為垂直     -->
+                    <ul class="navbar-nav me-auto  " >
+                        <li class="nav-item">
+                            <a class="nav-link" href="index.html" >首頁</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="add.html" >新增/修改表單</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link"  style="color:#FFFFFF"  href="upload.html" >上傳表單</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="search.html" >查詢表單</a>
+                        </li>
+                    </ul>
+                </div> 
+            </div>
+        </nav>
+        <div class="container">
+            <button type="button" class="btn btn-dark" onclick="test()"  >測試</button>
+            <input accept=".xlsx,.xls" id="myinput" type="file" style="display: none;" onchange="myinputchange()">
+            <h1 class="text-center hearder-text">
+                <button type="button" class="btn" onclick="btnclick()" style="background-color:chartreuse">選擇  </button>
+                <strong>上傳表單</strong>
+                <span onclick="modolclick()" class="idstyle">
+                    流水號:
+                    <span id="name"></span>
+                </span>
+            </h1>
+            <div id="menu"></div>
+       
+        </div>
+        <div id="result" class="target Overflow"  contenteditable></div>
+        <div class="mt-sm" style="padding-bottom:40px;">
+            <input type="button" onclick="exportExcel()" value="下載"/>  
+        </div>  
+        
+    </body>
+    
+</html>
+
+<script src="javascripts/bootstrap.min.js"></script>
+<script src="javascripts/jquery-3.5.1.min.js"></script>
+<script src="javascripts/xlsx.core.min.js" ></script>
+<!-- <script src="sheetjs/xlsx.core.min.js" ></script>
+<script src="sheetjs/xlsxStyle.core.min.js" ></script>
+<script src="SheetJS/xlsxStyle.utils.js"" ></script> -->
+<script src="javascripts/upload.js"></script>
+<script src="javascripts/menu.js"></script>
+<script src="javascripts/search.js"></script>

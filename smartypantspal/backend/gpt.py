@@ -1,0 +1,176 @@
+import requests
+import pymysql
+import json
+import time
+import sys
+import io
+
+# 重定向标准输出，使用 UTF-8 编码
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+api_key = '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'
+question_content = ''
+
+# 设置API的URL
+api_url = 'https://api.openai.com/v1/chat/completions'
+# global question_content
+
+# 請求GPT函式
+
+
+def require_gpt(short_question,question_content):
+
+    content ="你是一位專業的資訊工程教授，我希望你幫我批改簡答題，我會提供給你一個問題和答案，你只需判斷後回答我'正確'或者'錯誤'不須生成其餘文字，問題：" + short_question + "答案:" + question_content
+
+    # 准备请求的数据
+    data = {
+        "model": "gpt-4-0125-preview",  # 指定模型
+        "messages": [
+            {"role": "user", "content": content}
+        ],
+        "temperature": 0.5,  # 生成的温度，范围从0到1
+        "max_tokens": 4096,  # 生成的最大令牌数
+        "top_p": 1,  # 用于控制多样性的参数
+        "frequency_penalty": 0,  # 频率惩罚参数
+        "presence_penalty": 0  # 存在惩罚参数
+    }
+
+    # 设置请求的头部，包括你的API密钥
+    headers = {
+        'Authorization': f'Bearer {api_key}',
+        'Content-Type': 'application/json'
+    }
+
+    # 发送POST请求
+    response = requests.post(api_url, json=data, headers=headers)
+    # 将 JSON 字符串转换为字典
+    data = json.loads(response.text)
+
+    # 提取内容
+    content = data['choices'][0]['message']['content']
+    
+    # print(content)  # 输出: 錯誤
+    # 打印响应的文本
+    # print(response.text)
+    return content
+
+def require_explain_gpt(short_question,question_content):
+
+    content ="你是一位專業的資訊工程教授，我希望你幫我批改簡答題，我會提供給你一個問題和答案，你判斷後正確或錯誤後，只需回答我為甚麼，請'簡短'的回覆我，格式為'explain:'不需生成其餘文字和正確與錯誤，問題：" + short_question + "答案:" + question_content
+
+    # 准备请求的数据
+    data = {
+        "model": "gpt-4-0125-preview",  # 指定模型
+        "messages": [
+            {"role": "user", "content": content}
+        ],
+        "temperature": 0.5,  # 生成的温度，范围从0到1
+        "max_tokens": 4096,  # 生成的最大令牌数
+        "top_p": 1,  # 用于控制多样性的参数
+        "frequency_penalty": 0,  # 频率惩罚参数
+        "presence_penalty": 0  # 存在惩罚参数
+    }
+
+    # 设置请求的头部，包括你的API密钥
+    headers = {
+        'Authorization': f'Bearer {api_key}',
+        'Content-Type': 'application/json'
+    }
+
+    # 发送POST请求
+    response = requests.post(api_url, json=data, headers=headers)
+    # 将 JSON 字符串转换为字典
+    data = json.loads(response.text)
+
+    # 提取内容
+    content = data['choices'][0]['message']['content']
+    
+    # print(content)  # 输出: 錯誤
+    # 打印响应的文本
+    # print(response.text)
+    return content
+
+if __name__ == '__main__':
+
+    try:
+        # Open database connection
+        db = pymysql.connect(host='127.0.0.1',
+                            user='root',
+                            password='',
+                            database='gpt_database',
+                            charset='utf8mb4',
+                            cursorclass=pymysql.cursors.DictCursor)
+        # prepare a cursor object using cursor() method
+        cursor = db.cursor()
+        # 设置会话级别的事务隔离级别为 READ COMMITTED
+        cursor.execute("SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;")
+
+        while True:
+            sql = "SELECT * FROM gpt_judge"
+            cursor.execute(sql)
+            data = cursor.fetchall()
+            # print(data)
+            
+        
+            for i in range(len(data)):
+                # print(i)
+                if data[i]['anwser_explain'] and data[0]['gpt_response'] :
+                    # print('目前沒有題目修改')
+                    time.sleep(5)  # 延迟5秒
+                    pass
+                else:
+                    anwser_list = []
+                    explain_list = []
+                    short_question = data[i]['short_question']
+                    short_anwser = data[i]['short_anwser_question']
+                            # 使用 split() 方法以逗号分割字符串
+                    split_list_short_question = short_question.split(',')
+                    # 使用 split() 方法以逗号分割字符串
+                    split_list_short_anwser = short_anwser.split(',')
+                    # 使用 for 循环按索引遍历列表
+                    for j in range(len(split_list_short_anwser)):
+                        # print(split_list_short_question[i],split_list_short_anwser[i])
+                        response = require_gpt(split_list_short_question[j],split_list_short_anwser[j])
+                        response_explain = require_explain_gpt(split_list_short_question[j],split_list_short_anwser[j])
+                        anwser_list.append(response)
+                        explain_list.append(response_explain)
+                    # list.append(response)
+                    # 在循环内部，打印每个元素
+                    # print(list)
+                    comma_separated_string_anwser = ','.join(anwser_list)
+                    comma_separated_string_explain = ','.join(explain_list)
+                    try:
+                        print(comma_separated_string_anwser)
+                        print(comma_separated_string_explain)
+                    except UnicodeEncodeError:
+                        sys.stdout.buffer.write((comma_separated_string_anwser + '\n').encode('utf-8'))
+                        sys.stdout.buffer.write((comma_separated_string_explain + '\n').encode('utf-8'))
+                    print(comma_separated_string_anwser,comma_separated_string_explain)
+                    gpt_id = data[i]['gpt_response_id']
+                    # print(int(gpt_id))
+                    # db.commit() 執行像插入、更新或刪除這樣的操作之後，db.commit() 被用來對這些改變進行確認，使其成為資料庫中的永久變更
+                    sql = "UPDATE gpt_judge SET anwser_explain = '%s' ,gpt_response = '%s' where gpt_response_id = '%d' " % (comma_separated_string_explain,comma_separated_string_anwser,gpt_id)
+                    # print(sql)
+                    cursor.execute(sql)
+                    db.commit()
+                    # time.sleep(5)  # 延迟5秒
+                
+                    # print(explain_list)
+            break        
+    finally:
+        db.close()       # 使用 join() 方法將列表轉換為以逗號分隔的字符串s
+        # global list
+        # execute SQL query using execute() method.
+        # cursor.execute("SELECT VERSION()")
+
+        # Fetch a single row using fetchone() method.
+        # data = cursor.fetchone()
+
+        # print("Database version : %s " % data)
+
+        # disconnect from server
+        # db.close()
+
+        # sql = "UPDATE tempdat SET tt1 = '%f' ,tdate = CURRENT_DATE(),ttime = '%s' " % (rt_temp_1,now_time)
+    
+# 设置你的API密钥
+    # require_gpt(question_content)

@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>鞋業開發系統</title>
+    <link rel="icon" href="images/icon.png">
+    <link rel="stylesheet" type="text/css" href="stylesheets/bootstrap.min.css">
+    <!-- <script src="https://use.fontawesome.com/releases/v5.15.4/js/all.js" crossorigin="anonymous"></script> -->
+    <link rel="stylesheet" href="stylesheets/style.css">
+    <link rel="stylesheet" href="stylesheets/addstyle.css">
+    <link rel="stylesheet" href="stylesheets/record.css">
+    <link rel="stylesheet" href="stylesheets/navbar.css">
+    <link rel="stylesheet" href="stylesheets/imgopen.css">
+    <!-- <script src="https://unpkg.com/@popperjs/core@2"></script> -->
+    <script src="javascripts/popper.min.js"></script>
+    <script type="text/javascript" src="javascripts/jquery-3.5.1.min.js"></script>
+    <link rel="stylesheet" href="jquery-ui-1.13.2/jquery-ui.min.css">
+    <script src="jquery-ui-1.13.2/jquery-ui.min.js"></script>
+	<link rel="stylesheet" href="./aos/aos.css" />
+
+
+    <link rel="stylesheet" href="icon/css/all.css" type="text/css">
+ 
+    <!-- SimpleLightbox plugin CSS-->
+    <link rel="stylesheet" href="./simplelightbox/simple-lightbox.min.css" />
+
+
+</head>
+<style>
+    .ui-autocomplete {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        z-index: 1000;
+        display: none;
+        float: left;
+        min-width: 160px;
+        padding: 5px 0;
+        margin: 2px 0 0;
+        list-style: none;
+        font-size: 14px;
+        text-align: left;
+        background-color: #ffffff;
+        border: 1px solid #cccccc;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        border-radius: 4px;
+        -webkit-box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+        background-clip: padding-box;
+    }
+
+    .ui-autocomplete>li>div {
+        display: block;
+        padding: 3px 20px;
+        clear: both;
+        font-weight: normal;
+        line-height: 1.42857143;
+        color: #333333;
+        white-space: nowrap;
+    }
+
+    .ui-state-hover,
+    .ui-state-active,
+    .ui-state-focus {
+        /* text-decoration: none; */
+        color: #262626;
+        background-color: #888888;
+        /* cursor: pointer; */
+    }
+
+    /* .ui-menu-item ::before{
+            background-color: white;
+        } */
+    .ui-menu-item-wrapper :hover:focus {
+        background-color: #888888;
+    }
+
+    .ui-helper-hidden-accessible {
+        border: 0;
+        clip: rect(0 0 0 0);
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        padding: 0;
+        position: absolute;
+        width: 1px;
+    }
+</style>
+
+<body>
+<!-- Navigation-->
+<nav class="navbar navbar-expand-lg navbar-light fixed-top py-3" id="mainNav" style="background-color: white;">
+    <div class="container px-4 px-lg-5">
+        <a class="navbar-brand" href="#page-top" style="color: black;">鞋業開發系統</a>
+        <button class="navbar-toggler navbar-toggler-right hovver" style="max-width: 56px;margin-right:0px" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+            <ul class="navbar-nav ms-auto my-2 my-lg-0" >
+                <li class="nav-item"><a class="nav-link" href="home.html" style="color:black;"><i class="fa-sharp fa-solid fa-house"></i>首頁</a></li>
+                    <li class="nav-item"><a class="nav-link" href="add.html" style="color:black;"><i class="fa-sharp fa-solid fa-plus"></i>新增表單</a></li>
+                    <li class="nav-item"><a class="nav-link" href="search.html" style="color:black;"><i class="fa-sharp fa-solid fa-magnifying-glass"></i>查詢表單</a></li>
+                    <li class="nav-item"><a class="nav-link" href="backend.html" style="color:black;"><i class="fa-sharp fa-solid fa-database"></i>關鍵字管理</a></li>
+                    <li class="nav-item"><a class="nav-link" href="permission.html" style="color:black;"><i class="fa-solid fa-gears"></i>權限管理</a></li>
+            </ul>
+            <ul class="nav navbar-nav ms-auto">
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" id="show_username" data-bs-toggle="dropdown" style="color: black;">Admin</a>
+                    <div class="dropdown-menu dropdown-menu-end" >
+               
+                        <a href="#" class="dropdown-item" >設定</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item" onclick="Logout()">登出</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+    <!-- 圖片放大modal -->
+    <div id="image-cover-modal" class="image-cover-modal">
+        <img id="image-cover-image" class="image-cover-modal-content">
+        <div id="image-cover-caption"></div>
+    </div>
+
+    <div class="modal fade" id="tablenote" tabindex="-1" role="dialog" aria-labelledby="myModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="myModalLabel">
+                        欄位註解
+                    </h4>
+                </div>
+                <div class="modal-body">
+                    <p>內容:</p>
+                    <textarea id="notetext" rows="6" cols="55"></textarea>
+                    <!-- <input type="text" class="form-control" aria-label="Username" aria-describedby="basic-addon1" id="notetext"> -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="setnote()">確定
+                    </button>
+
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal -->
+    </div>
+
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="myModalLabel">
+                        編輯需求單號
+                    </h4>
+                </div>
+                <div class="modal-body">
+                    <p>需求單號:</p>
+                    <input type="text" class="form-control" aria-label="Username" aria-describedby="basic-addon1"
+                        id="idtext">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="number_btn()">確定
+                    </button>
+
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal -->
+    </div>
+    <div class="modal fade" id="check_number" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">需求單號重複</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>已有相同的需求單號</p>
+                    <p>請重新輸入!!</p>
+                </div>
+                <div class="modal-footer">
+                    <button onclick="mymodal_open()" type="button" class="btn btn-danger"
+                        data-bs-dismiss="modal">關閉</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 修改紀錄介面 -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="recordshow" aria-labelledby="offcanvasWithBackdropLabel"
+        style="width:90%">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasWithBackdropLabel">修改紀錄</h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="wraper overflow-auto">
+                <ul class="cart" id='cart'>
+
+                </ul>
+            </div>
+            <div class="overflow-auto text" style="float:left;padding:10px">
+                <P id="timelist">請選擇日期</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- <td><textarea  style= "overflow-x:hidden;  " id="ewewew"></textarea></td> -->
+    <!-- <input type="file" id="inpuu" data-img="img1" onchange="loadFile(event)" accept="image/png, image/jpeg" style="display: none;"> -->
+    <input accept=".xlsx,.xls" id="excel" type="file" style="display: none;" onchange="excelchange()">
+    <div class="text-center " style="margin-top: 100px;">
+        <button type="button" class="btn btn-dark" onclick="addimg()">新增照片</button>
+        <button type="button" class="btn btn-dark" data-bs-toggle="offcanvas" data-bs-target="#recordshow"
+            aria-controls="offcanvasWithBackdrop">修改紀錄</button>
+        <button type="button" class="btn btn-dark" onclick="excelbtn()">匯入</button>
+        <button type="button" class="btn btn-dark" onclick="Cheack_updata()">存檔</button>
+        <!-- <button type="button" class="btn btn-dark" onclick="test123()"  >測試</button> -->
+    </div>
+    <div class="testtable col-md-10  " style="height:87%;  margin:0 auto;">
+
+        <div>
+            <h5 id="make_day" class="fw-bold" style="display:inline;">製單日:</h5>
+            <h5 class="fw-bold" style="display:inline; padding: 5px 5px 5px 5px;">需求單號 :</h5>
+            <h5 onclick="mymodal_open()" id="textid" class="fw-bold" style="display:inline; padding: 5px 80px 5px 10px;">
+            </h5>
+        </div>
+
+        <div style="display: grid;text-align: center;">
+            <table id="table1">
+                <thead>
+                    <tr id="body1" class="text-center">
+                        <th style="min-width: 100px; width: 100px">logo</th>
+                        <td style="min-width: 150px; width: 150px"><input class="searchlist" type="text"></td>
+                        <th style="min-width: 100px; width: 100px">型體編號</th>
+                        <td style="min-width: 150px; width: 150px"><input class="searchlist" type="text"></td>
+                        <th style="min-width: 100px; width: 100px">交貨日</th>
+                        <td style="min-width: 150px;width: 150px"><input class="searchlist" type="text"></td>
+                        <th style="min-width: 200px;width: 200px">後跟高度內量(mm)</th>
+                        <td style="min-width: 200px;width: 200px"><input type="text"></td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr id="body2">
+                        <th>客戶名稱</th>
+                        <td><input class="searchlist" type="text"></td>
+                        <th>楦頭編號</th>
+                        <td><input type="text"></td>
+                        <th>總雙數</th>
+                        <td><input type="text"></td>
+                        <th>外腰高度內量(mm)</th>
+                        <td><input type="text"></td>
+
+                    </tr>
+
+                    <tr id="body3">
+                        <th>客戶型體</th>
+                        <td><input type="text"></td>
+                        <th>大底編號</th>
+                        <td><input type="text"></td>
+                        <th>季別</th>
+                        <td><input type="text"></td>
+                        <th>內腰高度內量(mm)</th>
+                        <td><input type="text"></td>
+
+                    </tr>
+                    <tr id="body4">
+                        <th>型體名稱</th>
+                        <td><input type="text"></td>
+                        <th>GENDER</th>
+                        <td><input type="text"></td>
+                        <th>SIZE國別</th>
+                        <td><input type="text"></td>
+                        <th colspan="2">鞋頭長度</th>
+
+                    </tr>
+                    <tr id="body5">
+                        <th>ART.#</th>
+                        <td><input type="text"></td>
+                        <th>大底廠商</th>
+                        <td><input type="text"></td>
+                        <th>鞋墊廠商</th>
+
+                        <td><input type="text"></td>
+                        <th colspan="2">樣單號 ==></th>
+
+                    </tr>
+                    <tr id="body6">
+                        <th>備註</th>
+                        <td colspan="6"><input type="text"></td>
+                        <th>生產數量 ==></th>
+
+
+                    </tr>
+                </tbody>
+            </table>
+
+            <table class="itemtable" id="itemtable" >
+
+                <thead id="item0"  >
+                    <tr class="text-center" style="background-color: #212529; color:#fff;">
+
+                        <th style=" min-width: 50px;width: 50px;">No</th>
+                        <th style=" min-width: 100px;width: 100px;">B.部位名稱</th>
+                        <th style=" min-width: 400px;width: 400Ypx;">C.材料名稱 / 規格</th>
+                        <th style=" min-width: 100px;width: 100px;">D.寬幅</th>
+                        <th style=" min-width: 100px;width: 100px;">E.廠商</th>
+                        <th style=" min-width: 100px;width: 100px;">F.單位</th>
+                        <th style=" min-width: 100px;width: 100px;">G.用量/雙</th>
+                        <th style=" min-width: 200px;width: 200px;">H.加工/備註</th>
+
+                    </tr>
+                </thead>
+                <tbody class="itemlist">
+                    <tr class="text-center">
+                        <td colspan="8">(一) 面部</td>
+                    </tr>
+                </tbody>
+                <tbody id="item1" class="iteminput">
+                </tbody>
+
+                <tr>
+                    <td colspan="1"></td>
+                    <td><button type="button" class="btn btn-dark" onclick="addbtn('item1')"
+                            style="width: 100%;">新增</button></td>
+                </tr>
+                <tbody class="itemlist">
+                    <tr class="text-center">
+                        <td colspan="8">(二)內裡/補強</td>
+                    </tr>
+                </tbody>
+                <tbody id="item2" class="iteminput">
+
+                </tbody>
+
+                <tr>
+                    <td colspan="1"></td>
+                    <td><button type="button" class="btn btn-dark" onclick="addbtn('item2')"
+                            style="width: 100%;">新增</button></td>
+
+                </tr>
+                <tbody class="itemlist">
+                    <tr class="text-center">
+                        <td colspan="8">(三)面部配件</td>
+                    </tr>
+                </tbody>
+                <tbody id="item3" class="iteminput">
+
+                </tbody>
+
+                <tr>
+                    <td colspan="1"></td>
+                    <td><button type="button" class="btn btn-dark" onclick="addbtn('item3')"
+                            style="width: 100%;">新增</button></td>
+                </tr>
+                <tbody class="itemlist">
+                    <tr class="text-center">
+                        <td colspan="8">(四)底部</td>
+                    </tr>
+                </tbody>
+                <tbody id="item4" class="iteminput">
+
+                </tbody>
+
+                <tr>
+                    <td colspan="1"></td>
+                    <td><button type="button" class="btn btn-dark" onclick="addbtn('item4')"
+                            style="width: 100%;">新增</button></td>
+                </tr>
+                <tbody class="itemlist">
+                    <tr class="text-center">
+                        <td colspan="8">(五)加工/印刷</td>
+                    </tr>
+                </tbody>
+                <tbody id="item5" class="iteminput">
+
+                </tbody>
+
+                <tr>
+                    <td colspan="1"></td>
+                    <td><button type="button" class="btn btn-dark" onclick="addbtn('item5')"
+                            style="width: 100%;">新增</button></td>
+                </tr>
+
+            </table>
+        </div>
+    </div>
+    <div id="myMenu">
+        <div class="Menulist" onclick="deleteRow()">刪除此行</div>
+        <div class="Menulist" onclick="opennote()">編輯註解</div>
+        <div class="Menulist" onclick="imgadd()">新增照片</div>
+        <div class="Menulist" onclick="imgremove()">刪除照片</div>
+    </div>
+    <div id="imglist" style="padding:0px">
+    </div>
+
+
+</body>
+
+</html>
+
+<script src="javascripts/addtable.js"></script>
+<script src="javascripts/excel.js"></script>
+<script src="javascripts/bootstrap.min.js"></script>
+<script src="javascripts/record.js"></script>
+<script src="javascripts/xlsx.core.min.js"></script>
+<script src="javascripts/imgopen.js"></script>
+<script src="javascripts/autocomplete.js"></script>
+<script src="Autosize/autosize.min.js"></script>
+<script src="./aos/aos.js"></script> 
+<script src="javascripts/login.js"></script>

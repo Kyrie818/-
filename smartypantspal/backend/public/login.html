@@ -1,0 +1,130 @@
+ 
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html>
+<head>
+	<title>登入系統</title>
+	
+	<link rel="stylesheet" href="./aos/aos.css" />
+
+	<link href="stylesheets/home_mode.css" rel="stylesheet" />
+	<link rel="stylesheet" type="text/css" href="stylesheets/bootstrap.min.css">
+
+
+	<link rel="icon" href="images\loginicon.webp">
+    <link rel="stylesheet" href="stylesheets/login2.css">
+    <link rel="stylesheet" href="stylesheets/navbar.css">
+	<link rel="stylesheet" href="icon/css/all.css" type="text/css">
+	<link rel="Labicon" href="images\loginicon.webp">
+	
+
+</head>
+<style>
+	.input_height{
+		height: 40px;
+	}
+</style>
+<body>
+	<!-- Navigation
+        <nav class="navbar navbar-expand-lg navbar-light fixed-top py-3" id="mainNav" style="background-color: white;">
+            <div class="container px-4 px-lg-5">
+                <a class="navbar-brand" href="#page-top" style="color: black;">鞋業開發系統</a>
+                <button class="navbar-toggler navbar-toggler-right hovver" style="max-width: 56px;margin-right:0px" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+                <div class="collapse navbar-collapse" id="navbarResponsive">
+                    <ul class="navbar-nav ms-auto my-2 my-lg-0" >
+						<li class="nav-item"><a class="nav-link" href="" style="color:black;"><i class="fa-sharp fa-solid fa-house"></i>首頁</a></li>
+						<li class="nav-item"><a class="nav-link" href="" style="color:black;"><i class="fa-sharp fa-solid fa-plus"></i>新增表單</a></li>
+						<li class="nav-item"><a class="nav-link" href="" style="color:black;"><i class="fa-sharp fa-solid fa-magnifying-glass"></i>查詢表單</a></li>
+						<li class="nav-item"><a class="nav-link" href="" style="color:black;"><i class="fa-sharp fa-solid fa-database"></i>關鍵字管理</a></li>
+                        <li class="nav-item"><a class="nav-link" href="permission.html" style="color:black;"><i class="fa-solid fa-gears"></i>權限管理</a></li>
+						<!-- <li class="nav-item"><a class="nav-link" href="#">Contact</a></li> -->
+                    </ul>
+                    <!-- <ul class="nav navbar-nav ms-auto">
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" id="show_username" data-bs-toggle="dropdown">Admin</a>
+                            <div class="dropdown-menu dropdown-menu-end" >
+                       
+                                <a href="#" class="dropdown-item">設定</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="#" class="dropdown-item" onclick="Logout()">登出</a>
+                            </div>
+                        </li>
+                    </ul> -->
+                </div>
+            </div>
+        </nav> 
+	<div class="ctrl">
+		<div class="main" style=" background-color: white;">  	
+			<input type="checkbox" id="chk" aria-hidden="true">
+	
+				<div class="login">
+					<img class="fit-picture"src="images\loginicon.webp"alt="labicon">
+					<label for="chk" aria-hidden="true">測驗系統</label>
+					<a style="justify-content: center;display: flex;" id="login_text"></a>
+					<input id="email"   placeholder="User ID" required="" class="input_height">
+					<input type="password" id="password" placeholder="Password" required="" class="input_height">
+					<button id="btn_hover" style="background-color: #eae0d7;color: #404b5d;font-weight:bold; " onclick="loginbtn()">Login</button>
+	 
+					 
+				</div>
+	
+				<div class="signup" style="margin-top: 70px;">
+					<label for="chk" aria-hidden="true">Sign up</label>
+					<a style="justify-content: center;display: flex;color: red;" id="error_text" ></a>
+					 
+					<input id="signup_username" placeholder="User name"  class="input_height" required>
+					<input type="email" id="signup_email"  placeholder="Email"  class="input_height" required>
+					<input id="signup_password"  placeholder="Password" required="" class="input_height">
+					<input id="signup_password2"  placeholder="confirm password" required="" class="input_height">
+					<button onclick="validateEmail()">Sign up</button>
+				 
+					 
+				</div>
+		</div>
+	</div>
+	
+</body>
+</html>
+
+ <!-- Bootstrap core JS-->
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<!-- SimpleLightbox plugin JS-->
+<script src="./simplelightbox/simple-lightbox.min.js"></script>
+<!-- Core theme JS-->
+<script src="javascripts/home_mode.js"></script>
+<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *-->
+<!-- * *                               SB Forms JS                               * *-->
+<!-- * * Activate your form at https://startbootstrap.com/solution/contact-forms * *-->
+<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *-->
+<!-- <script src="https://cdn.startbootstrap.com/sb-forms-latest.js"></script> -->
+
+<!-- partial -->
+<script src="javascripts/login.js"></script>
+<script src="javascripts/bootstrap.min.js"></script>
+<script src="javascripts/jquery-3.5.1.min.js"></script>
+<script src="javascripts/xlsx.core.min.js" ></script>
+<script src="./aos/aos.js"></script> 
+<script>
+	let elem = document.getElementById('btn_hover');
+
+//滑鼠移入時改變背景顏色（藍）
+elem.addEventListener('mouseover', function () {
+  this.style.backgroundColor = '#A98978';
+})
+ //滑鼠移出時恢復背景顏色
+ elem.addEventListener('mouseout', function () {
+        this.style.backgroundColor = '';
+      })
+
+
+	  function validateEmail() {
+  var emailInput = document.getElementById('signup_email').value;
+  if (emailInput.indexOf('@') === -1) {
+    alert('請輸入一個有效的電子郵件地址!');
+    return false;
+  }
+  signupbtn()
+ 
+  return true;
+}
+</script>

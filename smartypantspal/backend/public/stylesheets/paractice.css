@@ -1,0 +1,123 @@
+.nav-link {
+    color: black;
+}
+
+.content {
+    display: flex ;
+    width: 100%;
+    z-index: 0 ;
+    position: relative;
+   
+}
+
+.siedebutton {
+
+    display: flex;
+    justify-content: space-between;
+
+}
+
+
+aside,article {
+    /* float: left; */
+    /* border: 1px solid #000; */
+    height: auto;
+    width: 20%;
+    /* padding: 50px; */
+    background-color: #003241;
+    display: flex;
+    flex-direction: column;
+    margin-top: 40px;
+    /* overflow: auto; */
+    padding: 10px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 0;
+    
+    
+}
+@media (max-width: 600px) {
+    aside,
+    article{
+      width: 100%; /* 在小螢幕顯示是調整寬度避免字被吃掉,根據需要調整為更合適的百分比 */
+    }
+  }
+  
+article {
+    display: flex !important;
+    background-color: #dcdcdc;
+    width: 80%;
+    /* margin-top: px; */
+    align-items: center;
+    justify-content: flex-start;
+   
+    z-index: -10 !important;
+    
+}
+
+header {
+    margin-bottom: px;
+}
+
+.sb {
+    border-radius: 10px
+}
+
+.select {
+    color: white;
+   font-family: 微軟正黑體;
+
+
+} 
+
+.selectBox {
+    position: relative;
+}
+
+.selectBox select {
+    width: 100%;
+    font-weight: bold;
+}
+
+.overSelect {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+#checkboxes {
+    display: none;
+    border: 1px #dadada solid;
+    background-color: #dadada;
+}
+
+#checkboxes label {
+    display: block;
+}
+
+#checkboxes label:hover {
+    background-color: #1e90ff;
+}
+
+#toggle-aside {
+    position: absolute;
+    right: -5%; /* 固定在最右边 */
+    top: 50vh; /* 如需调整到其它位置，可以修改此处 */
+    background-color: rgba(128, 128, 128, 0.5); /* 设置背景颜色为灰色并带有50%的透明度 */
+    z-index: 10;
+    width: 2rem; /* 设置宽度 */
+    height: 2rem; /* 设置高度，和宽度相同 */
+    border-radius: 50%; /* 设置边框半径为50%，使其成为圓形 */
+    display: flex; /* 使用Flex布局 */
+    align-items: center; /* 垂直居中 */
+    justify-content: center; /* 水平居中 */
+    border: none; /* 确保没有外框线 */
+}
+
+#sidebar {
+    width: 20%; /* 侧边栏的宽度 */
+    transition: margin-left 0.5s; /* 动画过渡时间 */
+    /* 其他样式... */
+  }
