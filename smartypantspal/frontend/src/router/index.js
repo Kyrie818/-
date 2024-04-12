@@ -43,6 +43,7 @@ const routes = [
             component: () => import('../views/Main/02-Test/Question.vue'),
             meta: { fallback: '/main/test/history' },  // Set a fallback route in route meta
             beforeEnter: (to, from, next) => {
+              
               if(!check){
                 console.log("Navigation to 'question' route is blocked.")
                 next(to.meta.fallback || from.path);  // Navigate to the fallback route if it exists

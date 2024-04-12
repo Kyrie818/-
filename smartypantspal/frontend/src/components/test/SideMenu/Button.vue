@@ -25,7 +25,7 @@ import { useDialog } from 'naive-ui';
 const dialog = useDialog();
 const router = useRouter();
 const emit = defineEmits(['start-countdown', 'stop-countdown']);
- 
+const props = defineProps(['NewPermissions']);
 
 const class_option = defineModel("class_option")
 const type_option = defineModel("type_option")
@@ -66,6 +66,9 @@ const handleClick1 = () => {
 
         // 检查当前时间是否在第一个题目的 start_time 和 end_time 之间
         if (now >= startTime && now <= endTime) {
+          // 處理student_table_state的狀態
+          // console.log(props.NewPermissions.name.value,'WDSD')
+          // post_student_table_state_function()
           emit('start-countdown');
           Question.value = response.data; // 使用响应数据更新 Question 对象
           console.log("Adjusted QuestionObj.value:", Question.value);
@@ -87,7 +90,30 @@ const handleClick1 = () => {
     });
 };
 
-
+// const post_student_table_state_function = () => {
+//   const query_data={
+//     class:class_option.value,
+//     type:type_option.value,
+//     student_id:props.NewPermissions.name.value,
+//     ask_state:1,
+//     carry_out_state:0,
+//   }
+//   axios({
+//         method: 'post',
+//         url: 'http://127.0.0.1/api/upload_student_state',
+//         data: query_data,
+//         withCredentials: true,
+//         headers: {
+//           'Content-Type': 'application/json'
+//         }
+//       })
+//       .then(response => {
+//         console.log('Response:', response);
+//       })
+//       .catch(error => {
+//         console.error('Error:', error);
+//       });
+// }
 const handleClick2=() => {
   emit('stop-countdown');
   button2Clicked.value = true
@@ -123,6 +149,8 @@ const handleClick2=() => {
           // console.error(error);
           // message.error('something went wrong');
         });
+
+      
     } 
   });
   

@@ -3,7 +3,7 @@
     <n-flex vertical>
       <n-select class="side_content" v-model:value="class_options" :options="options1"  placeholder="Select Subject" />
       <n-select class="side_content" v-model:value="type_options" :options="options2"  placeholder="Select Session"/>
-      <Button  ref="countdown_finished" @start-countdown="active = true" @stop-countdown="active = false" class="side_content" :class_option="class_options" :type_option="type_options" v-model:QuestionObj="QuestionObj"  v-model:AnswerObj="AnswerObj" ></Button>
+      <Button  ref="countdown_finished" @start-countdown="active = true" @stop-countdown="active = false" class="side_content" :class_option="class_options" :type_option="type_options" v-model:QuestionObj="QuestionObj"  v-model:AnswerObj="AnswerObj" :NewPermissions="props.NewPermissions"></Button>
       <Timer v-if="show_timer" @countdown-finished="handleCountdownFinished" :active="active" class="side_content" style="justify-content: center;"></Timer>
       <Score v-if="show_score" class="side_content" v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions" ></Score>
     </n-flex>
@@ -28,6 +28,7 @@ const show_score = ref(false);
 const show_timer = ref(false);
 const value1 = ref()
 const value2 = ref()
+const props = defineProps(['NewPermissions']);
 const options1= [
         {
           label: "Computer Vision",
