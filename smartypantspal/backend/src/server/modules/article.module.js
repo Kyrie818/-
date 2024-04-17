@@ -308,4 +308,4 @@ module.exports.GetStudentTable = GetStudentTable;
 module.exports.CatchStudentTable = CatchStudentTable;
 module.exports.GetAnswer = GetAnswer;
 module.exports.gpt_table = gpt_table;
-module.exports.post_table_state = post_table_state;
+// module.exports.post_table_state = post_table_state;

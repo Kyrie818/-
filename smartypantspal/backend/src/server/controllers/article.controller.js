@@ -63,4 +63,4 @@ module.exports.articleGetStudentTable = articleGetStudentTable;
 module.exports.articleCatchStudentTable = articleCatchStudentTable;
 module.exports.articlGetAnswer = articlGetAnswer;
 module.exports.gpt_response_table = gpt_response_table;
-module.exports.post_student_state = post_student_state;
+// module.exports.post_student_state = post_student_state;
