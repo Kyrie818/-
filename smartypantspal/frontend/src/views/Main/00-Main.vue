@@ -32,14 +32,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted, defineComponent } from 'vue';
 import navigationbar from '@/components/Main/Navigationbar.vue';
 import User from '@/components/Main/User.vue';
 import ThemeSwitch from '@/components/Main/ThemeSwitch.vue';
 import { 
-  NMessageProvider,
-  NDialogProvider,
-  NScrollbar, 
+  useMessage ,
+  useDialog , 
   NLayout, 
   NLayoutHeader,
   NFlex,
@@ -47,23 +46,78 @@ import {
 // Reactive variable for student number
 const theme = defineModel()
 const props = defineProps(['NewPermissions']);
+const showTerminal = ref(true); 
 // console.log('props.NewPermissions.isboss:', props.NewPermissions.isboss.value)
 // console.log('props.NewPermissions.name:', props.NewPermissions.name.value)
 
 // Event emitter for emitting 'logout' and 'themeChange' events
 const emit = defineEmits(['themeChange']);
+const dialog = useDialog();
+const message = useMessage();
 
 // Event handler for theme change
 const handleChange = (value) => {
   emit('themeChange', value);
 };
 
+const commands = {
+  'logout': () => console.log("logout commad triggered"),
+  'change-theme': () => handleChange(!theme.value)
+};
+const terminalstat = ref(0)
+const handleKeydown = (event) => {
+  if (event.key === '/' && terminalstat.value === 0) {
+    terminalstat.value = 1
+    dialog.warning({
+      title: 'Enter Command',
+      content: () => {
+        return h('input', {
+          type: 'text',
+          onKeydown: (e) => {
+            if (e.key === 'Enter') {
+              const command = e.target.value;
+              if (commands[command]) {
+                commands[command]();
+                terminalstat.value = 0
+                dialog.destroyAll(); // 關閉對話框    
+                console.log("terminalstat.value", terminalstat.value)
+              }else {
+              message.warning('invalid command');  // 顯示錯誤消息
+              terminalstat.value = 0
+              dialog.destroyAll();  // 仍然關閉對話框
+            }
+            }
+          },
+          style: { width: '100%' }
+        });
+      },
+      maskClosable: false
+    });
+  }else if(event.key === '/' && terminalstat.value === 1){
+    terminalstat.value = 0
+    dialog.destroyAll();
+    console.log("terminalstat.value", terminalstat.value)
+  }
+};
+// const handleKeydown = (event) => {
+//   if (event.key === '/' ) {  
+//     const commandInput = prompt('Enter command:');
+//     if (commandInput && commands[commandInput]) {
+//       commands[commandInput]();
+//     }
+//   }
+// };
+
 // Set initial theme on component mount
 onMounted(() => {
   // emit('themeChange', false);
+  window.addEventListener('keydown', handleKeydown);
   watchEffect(() => {
     // console.log(theme.value) 
   });
+});
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown);
 });
 </script>
 
