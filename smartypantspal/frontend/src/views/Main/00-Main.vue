@@ -39,6 +39,7 @@ import ThemeSwitch from '@/components/Main/ThemeSwitch.vue';
 import { 
   useMessage ,
   useDialog , 
+  useDialogReactiveList,
   NLayout, 
   NLayoutHeader,
   NFlex,
@@ -56,47 +57,65 @@ const dialog = useDialog();
 const message = useMessage();
 
 // Event handler for theme change
-const handleChange = (value) => {
-  emit('themeChange', value);
-};
+// const handleChange = (value) => {
+//   emit('themeChange', value);
+// };
+
+const changetheme = () =>{
+  theme.value = !theme.value
+  message.info("ThemeChanged")
+}
 
 const commands = {
-  'logout': () => console.log("logout commad triggered"),
-  'change-theme': () => handleChange(!theme.value)
+  '/logout': () => message.info("logout commad triggered"),
+  '/changetheme': () => changetheme(),
+  '/theme': () => changetheme(),
+  '/exit': () => {
+    // terminalstat.value = false; // 變更狀態以關閉終端機
+    dialog.destroyAll(); // 關閉對話框
+  },
+  '/list': () => {
+    // 列出所有命令
+    const commandList = Object.keys(commands).join(', ');
+    message.info(`Available commands: ${commandList}`, {duration: 10e3, showIcon: false});
+  }
 };
-const terminalstat = ref(0)
+// const terminalstat = ref(false)
+const dialogReactiveList = useDialogReactiveList()
 const handleKeydown = (event) => {
-  if (event.key === '/' && terminalstat.value === 0) {
-    terminalstat.value = 1
+  // console.log("terminalstat.value", terminalstat.value)
+  // if (event.key === '/' && terminalstat.value === false) {
+  if (event.key === '/' && dialogReactiveList.value.length === 0) {
+    // terminalstat.value = !terminalstat.value
     dialog.warning({
-      title: 'Enter Command',
+      title: 'Use "/exit" to close terminal',
       content: () => {
         return h('input', {
           type: 'text',
+          placeholder: '>_',
           onKeydown: (e) => {
             if (e.key === 'Enter') {
               const command = e.target.value;
               if (commands[command]) {
                 commands[command]();
-                terminalstat.value = 0
+                // terminalstat.value = !terminalstat.value
                 dialog.destroyAll(); // 關閉對話框    
-                console.log("terminalstat.value", terminalstat.value)
+                // console.log("terminalstat.value", terminalstat.value)
               }else {
-              message.warning('invalid command');  // 顯示錯誤消息
-              terminalstat.value = 0
-              dialog.destroyAll();  // 仍然關閉對話框
+              message.warning('Invalid command. Type /list to see all commands.');
+              // terminalstat.value = !terminalstat.value
+              // dialog.destroyAll();  // 仍然關閉對話框
             }
             }
           },
           style: { width: '100%' }
         });
       },
-      maskClosable: false
+      autoFocus:true,
+      closable :false,
+      maskClosable: false,
+      closeOnEsc:false
     });
-  }else if(event.key === '/' && terminalstat.value === 1){
-    terminalstat.value = 0
-    dialog.destroyAll();
-    console.log("terminalstat.value", terminalstat.value)
   }
 };
 // const handleKeydown = (event) => {

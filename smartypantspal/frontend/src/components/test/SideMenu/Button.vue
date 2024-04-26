@@ -73,7 +73,16 @@ const handleClick1 = () => {
           Question.value = response.data; // 使用响应数据更新 Question 对象
           console.log("Adjusted QuestionObj.value:", Question.value);
           button1Clicked.value = true; 
-          router.push({ name: 'question' }); // 跳转页面
+          // router.push({ name: 'question' }); // 跳转页面
+          router.push({
+            name: 'question',
+            query: {
+              class: class_option.value, // 科目
+              sessionRange: type_option.value, // 範圍
+              id: props.NewPermissions.name.value
+              // 可以根据需要添加更多参数
+            },
+          });
         } else {
           // 如果当前时间不在第一个题目的时间范围内，则显示消息并不跳转
           console.log("非本次測驗時間!!!");
