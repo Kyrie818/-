@@ -35,7 +35,8 @@
 import { ref, onMounted, onUnmounted, defineComponent } from 'vue';
 import navigationbar from '@/components/Main/Navigationbar.vue';
 import User from '@/components/Main/User.vue';
-import ThemeSwitch from '@/components/Main/ThemeSwitch.vue';
+import { useRouter } from 'vue-router';
+import axios from 'axios';
 import { 
   useMessage ,
   useDialog , 
@@ -47,7 +48,7 @@ import {
 // Reactive variable for student number
 const theme = defineModel()
 const props = defineProps(['NewPermissions']);
-const showTerminal = ref(true); 
+// const showTerminal = ref(true); 
 // console.log('props.NewPermissions.isboss:', props.NewPermissions.isboss.value)
 // console.log('props.NewPermissions.name:', props.NewPermissions.name.value)
 
@@ -55,7 +56,7 @@ const showTerminal = ref(true);
 const emit = defineEmits(['themeChange']);
 const dialog = useDialog();
 const message = useMessage();
-
+const router = useRouter();
 // Event handler for theme change
 // const handleChange = (value) => {
 //   emit('themeChange', value);
@@ -67,7 +68,7 @@ const changetheme = () =>{
 }
 
 const commands = {
-  '/logout': () => message.info("logout commad triggered"),
+  '/logout': () => logout(),
   '/changetheme': () => changetheme(),
   '/theme': () => changetheme(),
   '/exit': () => {
@@ -88,11 +89,12 @@ const handleKeydown = (event) => {
   if (event.key === '/' && dialogReactiveList.value.length === 0) {
     // terminalstat.value = !terminalstat.value
     dialog.warning({
-      title: 'Use "/exit" to close terminal',
+      // title: 'Use "/exit" to close terminal.',
+      title: '>_',
       content: () => {
         return h('input', {
           type: 'text',
-          placeholder: '>_',
+          placeholder: 'use "/exit" to close terminal.',
           onKeydown: (e) => {
             if (e.key === 'Enter') {
               const command = e.target.value;
@@ -126,7 +128,22 @@ const handleKeydown = (event) => {
 //     }
 //   }
 // };
+const logout = async () => {
+  console.log('Starting logout process...');
 
+  try {
+    // Wait for Axios POST request to complete
+    const response = await axios.post('http://127.0.0.1/logout', {}, { withCredentials: true });
+    console.log("Logout successful:", response.data);
+    // emit('logout', logstatus); //no use enow
+    console.log('Logout process completed');
+    router.push({ name: "Login" }) //direct to Login page
+  } catch (error) {
+    // Handle error if request fails
+    console.error("Logout failed:", error);
+    // message.error('Something went wrong during logout');
+  }
+};
 // Set initial theme on component mount
 onMounted(() => {
   // emit('themeChange', false);
