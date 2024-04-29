@@ -20,5 +20,10 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useMessage } from 'naive-ui';
+const message = useMessage();
 const progress = ref(0);
+onMounted(() => {
+  message.error("頁面不存在")
+});
 </script>

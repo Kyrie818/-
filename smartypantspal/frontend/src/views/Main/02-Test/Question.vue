@@ -212,7 +212,7 @@ const correctAnswers = () => {
     short_question_array.push(choiceQuestionsText[i]['question_title'])
   }
   uploadshortData(short_question_array)
-  // router.push({ name: 'history' });
+  router.push({ name: 'history' });
   // let split_string = correctShortAnwserCount.split(',')
   // // 使用 filter 方法来筛选出数组中值为 "正確" 的元素，然后获取这个数组的长度
   // let correct_count_short_anwser = split_string.filter(item => item === '正確').length;

@@ -19,6 +19,12 @@
   </template>
   
   <script setup>
-  import { ref } from 'vue';
-  const progress = ref(0);
+import { ref } from 'vue';
+import { useMessage } from 'naive-ui';
+const message = useMessage();
+const progress = ref(0);
+onMounted(() => {
+  message.error("導航守衛已禁止此操作")
+  message.error("權限不足, 請經使用正規方式進入頁面")
+});
   </script>

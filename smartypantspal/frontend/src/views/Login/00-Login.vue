@@ -1,4 +1,3 @@
-```html
 <template>
   <!-- Main component template -->
   <div class="main">
@@ -49,10 +48,10 @@
                   <n-input v-model:value="signupData.username" placeholder="Username" />
                 </n-form-item-gi>
                 <n-form-item-gi :span="8" label="Password" path="password">
-                  <n-input v-model:value="signupData.password" type="password" placeholder="Password"/>
+                  <n-input @input="handlePasswordInput" v-model:value="signupData.password" type="password" placeholder="Password"/>
                 </n-form-item-gi>
-                <n-form-item-gi :span="8" label="Repeat Password" path="Rpassword">
-                  <n-input v-model:value="signupData.RPassword" type="password" placeholder="Repeat Password"/>
+                <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" label="Repeat Password" path="Rpassword">
+                  <n-input :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder="Repeat Password"/>
                 </n-form-item-gi>
                 <!-- <n-form-item-row label="E-mail" path="email">
                   <n-input v-model:value="signupData.email_sign_up" placeholder="E-mail"/>
@@ -86,7 +85,7 @@ const signupForm = ref(null);
 const signupData = ref({
   username: null,
   password: null,
-  RepeatPassword: null,
+  Rpassword: null,
   email: null,
 })
 const loginForm = ref(null);
@@ -120,7 +119,7 @@ const signupRules = {
     { required: true,trigger: ["blur"] ,
       validator(rule, value) {
         if (!value) {
-          console.log(value)
+          // console.log(value)
           return new Error("???");
         } else if (!/^\d{10}$/.test(value)) {
           return new Error("我就不信你他媽的學號長這樣");
@@ -135,14 +134,38 @@ const signupRules = {
     { min: 6, message: 'Password length should be at least 6 characters', trigger: 'blur' }
   ],
   Rpassword: [
-    { required: true, message: 'Please repeat your password', trigger: 'blur' },
-    { validator: (rule, value) => value === form.value.password, message: 'The two passwords do not match', trigger: 'blur' }
+    {
+      required: true,
+      message: "REPEAT Again!!!",
+      trigger: ["blur"]
+    },
+    { validator: validatePasswordStartWith,
+      message: "手殘?",
+      trigger: "blur"
+    },
+    {
+      validator: validatePasswordSame,
+      message: "手殘?",
+      trigger: ["blur"]
+    }
   ],
   email: [
     { required: true, message: 'Please input your email', trigger: 'blur' },
     { type: 'email', message: 'Please input a valid email', trigger: 'blur' }
   ]
 };
+function validatePasswordStartWith(rule, value) {
+  return !!signupData.value.password && signupData.value.password.startsWith(value) && signupData.value.password.length >= value.length;
+}
+function validatePasswordSame(rule, value) {
+  return value === signupData.value.password;
+}
+function handlePasswordInput() {
+  if (signupData.value.Rpassword) {
+    rPasswordFormItemRef.value?.validate({ trigger: "blur" });
+  }
+}
+
 // Function to handle login
 const handleLogin = (e) => {
   // console.log("login triggered")
@@ -179,11 +202,11 @@ const handleLogin = (e) => {
 // Function to handle signup (commented out for simplicity)
 
 const handleSignUp = () => {
-  formRef.value.validate((errors) => {
+  signupForm.value?.validate((errors) => {
     if (!errors) {
-      console.log('submit:', form.value);
+      console.log('submit:', signupData.value);
     } else {
-      console.error('error submit!!', errors);
+      message.error('error submit!!', errors);
     }
   });
 };
