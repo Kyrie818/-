@@ -1,12 +1,12 @@
 <template>
  <n-button-group size="small">
-      <n-button :disabled="!canClickButton1" type="default" @click="handleClick1();handleClickButton1()">
+      <n-button :disabled="!canClickButton1" type="default" @click="handleClick1()">
         <template #icon>
           <n-icon><log-in-icon /></n-icon>
         </template>
         出題
       </n-button>
-      <n-button :disabled="!canClickButton2"type="default" @click="handleClick2();handleClickButton2()" >
+      <n-button :disabled="!canClickButton2" type="default" @click="handleClick2()" >
         <template #icon>
           <n-icon><log-in-icon /></n-icon>
         </template>
@@ -34,29 +34,32 @@ const type_option = defineModel("type_option")
 // const emit = defineEmits(['themeChange', 'PermissionsUpdate']);
 let Question= defineModel("QuestionObj")
 let answer_value= defineModel("AnswerObj")
-const questionState = (class_option, type_option, id)=>{
-  axios.get('http://127.0.0.1/api/check_student_table', {
-    params: {
-      class_option: class_option,
-      type_option: type_option,
-      student: id
-    },
-    withCredentials: true,
-  })
-  .then(response => {
-    console.log('response.data: ', response.data);
-    if(response.data.length === 0) {
-      return true
-    } else {
-      return false
-    }
-  })
-  .catch(error => {
+const questionState = async (class_option, type_option, id) => {
+  try {
+    console.log({class_option: class_option,
+        type_option: type_option,
+        student: id})
+    const response = await axios.get('http://127.0.0.1/api/check_student_table', {
+      params: {
+        class_option: class_option,
+        type_option: type_option,
+        student: id
+      },
+      withCredentials: true,
+    });
+    console.log('response.data.length: ', response.data.length);
+    return response.data.length === 0;
+  } catch (error) {
     console.error('API error: ', error);
-  });
+    throw error;  // This will allow the calling function to handle the error.
+  }
 }
-const handleClick1 = () => {
-  if(questionState(class_option.value, class_option.value, props.NewPermissions.name.value)){
+
+
+const handleClick1 = async () => {
+  const flag = await questionState(class_option.value, type_option.value, props.NewPermissions.name.value)
+  console.log(flag)
+  if(flag){
     emit('start-countdown');
     // console.log("QuestionObj.value:", Question.value)
     // console.log("QuestionObj:", Question)
@@ -120,6 +123,8 @@ const handleClick1 = () => {
       // message.error('something went wrong');
     });
   }else{
+    // button1Clicked.value = !button1Clicked.value
+    console.log(flag)
     message.warning("已作答過")
   }
 };
