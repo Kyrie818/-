@@ -38,19 +38,48 @@ const routes = [
           { path: 'detail', name: 'Detail', 
             component: () => import('../views/Main/02-Test/Detail.vue')},
           {
-            path: 'question', 
-            name: 'question', 
+            path: 'question/:id/:class/:sessionRange',  // 添加参数
+            name: 'question',
             component: () => import('../views/Main/02-Test/Question.vue'),
-            meta: { fallback: '/main/test/history' },  // Set a fallback route in route meta
+            meta: { fallback: '/main/test/history' },
             beforeEnter: (to, from, next) => {
-              if(!check){
-                console.log("Navigation to 'question' route is blocked.")
-                next(to.meta.fallback || from.path);  // Navigate to the fallback route if it exists
-              }else{
-                next();
+              console.log("Received params:", to.params);
+              console.log("to.params.class", to.params.class);
+              console.log("to.params.sessionRange", to.params.sessionRange);
+              console.log("to.params.id", to.params.id);
+              if (!to.params.class || !to.params.sessionRange || !to.params.id) {
+                console.log("Missing parameters", to.params);
+                next({ name: '403' } || to.meta.fallback || from.path);  // 导航到 403 页面
+              } 
+              else {
+                console.log("to.params.class", to.params.class);
+                console.log("to.params.sessionRange", to.params.sessionRange);
+                console.log("to.params.id", to.params.id);
+                axios.get('http://127.0.0.1/api/check_student_table', {
+                  params: {
+                    class_option: to.params.class,
+                    type_option: to.params.sessionRange,
+                    student: to.params.id
+                  },
+                  withCredentials: true,
+                })
+                .then(response => {
+                  console.log('response.data: ', response.data);
+                  if(response.data.length === 0) {
+                    next();  // 如果检查通过，继续
+                  } else {
+                    next({ name: 'history' } || to.meta.fallback || from.path);  // 如果数据存在，重定向到 history
+                  }
+                })
+                .catch(error => {
+                  console.error('API error: ', error);
+                  next({ name: '403' } || to.meta.fallback || from.path);  // API 调用失败，导航到 403 页面
+                });
               }
             },
-          },
+          }
+            
+  
           
         ]
       },
