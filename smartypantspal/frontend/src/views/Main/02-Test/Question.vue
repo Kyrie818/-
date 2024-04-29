@@ -24,8 +24,9 @@ import { onMounted, onUnmounted } from 'vue';
 import QuestionCard from '@/components/test/QuestionCard.vue'
 import { NButton } from 'naive-ui'
 import axios from 'axios';
-import router from '@/router';
-
+import { useRouter, useRoute } from 'vue-router';
+const router = useRouter();
+const route = useRoute();
 const inputsLocked = ref(false); // 交卷後鎖定
 const QuestionObj= defineModel("QuestionObj")
 const childComponentRefs = ref({});
@@ -34,10 +35,30 @@ const props = defineProps({
   NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
   totalScoreForChoiceQuestions: Number // 明确指定为Number类型
 });
-
 const answer_value= defineModel("AnswerObj")
 const class_option = defineModel("class_options")  
 const type_option = defineModel("type_options")  
+const validateAccess = () => {
+  const { id, class: className, sessionRange } = route.params;
+  const idMatches = id === props.NewPermissions.name.value.toString();
+  const classMatches = className === class_option.value;
+  const sessionRangeMatches = sessionRange === type_option.value;
+  if (!idMatches || !classMatches || !sessionRangeMatches) {
+    console.log({
+      id: id,
+      name: props.NewPermissions.name.value,
+      className: className,
+      class_option: class_option.value,
+      sessionRange: sessionRange,
+      type_option: type_option.value,
+    })
+    router.replace('/403');
+  }
+};
+validateAccess();
+
+
+
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
 var question_ID = [];
@@ -212,7 +233,7 @@ const correctAnswers = () => {
     short_question_array.push(choiceQuestionsText[i]['question_title'])
   }
   uploadshortData(short_question_array)
-  // router.push({ name: 'history' });
+  router.push({ name: 'history' });
   // let split_string = correctShortAnwserCount.split(',')
   // // 使用 filter 方法来筛选出数组中值为 "正確" 的元素，然后获取这个数组的长度
   // let correct_count_short_anwser = split_string.filter(item => item === '正確').length;

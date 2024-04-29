@@ -120,6 +120,7 @@ const menuOptions = ref([
       { default: () => 'Data Analysis' }
     ),
     key: 'analize',
+    show: false, 
     icon: renderIcon(TrendingUp)
   },
   {

@@ -1,12 +1,12 @@
 <template>
  <n-button-group size="small">
-      <n-button :disabled="!canClickButton1" type="default" @click="handleClick1();handleClickButton1()">
+      <n-button :disabled="!canClickButton1" type="default" @click="handleClick1()">
         <template #icon>
           <n-icon><log-in-icon /></n-icon>
         </template>
         出題
       </n-button>
-      <n-button :disabled="!canClickButton2"type="default" @click="handleClick2();handleClickButton2()" >
+      <n-button :disabled="!canClickButton2" type="default" @click="handleClick2()" >
         <template #icon>
           <n-icon><log-in-icon /></n-icon>
         </template>
@@ -21,11 +21,12 @@
 import { LogInOutline as LogInIcon } from "@vicons/ionicons5";
 import { useRouter } from 'vue-router';
 import axios from 'axios';
-import { useDialog } from 'naive-ui';
+import { useMessage, useDialog } from 'naive-ui';
 const dialog = useDialog();
+const message = useMessage();
 const router = useRouter();
 const emit = defineEmits(['start-countdown', 'stop-countdown']);
- 
+const props = defineProps(['NewPermissions']);
 
 const class_option = defineModel("class_option")
 const type_option = defineModel("type_option")
@@ -33,26 +34,59 @@ const type_option = defineModel("type_option")
 // const emit = defineEmits(['themeChange', 'PermissionsUpdate']);
 let Question= defineModel("QuestionObj")
 let answer_value= defineModel("AnswerObj")
+const questionState = async (class_option, type_option, id) => {
+  try {
+    console.log({class_option: class_option,
+        type_option: type_option,
+        student: id})
+    const response = await axios.get('http://127.0.0.1/api/check_student_table', {
+      params: {
+        class_option: class_option,
+        type_option: type_option,
+        student: id
+      },
+      withCredentials: true,
+    });
+    console.log('response.data.length: ', response.data.length);
+    return response.data.length === 0;
+  } catch (error) {
+    console.error('API error: ', error);
+    throw error;  // This will allow the calling function to handle the error.
+  }
+}
 
-const handleClick1 = () => {
-  emit('start-countdown');
-  // console.log("QuestionObj.value:", Question.value)
-  // console.log("QuestionObj:", Question)
 
-  // console.log(class_option.value,'SDSDSD')
-  //當出題按鈕提交時轉換介面
-  router.push({ name: 'question' });
-  axios.get('http://127.0.0.1/api/get_question', {
-    params: {
-    class_option: class_option.value,
-    type_option: type_option.value,
-  },
-  withCredentials: true,
-  })
+const handleClick1 = async () => {
+  const flag = await questionState(class_option.value, type_option.value, props.NewPermissions.name.value)
+  console.log(flag)
+  if(flag){
+    emit('start-countdown');
+    // console.log("QuestionObj.value:", Question.value)
+    // console.log("QuestionObj:", Question)
+    console.log({
+      id: props.NewPermissions.name.value,
+      class: class_option.value,
+      sessionRange: type_option.value
+    });
+    router.push({
+      name: 'question',
+      params: {
+        id: props.NewPermissions.name.value,
+        class: class_option.value, // 科目
+        sessionRange: type_option.value, // 範圍
+      },
+    });
+    // console.log(class_option.value,'SDSDSD')
+    axios.get('http://127.0.0.1/api/get_question', {
+      params: {
+      class_option: class_option.value,
+      type_option: type_option.value,
+    },
+    withCredentials: true,
+    })
     .then(response => {
       console.log('Original response: ', response.data);
-	  Question.value = response.data
-
+      Question.value = response.data
       if (response.data.length > 0) {
         const item = response.data[0]; // 只关注第一个题目
         const now = new Date(); // 获取当前本地时间
@@ -66,27 +100,35 @@ const handleClick1 = () => {
 
         // 检查当前时间是否在第一个题目的 start_time 和 end_time 之间
         if (now >= startTime && now <= endTime) {
+          // 處理student_table_state的狀態
+          // console.log(props.NewPermissions.name.value,'WDSD')
+          // post_student_table_state_function()
           emit('start-countdown');
           Question.value = response.data; // 使用响应数据更新 Question 对象
           console.log("Adjusted QuestionObj.value:", Question.value);
           button1Clicked.value = true; 
-          router.push({ name: 'question' }); // 跳转页面
+          
         } else {
           // 如果当前时间不在第一个题目的时间范围内，则显示消息并不跳转
           console.log("非本次測驗時間!!!");
-          alert("非本次測驗時間!!!");
+          message.error("非本次測驗時間!!!");
         }
       } else {
-        console.log("没有题目数据");
-        alert("没有题目数据");
+        // console.log("没有题目数据");
+        message.error("没有題目");
       }
     })
     .catch(error => {
       // console.error(error);
       // message.error('something went wrong');
     });
+  }else{
+    // button1Clicked.value = !button1Clicked.value
+    console.log(flag)
+    message.warning("已作答過")
+    message.error("導航守衛已拒絕此操作")
+  }
 };
-
 
 const handleClick2=() => {
   emit('stop-countdown');
@@ -123,16 +165,18 @@ const handleClick2=() => {
           // console.error(error);
           // message.error('something went wrong');
         });
+
+      
     } 
   });
   
 };
 
 onMounted(() => {
-  console.log("0000AnswerObj.value:", answer_value.value)
-  console.log("AnswerObj:", answer_value)
-  console.log("QuestionObj.value:", Question.value)
-  console.log("QuestionObj:", Question)
+  // console.log("0000AnswerObj.value:", answer_value.value)
+  // console.log("AnswerObj:", answer_value)
+  // console.log("QuestionObj.value:", Question.value)
+  // console.log("QuestionObj:", Question)
 });
 
 const button1Clicked = ref(false);

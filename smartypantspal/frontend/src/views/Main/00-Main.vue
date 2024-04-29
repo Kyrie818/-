@@ -32,38 +32,113 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted, defineComponent } from 'vue';
 import navigationbar from '@/components/Main/Navigationbar.vue';
 import User from '@/components/Main/User.vue';
-import ThemeSwitch from '@/components/Main/ThemeSwitch.vue';
+import { useRouter } from 'vue-router';
+import axios from 'axios';
 import { 
-  NMessageProvider,
-  NDialogProvider,
-  NScrollbar, 
+  useMessage ,
+  useDialog , 
+  useDialogReactiveList,
   NLayout, 
   NLayoutHeader,
   NFlex,
 } from 'naive-ui';
-// Reactive variable for student number
 const theme = defineModel()
 const props = defineProps(['NewPermissions']);
+
 // console.log('props.NewPermissions.isboss:', props.NewPermissions.isboss.value)
 // console.log('props.NewPermissions.name:', props.NewPermissions.name.value)
 
-// Event emitter for emitting 'logout' and 'themeChange' events
-const emit = defineEmits(['themeChange']);
+const dialog = useDialog();
+const message = useMessage();
+const router = useRouter();
 
-// Event handler for theme change
-const handleChange = (value) => {
-  emit('themeChange', value);
+//切換主題提示
+const changetheme = () =>{
+  theme.value = !theme.value
+  message.info("ThemeChanged")
+}
+//建立指令與函數映射
+const commands = {
+  '/logout': () => logout(),
+  '/changetheme': () => changetheme(),
+  '/theme': () => changetheme(),
+  '/exit': () => {
+    // terminalstat.value = false; // 變更狀態以關閉終端機
+    dialog.destroyAll(); // 關閉對話框
+  },
+  '/list': () => {
+    // 列出所有命令
+    const commandList = Object.keys(commands).join(', ');
+    message.info(`Available commands: ${commandList}`, {duration: 10e3, showIcon: false});
+  }
 };
+// const terminalstat = ref(false)
+const dialogReactiveList = useDialogReactiveList()//獲取當前dialog實例
+const handleKeydown = (event) => {
+  // console.log("terminalstat.value", terminalstat.value)
+  if (event.key === '/' && dialogReactiveList.value.length === 0 && router.currentRoute.value.name !== "question") { //按下斜線、沒有任何對話框存在且不在作答頁面時，才可以啟動終端
+    dialog.warning({
+      // title: 'Use "/exit" to close terminal.',
+      title: '>_',
+      content: () => {
+        return h('input', {
+          type: 'text',
+          placeholder: 'use "/exit" to close terminal.',
+          onKeydown: (e) => {
+            if (e.key === 'Enter') {
+              const command = e.target.value;
+              if (commands[command]) {
+                commands[command]();
+                dialog.destroyAll(); // 關閉對話框    
+              }else {
+              message.warning('Invalid command. Type /list to see all commands.');
+              // dialog.destroyAll(); 
+            }
+            }
+          },
+          style: { width: '100%' }
+        });
+      },
+      autoFocus:true, //自動聚焦，會導致自動輸入啟動終端的快捷鍵被自動輸入終端
+      closable :false, //不使用內建的關閉按鈕
+      maskClosable: false, //不可透過在遮罩區域點擊關閉
+      closeOnEsc:false, //不可透過Esc關閉
+      showIcon:false //不顯示dialog類別icon
+    });
+  }
+};
+//登出
+const logout = async () => {
+  console.log('Starting logout process...');
 
+  try {
+    // Wait for Axios POST request to complete
+    const response = await axios.post('http://127.0.0.1/logout', {}, { withCredentials: true });
+    console.log("Logout successful:", response.data);
+    // emit('logout', logstatus); //no use enow
+    console.log('Logout process completed');
+    router.push({ name: "Login" }) //direct to Login page
+  } catch (error) {
+    // Handle error if request fails
+    console.error("Logout failed:", error);
+    // message.error('Something went wrong during logout');
+  }
+};
 // Set initial theme on component mount
 onMounted(() => {
   // emit('themeChange', false);
+  //設定觸發終端的監聽，終端僅在main路徑底下有效
+  window.addEventListener('keydown', handleKeydown);
   watchEffect(() => {
     // console.log(theme.value) 
   });
+});
+onUnmounted(() => {
+  //組件生命週期結束，停止監聽
+  window.removeEventListener('keydown', handleKeydown);
 });
 </script>
 
