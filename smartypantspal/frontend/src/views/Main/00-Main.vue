@@ -45,28 +45,22 @@ import {
   NLayoutHeader,
   NFlex,
 } from 'naive-ui';
-// Reactive variable for student number
 const theme = defineModel()
 const props = defineProps(['NewPermissions']);
-// const showTerminal = ref(true); 
+
 // console.log('props.NewPermissions.isboss:', props.NewPermissions.isboss.value)
 // console.log('props.NewPermissions.name:', props.NewPermissions.name.value)
 
-// Event emitter for emitting 'logout' and 'themeChange' events
-const emit = defineEmits(['themeChange']);
 const dialog = useDialog();
 const message = useMessage();
 const router = useRouter();
-// Event handler for theme change
-// const handleChange = (value) => {
-//   emit('themeChange', value);
-// };
 
+//切換主題提示
 const changetheme = () =>{
   theme.value = !theme.value
   message.info("ThemeChanged")
 }
-
+//建立指令與函數映射
 const commands = {
   '/logout': () => logout(),
   '/changetheme': () => changetheme(),
@@ -82,12 +76,10 @@ const commands = {
   }
 };
 // const terminalstat = ref(false)
-const dialogReactiveList = useDialogReactiveList()
+const dialogReactiveList = useDialogReactiveList()//獲取當前dialog實例
 const handleKeydown = (event) => {
   // console.log("terminalstat.value", terminalstat.value)
-  // if (event.key === '/' && terminalstat.value === false) {
-  if (event.key === '/' && dialogReactiveList.value.length === 0) {
-    // terminalstat.value = !terminalstat.value
+  if (event.key === '/' && dialogReactiveList.value.length === 0 && router.currentRoute.value.name !== "question") { //按下斜線、沒有任何對話框存在且不在作答頁面時，才可以啟動終端
     dialog.warning({
       // title: 'Use "/exit" to close terminal.',
       title: '>_',
@@ -100,34 +92,25 @@ const handleKeydown = (event) => {
               const command = e.target.value;
               if (commands[command]) {
                 commands[command]();
-                // terminalstat.value = !terminalstat.value
                 dialog.destroyAll(); // 關閉對話框    
-                // console.log("terminalstat.value", terminalstat.value)
               }else {
               message.warning('Invalid command. Type /list to see all commands.');
-              // terminalstat.value = !terminalstat.value
-              // dialog.destroyAll();  // 仍然關閉對話框
+              // dialog.destroyAll(); 
             }
             }
           },
           style: { width: '100%' }
         });
       },
-      autoFocus:true,
-      closable :false,
-      maskClosable: false,
-      closeOnEsc:false
+      autoFocus:true, //自動聚焦，會導致自動輸入啟動終端的快捷鍵被自動輸入終端
+      closable :false, //不使用內建的關閉按鈕
+      maskClosable: false, //不可透過在遮罩區域點擊關閉
+      closeOnEsc:false, //不可透過Esc關閉
+      showIcon:false //不顯示dialog類別icon
     });
   }
 };
-// const handleKeydown = (event) => {
-//   if (event.key === '/' ) {  
-//     const commandInput = prompt('Enter command:');
-//     if (commandInput && commands[commandInput]) {
-//       commands[commandInput]();
-//     }
-//   }
-// };
+//登出
 const logout = async () => {
   console.log('Starting logout process...');
 
@@ -147,12 +130,14 @@ const logout = async () => {
 // Set initial theme on component mount
 onMounted(() => {
   // emit('themeChange', false);
+  //設定觸發終端的監聽，終端僅在main路徑底下有效
   window.addEventListener('keydown', handleKeydown);
   watchEffect(() => {
     // console.log(theme.value) 
   });
 });
 onUnmounted(() => {
+  //組件生命週期結束，停止監聽
   window.removeEventListener('keydown', handleKeydown);
 });
 </script>

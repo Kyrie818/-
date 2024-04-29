@@ -165,9 +165,9 @@ const handleLogin = (e) => {
         router.push({ name: 'Home' });
       })
       .catch(error => {
-        console.log(response.data)
         console.error(error);
-        message.error('帳號或密碼錯誤，請再試一次');
+        // message.error('帳號或密碼錯誤，請再試一次');
+        message.error(`${error}`);
       });
     } else { 
       message.error("WTF");
@@ -182,10 +182,8 @@ const handleSignUp = () => {
   formRef.value.validate((errors) => {
     if (!errors) {
       console.log('submit:', form.value);
-      // �b?��?�z��?����??�A�Ҧp?��API
     } else {
       console.error('error submit!!', errors);
-      // ?�z??��?����?
     }
   });
 };
