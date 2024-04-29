@@ -73,7 +73,12 @@ const routes = [
     redirect: '/main/home'
   },
   {
-    path: '/:catchAll(.*)', // Match all unmatched paths, redirect to the login page
+    path: '/403', // Redirect root path to the main page's home
+    name: '403',
+    component: () => import('../components/ResultPage/403.vue')
+  },
+  {
+    path: '/:pathMatch(.*)', // Match all unmatched paths, redirect to the login page
     // redirect: '/login',
     name: '404',
     component: () => import('../components/ResultPage/404.vue')

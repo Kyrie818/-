@@ -4,9 +4,11 @@
     <!-- Naive UI Config Provider component with theme and theme overrides -->
     <n-config-provider :theme="theme" :theme-overrides="themeOverrides">
       <!-- RouterView component with event listener for theme change -->
-      <n-dialog-provider>
-        <RouterView style="height: 100vh;" v-model="newtheme" @PermissionsUpdate="UpdatePermissions" :NewPermissions="PermissionsRef"></RouterView>
-      </n-dialog-provider>
+      <n-message-provider>
+        <n-dialog-provider>
+          <RouterView style="height: 100vh;" v-model="newtheme" @PermissionsUpdate="UpdatePermissions" :NewPermissions="PermissionsRef"></RouterView>
+        </n-dialog-provider>
+      </n-message-provider>
     </n-config-provider>
   </div>
 </template>
