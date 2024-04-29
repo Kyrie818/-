@@ -10,7 +10,6 @@
         <n-tabs
           class="card-tabs"
           default-value="signin"
-          justify-content="space-evenly"
           size="large"
           animated
           pane-wrapper-style="margin: 0 -4px"
@@ -22,12 +21,11 @@
             <n-form>
               <!-- Form item for username -->
               <n-form-item-row label="User name">
-                <!-- <n-input-number v-model:value="username" type="number" :keyboard="{ ArrowUp: false, ArrowDown: false }" :show-button="false" placeholder="你可以試試輸入學號以外的，沒有用就是了" /> -->
-                <n-input @keyup.enter="handleLogin" v-model:value="username" type="text" :show-button="false" placeholder="你可以試試輸入學號以外的，沒有用就是了" />
+                <n-input v-model:value="username" type="text" placeholder="Username" />
               </n-form-item-row>
               <!-- Form item for password -->
               <n-form-item-row label="Password">
-                <n-input @keyup.enter="handleLogin" v-model:value="password" type="password" placeholder="自訂的密碼，忘了沒救" />
+                <n-input v-model:value="password" type="password" placeholder="Password" />
               </n-form-item-row>
             </n-form>
             <!-- Button for handling login -->
@@ -37,7 +35,7 @@
           </n-tab-pane>
           <!-- Signup tab pane (commented out for simplicity) -->
 
-            <n-tab-pane name="signup" tab="Sign_up">
+             <n-tab-pane name="signup" tab="Sign_up">
             <n-form ref="formRef" :model="form" :rules="rules">
               <n-form-item-row label="User name">
                 <n-input v-model:value="form.username_sign_up" placeholder="Username" />
@@ -107,7 +105,6 @@ const rules = {
 };
 // Function to handle login
 const handleLogin = () => {
-  console.log("login triggered")
   axios.post('http://127.0.0.1/loginn', {
     email: username.value,
     password: password.value
@@ -135,10 +132,10 @@ const handleSignUp = () => {
   formRef.value.validate((errors) => {
     if (!errors) {
       console.log('submit:', form.value);
-      // �b?��?�z��?����??�A�Ҧp?��API
+      // �b?��?�z��?����??�A�Ҧp?��API
     } else {
       console.error('error submit!!', errors);
-      // ?�z??��?����?
+      // ?�z??��?����?
     }
   });
 };
@@ -167,7 +164,6 @@ onMounted(() => {
 .content {
   text-align: center;
   font-size: 32px; /* Adjust font size as needed */
-  width: 20%;
 }
 </style>
  

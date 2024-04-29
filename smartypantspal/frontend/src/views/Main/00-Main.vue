@@ -32,14 +32,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, defineComponent } from 'vue';
+import { ref, onMounted } from 'vue';
 import navigationbar from '@/components/Main/Navigationbar.vue';
 import User from '@/components/Main/User.vue';
 import ThemeSwitch from '@/components/Main/ThemeSwitch.vue';
 import { 
-  useMessage ,
-  useDialog , 
-  useDialogReactiveList,
+  NMessageProvider,
+  NDialogProvider,
+  NScrollbar, 
   NLayout, 
   NLayoutHeader,
   NFlex,
@@ -47,96 +47,23 @@ import {
 // Reactive variable for student number
 const theme = defineModel()
 const props = defineProps(['NewPermissions']);
-const showTerminal = ref(true); 
 // console.log('props.NewPermissions.isboss:', props.NewPermissions.isboss.value)
 // console.log('props.NewPermissions.name:', props.NewPermissions.name.value)
 
 // Event emitter for emitting 'logout' and 'themeChange' events
 const emit = defineEmits(['themeChange']);
-const dialog = useDialog();
-const message = useMessage();
 
 // Event handler for theme change
-// const handleChange = (value) => {
-//   emit('themeChange', value);
-// };
-
-const changetheme = () =>{
-  theme.value = !theme.value
-  message.info("ThemeChanged")
-}
-
-const commands = {
-  '/logout': () => message.info("logout commad triggered"),
-  '/changetheme': () => changetheme(),
-  '/theme': () => changetheme(),
-  '/exit': () => {
-    // terminalstat.value = false; // 變更狀態以關閉終端機
-    dialog.destroyAll(); // 關閉對話框
-  },
-  '/list': () => {
-    // 列出所有命令
-    const commandList = Object.keys(commands).join(', ');
-    message.info(`Available commands: ${commandList}`, {duration: 10e3, showIcon: false});
-  }
+const handleChange = (value) => {
+  emit('themeChange', value);
 };
-// const terminalstat = ref(false)
-const dialogReactiveList = useDialogReactiveList()
-const handleKeydown = (event) => {
-  // console.log("terminalstat.value", terminalstat.value)
-  // if (event.key === '/' && terminalstat.value === false) {
-  if (event.key === '/' && dialogReactiveList.value.length === 0) {
-    // terminalstat.value = !terminalstat.value
-    dialog.warning({
-      title: 'Use "/exit" to close terminal',
-      content: () => {
-        return h('input', {
-          type: 'text',
-          placeholder: '>_',
-          onKeydown: (e) => {
-            if (e.key === 'Enter') {
-              const command = e.target.value;
-              if (commands[command]) {
-                commands[command]();
-                // terminalstat.value = !terminalstat.value
-                dialog.destroyAll(); // 關閉對話框    
-                // console.log("terminalstat.value", terminalstat.value)
-              }else {
-              message.warning('Invalid command. Type /list to see all commands.');
-              // terminalstat.value = !terminalstat.value
-              // dialog.destroyAll();  // 仍然關閉對話框
-            }
-            }
-          },
-          style: { width: '100%' }
-        });
-      },
-      autoFocus:true,
-      closable :false,
-      maskClosable: false,
-      closeOnEsc:false
-    });
-  }
-};
-// const handleKeydown = (event) => {
-//   if (event.key === '/' ) {  
-//     const commandInput = prompt('Enter command:');
-//     if (commandInput && commands[commandInput]) {
-//       commands[commandInput]();
-//     }
-//   }
-// };
 
 // Set initial theme on component mount
 onMounted(() => {
   // emit('themeChange', false);
-  window.addEventListener('keydown', handleKeydown);
   watchEffect(() => {
     // console.log(theme.value) 
   });
-});
-onUnmounted(() => {
-  window.removeEventListener('keydown', handleKeydown);
 });
 </script>
 

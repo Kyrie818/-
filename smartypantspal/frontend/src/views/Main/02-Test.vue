@@ -11,7 +11,7 @@
         show-trigger
         class="Content"
       >
-          <SideMenu  v-model:QuestionObj="QuestionObj" v-model:AnswerObj="AnswerObj" v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions" v-model:class_options="class_options" v-model:type_options="type_options" :NewPermissions="props.NewPermissions"></SideMenu>
+          <SideMenu v-model:QuestionObj="QuestionObj" v-model:AnswerObj="AnswerObj" v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions" v-model:class_options="class_options" v-model:type_options="type_options"></SideMenu>
       </n-layout-sider>
       <n-layout class="Content">
         <n-scrollbar>
@@ -44,8 +44,7 @@ onMounted(() => {
   // if (storedQuestionObj !== null || storedQuestionObj !== undefined) {
   //   QuestionObj.value = JSON.parse(storedQuestionObj);
   // }
-
-  
+  // //跳窗偵測
 });
 
 onBeforeUnmount(() => {
