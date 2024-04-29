@@ -49,7 +49,7 @@ const routes = [
               // console.log("to.params.id", to.params.id);
               if (!to.params.class || !to.params.sessionRange || !to.params.id) {
                 // console.log("Missing parameters", to.params);
-                console.log("導航守衛已禁止此操作");
+                console.log("導航守衛已拒絕此操作");
                 console.log("權限不足, 請經使用正規方式進入頁面");
                 next({ name: '403' } || to.meta.fallback || from.path);  // 导航到 403 页面
               } 
@@ -70,7 +70,7 @@ const routes = [
                   if(response.data.length === 0) {
                     next();  // 如果检查通过，继续
                   } else {
-                    console.log("導航守衛已禁止此操作");
+                    console.log("導航守衛已拒絕此操作");
                     next({ name: 'history' } || to.meta.fallback || from.path);  // 如果数据存在，重定向到 history
                   }
                 })

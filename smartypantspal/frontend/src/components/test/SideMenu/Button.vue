@@ -114,8 +114,8 @@ const handleClick1 = async () => {
           message.error("非本次測驗時間!!!");
         }
       } else {
-        console.log("没有题目数据");
-        message.error("没有题目数据");
+        // console.log("没有题目数据");
+        message.error("没有題目");
       }
     })
     .catch(error => {
@@ -126,6 +126,7 @@ const handleClick1 = async () => {
     // button1Clicked.value = !button1Clicked.value
     console.log(flag)
     message.warning("已作答過")
+    message.error("導航守衛已拒絕此操作")
   }
 };
 
