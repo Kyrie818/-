@@ -11,6 +11,373 @@ const pool = mariadb.createPool({
   connectionLimit: con.connectionLimit //連線池限制
 });
 
+/* POST 新增 */
+const NewArticle = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else {
+
+        conn.query('INSERT INTO excel value (?,?,?,?,?,?,?)',
+          [insertValues.id, insertValues.logo, insertValues.number, insertValues.user, insertValues.makedata, insertValues.enddata, insertValues.data], (error, result) => { // Article資料表寫入一筆資料
+            if (error) {
+              console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
+              reject(error);
+            } else if (result.affectedRows == 1) {
+
+              resolve(`新增成功！ _id: ${result}`); // 寫入成功回傳寫入id
+
+            }
+            conn.release();
+          });
+      }
+    });
+  });
+};
+const newtable = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else {
+
+        conn.query('INSERT INTO addexcel value (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+          [insertValues.id, insertValues.day, insertValues.Logo, insertValues.bodynum, insertValues.endday, insertValues.username, insertValues.head, insertValues.item0, insertValues.item1, insertValues.item2, insertValues.item3, insertValues.item4, insertValues.item5, insertValues.note1, insertValues.note2, insertValues.note3, insertValues.note4, insertValues.note5, insertValues.record, insertValues.path, insertValues.imgpath, null], (error, result) => { // Article資料表寫入一筆資料
+            if (error) {
+              console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
+              reject(error);
+            } else if (result.affectedRows == 1) {
+
+              resolve(`新增成功！ _id: ${result}`); // 寫入成功回傳寫入id
+
+            }
+            conn.release();
+          });
+      }
+    });
+  });
+};
+/*  Article GET 取得  */
+const selectArticle = (SearchValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else {
+        let mysqlbody = `SELECT * FROM addexcel where ${SearchValues.select} LIKE ?`
+        conn.query(mysqlbody, ['%' + SearchValues.id + '%'], (error, result) => {  // Article撈取所有欄位的值組
+          console.log(SearchValues.select)
+          if (error) {
+            console.error('SQL error: ', error);
+            reject(error); // 寫入資料庫有問題時回傳錯誤
+          } else {
+            resolve(result); // 撈取成功回傳 JSON 資料
+            console.log("搜尋")
+          }
+          conn.release();
+        }
+        );
+      }
+    });
+  });
+};
+
+/* POST 修改內容 */
+const tableupdata = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else { // Article資料表修改指定id一筆資料
+        conn.query('UPDATE addexcel SET head=(?),Day=(?),LOGO=(?),BodyNum=(?),endDay=(?),Username=(?),item0=(?),item1=(?),item2=(?),item3=(?),item4=(?),item5=(?),note1=(?),note2=(?),note3=(?),note4=(?),note5=(?),record=(?),path=(?),imgpath=(?) WHERE ID = (?)',
+          [insertValues.head, insertValues.day, insertValues.Logo, insertValues.bodynum, insertValues.endday, insertValues.username, insertValues.item0, insertValues.item1, insertValues.item2, insertValues.item3, insertValues.item4, insertValues.item5, insertValues.note1, insertValues.note2, insertValues.note3, insertValues.note4, insertValues.note5, insertValues.record, insertValues.path, insertValues.imgpath, insertValues.id], (error, result) => {
+            if (error) {
+              console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
+              reject(error);
+            } else if (result.affectedRows === 0) { // 寫入時發現無該筆資料
+              resolve('請確認修改Id！');
+            } else if (result.affectedRows == 1) { // 寫入成功
+              resolve(`修改成功！ _id: ${result.insertId}`);
+            } else {
+              resolve('資料無異動');
+            }
+            conn.release();
+          });
+      }
+    });
+  });
+};
+
+/* POST 修改狀態 */
+const changeArticle = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else { // Article資料表修改指定id一筆資料
+        conn.query('UPDATE article SET status=? WHERE _id = ?', [true, insertValues.id], (error, result) => {
+          if (error) {
+            console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
+            reject(error);
+          } else if (result.affectedRows === 0) { // 寫入時發現無該筆資料
+            resolve('請確認Id！');
+          } else if (result.affectedRows == 1) { // 寫入成功
+            resolve(`狀態修改成功！ _id: ${result.insertId}`);
+          } else {
+            resolve('資料無異動');
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+};
+
+
+/* POST 修改狀態 */
+const removeArticle = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else { // Article資料表修改指定id一筆資料
+        conn.query('DELETE FROM article WHERE _id = ?', [insertValues.id], (error, result) => {
+          if (error) {
+            console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
+            reject(error);
+          } else if (result.affectedRows === 0) { // 寫入時發現無該筆資料
+            resolve('請確認Id！');
+          } else if (result.affectedRows == 1) { // 寫入成功
+            resolve(`刪除成功！ _id: ${result.insertId}`);
+          } else {
+            resolve('資料無異動');
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+};
+const checkID = (SearchValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else {
+        conn.query(`SELECT * FROM addexcel where ID=(?)`, [SearchValues.id], (error, result) => {  // Article撈取所有欄位的值組
+          if (error) {
+            console.error('SQL error: ', error);
+            reject(error); // 寫入資料庫有問題時回傳錯誤
+          } else {
+            resolve(result); // 撈取成功回傳 JSON 資料
+          }
+          conn.release();
+        }
+        );
+      }
+    });
+  });
+};
+const Deltable = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else { // Article資料表修改指定id一筆資料
+        conn.query('DELETE FROM addexcel WHERE ID = ?', [insertValues.id], (error, result) => {
+          if (error) {
+            console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
+            reject(error);
+          } else if (result.affectedRows === 0) { // 寫入時發現無該筆資料
+            resolve('請確認Id！');
+          } else if (result.affectedRows == 1) { // 寫入成功
+            resolve(`刪除成功！ _id: ${result.insertId}`);
+          } else {
+            resolve('資料無異動');
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+};
+/* get autocomplete關鍵字查詢 */
+const autocompletee = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else {
+        console.log(insertValues.key)
+        let k = insertValues.key + '%'
+        let query = 'SELECT * FROM autocomplete WHERE data like "' + k + '" '
+        conn.query(query, (error, result) => { // Article資料表寫入一筆資料
+          if (error) {
+            console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
+            reject(error);
+          } else {
+            console.log(result, 'kk')
+            resolve(result); // 寫入成功回傳寫入id
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+};
+
+const Recent = (SearchValues) => {
+
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else {
+        conn.query('SELECT * from addexcel ORDER BY timedata DESC LIMIT 5', [], (error, result) => {  // Article撈取所有欄位的值組
+          if (error) {
+            console.error('SQL error: ', error);
+
+            reject(error); // 寫入資料庫有問題時回傳錯誤
+          } else {
+            resolve(result); // 撈取成功回傳 JSON 資料
+
+          }
+          conn.release();
+        }
+        );
+      }
+    });
+  });
+};
+/* get get_key_word關鍵字資料庫 */
+const get_key_word = () => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else {
+        let query = 'SELECT * FROM autocomplete '
+        conn.query(query, (error, result) => { // Article資料表寫入一筆資料
+          if (error) {
+            console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
+            reject(error);
+          } else {
+            resolve(result);
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+};
+/* POST 關鍵字 */
+const postkeyword = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else { // Article資料表修改指定id一筆資料
+
+        conn.query('INSERT INTO  autocomplete(product_number,data,unit) values(?,?,?)', [insertValues.new_number, insertValues.data1, insertValues.new_unit], (error, result) => {
+          if (error) {
+            console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
+            reject(error);
+          } else {
+            resolve(result);
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+};
+/* POST 修改內容 */
+const edit = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else { // Article資料表修改指定id一筆資料
+        console.log(insertValues)
+        conn.query('UPDATE autocomplete SET product_number=(?),data=(?),unit=(?) WHERE ac_id = (?)',
+          [insertValues.product_num, insertValues.data, insertValues.unit, insertValues.id], (error, result) => {
+            if (error) {
+              console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
+              reject(error);
+            } else {
+              resolve(result);
+            }
+            conn.release();
+          });
+      }
+    });
+  });
+};
+/* POST 清除內容 */
+const delete_keyword = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else { // Article資料表修改指定id一筆資料
+        conn.query('DELETE FROM autocomplete WHERE ac_id = ?', [insertValues.id], (error, result) => {
+          if (error) {
+            console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
+            reject(error);
+          } else {
+            conn.query('UPDATE autocomplete SET ac_id = ac_id - 1 WHERE ac_id > ?', [insertValues.id], (error, result) => {
+              if (error) {
+                console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
+                reject(error);
+              } else {
+                console.log(result)
+                conn.query('ALTER TABLE autocomplete AUTO_INCREMENT=1;', (error, result) => {
+                  if (error) {
+                    console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
+                    reject(error);
+                  } else {
+                    console.log(result)
+                    resolve('sucess');
+                  }
+                  conn.release();
+                });
+              }
+              conn.release();
+            });
+            console.log(result)
+            resolve('資料刪除');
+          }
+          conn.release();
+        });
+
+
+
+
+
+      }
+    });
+  });
+};
+module.exports.checkID = checkID;
+module.exports.NewArticle = NewArticle;
+module.exports.selectArticle = selectArticle;
+module.exports.tableupdata = tableupdata;
+module.exports.newtable = newtable;
+module.exports.Deltable = Deltable;
+
+module.exports.Recent = Recent;
+
+module.exports.removeArticle = removeArticle;
+module.exports.changeArticle = changeArticle;
+
+
+module.exports.autocompletee = autocompletee;
+module.exports.get_key_word = get_key_word;
+module.exports.postkeyword = postkeyword;
+module.exports.edit = edit;
+module.exports.delete_keyword = delete_keyword;
+
 /*  Article GET 取得  */
 const GetQuestion = (SearchValues) => {
   return new Promise((resolve, reject) => {
@@ -82,12 +449,16 @@ const upload_student_table = (insertValues) => {
     pool.getConnection((connectionError, conn) => { // 資料庫連線
       if (connectionError) {
         reject(connectionError); // 若連線有問題回傳錯誤
-      } else { // Article資料表修改指定id一筆資料
-        console.log(insertValues)
-        conn.query('INSERT INTO student_anwser(class,session_range,degree,student,student_anwser,score,question_id_csv,anwser_date) values(?,?,?,?,?,?,?,?)',
-          [insertValues.class, insertValues.session, insertValues.degree, insertValues.student, insertValues.student_anwser, insertValues.score, insertValues.question_id, insertValues.date], (error, result) => {
+      } else {
+        // 將陣列轉換為字串
+        const studentAnswersString = insertValues.student_anwser.join(', ');
+        const questionIdsString = insertValues.question_id.join(', ');
+
+        console.log(insertValues);
+        conn.query('INSERT INTO student_anwser(class, session_range, degree, student, student_anwser, score, question_id_csv, anwser_date) values(?,?,?,?,?,?,?,?)',
+          [insertValues.class, insertValues.session, insertValues.degree, insertValues.student, studentAnswersString, insertValues.score, questionIdsString, insertValues.date], (error, result) => {
             if (error) {
-              console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
+              console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
               reject(error);
             } else {
               resolve(result);
@@ -98,6 +469,7 @@ const upload_student_table = (insertValues) => {
     });
   });
 };
+
 
 /*  Article GET 取得  */
 const GetStudentTable = (SearchValues) => {
@@ -232,16 +604,18 @@ const gpt_table = (insertValues) => {
         reject(connectionError); // 若連線有問題回傳錯誤
       } else { // Article資料表修改指定id一筆資料
         console.log(insertValues,'asdasdads','@#@##@')
-        // let short_anwser = insertValues.short_anwser_question
-
+        let short_anwser = insertValues.short_anwser_question
+        
         // insertValues['short_anwser_request_array[]'] = [insertValues['short_anwser_request_array[]']];
         let short_answer_request_string = insertValues['short_anwser_request_array'].join(',');
         //此行以上的join寫法是舊版的以下的join寫法是vue的
         // let short_answer_request_string = insertValues['short_anwser_request_array[]'].value.join(',');
-        // console.log(short_answer_request_string,'#@$@@$$@@@@@@@@@@@@@@@@@@@@@@@@@@')
+        console.log(short_answer_request_string,'#@$@@$$@@@@@@@@@@@@@@@@@@@@@@@@@@')
+
         // insertValues['short_question_arr[]'] = [insertValues['short_question_arr[]']];
         let short_question_request_string = insertValues['short_question_arr'].join(',');
-        // console.log(short_question_request_string,'#@$@$@$@@@@@@@@@@@@@@@@@@@@@@@@@@')
+        console.log(short_question_request_string,'#@$@$@$@@@@@@@@@@@@@@@@@@@@@@@@@@')
+
         conn.query('INSERT INTO gpt_judge(class,session_range,student,short_question,short_anwser_question) values(?,?,?,?,?)', 
         [insertValues.class,insertValues.session,insertValues.student,short_question_request_string,short_answer_request_string], (error, result) => {
           if (error) {
@@ -265,6 +639,20 @@ const gpt_table = (insertValues) => {
               console.log(`子进程退出，退出码 ${code}`);
               conn.release(); // Python 脚本执行完成，释放数据库连接
               if (code === 0) {
+                // let mysqlbody = `SELECT * FROM gpt_judge where gpt_id = ?`
+                // conn.query(mysqlbody,[gpt_id], (error, result) => {  // Article撈取所有欄位的值組
+                //   console.log(result)
+                //   if (error) {
+                //     console.error('SQL error: ', error);
+                //     reject(error); // 寫入資料庫有問題時回傳錯誤
+                //   } else {
+                //     resolve(result); // 撈取成功回傳 JSON 資料
+                //     console.log("搜尋")
+                //   }
+                //   conn.release();
+                // }
+                // );
+                // resolve(result); 
                 console.log(code)
                 // resolve(result); // 如果 Python 脚本成功执行，解析 Promise
               } else {
@@ -278,34 +666,9 @@ const gpt_table = (insertValues) => {
     });
   });
 };
-
-// 新增table_state
-/* POST state */
-// const post_table_state = (insertValues) => {
-//   return new Promise((resolve, reject) => {
-//     pool.getConnection((connectionError, conn) => { // 資料庫連線
-//       if (connectionError) {
-//         reject(connectionError); // 若連線有問題回傳錯誤
-//       } else { // Article資料表修改指定id一筆資料
-//         console.log(insertValues)
-//         conn.query('INSERT INTO student_state(class,type,student_id,ask_state,carry_out_state) values(?,?,?,?,?)', 
-//         [insertValues.class,insertValues.type,insertValues.student_id,insertValues.ask_state,insertValues.carry_out_state], (error, result) => {
-//           if (error) {
-//             console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
-//             reject(error);
-//           } else  {
-//             resolve(data);
-//           }
-//           conn.release();
-//         });
-//       }
-//     });
-//   });
-// };
 module.exports.GetQuestion = GetQuestion;
 module.exports.upload_student_table = upload_student_table;
 module.exports.GetStudentTable = GetStudentTable;
 module.exports.CatchStudentTable = CatchStudentTable;
 module.exports.GetAnswer = GetAnswer;
 module.exports.gpt_table = gpt_table;
-// module.exports.post_table_state = post_table_state;

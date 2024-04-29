@@ -43,39 +43,11 @@ const routes = [
             component: () => import('../views/Main/02-Test/Question.vue'),
             meta: { fallback: '/main/test/history' },  // Set a fallback route in route meta
             beforeEnter: (to, from, next) => {
-              if (!to.query.class || !to.query.sessionRange || !to.query.id) {
-                next({ name: '403' }||to.meta.fallback || from.path);  // 導航到 403 頁面
-
-              } 
-              else{
-                console.log("to.query.class", to.query.class)
-                console.log("to.query.sessionRange", to.query.sessionRange)  
-                axios.get('http://127.0.0.1/api/check_student_table', {
-                  params: {
-                  class_option: to.query.class,
-                  type_option: to.query.sessionRange,
-                  student:to.query.id
-                },
-                withCredentials: true,
-                })
-                  .then(response => {
-                    console.log('Original response: ', response.data);
-                    console.log("response.data.legnth", response.data.legnth);
-                    if(response.data.legnth>0){
-                      console.log("response.data.legnth", response.data.legnth);
-                      next({ name: '403' }||to.meta.fallback || from.path);
-                    }else{
-                      console.log("response.data.legnth", response.data.legnth);
-                      console.log("response.data.legnth", response.data);
-                      next();    
-                    }
-                                   
-                  })
-                  .catch(error => {
-                    console.log('Original response: ', response.data);
-                    console.error(error);
-                    next({ name: '403' }||to.meta.fallback || from.path);  // 導航到 403 頁面
-                  });
+              if(!check){
+                console.log("Navigation to 'question' route is blocked.")
+                next(to.meta.fallback || from.path);  // Navigate to the fallback route if it exists
+              }else{
+                next();
               }
             },
           },
