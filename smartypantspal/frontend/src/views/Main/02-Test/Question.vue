@@ -39,6 +39,8 @@ const answer_value= defineModel("AnswerObj")
 const class_option = defineModel("class_options")  
 const type_option = defineModel("type_options")  
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
+var student_answer = [];
+var question_ID = [];
 console.log(answer_value.value)
 let totalScoreForChoiceQuestions =  defineModel("totalScoreForChoiceQuestions")
 console.log(totalScoreForChoiceQuestions.value)
@@ -95,23 +97,36 @@ function transformData(QuestionObj) {
 
 
 
- 
+
 
 
 const logUserInputs = () => {
+
   console.log('----User inputs----');
-  items.value.forEach((item) => {
+  // Sort items based on original_id before processing
+  items.value.sort((a, b) => a.original_id - b.original_id).forEach((item) => {
+    // Store the original_id in question_ID array
+    question_ID.push(item.original_id);
+    
     console.log(`Question ${item.id} (${item.question_type}):`);
-    console.log(`Original id ${item.original_id} `)
+    console.log(`Original id ${item.original_id} `);
     if (item.question_type === 'radio') {
       const selectedOption = item.options.find(option => option.value === item.selectedOption);
       console.log(selectedOption ? "Label: "+selectedOption.label+"\nValue: "+selectedOption.value : 'None selected');
+      // Add the selected option to the student_answer array
+      student_answer.push(selectedOption ? selectedOption.value : 'None selected');
     } else if (item.question_type === 'text') {
       console.log(item.value ? "Text input: "+item.value : 'Unfilled');
+      // Add the text input to the student_answer array
       studentShortAnwser.push(item.value)
+      student_answer.push(item.value ? item.value : 'Unfilled');
     }
   });
+  // Log the question_ID and student_answer arrays
+  console.log('Question IDs:', question_ID);
+  console.log('Student Answers:', student_answer);
 };
+
 
 function ExtractAnswer() {
   
@@ -197,19 +212,53 @@ const correctAnswers = () => {
     short_question_array.push(choiceQuestionsText[i]['question_title'])
   }
   uploadshortData(short_question_array)
-  router.push({ name: 'history' });
+  // router.push({ name: 'history' });
   // let split_string = correctShortAnwserCount.split(',')
   // // 使用 filter 方法来筛选出数组中值为 "正確" 的元素，然后获取这个数组的长度
   // let correct_count_short_anwser = split_string.filter(item => item === '正確').length;
   // console.log(correct_count_short_anwser); // 这将输出 "正確" 出现的次数
-  // 计算选择题的得分
-  // totalScoreForChoiceQuestions = (correctCount + correct_count_short_anwser / choiceQuestions.length) * choiceQuestionsContribution;
-  // console.log(`Total score for choice questions: ${totalScoreForChoiceQuestions.toFixed(2)} (Correct answers: ${correctCount} out of ${choiceQuestions.length} choice questions)`);
-  // totalScoreForChoiceQuestions = totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
+  //计算选择题的得分
+  totalScoreForChoiceQuestions = (correctCount  / choiceQuestions.length) * choiceQuestionsContribution;
+  console.log(`Total score for choice questions: ${totalScoreForChoiceQuestions.toFixed(2)} (Correct answers: ${correctCount} out of ${choiceQuestions.length} choice questions)`);
+  totalScoreForChoiceQuestions = totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
 };
 
 
+const uploadstudentanswer = () => {
+ try {
+    let user_name = props.NewPermissions.name.value
+    console.log("user_name:", user_name)
+    console.log("class.value:", class_option.value)
+    console.log("session.value:", type_option.value)
+    console.log("student.value:", user_name)
+    console.log("student_answer:", student_answer)
+    console.log("question_ID:", question_ID)
+    axios({
+      method: 'post',
+      url: 'http://127.0.0.1/api/upload_student_table',
+      data: {
+        class: class_option.value,
+        session: type_option.value,
+        degree : 0,
+        student: user_name,
+        student_anwser: student_answer,
+        score: totalScoreForChoiceQuestions,
+        question_id:question_ID,
+        date: 0,
+      },
+      withCredentials: true, // 使请求支持跨域 cookies
+    });
 
+    // console.log(response.data); // 注意：axios将响应数据放在data属性中
+    const firstLine = response.data.split('\n')[0];
+    return firstLine
+    // 这里处理响应，比如更新UI或状态
+  } catch (error) {
+    console.log("error", error);
+    // 处理错误，比如显示错误消息
+    // 注意：axios中捕获的错误对象不同，可能需要根据error.response或error.request等来获取具体信息
+  }
+};
 
 
 
@@ -218,6 +267,7 @@ watch(answer_value, (newValue, oldValue) => {
   if (newValue && newValue.length > 0) {
     logUserInputs();
     correctAnswers();
+    uploadstudentanswer();
     // totalScoreForChoiceQuestions=totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
     // emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
     // console.log(totalScoreForChoiceQuestions)
