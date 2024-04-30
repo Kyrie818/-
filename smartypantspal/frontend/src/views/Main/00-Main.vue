@@ -32,7 +32,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, defineComponent } from 'vue';
+import { inject, ref, onMounted, onUnmounted, defineComponent } from 'vue';
 import navigationbar from '@/components/Main/Navigationbar.vue';
 import User from '@/components/Main/User.vue';
 import { useRouter } from 'vue-router';
@@ -45,16 +45,35 @@ import {
   NLayoutHeader,
   NFlex,
 } from 'naive-ui';
-const theme = defineModel()
-const props = defineProps(['NewPermissions']);
-
-// console.log('props.NewPermissions.isboss:', props.NewPermissions.isboss.value)
-// console.log('props.NewPermissions.name:', props.NewPermissions.name.value)
-
 const dialog = useDialog();
 const message = useMessage();
 const router = useRouter();
-
+const theme = defineModel()
+const props = defineProps(['NewPermissions']);
+// console.log('props.NewPermissions.isboss:', props.NewPermissions.isboss.value)
+// console.log('props.NewPermissions.name:', props.NewPermissions.name.value)
+const placement = inject('placement');
+const placementArray = [
+  { placement: "top"},
+  { placement: "bottom"},
+  { placement: "top-left"},
+  { placement: "top-right"},
+  { placement: "bottom-left"},
+  { placement: "bottom-right"}
+];
+const changeMsgPlacement = (newPlacement) => {
+  // placement 值的有效性
+  const isValidPlacement = placementArray.some(p => p.placement === newPlacement);
+  if (isValidPlacement) {
+    placement.value = newPlacement; // 更新 placement 的值
+    message.info(`Msgplacement: ${placement.value}`);
+    message.info(`Message placement changed to ${newPlacement}`);
+  } else {
+    message.error('Invalid placement specified');
+    const availablePlacements = placementArray.map(p => p.placement).join(', '); // 将所有位置转换为一个字符串
+    message.info(`Avaliable placment: ${availablePlacements}`, {duration: 10e3, showIcon: false})
+  }
+};
 //切換主題提示
 const changetheme = () =>{
   theme.value = !theme.value
@@ -62,22 +81,25 @@ const changetheme = () =>{
 }
 //建立指令與函數映射
 const commands = {
-  '/logout': () => logout(),
-  '/changetheme': () => changetheme(),
+  '/logout': () => logout(),//登出
+  '/changetheme': () => changetheme(),//切換主題
   '/theme': () => changetheme(),
   '/exit': () => {
     // terminalstat.value = false; // 變更狀態以關閉終端機
     dialog.destroyAll(); // 關閉對話框
-  },
+  },//關閉終端
   '/list': () => {
     // 列出所有命令
     const commandList = Object.keys(commands).join(', ');
     message.info(`Available commands: ${commandList}`, {duration: 10e3, showIcon: false});
-  }
+  },
+  '/msg': (val) => {
+    changeMsgPlacement(val);
+  }//修改提示訊息位置
 };
 // const terminalstat = ref(false)
 const dialogReactiveList = useDialogReactiveList()//獲取當前dialog實例
-const handleKeydown = (event) => {
+const handleKeydown = (event) => {//終端觸發
   // console.log("terminalstat.value", terminalstat.value)
   if (event.key === '/' && dialogReactiveList.value.length === 0 && router.currentRoute.value.name !== "question") { //按下斜線、沒有任何對話框存在且不在作答頁面時，才可以啟動終端
     dialog.warning({
@@ -86,15 +108,18 @@ const handleKeydown = (event) => {
       content: () => {
         return h('input', {
           type: 'text',
-          placeholder: 'use "/exit" to close terminal.',
+          placeholder: 'use /exit to close terminal.',
           onKeydown: (e) => {
             if (e.key === 'Enter') {
-              const command = e.target.value;
+              const input = e.target.value.trim();
+              const parts = input.split(' '); // Split input to get command and possible parameters
+              const command = parts[0];
+              const params = parts.slice(1).join(' '); // Join the rest as parameters
               if (commands[command]) {
-                commands[command]();
+                commands[command](params);
                 dialog.destroyAll(); // 關閉對話框    
               }else {
-              message.warning('Invalid command. Type /list to see all commands.');
+              message.warning('Invalid command. Use /list to see all commands.');
               // dialog.destroyAll(); 
             }
             }

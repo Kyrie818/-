@@ -242,14 +242,14 @@ onMounted(() => {
  
     handleResize();
   });
-watchEffect(() => {
-  const newRouteName = route.currentRoute.value.name;
-  // console.log('Current Route:', newRouteName);
-  // console.log('activeKey.value:', activeKey.value);
-  if (newRouteName !== activeKey.value) {
-    activeKey.value = route.currentRoute.value.name;
-  }
-});
+  watchEffect(() => {
+    const newRouteName = route.currentRoute.value.name;
+    // console.log('Current Route:', newRouteName);
+    // console.log('activeKey.value:', activeKey.value);
+    if (newRouteName !== activeKey.value) {
+      activeKey.value = route.currentRoute.value.name;
+    }
+  });
 
   onUnmounted(() => {
     window.removeEventListener('resize', handleResize);

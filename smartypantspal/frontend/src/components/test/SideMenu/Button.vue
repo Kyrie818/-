@@ -18,6 +18,7 @@
 
 
 <script setup>
+import { ref, onBeforeUnmount } from 'vue';
 import { LogInOutline as LogInIcon } from "@vicons/ionicons5";
 import { useRouter } from 'vue-router';
 import axios from 'axios';
@@ -63,19 +64,11 @@ const handleClick1 = async () => {
     emit('start-countdown');
     // console.log("QuestionObj.value:", Question.value)
     // console.log("QuestionObj:", Question)
-    console.log({
-      id: props.NewPermissions.name.value,
-      class: class_option.value,
-      sessionRange: type_option.value
-    });
-    router.push({
-      name: 'question',
-      params: {
-        id: props.NewPermissions.name.value,
-        class: class_option.value, // 科目
-        sessionRange: type_option.value, // 範圍
-      },
-    });
+    // console.log({
+    //   id: props.NewPermissions.name.value,
+    //   class: class_option.value,
+    //   sessionRange: type_option.value
+    // });
     // console.log(class_option.value,'SDSDSD')
     axios.get('http://127.0.0.1/api/get_question', {
       params: {
@@ -99,7 +92,10 @@ const handleClick1 = async () => {
         console.log(`Adjusted end_time for first question: ${endTime}`);
 
         // 检查当前时间是否在第一个题目的 start_time 和 end_time 之间
-        if (now >= startTime && now <= endTime) {
+        if( (now <= startTime) || (now >= endTime) ){
+          console.log("非本次測驗時間!!!");
+          message.error("非本次測驗時間!!!");       
+        } else if (now >= startTime && now <= endTime){
           // 處理student_table_state的狀態
           // console.log(props.NewPermissions.name.value,'WDSD')
           // post_student_table_state_function()
@@ -107,11 +103,14 @@ const handleClick1 = async () => {
           Question.value = response.data; // 使用响应数据更新 Question 对象
           console.log("Adjusted QuestionObj.value:", Question.value);
           button1Clicked.value = true; 
-          
-        } else {
-          // 如果当前时间不在第一个题目的时间范围内，则显示消息并不跳转
-          console.log("非本次測驗時間!!!");
-          message.error("非本次測驗時間!!!");
+          router.push({
+            name: 'question',
+            params: {
+              id: props.NewPermissions.name.value,
+              class: class_option.value, // 科目
+              sessionRange: type_option.value, // 範圍
+            },
+          });
         }
       } else {
         // console.log("没有题目数据");
@@ -129,7 +128,32 @@ const handleClick1 = async () => {
     message.error("導航守衛已拒絕此操作")
   }
 };
+const getAnswer = ()=>{
+  axios.get('http://127.0.0.1/api/get_answer', {
+    params: {
+    class_option: class_option.value,
+    type_option: type_option.value,
+  },
+  withCredentials: true,
+  })
+    .then(response => {
+      // console.log("!!!!!!!!!!!");
+      // console.log("@@", response.data[2].authInfo.isboss);
+      // console.log('response ', response.data,response)
+      console.log("1111AnswerObj.value:", answer_value.value)
+      console.log("AnswerObj:", answer_value)
+      console.log(response.data)
+      answer_value.value = response.data
+      
+      console.log("AnswerObj:", answer_value)
 
+      // emit('login-success', response.data); //no use now
+    })
+    .catch(error => {
+      // console.error(error);
+      // message.error('something went wrong');
+    });
+}
 const handleClick2=() => {
   emit('stop-countdown');
   button2Clicked.value = true
@@ -141,43 +165,12 @@ const handleClick2=() => {
     maskClosable: false,
     closable: false,
     onPositiveClick: () => {
-      axios.get('http://127.0.0.1/api/get_answer', {
-        params: {
-        class_option: class_option.value,
-        type_option: type_option.value,
-      },
-      withCredentials: true,
-      })
-        .then(response => {
-          // console.log("!!!!!!!!!!!");
-          // console.log("@@", response.data[2].authInfo.isboss);
-          // console.log('response ', response.data,response)
-          console.log("1111AnswerObj.value:", answer_value.value)
-          console.log("AnswerObj:", answer_value)
-          console.log(response.data)
-          answer_value.value = response.data
-          
-          console.log("AnswerObj:", answer_value)
-
-          // emit('login-success', response.data); //no use now
-        })
-        .catch(error => {
-          // console.error(error);
-          // message.error('something went wrong');
-        });
-
-      
+      getAnswer();
     } 
   });
   
 };
 
-onMounted(() => {
-  // console.log("0000AnswerObj.value:", answer_value.value)
-  // console.log("AnswerObj:", answer_value)
-  // console.log("QuestionObj.value:", Question.value)
-  // console.log("QuestionObj:", Question)
-});
 
 const button1Clicked = ref(false);
 const button2Clicked = ref(false);
@@ -203,5 +196,6 @@ const handleClickButton2 = () => {
   // 执行按钮2的逻辑
 
 };
+
 defineExpose({ handleClick2 });// 通过 expose 使方法可以被父组件调用,讓倒數計時結束觸發交卷
 </script>

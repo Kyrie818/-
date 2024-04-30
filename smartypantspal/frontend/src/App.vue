@@ -4,9 +4,9 @@
     <!-- Naive UI Config Provider component with theme and theme overrides -->
     <n-config-provider :theme="theme" :theme-overrides="themeOverrides">
       <!-- RouterView component with event listener for theme change -->
-      <n-message-provider>
+      <n-message-provider :placement="placement">
         <n-dialog-provider>
-          <RouterView style="height: 100vh;" v-model="newtheme" @PermissionsUpdate="UpdatePermissions" :NewPermissions="PermissionsRef"></RouterView>
+          <RouterView :placement="placement" style="height: 100vh;" v-model="newtheme" @PermissionsUpdate="UpdatePermissions" :NewPermissions="PermissionsRef"></RouterView>
         </n-dialog-provider>
       </n-message-provider>
     </n-config-provider>
@@ -15,7 +15,7 @@
 
 <script setup>
 // Import necessary functions and components from Vue
-import { ref, onMounted, watchEffect } from 'vue';
+import { provide, ref, onMounted, watchEffect } from 'vue';
 
 // Import dark theme from Naive UI and theme overrides from JSON files
 import { darkTheme } from 'naive-ui';
@@ -26,7 +26,8 @@ import lightthemeOverrides from './assets/naive-ui-light-theme-overrides.json';
 const newtheme = ref()
 const theme = ref(darkTheme);
 const PermissionsRef = {isboss: ref(false), name: ref()};
-
+const placement = ref("top");
+provide('placement', placement);
 let themeOverrides = darkthemeOverrides;
 // const UpdatePermissions = (value)=>{
 //   console.log('login.vue send:',value)
@@ -93,6 +94,8 @@ onMounted(() => {
     if(newtheme.value != undefined){
       switchTheme(newtheme.value)
     }
+
+    console.log("placement:",placement.value)
     //全域禁止使用context menu
   });
 })

@@ -19,10 +19,10 @@
   </n-card>  
 </template>
 <script setup>
-import { ref, computed  } from 'vue'
+import { ref, computed, onBeforeUnmount } from 'vue'
 import { onMounted, onUnmounted } from 'vue';
 import QuestionCard from '@/components/test/QuestionCard.vue'
-import { NButton } from 'naive-ui'
+import { NButton, useMessage } from 'naive-ui'
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
 const router = useRouter();
@@ -38,7 +38,17 @@ const props = defineProps({
 const answer_value= defineModel("AnswerObj")
 const class_option = defineModel("class_options")  
 const type_option = defineModel("type_options")  
-const validateAccess = () => {
+const message = useMessage();
+var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
+var student_answer = [];
+var question_ID = [];
+console.log(answer_value.value)
+let totalScoreForChoiceQuestions =  defineModel("totalScoreForChoiceQuestions")
+console.log(totalScoreForChoiceQuestions.value)
+const emit = defineEmits(['update:totalScoreForChoiceQuestions']); // 定义事件以更新父组件的值
+const childRef = ref(null)//控制Question card 的 record改變選項顏色
+const items = computed(() => transformData(QuestionObj.value)) 
+const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
   const { id, class: className, sessionRange } = route.params;
   const idMatches = id === props.NewPermissions.name.value.toString();
   const classMatches = className === class_option.value;
@@ -53,21 +63,11 @@ const validateAccess = () => {
       type_option: type_option.value,
     })
     router.replace('/403');
+  }else{
+    message.info("作答開始，任何重載入、切分頁皆不允許")
   }
 };
 validateAccess();
-
-
-
-var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
-var student_answer = [];
-var question_ID = [];
-console.log(answer_value.value)
-let totalScoreForChoiceQuestions =  defineModel("totalScoreForChoiceQuestions")
-console.log(totalScoreForChoiceQuestions.value)
-const emit = defineEmits(['update:totalScoreForChoiceQuestions']); // 定义事件以更新父组件的值
-const childRef = ref(null)//控制Question card 的 record改變選項顏色
-const items = computed(() => transformData(QuestionObj.value)) 
 function shuffleArray(array) {
   const arrayCopy = [...array]; // 创建原数组的副本
   for (let i = arrayCopy.length - 1; i > 0; i--) {
@@ -115,12 +115,6 @@ function transformData(QuestionObj) {
     return newItem;
   });
 }
-
-
-
-
-
-
 const logUserInputs = () => {
 
   console.log('----User inputs----');
@@ -248,6 +242,7 @@ const correctAnswers = () => {
 const uploadstudentanswer = () => {
  try {
     let user_name = props.NewPermissions.name.value
+    console.log("###########################")
     console.log("user_name:", user_name)
     console.log("class.value:", class_option.value)
     console.log("session.value:", type_option.value)
