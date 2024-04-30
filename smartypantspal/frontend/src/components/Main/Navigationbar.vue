@@ -111,6 +111,7 @@ const menuOptions = ref([
       { default: () => 'Practice System' }
     ),
     key: 'practice',
+    show: false, 
     icon: renderIcon(Library)
   },
   {
@@ -131,7 +132,8 @@ const menuOptions = ref([
       { default: () => 'Backend System' }
     ),
     key: 'manage',
-    show: props.NewPermissions.isboss.value,
+    // show: props.NewPermissions.isboss.value,
+    show: false, 
     icon: renderIcon(Terminal)
   },
   {
@@ -141,14 +143,15 @@ const menuOptions = ref([
       { default: () => 'Teacher System' }
     ),
     key: 'class',
-    show: props.NewPermissions.isboss.value,
+    // show: props.NewPermissions.isboss.value,
+    show: false, 
     icon: renderIcon(Podium)
   },
   {
     label:String(props.NewPermissions.name.value),
     key: 'std',
     icon: renderIcon(PeopleIcon),
-    show: false, 
+    // show: false, 
     children: [
       {
         label: () => h(
@@ -157,6 +160,7 @@ const menuOptions = ref([
           { default: () => "User Dashboard" }
         ),
         key: "UserDashbroad",
+        show: false, 
         icon: renderIcon(personIcon),
       },
       {
@@ -166,6 +170,7 @@ const menuOptions = ref([
           { default: () => "Settings" }
         ),
         key: "setting",
+        show: false, 
         icon: renderIcon(BuildIcon),
       },
       {

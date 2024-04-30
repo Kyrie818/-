@@ -73,6 +73,7 @@
         { default: () => "User Dashboard" }
       ),
       key: "UserDashbroad",
+      show: false, 
       icon: renderIcon(personIcon),
     },
     {
@@ -82,6 +83,7 @@
         { default: () => "Settings" }
       ),
       key: "setting",
+      show: false, 
       icon: renderIcon(BuildIcon),
     },
     {
