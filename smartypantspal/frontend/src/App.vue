@@ -35,13 +35,13 @@ let themeOverrides = darkthemeOverrides;
 //   console.log('set PermissionsRef to:', PermissionsRef.value)
 // }
 const UpdatePermissions = (value) => {
-  console.log('login.vue send:', value)
-  console.log('value.isboss', value.isboss)
+  // console.log('login.vue send:', value)
+  // console.log('value.isboss', value.isboss)
   localStorage.setItem('permissions', value.isboss)
   localStorage.setItem('UseraName', value.name)
   PermissionsRef.isboss.value = value.isboss
   PermissionsRef.name.value = value.name
-  console.log('set PermissionsRef to:', PermissionsRef)
+  // console.log('set PermissionsRef to:', PermissionsRef)
 }
 // Define function to handle theme change event
 // const themeChange = (ChangeFlag) => {
@@ -95,8 +95,7 @@ onMounted(() => {
       switchTheme(newtheme.value)
     }
 
-    console.log("placement:",placement.value)
-    //全域禁止使用context menu
+    // console.log("placement:",placement.value)
   });
 })
 </script>

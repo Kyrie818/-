@@ -30,7 +30,7 @@ const route = useRoute();
 const inputsLocked = ref(false); // 交卷後鎖定
 const QuestionObj= defineModel("QuestionObj")
 const childComponentRefs = ref({});
-console.log(QuestionObj.value)
+// console.log(QuestionObj.value)
 const props = defineProps({
   NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
   totalScoreForChoiceQuestions: Number // 明确指定为Number类型
@@ -42,9 +42,9 @@ const message = useMessage();
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
 var question_ID = [];
-console.log(answer_value.value)
+// console.log(answer_value.value)
 let totalScoreForChoiceQuestions =  defineModel("totalScoreForChoiceQuestions")
-console.log(totalScoreForChoiceQuestions.value)
+// console.log(totalScoreForChoiceQuestions.value)
 const emit = defineEmits(['update:totalScoreForChoiceQuestions']); // 定义事件以更新父组件的值
 const childRef = ref(null)//控制Question card 的 record改變選項顏色
 const items = computed(() => transformData(QuestionObj.value)) 
@@ -54,14 +54,14 @@ const validateAccess = () => {  //驗證當前頁面路由參數與組件內資�
   const classMatches = className === class_option.value;
   const sessionRangeMatches = sessionRange === type_option.value;
   if (!idMatches || !classMatches || !sessionRangeMatches) {
-    console.log({
-      id: id,
-      name: props.NewPermissions.name.value,
-      className: className,
-      class_option: class_option.value,
-      sessionRange: sessionRange,
-      type_option: type_option.value,
-    })
+    // console.log({
+    //   id: id,
+    //   name: props.NewPermissions.name.value,
+    //   className: className,
+    //   class_option: class_option.value,
+    //   sessionRange: sessionRange,
+    //   type_option: type_option.value,
+    // })
     router.replace('/403');
   }else{
     message.info("作答開始，任何重載入、切分頁皆不允許")
@@ -80,7 +80,7 @@ function shuffleArray(array) {
 
 function transformData(QuestionObj) {
   if (!Array.isArray(QuestionObj)) {
-    console.error('Expected an array');
+    // console.error('Expected an array');
     return [];
   }
 
@@ -117,29 +117,29 @@ function transformData(QuestionObj) {
 }
 const logUserInputs = () => {
 
-  console.log('----User inputs----');
+  // console.log('----User inputs----');
   // Sort items based on original_id before processing
   items.value.sort((a, b) => a.original_id - b.original_id).forEach((item) => {
     // Store the original_id in question_ID array
     question_ID.push(item.original_id);
     
-    console.log(`Question ${item.id} (${item.question_type}):`);
-    console.log(`Original id ${item.original_id} `);
+    // console.log(`Question ${item.id} (${item.question_type}):`);
+    // console.log(`Original id ${item.original_id} `);
     if (item.question_type === 'radio') {
       const selectedOption = item.options.find(option => option.value === item.selectedOption);
-      console.log(selectedOption ? "Label: "+selectedOption.label+"\nValue: "+selectedOption.value : 'None selected');
+      // console.log(selectedOption ? "Label: "+selectedOption.label+"\nValue: "+selectedOption.value : 'None selected');
       // Add the selected option to the student_answer array
       student_answer.push(selectedOption ? selectedOption.value : 'None selected');
     } else if (item.question_type === 'text') {
-      console.log(item.value ? "Text input: "+item.value : 'Unfilled');
+      // console.log(item.value ? "Text input: "+item.value : 'Unfilled');
       // Add the text input to the student_answer array
       studentShortAnwser.push(item.value)
       student_answer.push(item.value ? item.value : 'Unfilled');
     }
   });
   // Log the question_ID and student_answer arrays
-  console.log('Question IDs:', question_ID);
-  console.log('Student Answers:', student_answer);
+  // console.log('Question IDs:', question_ID);
+  // console.log('Student Answers:', student_answer);
 };
 
 
@@ -151,19 +151,19 @@ function ExtractAnswer() {
   });
 
   // 在控制台中查看提取的值
-  console.log(answers);
+  // console.log(answers);
   return answers
 }
 const uploadshortData = async (short_question_array) => {
-  console.log('asdasd')
+  // console.log('asdasd')
   try {
     let user_name = props.NewPermissions.name.value
-    console.log("user_name:", user_name)
-    console.log("class.value:", class_option.value)
-    console.log("session.value:", type_option.value)
-    console.log("student.value:", user_name)
-    console.log("short_question_arr:", short_question_array)
-    console.log("short_anwser_request_array:", studentShortAnwser)
+    // console.log("user_name:", user_name)
+    // console.log("class.value:", class_option.value)
+    // console.log("session.value:", type_option.value)
+    // console.log("student.value:", user_name)
+    // console.log("short_question_arr:", short_question_array)
+    // console.log("short_anwser_request_array:", studentShortAnwser)
     const response = await axios({
       method: 'post',
       url: 'http://127.0.0.1/api/upload_gpt_response_table',
@@ -189,7 +189,7 @@ const uploadshortData = async (short_question_array) => {
 }
 const correctAnswers = () => {
   
-  console.log(items.value);
+  // console.log(items.value);
   inputsLocked.value = !inputsLocked.value;
   
   let correctCount = 0; // 正确选择题答案计数
@@ -208,9 +208,9 @@ const correctAnswers = () => {
 
     // 假设用户的选择存储在某个属性中，例如 question.selectedOption
     const userAnswerValue = question.options.find(option => option.value === question.selectedOption)?.label || 'None selected';
-    console.log(`Question ID: ${question.original_id}:`);
-    console.log(`Correct Answer: ${correctAnswer ? correctAnswer.answer : 'Answer not found'}`);
-    console.log(`Selected Value: ${userAnswerValue}`);
+    // console.log(`Question ID: ${question.original_id}:`);
+    // console.log(`Correct Answer: ${correctAnswer ? correctAnswer.answer : 'Answer not found'}`);
+    // console.log(`Selected Value: ${userAnswerValue}`);
     // 检查是否选择了正确的答案
     if (correctAnswer && question.selectedOption && correctAnswer.answer === userAnswerValue) {
       correctCount++; // 如果用户选择的是正确答案
@@ -223,7 +223,7 @@ const correctAnswers = () => {
   // console.log(totalQuestions, choiceQuestionsText, '@@@@@@@',studentShortAnwser)
   const shortQuestionLength = choiceQuestionsText.length
   for (let i = 0; i < shortQuestionLength; i++) {
-    console.log(choiceQuestionsText[i]['question_title'])
+    // console.log(choiceQuestionsText[i]['question_title'])
     short_question_array.push(choiceQuestionsText[i]['question_title'])
   }
   uploadshortData(short_question_array)
@@ -234,7 +234,7 @@ const correctAnswers = () => {
   // console.log(correct_count_short_anwser); // 这将输出 "正確" 出现的次数
   //计算选择题的得分
   totalScoreForChoiceQuestions = (correctCount  / choiceQuestions.length) * choiceQuestionsContribution;
-  console.log(`Total score for choice questions: ${totalScoreForChoiceQuestions.toFixed(2)} (Correct answers: ${correctCount} out of ${choiceQuestions.length} choice questions)`);
+  // console.log(`Total score for choice questions: ${totalScoreForChoiceQuestions.toFixed(2)} (Correct answers: ${correctCount} out of ${choiceQuestions.length} choice questions)`);
   totalScoreForChoiceQuestions = totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
 };
 
@@ -242,13 +242,13 @@ const correctAnswers = () => {
 const uploadstudentanswer = () => {
  try {
     let user_name = props.NewPermissions.name.value
-    console.log("###########################")
-    console.log("user_name:", user_name)
-    console.log("class.value:", class_option.value)
-    console.log("session.value:", type_option.value)
-    console.log("student.value:", user_name)
-    console.log("student_answer:", student_answer)
-    console.log("question_ID:", question_ID)
+    // console.log("###########################")
+    // console.log("user_name:", user_name)
+    // console.log("class.value:", class_option.value)
+    // console.log("session.value:", type_option.value)
+    // console.log("student.value:", user_name)
+    // console.log("student_answer:", student_answer)
+    // console.log("question_ID:", question_ID)
     axios({
       method: 'post',
       url: 'http://127.0.0.1/api/upload_student_table',

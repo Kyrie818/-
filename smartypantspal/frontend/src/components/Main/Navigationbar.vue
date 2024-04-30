@@ -199,21 +199,21 @@ watchEffect(() => {
 });
 // Define logout function
 const logout = async () => {
-  console.log('Starting logout process...');
+  // console.log('Starting logout process...');
 
   try {
     // Wait for Axios POST request to complete
     const response = await axios.post('http://127.0.0.1/logout', {}, { withCredentials: true });
-    console.log("Logout successful:", response.data);
+    // console.log("Logout successful:", response.data);
 
     // Logic after API call completion and success
     const logstatus = false;
     // emit('logout', logstatus); //no use enow
-    console.log('Logout process completed');
+    // console.log('Logout process completed');
     route.push({ name: "Login" }) //direct to Login page
   } catch (error) {
     // Handle error if request fails
-    console.error("Logout failed:", error);
+    // console.error("Logout failed:", error);
     // message.error('Something went wrong during logout');
   }
 };
