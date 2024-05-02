@@ -66,7 +66,7 @@ const routes = [
                   withCredentials: true,
                 })
                 .then(response => {
-                  console.log('response.data: ', response.data);
+                  // console.log('response.data: ', response.data);
                   if(response.data.length === 0) {
                     next();  // 如果检查通过，继续
                   } else {

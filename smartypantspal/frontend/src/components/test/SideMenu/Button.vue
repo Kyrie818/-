@@ -18,14 +18,15 @@
 
 
 <script setup>
-import { ref, onBeforeUnmount } from 'vue';
+import { ref, onBeforeUnmount, computed } from 'vue';
 import { LogInOutline as LogInIcon } from "@vicons/ionicons5";
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
 import { useMessage, useDialog } from 'naive-ui';
 const dialog = useDialog();
 const message = useMessage();
 const router = useRouter();
+const route = useRoute();
 const emit = defineEmits(['start-countdown', 'stop-countdown']);
 const props = defineProps(['NewPermissions']);
 
@@ -177,10 +178,10 @@ const button2Clicked = ref(false);
 
 
 // 计算属性，判断按钮1是否可点击
-const canClickButton1 = computed(() => class_option.value && type_option.value  && !button1Clicked.value);
+const canClickButton1 = computed(() => {return route.name !== 'question';});
 
 // 计算属性，判断按钮2是否可点击
-const canClickButton2 = computed(() => button1Clicked.value && !button2Clicked.value );
+const canClickButton2 = computed(() => {return route.name === 'question';});
 
 // 处理按钮1点击事件
 const handleClickButton1 = () => {

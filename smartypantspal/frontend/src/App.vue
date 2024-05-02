@@ -16,17 +16,19 @@
 <script setup>
 // Import necessary functions and components from Vue
 import { provide, ref, onMounted, watchEffect } from 'vue';
-
+// import { useStore } from 'vuex';
 // Import dark theme from Naive UI and theme overrides from JSON files
 import { darkTheme } from 'naive-ui';
 import darkthemeOverrides from './assets/naive-ui-dark-theme-overrides.json';
 import lightthemeOverrides from './assets/naive-ui-light-theme-overrides.json';
-
+// const store = useStore();
 // Define reactive variables for theme and theme overrides
 const newtheme = ref()
 const theme = ref(darkTheme);
 const PermissionsRef = {isboss: ref(false), name: ref()};
 const placement = ref("top");
+const time = ref(60*1000)
+provide('time', time);
 provide('placement', placement);
 let themeOverrides = darkthemeOverrides;
 // const UpdatePermissions = (value)=>{
@@ -89,12 +91,20 @@ onMounted(() => {
     // console.log('newtheme.value:', newtheme.value)
     // console.log('savedTheme:', savedTheme.value)
   } 
+  const savedTime = localStorage.getItem('time')
+  if (savedTime !== undefined && savedTime !== null ) {
+    // console.log(`App.vue saved time ${JSON.parse(savedTime)}`)
+    time.value = JSON.parse(savedTime)
+  } 
   watchEffect(() => {
     // console.log(newtheme.value)
     if(newtheme.value != undefined){
       switchTheme(newtheme.value)
     }
-
+    if(time.value != undefined && time.value !== null){
+      // console.log(`App.vue time ${time.value}`)
+      localStorage.setItem('time', time.value)
+    }
     // console.log("placement:",placement.value)
   });
 })

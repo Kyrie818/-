@@ -1,34 +1,18 @@
 <template>
-  <!-- Naive UI Layout Component -->
-  <!-- <n-message-provider> -->
-    <!-- <n-dialog-provider> -->
-      <n-layout class="body">
-        <!-- Naive UI Layout Header Component with navigation bar and theme switch -->
-        <n-layout-header bordered>
-          <!-- Naive UI Flex Component for flexible layout in the header -->
-          <n-flex class="nav_bar" justify="space-around" size="large">
-            <!-- Title -->
-            <div class="title">ITS</div>
-            <!-- Navigation Bar Component with prop -->
-            <navigationbar :NewPermissions="props.NewPermissions"/>
-            <!-- Theme Switch Component with event listener for theme change -->
-            <!-- <div> <ThemeSwitch @themeChange="handleChange" /> </div>  -->
-            <User :NewPermissions="props.NewPermissions"/><!--方案三: 做成額外的下拉式選單取代主題切換按鈕  -->
-          </n-flex>
-        </n-layout-header>
-        <!-- Nested Naive UI Layout Component -->
-        <n-layout>
-          <!-- Naive UI Message and Dialog Providers for global message and dialog handling -->
-              <!-- Container for router-view inside a scrollbar -->
-              <div class="router">
-                  <!-- Router View for displaying components based on routes -->
-                  <router-view :NewPermissions="props.NewPermissions" v-model="theme"/>
-              </div>
-          
-        </n-layout>
-      </n-layout>
-    <!-- </n-dialog-provider>   -->
-  <!-- </n-message-provider> -->
+  <n-layout class="body">
+    <n-layout-header bordered>
+      <n-flex class="nav_bar" justify="space-around" size="large">
+        <div class="title">ITS</div>
+        <navigationbar :NewPermissions="props.NewPermissions"/>
+        <User :NewPermissions="props.NewPermissions"/>
+      </n-flex>
+    </n-layout-header>
+    <n-layout>
+      <div class="router">
+          <router-view :NewPermissions="props.NewPermissions" v-model="theme"/>
+      </div>
+    </n-layout>
+  </n-layout>
 </template>
 
 <script setup>
@@ -54,6 +38,7 @@ const props = defineProps(['NewPermissions']);
 // console.log('props.NewPermissions.name:', props.NewPermissions.name.value)
 const placement = inject('placement');
 const placementArray = [
+  { placement: "defalut"},
   { placement: "top"},
   { placement: "bottom"},
   { placement: "top-left"},
@@ -65,9 +50,14 @@ const changeMsgPlacement = (newPlacement) => {
   // placement 值的有效性
   const isValidPlacement = placementArray.some(p => p.placement === newPlacement);
   if (isValidPlacement) {
-    placement.value = newPlacement; // 更新 placement 的值
+    if(placement.value = "defalut"){
+      placement.value = "top";
+    }else{
+      placement.value = newPlacement; // 更新 placement 的值
     // message.info(`Msgplacement: ${placement.value}`);
+    }    
     message.info(`Message placement changed to ${newPlacement}`);
+    message.info("This change won't save.")
   } else {
     message.error('Invalid placement specified');
     const availablePlacements = placementArray.map(p => p.placement).join(', '); // 将所有位置转换为一个字符串
@@ -78,6 +68,7 @@ const changeMsgPlacement = (newPlacement) => {
 const changetheme = () =>{
   theme.value = !theme.value
   message.info("ThemeChanged")
+  message.info("This change won't save.")
 }
 //建立指令與函數映射
 const commands = {
@@ -98,8 +89,8 @@ const commands = {
   }//修改提示訊息位置
 };
 // const terminalstat = ref(false)
-const dialogReactiveList = useDialogReactiveList()//獲取當前dialog實例
-const handleKeydown = (event) => {//終端觸發
+const dialogReactiveList = useDialogReactiveList()  //獲取當前dialog實例
+const handleKeydown = (event) => {  //終端觸發
   // console.log("terminalstat.value", terminalstat.value)
   if (event.key === '/' && dialogReactiveList.value.length === 0 && router.currentRoute.value.name !== "question") { //按下斜線、沒有任何對話框存在且不在作答頁面時，才可以啟動終端
     dialog.warning({
@@ -134,6 +125,9 @@ const handleKeydown = (event) => {//終端觸發
       showIcon:false //不顯示dialog類別icon
     });
   }
+  // else if(router.currentRoute.value.name == "question"){
+  //   message.warning("Terminal  is not allow to use in this page.")
+  // }
 };
 //登出
 const logout = async () => {
