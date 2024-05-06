@@ -8,26 +8,26 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 
-// ¨Ï¥Î useRouter Composition API
+// ï¿½Ï¥ï¿½ useRouter Composition API
 const router = useRouter();
 
-// ©w?¤@???¦¡?Õu `score`
-// °²?±z·Q­n°l?ªº¬O????¤À¡A¨Ï¥Î ref ?©w???¦¡ªº¤À?
+// ï¿½w?ï¿½@???ï¿½ï¿½?ï¿½u `score`
+// ï¿½ï¿½?ï¿½zï¿½Qï¿½nï¿½l?ï¿½ï¿½ï¿½O????ï¿½ï¿½ï¿½Aï¿½Ï¥ï¿½ ref ?ï¿½w???ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½?
 let score = defineModel("totalScoreForChoiceQuestions");
 watchEffect(() => {
   if (score.value!== 0 ) {
-    console.log(score.value);
+    // console.log(score.value);
     }
 });
-// °²?©w?¼Ò«¬ªº­ì·N¬O­n?¬Y?¦a¤è?¨úªì©l¤À?
-// ¥i¥H¦b?¥ó¬E?¦Z?¦æ
+// ï¿½ï¿½?ï¿½w?ï¿½Ò«ï¿½ï¿½ï¿½ï¿½ï¿½Nï¿½Oï¿½n?ï¿½Y?ï¿½aï¿½ï¿½?ï¿½ï¿½ï¿½ï¿½lï¿½ï¿½?
+// ï¿½iï¿½Hï¿½b?ï¿½ï¿½E?ï¿½Z?ï¿½ï¿½
 onMounted(() => {
-  // °²??¬O?¸ô¥Ñ??©Î¥þ§½???¨úªì©l¤À?
-  // ?®ÚÕu??±¡?´À?¤U­±ªº??
-  score.value =score.value; // ¥Ü¨Ò­È¡A???®ÚÕu»Ý­n?¨ú
+  // ï¿½ï¿½??ï¿½O?ï¿½ï¿½ï¿½ï¿½??ï¿½Î¥ï¿½ï¿½ï¿½???ï¿½ï¿½ï¿½ï¿½lï¿½ï¿½?
+  // ?ï¿½ï¿½ï¿½u??ï¿½ï¿½?ï¿½ï¿½?ï¿½Uï¿½ï¿½ï¿½ï¿½??
+  score.value =score.value; // ï¿½Ü¨Ò­È¡A???ï¿½ï¿½ï¿½uï¿½Ý­n?ï¿½ï¿½
 });
 
-// ¦pªG»Ý­n¦b¼ÒªO¥~³¡¨Ï¥Î score¡A¤£»Ý­n¯S??¥X¡Aª½±µ¦b¼ÒªO¤¤¨Ï¥Î§Y¥i
+// ï¿½pï¿½Gï¿½Ý­nï¿½bï¿½ÒªOï¿½~ï¿½ï¿½ï¿½Ï¥ï¿½ scoreï¿½Aï¿½ï¿½ï¿½Ý­nï¿½S??ï¿½Xï¿½Aï¿½ï¿½ï¿½ï¿½ï¿½bï¿½ÒªOï¿½ï¿½ï¿½Ï¥Î§Yï¿½i
   </script>
   
   <style>

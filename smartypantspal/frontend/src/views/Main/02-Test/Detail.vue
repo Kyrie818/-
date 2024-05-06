@@ -19,7 +19,7 @@ import router from '@/router';
 
 const QuestionObj= defineModel("QuestionObj")
 const childComponentRefs = ref({});
-console.log(QuestionObj.value)
+// console.log(QuestionObj.value)
 const props = defineProps({
   NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
   totalScoreForChoiceQuestions: Number // 明确指定为Number类型
@@ -29,9 +29,9 @@ const answer_value= defineModel("AnswerObj")
 const class_option = defineModel("class_options")  
 const type_option = defineModel("type_options")  
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
-console.log(answer_value.value)
+// console.log(answer_value.value)
 let totalScoreForChoiceQuestions =  defineModel("totalScoreForChoiceQuestions")
-console.log(totalScoreForChoiceQuestions.value)
+// console.log(totalScoreForChoiceQuestions.value)
 const emit = defineEmits(['update:totalScoreForChoiceQuestions']); // 定义事件以更新父组件的值
 const childRef = ref(null)//控制Question card 的 record改變選項顏色
 const items = computed(() => transformData(QuestionObj.value)) 
@@ -47,7 +47,7 @@ function shuffleArray(array) {
 
 function transformData(QuestionObj) {
   if (!Array.isArray(QuestionObj)) {
-    console.error('Expected an array');
+    // console.error('Expected an array');
     return [];
   }
 
@@ -89,15 +89,15 @@ function transformData(QuestionObj) {
 
 
 const logUserInputs = () => {
-  console.log('----User inputs----');
+  // console.log('----User inputs----');
   items.value.forEach((item) => {
-    console.log(`Question ${item.id} (${item.question_type}):`);
-    console.log(`Original id ${item.original_id} `)
+    // console.log(`Question ${item.id} (${item.question_type}):`);
+    // console.log(`Original id ${item.original_id} `)
     if (item.question_type === 'radio') {
       const selectedOption = item.options.find(option => option.value === item.selectedOption);
-      console.log(selectedOption ? "Label: "+selectedOption.label+"\nValue: "+selectedOption.value : 'None selected');
+      // console.log(selectedOption ? "Label: "+selectedOption.label+"\nValue: "+selectedOption.value : 'None selected');
     } else if (item.question_type === 'text') {
-      console.log(item.value ? "Text input: "+item.value : 'Unfilled');
+      // console.log(item.value ? "Text input: "+item.value : 'Unfilled');
       studentShortAnwser.push(item.value)
     }
   });
@@ -111,19 +111,19 @@ function ExtractAnswer() {
   });
 
   // 在控制台中查看提取的值
-  console.log(answers);
+  // console.log(answers);
   return answers
 }
 const uploadshortData = async (short_question_array) => {
-  console.log('asdasd')
+  // console.log('asdasd')
   try {
     let user_name = props.NewPermissions.name.value
-    console.log("user_name:", user_name)
-    console.log("class.value:", class_option.value)
-    console.log("session.value:", type_option.value)
-    console.log("student.value:", user_name)
-    console.log("short_question_arr:", short_question_array)
-    console.log("short_anwser_request_array:", studentShortAnwser)
+    // console.log("user_name:", user_name)
+    // console.log("class.value:", class_option.value)
+    // console.log("session.value:", type_option.value)
+    // console.log("student.value:", user_name)
+    // console.log("short_question_arr:", short_question_array)
+    // console.log("short_anwser_request_array:", studentShortAnwser)
     const response = await axios({
       method: 'post',
       url: 'http://127.0.0.1/api/upload_gpt_response_table',
@@ -149,7 +149,7 @@ const uploadshortData = async (short_question_array) => {
 }
 const correctAnswers = () => {
   
-  console.log(items.value);
+  // console.log(items.value);
   inputsLocked.value = !inputsLocked.value;
   
   let correctCount = 0; // 正确选择题答案计数
@@ -168,9 +168,9 @@ const correctAnswers = () => {
 
     // 假设用户的选择存储在某个属性中，例如 question.selectedOption
     const userAnswerValue = question.options.find(option => option.value === question.selectedOption)?.label || 'None selected';
-    console.log(`Question ID: ${question.original_id}:`);
-    console.log(`Correct Answer: ${correctAnswer ? correctAnswer.answer : 'Answer not found'}`);
-    console.log(`Selected Value: ${userAnswerValue}`);
+    // console.log(`Question ID: ${question.original_id}:`);
+    // console.log(`Correct Answer: ${correctAnswer ? correctAnswer.answer : 'Answer not found'}`);
+    // console.log(`Selected Value: ${userAnswerValue}`);
     // 检查是否选择了正确的答案
     if (correctAnswer && question.selectedOption && correctAnswer.answer === userAnswerValue) {
       correctCount++; // 如果用户选择的是正确答案
@@ -183,7 +183,7 @@ const correctAnswers = () => {
   // console.log(totalQuestions, choiceQuestionsText, '@@@@@@@',studentShortAnwser)
   const shortQuestionLength = choiceQuestionsText.length
   for (let i = 0; i < shortQuestionLength; i++) {
-    console.log(choiceQuestionsText[i]['question_title'])
+    // console.log(choiceQuestionsText[i]['question_title'])
     short_question_array.push(choiceQuestionsText[i]['question_title'])
   }
   uploadshortData(short_question_array)
@@ -210,7 +210,7 @@ watch(answer_value, (newValue, oldValue) => {
     correctAnswers();
     totalScoreForChoiceQuestions=totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
     emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
-    console.log(totalScoreForChoiceQuestions)
+    // console.log(totalScoreForChoiceQuestions)
   }
 }, {
   immediate: false, // 如果你希望在挂载时即使是空数组也触发，可以设置为 true

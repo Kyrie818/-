@@ -34,7 +34,7 @@
   // Event handler for switch value change
   const handleChange = (value) => {
     // Emit an event to notify the parent component (App.vue)
-    console.log(value)
+    // console.log(value)
     emit('themeChange', value);
   };
   </script>

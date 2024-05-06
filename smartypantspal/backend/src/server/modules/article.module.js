@@ -449,12 +449,16 @@ const upload_student_table = (insertValues) => {
     pool.getConnection((connectionError, conn) => { // 資料庫連線
       if (connectionError) {
         reject(connectionError); // 若連線有問題回傳錯誤
-      } else { // Article資料表修改指定id一筆資料
-        console.log(insertValues)
-        conn.query('INSERT INTO student_anwser(class,session_range,degree,student,student_anwser,score,question_id_csv,anwser_date) values(?,?,?,?,?,?,?,?)',
-          [insertValues.class, insertValues.session, insertValues.degree, insertValues.student, insertValues.student_anwser, insertValues.score, insertValues.question_id, insertValues.date], (error, result) => {
+      } else {
+        // 將陣列轉換為字串
+        const studentAnswersString = insertValues.student_anwser.join(', ');
+        const questionIdsString = insertValues.question_id.join(', ');
+
+        console.log(insertValues);
+        conn.query('INSERT INTO student_anwser(class, session_range, degree, student, student_anwser, score, question_id_csv, anwser_date) values(?,?,?,?,?,?,?,?)',
+          [insertValues.class, insertValues.session, insertValues.degree, insertValues.student, studentAnswersString, insertValues.score, questionIdsString, insertValues.date], (error, result) => {
             if (error) {
-              console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
+              console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
               reject(error);
             } else {
               resolve(result);
@@ -465,6 +469,7 @@ const upload_student_table = (insertValues) => {
     });
   });
 };
+
 
 /*  Article GET 取得  */
 const GetStudentTable = (SearchValues) => {
