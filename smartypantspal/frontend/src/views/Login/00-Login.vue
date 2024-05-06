@@ -169,9 +169,9 @@ function handlePasswordInput() {
 // Function to handle login
 const handleLogin = (e) => {
   // console.log("login triggered")
-  console.log("loginData.username.value", loginData.value.username)
-  console.log("loginData", loginData)
-  console.log("loginData.password.value", loginData.value.password)
+  // console.log("loginData.username.value", loginData.value.username)
+  // console.log("loginData", loginData)
+  // console.log("loginData.password.value", loginData.value.password)
   e.preventDefault();
   loginForm.value?.validate((errors) => { // 调用 validate 方法
     if (!errors) {
@@ -182,8 +182,8 @@ const handleLogin = (e) => {
         withCredentials: true,
       })
       .then(response => {
-        console.log('response.data[2].authInfo.isboss: ', response.data[2].authInfo.isboss)
-        console.log('response: ', response.data[2].authInfo.name)
+        // console.log('response.data[2].authInfo.isboss: ', response.data[2].authInfo.isboss)
+        // console.log('response: ', response.data[2].authInfo.name)
         emit('PermissionsUpdate', response.data[2].authInfo)
         router.push({ name: 'Home' });
       })
@@ -204,7 +204,7 @@ const handleLogin = (e) => {
 const handleSignUp = () => {
   signupForm.value?.validate((errors) => {
     if (!errors) {
-      console.log('submit:', signupData.value);
+      // console.log('submit:', signupData.value);
     } else {
       message.error('error submit!!', errors);
     }

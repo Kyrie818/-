@@ -18,13 +18,15 @@
 
 
 <script setup>
+import { ref, onBeforeUnmount, computed } from 'vue';
 import { LogInOutline as LogInIcon } from "@vicons/ionicons5";
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
 import { useMessage, useDialog } from 'naive-ui';
 const dialog = useDialog();
 const message = useMessage();
 const router = useRouter();
+const route = useRoute();
 const emit = defineEmits(['start-countdown', 'stop-countdown']);
 const props = defineProps(['NewPermissions']);
 
@@ -36,9 +38,9 @@ let Question= defineModel("QuestionObj")
 let answer_value= defineModel("AnswerObj")
 const questionState = async (class_option, type_option, id) => {
   try {
-    console.log({class_option: class_option,
-        type_option: type_option,
-        student: id})
+    // console.log({class_option: class_option,
+    //     type_option: type_option,
+    //     student: id})
     const response = await axios.get('http://127.0.0.1/api/check_student_table', {
       params: {
         class_option: class_option,
@@ -47,7 +49,7 @@ const questionState = async (class_option, type_option, id) => {
       },
       withCredentials: true,
     });
-    console.log('response.data.length: ', response.data.length);
+    // console.log('response.data.length: ', response.data.length);
     return response.data.length === 0;
   } catch (error) {
     console.error('API error: ', error);
@@ -58,24 +60,16 @@ const questionState = async (class_option, type_option, id) => {
 
 const handleClick1 = async () => {
   const flag = await questionState(class_option.value, type_option.value, props.NewPermissions.name.value)
-  console.log(flag)
+  // console.log(flag)
   if(flag){
     emit('start-countdown');
     // console.log("QuestionObj.value:", Question.value)
     // console.log("QuestionObj:", Question)
-    console.log({
-      id: props.NewPermissions.name.value,
-      class: class_option.value,
-      sessionRange: type_option.value
-    });
-    router.push({
-      name: 'question',
-      params: {
-        id: props.NewPermissions.name.value,
-        class: class_option.value, // 科目
-        sessionRange: type_option.value, // 範圍
-      },
-    });
+    // console.log({
+    //   id: props.NewPermissions.name.value,
+    //   class: class_option.value,
+    //   sessionRange: type_option.value
+    // });
     // console.log(class_option.value,'SDSDSD')
     axios.get('http://127.0.0.1/api/get_question', {
       params: {
@@ -85,7 +79,7 @@ const handleClick1 = async () => {
     withCredentials: true,
     })
     .then(response => {
-      console.log('Original response: ', response.data);
+      // console.log('Original response: ', response.data);
       Question.value = response.data
       if (response.data.length > 0) {
         const item = response.data[0]; // 只关注第一个题目
@@ -95,23 +89,29 @@ const handleClick1 = async () => {
         const startTime = new Date(item.start_time);
         const endTime = new Date(item.end_time);
 
-        console.log(`Adjusted start_time for first question: ${startTime}`);
-        console.log(`Adjusted end_time for first question: ${endTime}`);
+        // console.log(`Adjusted start_time for first question: ${startTime}`);
+        // console.log(`Adjusted end_time for first question: ${endTime}`);
 
         // 检查当前时间是否在第一个题目的 start_time 和 end_time 之间
-        if (now >= startTime && now <= endTime) {
+        if( (now <= startTime) || (now >= endTime) ){
+          // console.log("非本次測驗時間!!!");
+          message.error("非本次測驗時間!!!");       
+        } else if (now >= startTime && now <= endTime){
           // 處理student_table_state的狀態
           // console.log(props.NewPermissions.name.value,'WDSD')
           // post_student_table_state_function()
           emit('start-countdown');
           Question.value = response.data; // 使用响应数据更新 Question 对象
-          console.log("Adjusted QuestionObj.value:", Question.value);
+          // console.log("Adjusted QuestionObj.value:", Question.value);
           button1Clicked.value = true; 
-          
-        } else {
-          // 如果当前时间不在第一个题目的时间范围内，则显示消息并不跳转
-          console.log("非本次測驗時間!!!");
-          message.error("非本次測驗時間!!!");
+          router.push({
+            name: 'question',
+            params: {
+              id: props.NewPermissions.name.value,
+              class: class_option.value, // 科目
+              sessionRange: type_option.value, // 範圍
+            },
+          });
         }
       } else {
         // console.log("没有题目数据");
@@ -124,16 +124,41 @@ const handleClick1 = async () => {
     });
   }else{
     // button1Clicked.value = !button1Clicked.value
-    console.log(flag)
+    // console.log(flag)
     message.warning("已作答過")
     message.error("導航守衛已拒絕此操作")
   }
 };
+const getAnswer = ()=>{
+  axios.get('http://127.0.0.1/api/get_answer', {
+    params: {
+    class_option: class_option.value,
+    type_option: type_option.value,
+  },
+  withCredentials: true,
+  })
+    .then(response => {
+      // console.log("!!!!!!!!!!!");
+      // console.log("@@", response.data[2].authInfo.isboss);
+      // console.log('response ', response.data,response)
+      // console.log("1111AnswerObj.value:", answer_value.value)
+      // console.log("AnswerObj:", answer_value)
+      // console.log(response.data)
+      answer_value.value = response.data
+      
+      // console.log("AnswerObj:", answer_value)
 
+      // emit('login-success', response.data); //no use now
+    })
+    .catch(error => {
+      // console.error(error);
+      // message.error('something went wrong');
+    });
+}
 const handleClick2=() => {
   emit('stop-countdown');
   button2Clicked.value = true
-  console.log(class_option.value,type_option.value)
+  // console.log(class_option.value,type_option.value)
   dialog.info({
     title: "通知",
     content: "已排入批改排程",
@@ -141,57 +166,26 @@ const handleClick2=() => {
     maskClosable: false,
     closable: false,
     onPositiveClick: () => {
-      axios.get('http://127.0.0.1/api/get_answer', {
-        params: {
-        class_option: class_option.value,
-        type_option: type_option.value,
-      },
-      withCredentials: true,
-      })
-        .then(response => {
-          // console.log("!!!!!!!!!!!");
-          // console.log("@@", response.data[2].authInfo.isboss);
-          // console.log('response ', response.data,response)
-          console.log("1111AnswerObj.value:", answer_value.value)
-          console.log("AnswerObj:", answer_value)
-          console.log(response.data)
-          answer_value.value = response.data
-          
-          console.log("AnswerObj:", answer_value)
-
-          // emit('login-success', response.data); //no use now
-        })
-        .catch(error => {
-          // console.error(error);
-          // message.error('something went wrong');
-        });
-
-      
+      getAnswer();
     } 
   });
   
 };
 
-onMounted(() => {
-  // console.log("0000AnswerObj.value:", answer_value.value)
-  // console.log("AnswerObj:", answer_value)
-  // console.log("QuestionObj.value:", Question.value)
-  // console.log("QuestionObj:", Question)
-});
 
 const button1Clicked = ref(false);
 const button2Clicked = ref(false);
 
 
 // 计算属性，判断按钮1是否可点击
-const canClickButton1 = computed(() => class_option.value && type_option.value  && !button1Clicked.value);
+const canClickButton1 = computed(() => {return route.name !== 'question';});
 
 // 计算属性，判断按钮2是否可点击
-const canClickButton2 = computed(() => button1Clicked.value && !button2Clicked.value );
+const canClickButton2 = computed(() => {return route.name === 'question';});
 
 // 处理按钮1点击事件
 const handleClickButton1 = () => {
-  console.log('Button 1 clicked');
+  // console.log('Button 1 clicked');
   // 设置 button1Clicked 为 true，使得按钮2可点击
   button1Clicked.value = true;
   
@@ -199,9 +193,10 @@ const handleClickButton1 = () => {
 
 // 处理按钮2点击事件
 const handleClickButton2 = () => {
-  console.log('Button 2 clicked');
+  // console.log('Button 2 clicked');
   // 执行按钮2的逻辑
 
 };
+
 defineExpose({ handleClick2 });// 通过 expose 使方法可以被父组件调用,讓倒數計時結束觸發交卷
 </script>
