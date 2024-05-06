@@ -1,14 +1,14 @@
 <template>
-  <!-- App component template -->
   <div class="app">
-    <!-- Naive UI Config Provider component with theme and theme overrides -->
     <n-config-provider :theme="theme" :theme-overrides="themeOverrides">
-      <!-- RouterView component with event listener for theme change -->
-      <n-message-provider :placement="placement">
-        <n-dialog-provider>
-          <RouterView :placement="placement" style="height: 100vh;" v-model="newtheme" @PermissionsUpdate="UpdatePermissions" :NewPermissions="PermissionsRef"></RouterView>
-        </n-dialog-provider>
-      </n-message-provider>
+      <n-loading-bar-provider :to="loadingBarTargetRef"
+      container-style="position: absolute;">
+        <n-message-provider :placement="placement">
+          <n-dialog-provider>
+            <RouterView :placement="placement" style="height: 100vh;" v-model="newtheme" @PermissionsUpdate="UpdatePermissions" :NewPermissions="PermissionsRef"></RouterView>
+          </n-dialog-provider>
+        </n-message-provider>
+      </n-loading-bar-provider>
     </n-config-provider>
   </div>
 </template>
@@ -28,8 +28,10 @@ const theme = ref(darkTheme);
 const PermissionsRef = {isboss: ref(false), name: ref()};
 const placement = ref("top");
 const time = ref(60*1000)
+const loadingBarTargetRef = ref(void 0)
 provide('time', time);
 provide('placement', placement);
+provide('loadingBarTargetRef', loadingBarTargetRef)
 let themeOverrides = darkthemeOverrides;
 // const UpdatePermissions = (value)=>{
 //   console.log('login.vue send:',value)
