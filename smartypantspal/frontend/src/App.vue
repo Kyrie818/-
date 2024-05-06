@@ -1,30 +1,37 @@
 <template>
-  <!-- App component template -->
   <div class="app">
-    <!-- Naive UI Config Provider component with theme and theme overrides -->
     <n-config-provider :theme="theme" :theme-overrides="themeOverrides">
-      <!-- RouterView component with event listener for theme change -->
-      <n-dialog-provider>
-        <RouterView style="height: 100vh;" v-model="newtheme" @PermissionsUpdate="UpdatePermissions" :NewPermissions="PermissionsRef"></RouterView>
-      </n-dialog-provider>
+      <n-loading-bar-provider :to="loadingBarTargetRef"
+      container-style="position: absolute;">
+        <n-message-provider :placement="placement">
+          <n-dialog-provider>
+            <RouterView :placement="placement" style="height: 100vh;" v-model="newtheme" @PermissionsUpdate="UpdatePermissions" :NewPermissions="PermissionsRef"></RouterView>
+          </n-dialog-provider>
+        </n-message-provider>
+      </n-loading-bar-provider>
     </n-config-provider>
   </div>
 </template>
 
 <script setup>
 // Import necessary functions and components from Vue
-import { ref, onMounted, watchEffect } from 'vue';
-
+import { provide, ref, onMounted, watchEffect } from 'vue';
+// import { useStore } from 'vuex';
 // Import dark theme from Naive UI and theme overrides from JSON files
 import { darkTheme } from 'naive-ui';
 import darkthemeOverrides from './assets/naive-ui-dark-theme-overrides.json';
 import lightthemeOverrides from './assets/naive-ui-light-theme-overrides.json';
-
+// const store = useStore();
 // Define reactive variables for theme and theme overrides
 const newtheme = ref()
 const theme = ref(darkTheme);
 const PermissionsRef = {isboss: ref(false), name: ref()};
-
+const placement = ref("top");
+const time = ref(60*1000)
+const loadingBarTargetRef = ref(void 0)
+provide('time', time);
+provide('placement', placement);
+provide('loadingBarTargetRef', loadingBarTargetRef)
 let themeOverrides = darkthemeOverrides;
 // const UpdatePermissions = (value)=>{
 //   console.log('login.vue send:',value)
@@ -32,13 +39,13 @@ let themeOverrides = darkthemeOverrides;
 //   console.log('set PermissionsRef to:', PermissionsRef.value)
 // }
 const UpdatePermissions = (value) => {
-  console.log('login.vue send:', value)
-  console.log('value.isboss', value.isboss)
+  // console.log('login.vue send:', value)
+  // console.log('value.isboss', value.isboss)
   localStorage.setItem('permissions', value.isboss)
   localStorage.setItem('UseraName', value.name)
   PermissionsRef.isboss.value = value.isboss
   PermissionsRef.name.value = value.name
-  console.log('set PermissionsRef to:', PermissionsRef)
+  // console.log('set PermissionsRef to:', PermissionsRef)
 }
 // Define function to handle theme change event
 // const themeChange = (ChangeFlag) => {
@@ -86,12 +93,21 @@ onMounted(() => {
     // console.log('newtheme.value:', newtheme.value)
     // console.log('savedTheme:', savedTheme.value)
   } 
+  const savedTime = localStorage.getItem('time')
+  if (savedTime !== undefined && savedTime !== null ) {
+    // console.log(`App.vue saved time ${JSON.parse(savedTime)}`)
+    time.value = JSON.parse(savedTime)
+  } 
   watchEffect(() => {
     // console.log(newtheme.value)
     if(newtheme.value != undefined){
       switchTheme(newtheme.value)
     }
-    //全域禁止使用context menu
+    if(time.value != undefined && time.value !== null){
+      // console.log(`App.vue time ${time.value}`)
+      localStorage.setItem('time', time.value)
+    }
+    // console.log("placement:",placement.value)
   });
 })
 </script>

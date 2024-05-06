@@ -73,6 +73,7 @@
         { default: () => "User Dashboard" }
       ),
       key: "UserDashbroad",
+      show: false, 
       icon: renderIcon(personIcon),
     },
     {
@@ -82,6 +83,7 @@
         { default: () => "Settings" }
       ),
       key: "setting",
+      show: false, 
       icon: renderIcon(BuildIcon),
     },
     {
@@ -120,27 +122,27 @@ onUnmounted(() => {
  
   // Define logout function
 const logout = async () => {
-  console.log('Starting logout process...');
+  // console.log('Starting logout process...');
 
   try {
     // Wait for Axios POST request to complete
     const response = await axios.post('http://127.0.0.1/logout', {}, { withCredentials: true });
-    console.log("Logout successful:", response.data);
+    // console.log("Logout successful:", response.data);
 
     // Logic after API call completion and success
     const logstatus = false;
     // emit('logout', logstatus); //no use enow
-    console.log('Logout process completed');
+    // console.log('Logout process completed');
     route.push({ name: "Login" }) //direct to Login page
   } catch (error) {
     // Handle error if request fails
-    console.error("Logout failed:", error);
+    // console.error("Logout failed:", error);
     // message.error('Something went wrong during logout');
   }
 };
 
 const handleSelect = (key) => {
-  console.log(key)
+  // console.log(key)
   if(key=="logout"){
     logout();
   }else {
@@ -167,7 +169,7 @@ watchEffect(() => {
   justify-content: center;
   align-items: center;
 
-  /* ¦pªG§Æ±ædiv¥e?¾ã??¤fªº°ª«×¡A¥i¥H?¸mheight: 100vh; */
+  /* ï¿½pï¿½Gï¿½Æ±ï¿½divï¿½e?ï¿½ï¿½??ï¿½fï¿½ï¿½ï¿½ï¿½ï¿½×¡Aï¿½iï¿½H?ï¿½mheight: 100vh; */
 }
 
 </style>

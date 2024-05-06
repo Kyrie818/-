@@ -3,9 +3,9 @@
     <n-flex vertical>
       <n-select class="side_content" v-model:value="class_options" :options="options1"  placeholder="Select Subject" />
       <n-select class="side_content" v-model:value="type_options" :options="options2"  placeholder="Select Session"/>
-      <Button  ref="countdown_finished" @start-countdown="active = true" @stop-countdown="active = false" class="side_content" :class_option="class_options" :type_option="type_options" v-model:QuestionObj="QuestionObj"  v-model:AnswerObj="AnswerObj" ></Button>
-      <Timer v-if="show_timer" @countdown-finished="handleCountdownFinished" :active="active" class="side_content" style="justify-content: center;"></Timer>
-      <Score v-if="show_score" class="side_content" v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions" ></Score>
+      <Button  ref="countdown_finished" @start-countdown="active = true" @stop-countdown="active = false" class="side_content" :class_option="class_options" :type_option="type_options" v-model:QuestionObj="QuestionObj"  v-model:AnswerObj="AnswerObj" :NewPermissions="props.NewPermissions"></Button>
+      <Timer v-if="showTimer" @countdown-finished="handleCountdownFinished" :active="active" class="side_content" style="justify-content: center;"></Timer>
+      <!-- <Score v-if="showScore" class="side_content" v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions" ></Score> -->
     </n-flex>
   </div>
   
@@ -15,23 +15,24 @@
 import Button from '@/components/test/SideMenu/Button.vue'
 import Timer from '@/components/test/SideMenu/Timer.vue'
 import Score from '@/components/test/SideMenu/Score.vue'
-import { h, defineComponent, ref,onBeforeUnmount, onMounted } from "vue";
+import { h, computed , ref,onBeforeUnmount, onMounted } from "vue";
 import { NIcon } from "naive-ui";
-
+import { useRoute } from 'vue-router';
+const route = useRoute();
 const QuestionObj= defineModel("QuestionObj")
 const totalScoreForChoiceQuestions = defineModel("totalScoreForChoiceQuestions")
 const AnswerObj= defineModel("AnswerObj")
 const class_options= defineModel("class_options")
 const type_options= defineModel("type_options")
 const active = ref(false);
-const show_score = ref(false);
-const show_timer = ref(false);
+const showTimer = computed(() => { return route.name === 'question';});
 const value1 = ref()
 const value2 = ref()
+const props = defineProps(['NewPermissions']);
 const options1= [
         {
           label: "Computer Vision",
-          value: "電腦視覺",
+          value: "CV",
          
         },
         {

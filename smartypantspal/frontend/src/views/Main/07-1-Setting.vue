@@ -18,7 +18,7 @@ const theme = defineModel()
 const active =ref(false)
 onMounted(() => {
   watchEffect(() => {
-    console.log(theme.value )
+    // console.log(theme.value )
   });
 })
 

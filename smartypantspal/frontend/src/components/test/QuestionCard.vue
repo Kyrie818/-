@@ -46,12 +46,12 @@ const props = defineProps({
 });
 const item = defineModel("item")
 const value= defineModel("QuestionObj")
-console.log(value.value)
+// console.log(value.value)
 const answer_value= defineModel("AnswerObj")
 
 function record(){
-  console.log(answer_value.value)
-  console.log(item.value)
+  // console.log(answer_value.value)
+  // console.log(item.value)
  
  
 }
@@ -73,23 +73,23 @@ watch(answer_value, (newValue, oldValue) => {
 
 const getButtonStyle = (optionValue, questionId, selectedOption) => {
   let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
-  console.log(`比对题目ID: ${questionId} 的答案，选项值: '${optionValue}', 用户选择: '${selectedOption}'`);
+  // console.log(`比对题目ID: ${questionId} 的答案，选项值: '${optionValue}', 用户选择: '${selectedOption}'`);
   
   const answer = answer_value.value.find(answer => answer.question_id === questionId);
   if (answer) {
-    console.log(`找到的答案: '${answer.anwser}'`);
+    // console.log(`找到的答案: '${answer.anwser}'`);
     // 如果当前选项是正确的答案
     if (answer.anwser === optionValue) {
-      console.log('答案匹配，将外圈设置为绿色');
+      // console.log('答案匹配，将外圈设置为绿色');
       return 'border-color: #90ee90; border-width: 2px;'; // 绿色边框
     } 
     // 如果当前选项是用户选择的选项，但不是正确答案
     else if (selectedOption === optionValue && answer.anwser !== selectedOption) {
-      console.log('用户选择的答案不匹配，将外圈设置为红色');
+      // console.log('用户选择的答案不匹配，将外圈设置为红色');
       return 'border-color: #ff6347; border-width: 2px;'; // 红色边框
     }
   } else {
-    console.log(`题目ID: ${questionId} 的答案未找到`);
+    // console.log(`题目ID: ${questionId} 的答案未找到`);
   }
 
   // 如果没有匹配或未选择，不应用特殊样式
