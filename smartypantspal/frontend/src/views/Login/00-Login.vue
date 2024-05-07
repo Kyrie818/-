@@ -163,7 +163,7 @@ const handleLogin = (e) => {
   loginForm.value?.validate((errors) => { //This will first check the validate status, then doing login process.
     if (!errors) {
       axios.post('http://127.0.0.1/loginn', {
-        email: loginData.value.username,
+        username: loginData.value.username,
         password: loginData.value.password
       }, {
         withCredentials: true,
@@ -186,13 +186,70 @@ const handleLogin = (e) => {
 
 // Function to handle signup (commented out for simplicity)
 
-const handleSignUp = () => {
-  signupForm.value?.validate((errors) => {
-    if (!errors) {
+
+
+const check_username = async (username) => {
+  let usernamecheck = false;
+
+  try {
+    const response = await axios.post('http://127.0.0.1/check_username', {
+      username:  signupData.value.username,
+    });
+
+    console.log(response);
+
+    if (response.data !== '沒重複!') {
+      isUsernameRepeat.value = true
+      console.log(isUsernameRepeat.value)
+      
+      usernamecheck = false;
     } else {
-      message.error('error submit!!', errors);
+     
+      usernamecheck = true;
     }
+  } catch (error) {
+    console.error('error', error);
+  }
+
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(usernamecheck);
+    }, 100);
   });
+};
+
+const handleSignUp = async () => {
+  console.log('User entered username:', signupData.value.username);
+  console.log('User entered password:',signupData.value.password)
+  console.log('User entered Rpassword:',signupData.value.Rpassword)
+  
+  const errorText = '';
+  const password = signupData.value.password;
+  const password2 = signupData.value.Rpassword;
+  const username = signupData.value.username;
+
+  const checkusername = await check_username(username);
+
+  
+
+  if (checkusername) {
+    console.log(password2);
+    if (password === password2) {
+      try {
+        const response = await axios.post('http://127.0.0.1/signup', {
+          
+          password: password,
+          username: username,
+        });
+        alert('註冊成功，歡迎使用者，請登入頁面!');
+        window.location.href = '/';
+      } catch (error) {
+        console.error('error', error);
+      }
+    } else {
+      errorText.value = '密碼輸入不相同';
+    }
+  }
 };
 
 
