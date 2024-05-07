@@ -1,8 +1,8 @@
 <template>
   <n-card class="content" :bordered="false" >
     <n-flex vertical justify="center" style="height: 100dvh;">
-      <n-result status="404" title="404 Not Found"
-      description="頁面不存在，你個小王八蛋別想亂來" size="huge">
+      <n-result status="404" title="404 查無此頁"
+      description="頁面不存在，你個小王八蛋別想亂來(#`皿´)" size="huge">
         <template #footer>
           <n-flex vertical>
             <n-countdown :render="renderCountdown" :precision="3" :duration="5000" :active="true" @finish="gohome"/>
@@ -45,17 +45,21 @@ const loadingBarTargetRef = inject('loadingBarTargetRef')
 const progress = ref(0);
 const gohome = ()=>{
   // message.info("gohome")
+  loadingBar.finish()
   router.replace("/main/home")
 }
 const renderCountdown = ({seconds, milliseconds}) => {
-  progress.value = ((5-(seconds+milliseconds/1000))/5)*100;
+  
   // console.log({
   //     seconds: seconds,
   //     milliseconds: milliseconds
   //   })
   // console.log(progress.value)
-  if(seconds ===0 && milliseconds < 500){
+  if(seconds ===0 && milliseconds < 300){
+    progress.value = 100;
     loadingBar.finish()
+  }else{
+    progress.value = ((5-(seconds+milliseconds/1000))/5)*100;
   }
   return `${String(seconds).padStart(1, '0')}秒後自動跳轉...`;
 };

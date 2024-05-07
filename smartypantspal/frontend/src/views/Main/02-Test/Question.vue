@@ -64,7 +64,7 @@ const validateAccess = () => {  //驗證當前頁面路由參數與組件內資�
     // })
     router.replace('/403');
   }else{
-    message.info("作答開始，任何重載入、切分頁皆不允許")
+    message.info("作答開始，任何重載入、切分頁皆不允許，試試就逝世(◔౪◔)")
   }
 };
 validateAccess();

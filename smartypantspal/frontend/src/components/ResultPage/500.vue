@@ -1,38 +1,38 @@
 <template>
   <n-card class="content" :bordered="false" >
     <n-flex vertical justify="center" style="height: 100dvh;">
-      <n-result status="500" title="500 Server Error"
-      description="Server error may prove that you need hiring more developers." size="huge">
-        <template #footer>
-          <n-flex vertical>
-            <n-countdown :render="renderCountdown" :precision="3" :duration="5000" :active="true" @finish="gohome"/>
-          </n-flex>
-          <n-card :bordered="false" style="width: 50%; margin: auto;"> <!-- Added margin auto for horizontal centering -->
-            <!-- <n-progress
-              type="line"
-              status="warning" 
-              :percentage="progress"
-              :indicator-placement="'inside'"
-              processing
-            /> -->
-            <div
-              ref="loadingBarTargetRef"
-              style="
-                position: absolute;
-                inset: 0;
-                border-radius: var(--n-border-radius);
-                overflow: hidden;
-                pointer-events: none;
-              "
-            />
-          </n-card>       
-          <n-button strong secondary type="error" @click="gohome">回首頁</n-button>
-        </template>
-      </n-result>
-      
-    </n-flex>
-  </n-card>
-</template>  
+      <n-result status="500" title="500 伺服器錯誤"
+      description="這肯定不是我的問題 ¯\_(ツ)_/¯" size="huge">
+      <template #footer>
+        <n-flex vertical>
+          <n-countdown :render="renderCountdown" :precision="3" :duration="5000" :active="true" @finish="gohome"/>
+        </n-flex>
+        <n-card :bordered="false" style="width: 50%; margin: auto;"> <!-- Added margin auto for horizontal centering -->
+          <n-progress
+            type="line"
+            status="warning" 
+            :percentage="progress"
+            :show-indicator="false" 
+            processing
+          />
+          <!-- <div
+            ref="loadingBarTargetRef"
+            style="
+              position: absolute;
+              inset: 0;
+              border-radius: var(--n-border-radius);
+              overflow: hidden;
+              pointer-events: none;
+            "
+          /> -->
+        </n-card>       
+        <n-button strong secondary type="error" @click="gohome">回首頁</n-button>
+      </template>
+    </n-result>
+    
+  </n-flex>
+</n-card>
+</template>
 
 <script setup>
 import { ref, onMounted, inject } from 'vue';
@@ -44,23 +44,27 @@ const loadingBar = useLoadingBar()
 const loadingBarTargetRef = inject('loadingBarTargetRef')
 const progress = ref(0);
 const gohome = ()=>{
-  // message.info("gohome")
+// message.info("gohome")
+loadingBar.finish()
   router.replace("/main/home")
 }
 const renderCountdown = ({seconds, milliseconds}) => {
-  progress.value = ((5-seconds)/5)*100;
-  // console.log(progress.value)
-  if(seconds ===0 && milliseconds < 500){
+progress.value = ((5-(seconds+milliseconds/1000))/5)*100;
+// console.log({
+//     seconds: seconds,
+//     milliseconds: milliseconds
+//   })
+// console.log(progress.value)
+if(seconds ===0 && milliseconds < 300){
+    progress.value = 100;
     loadingBar.finish()
-    console.log({
-      seconds: seconds,
-      milliseconds: milliseconds
-    })
+  }else{
+    progress.value = ((5-(seconds+milliseconds/1000))/5)*100;
   }
   return `${String(seconds).padStart(1, '0')}秒後自動跳轉...`;
 };
 onMounted(() => {
-  message.error("頁面不存在")
+  message.error("伺服器異常，請稍後再重啟")
   loadingBar.start()  
 });
 </script>

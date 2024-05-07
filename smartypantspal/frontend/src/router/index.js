@@ -35,7 +35,7 @@ const routes = [
         children:[
           { path: 'history', name: 'history', 
             component: () => import('../views/Main/02-Test/History.vue'),},
-          { path: 'detail', name: 'Detail', 
+          { path: 'detail/:id/:class/:sessionRange', name: 'Detail', 
             component: () => import('../views/Main/02-Test/Detail.vue')},
           {
             path: 'question/:id/:class/:sessionRange',  // 添加参数

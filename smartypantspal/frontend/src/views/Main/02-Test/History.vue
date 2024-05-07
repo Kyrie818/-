@@ -68,10 +68,10 @@
 function todetail(record) {
   router.push({
     name: 'Detail',
-    query: {
+    params: {
+      id: props.NewPermissions.name.value,
       class: record.class, // 科目
       sessionRange: record.session_range, // 範圍
-      // 可以根据需要添加更多参数
     },
   });
 }
