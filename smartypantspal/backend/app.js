@@ -41,7 +41,7 @@ app.use(session({
 
 // CORS 配置
 const corsOptions = {
-  origin: 'http://127.0.0.1:5173', // 你的前端应用的来源
+  origin: ['http://localhost:5173', 'http://127.0.0.1:5173'], // 你的前端应用的来源
   credentials: true // 允许发送cookies
 };
 
