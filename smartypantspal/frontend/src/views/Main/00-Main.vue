@@ -1,13 +1,18 @@
 <template>
   <n-layout class="body">
     <n-layout-header bordered>
+      <!-- Navigation bar section -->
       <n-flex class="nav_bar" justify="space-around" size="large">
+        <!-- Application title -->
         <div class="title">ITS</div>
+        <!-- Custom navigation bar component -->
         <navigationbar :NewPermissions="props.NewPermissions"/>
+        <!-- User component to handle user related functionalities -->
         <User :NewPermissions="props.NewPermissions"/>
       </n-flex>
     </n-layout-header>
     <n-layout>
+      <!-- Main content area where router views are displayed -->
       <div class="router">
           <router-view :NewPermissions="props.NewPermissions" v-model="theme"/>
       </div>
@@ -29,16 +34,18 @@ import {
   NLayoutHeader,
   NFlex,
 } from 'naive-ui';
+
+// Hook initialization for dialog, message, and router functionalities
 const dialog = useDialog();
 const message = useMessage();
 const router = useRouter();
+// Dynamic theming support
 const theme = defineModel()
 const props = defineProps(['NewPermissions']);
-// console.log('props.NewPermissions.isboss:', props.NewPermissions.isboss.value)
-// console.log('props.NewPermissions.name:', props.NewPermissions.name.value)
+// Inject placement setting from parent or other providers
 const placement = inject('placement');
 const placementArray = [
-  { placement: "defalut"},
+  // Array of available placements for messages
   { placement: "top"},
   { placement: "bottom"},
   { placement: "top-left"},
@@ -46,55 +53,49 @@ const placementArray = [
   { placement: "bottom-left"},
   { placement: "bottom-right"}
 ];
+
+// Function to change message placement
 const changeMsgPlacement = (newPlacement) => {
-  // placement 值的有效性
   const isValidPlacement = placementArray.some(p => p.placement === newPlacement);
   if (isValidPlacement) {
-    if(placement.value = "defalut"){
-      placement.value = "top";
-    }else{
-      placement.value = newPlacement; // 更新 placement 的值
-    // message.info(`Msgplacement: ${placement.value}`);
-    }    
+    placement.value = newPlacement;
     message.info(`Message placement changed to ${newPlacement}`);
     message.info("This change won't save.")
   } else {
     message.error('Invalid placement specified');
-    const availablePlacements = placementArray.map(p => p.placement).join(', '); // 将所有位置转换为一个字符串
+    const availablePlacements = placementArray.map(p => p.placement).join(', ');
     message.info(`Avaliable placment: ${availablePlacements}`, {duration: 10e3, showIcon: false})
   }
 };
-//切換主題提示
+
+// Function to toggle the theme
 const changetheme = () =>{
   theme.value = !theme.value
   message.info("ThemeChanged")
   message.info("This change won't save.")
 }
-//建立指令與函數映射
+
+// Command pattern for handling special keyboard inputs
 const commands = {
-  '/logout': () => logout(),//登出
-  '/changetheme': () => changetheme(),//切換主題
+  '/logout': () => logout(),
+  '/changetheme': () => changetheme(),
   '/theme': () => changetheme(),
   '/exit': () => {
-    // terminalstat.value = false; // 變更狀態以關閉終端機
-    dialog.destroyAll(); // 關閉對話框
-  },//關閉終端
+    dialog.destroyAll(); 
+  },
   '/list': () => {
-    // 列出所有命令
     const commandList = Object.keys(commands).join(', ');
     message.info(`Available commands: ${commandList}`, {duration: 10e3, showIcon: false});
   },
   '/msg': (val) => {
     changeMsgPlacement(val);
-  }//修改提示訊息位置
+  }
 };
-// const terminalstat = ref(false)
-const dialogReactiveList = useDialogReactiveList()  //獲取當前dialog實例
-const handleKeydown = (event) => {  //終端觸發
-  // console.log("terminalstat.value", terminalstat.value)
-  if (event.key === '/' && dialogReactiveList.value.length === 0 && router.currentRoute.value.name !== "question") { //按下斜線、沒有任何對話框存在且不在作答頁面時，才可以啟動終端
+
+const dialogReactiveList = useDialogReactiveList() 
+const handleKeydown = (event) => {
+  if (event.key === '/' && dialogReactiveList.value.length === 0 && router.currentRoute.value.name !== "question") {
     dialog.warning({
-      // title: 'Use "/exit" to close terminal.',
       title: '>_',
       content: () => {
         return h('input', {
@@ -103,60 +104,47 @@ const handleKeydown = (event) => {  //終端觸發
           onKeydown: (e) => {
             if (e.key === 'Enter') {
               const input = e.target.value.trim();
-              const parts = input.split(' '); // Split input to get command and possible parameters
+              const parts = input.split(' '); 
               const command = parts[0];
-              const params = parts.slice(1).join(' '); // Join the rest as parameters
+              const params = parts.slice(1).join(' ');
               if (commands[command]) {
                 commands[command](params);
-                dialog.destroyAll(); // 關閉對話框    
-              }else {
-              message.warning('Invalid command. Use /list to see all commands.');
-              // dialog.destroyAll(); 
-            }
+                dialog.destroyAll();
+              } else {
+                message.warning('Invalid command. Use /list to see all commands.');
+              }
             }
           },
           style: { width: '100%' }
         });
       },
-      autoFocus:true, //自動聚焦，會導致自動輸入啟動終端的快捷鍵被自動輸入終端
-      closable :false, //不使用內建的關閉按鈕
-      maskClosable: false, //不可透過在遮罩區域點擊關閉
-      closeOnEsc:false, //不可透過Esc關閉
-      showIcon:false //不顯示dialog類別icon
+      autoFocus:true, 
+      closable :false,
+      maskClosable: false,
+      closeOnEsc:false, 
+      showIcon:false 
     });
-  }
+  }  
   // else if(router.currentRoute.value.name == "question"){
   //   message.warning("Terminal  is not allow to use in this page.")
   // }
 };
-//登出
-const logout = async () => {
-  // console.log('Starting logout process...');
 
+// Function to handle user logout
+const logout = async () => {
   try {
-    // Wait for Axios POST request to complete
     const response = await axios.post('http://127.0.0.1/logout', {}, { withCredentials: true });
-    // console.log("Logout successful:", response.data);
-    // emit('logout', logstatus); //no use enow
-    // console.log('Logout process completed');
-    router.push({ name: "Login" }) //direct to Login page
+    router.push({ name: "Login" })
   } catch (error) {
-    // Handle error if request fails
-    // console.error("Logout failed:", error);
-    // message.error('Something went wrong during logout');
+    message.error('Something went wrong during logout');
   }
 };
-// Set initial theme on component mount
+
+// Event listeners for component lifecycle
 onMounted(() => {
-  // emit('themeChange', false);
-  //設定觸發終端的監聽，終端僅在main路徑底下有效
   window.addEventListener('keydown', handleKeydown);
-  watchEffect(() => {
-    // console.log(theme.value) 
-  });
 });
 onUnmounted(() => {
-  //組件生命週期結束，停止監聽
   window.removeEventListener('keydown', handleKeydown);
 });
 </script>
@@ -168,7 +156,7 @@ onUnmounted(() => {
 .container {
   display: flex;
   flex-direction: column;
-  height: 100vh; /* 設置為視窗的高度 */
+  height: 100vh;
 }
 .router{
   flex-direction: column;
