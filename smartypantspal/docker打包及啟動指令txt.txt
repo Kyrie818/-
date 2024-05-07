@@ -1,0 +1,5 @@
+docker build -t backend .
+docker run -p 80:80 -d backend
+
+docker build -t smartpantspal .
+docker run -p 5173:5173 -d smartpantspal
