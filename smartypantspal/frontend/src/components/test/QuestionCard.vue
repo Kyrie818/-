@@ -7,7 +7,7 @@
     <n-radio-group v-if="item.question_type === 'radio'" v-model:value="item.selectedOption" :name="`radiobuttongroup${item.id}`" :disabled="locked">
       <n-grid :cols="2" style="gap: 10px;">
         <n-grid-item v-for="(option, i) in item.options" :key="i">
-          <n-card :bordered="true" :style="getButtonStyle(option.value, item.original_id,item.selectedOption)">
+          <n-card :bordered="true" :style="getButtonStyle(option.value, item.original_id,item.selectedOption,student_answer)">
             <n-radio
               :value="option.value"
               :disabled="option.disabled"
@@ -48,7 +48,7 @@ const item = defineModel("item")
 const value= defineModel("QuestionObj")
 // console.log(value.value)
 const answer_value= defineModel("AnswerObj")
-
+const student_answer = defineModel("StudentAnswer")//detail傳來的
 function record(){
   // console.log(answer_value.value)
   // console.log(item.value)
@@ -71,7 +71,8 @@ watch(answer_value, (newValue, oldValue) => {
   deep: true // 对于对象或数组内部变化的侦听
 });
 
-const getButtonStyle = (optionValue, questionId, selectedOption) => {
+const getButtonStyle = (optionValue, questionId, selectedOption,student_answer) => {
+  console.log(student_answer)
   let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
   // console.log(`比对题目ID: ${questionId} 的答案，选项值: '${optionValue}', 用户选择: '${selectedOption}'`);
   
@@ -88,11 +89,15 @@ const getButtonStyle = (optionValue, questionId, selectedOption) => {
       // console.log('用户选择的答案不匹配，将外圈设置为红色');
       return 'border-color: #ff6347; border-width: 2px;'; // 红色边框
     }
+    else if (student_answer === optionValue && answer.anwser !== selectedOption) {
+      // console.log('用户选择的答案不匹配，将外圈设置为红色');
+      return 'border-color: #ff6347; border-width: 2px;'; // 红色边框
+    }
   } else {
     // console.log(`题目ID: ${questionId} 的答案未找到`);
   }
 
-  // 如果没有匹配或未选择，不应用特殊样式
+  //如果没有匹配或未选择，不应用特殊样式
   return style;
 };
 

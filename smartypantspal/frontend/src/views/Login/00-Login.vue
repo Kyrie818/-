@@ -196,10 +196,10 @@ const check_username = async (username) => {
       username:  signupData.value.username,
     });
     console.log(response);
-    message.warning("!!");
+    // message.warning("!!");
     if (response.data !== '沒重複!') {
-      isUsernameRepeat.value = true
-      console.log(isUsernameRepeat.value)
+      console.log(response.data);
+     
       message.warning("此學號已被註冊");
       usernamecheck = false;
     } else {
@@ -242,6 +242,7 @@ const handleSignUp = async () => {
         });
 
         message.info("註冊成功，歡迎使用者，請登入頁面!");
+        
       } catch (error) {
         console.error('error', error);
       }

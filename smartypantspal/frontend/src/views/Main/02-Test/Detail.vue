@@ -3,7 +3,7 @@
     <n-scrollbar style="max-height: 93vh">
       <n-flex justify="space-around" size="large">
         <n-flex class="table" vertical justify="space-around">
-          <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="true" v-model:QuestionObj="QuestionObj" v-model:AnswerObj="answer_value"  />
+          <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="true" v-model:QuestionObj="questionObj" v-model:AnswerObj="answer_value" v-model:StudentAnswer="student_answer" />
         </n-flex>
       </n-flex>
     </n-scrollbar>
@@ -18,14 +18,16 @@ import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
 const router = useRouter();
 const route = useRoute();
-const QuestionObj= defineModel("QuestionObj")
+const questionObj = ref([]);
+const answer_value=ref([]);
+const student_answer=ref([]);
 const childComponentRefs = ref({});
 // console.log(QuestionObj.value)
 const props = defineProps({
   NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
   totalScoreForChoiceQuestions: Number // 明确指定为Number类型
 });
-const answer_value= defineModel("AnswerObj")
+// const answer_value= ref('')
 const class_option = defineModel("class_options")  
 const type_option = defineModel("type_options")  
 const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
@@ -33,10 +35,82 @@ const validateAccess = () => {  //驗證當前頁面路由參數與組件內資�
   const idMatches = id === props.NewPermissions.name.value.toString();
   // const classMatches = className === class_option.value;
   // const sessionRangeMatches = sessionRange === type_option.value;
+  
   if (!idMatches) {
     router.replace('/403');
   }else{
-    // message.info("作答開始，任何重載入、切分頁皆不允許，試試就逝世(◔౪◔)")
+    console.log(className)
+    console.log(sessionRange)
+    console.log("MATCH")
+    axios.get('http://127.0.0.1/api/get_question', {
+    params: {
+      class_option: className,
+      type_option: sessionRange,
+    },
+    
+    withCredentials: true,
+  })
+  .then(response => {
+    console.log(response.data);
+    questionObj.value = response.data;
+    console.log(questionObj.value);
+  })
+  .catch(error => {
+    // console.error(error);
+    // message.error("操作失败，请重试");
+  });
+  axios.get('http://127.0.0.1/api/get_answer', {
+    params: {
+    class_option: className,
+    type_option: sessionRange,
+  },
+  withCredentials: true,
+  })
+    .then(response => {
+      // console.log("!!!!!!!!!!!");
+      // console.log("@@", response.data[2].authInfo.isboss);
+      // console.log('response ', response.data,response)
+      // console.log("1111AnswerObj.value:", answer_value.value)
+      // console.log("AnswerObj:", answer_value)
+      // console.log(response.data)
+      answer_value.value = response.data
+      
+      console.log(answer_value.value)
+
+      // emit('login-success', response.data); //no use now
+    })
+    .catch(error => {
+      // console.error(error);
+      // message.error('something went wrong');
+    });
+    axios.get('http://127.0.0.1/api/check_student_table', {
+      params: {
+        class_option: className,
+        type_option: sessionRange,
+        student: id
+      },
+      withCredentials: true,
+    })
+    .then(response => {
+      // console.log("!!!!!!!!!!!");
+      // console.log("@@", response.data[2].authInfo.isboss);
+      // console.log('response ', response.data,response)
+      // console.log("1111AnswerObj.value:", answer_value.value)
+      // console.log("AnswerObj:", answer_value)
+      // console.log(response.data)
+      
+      student_answer.value = response.data
+      console.log(student_answer.value)
+
+      // emit('login-success', response.data); //no use now
+    })
+    .catch(error => {
+      // console.error(error);
+      // message.error('something went wrong');
+    });
+
+
+
   }
 };
 validateAccess();
@@ -47,16 +121,17 @@ let totalScoreForChoiceQuestions =  defineModel("totalScoreForChoiceQuestions")
 // console.log(totalScoreForChoiceQuestions.value)
 const emit = defineEmits(['update:totalScoreForChoiceQuestions']); // 定义事件以更新父组件的值
 const childRef = ref(null)//控制Question card 的 record改變選項顏色
-const items = computed(() => transformData(QuestionObj.value)) 
-function transformData(QuestionObj) {
-  if (!Array.isArray(QuestionObj)) {
+const items = computed(() => transformData(questionObj.value)) 
+function transformData(questionObj) {
+  if (!Array.isArray(questionObj)) {
     // console.error('Expected an array');
     return [];
   }
 
-  const shuffledValue = QuestionObj;
+  // const shuffledValue = questionObj.value;
 
-  return shuffledValue.map((item, index) => {
+
+  return questionObj.map((item, index) => {
     const degreeMap = { "容易": "easy", "中等": "median", "困难": "hard" };
     const typeMap = { "選擇題": "radio", "簡答題": "text" };
     let newItem = {

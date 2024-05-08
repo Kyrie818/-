@@ -394,10 +394,7 @@ const GetQuestion = (SearchValues) => {
           console.log('!!!!!!!')
           // 動態調整內容(等教師系統開發完成)
           console.log("@@@@@@@!!",class_option,typeof(class_option))
-          if (class_option == 'CV') {
-            console.log('DSsadasd')
-            class_option = '電腦視覺'
-          }
+          
 
           if (type_option == 'week1') {
             type_option = 'session1'
@@ -504,7 +501,7 @@ const GetStudentTable = (SearchValues) => {
   });
 };
 /*  Article GET 取得  */
-const CatchStudentTable = (SearchValues) => {
+const CatchStudentTable = (SearchValues) => {//history顯示的
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => { // 資料庫連線
       if (connectionError) {
@@ -550,10 +547,7 @@ const GetAnswer = (SearchValues) => {
           console.log('!!!!!!!')
           // 動態調整內容(等教師系統開發完成)
           console.log("@@@@@@@!!",class_option,typeof(class_option))
-          if (class_option == 'CV') {
-            console.log('DSsadasd')
-            class_option = '電腦視覺'
-          }
+          
 
           if (type_option == 'week1') {
             type_option = 'session1'

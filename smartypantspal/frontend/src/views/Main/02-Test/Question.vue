@@ -280,13 +280,15 @@ const uploadstudentanswer = () => {
 
 watch(answer_value, (newValue, oldValue) => {
   // 检查 newValue 是否非空,得到資料後開始批改
+  console.log(answer_value.value)
+  
   if (newValue && newValue.length > 0) {
     logUserInputs();
     correctAnswers();
     uploadstudentanswer();
-    // totalScoreForChoiceQuestions=totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
-    // emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
-    // console.log(totalScoreForChoiceQuestions)
+    totalScoreForChoiceQuestions=totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
+    emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
+    console.log(totalScoreForChoiceQuestions)
   }
 }, {
   immediate: false, // 如果你希望在挂载时即使是空数组也触发，可以设置为 true

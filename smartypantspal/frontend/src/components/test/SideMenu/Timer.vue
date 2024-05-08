@@ -3,7 +3,7 @@
     <n-statistic  tabular-nums>
       <n-countdown
         :render="renderCountdown"
-        :duration="time"
+        :duration="600*600"
         :active="active"
         @finish="handleCountdownFinish" 
       />
