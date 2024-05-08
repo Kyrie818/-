@@ -195,20 +195,19 @@ const check_username = async (username) => {
     const response = await axios.post('http://127.0.0.1/check_username', {
       username:  signupData.value.username,
     });
-
     console.log(response);
-
+    message.warning("!!");
     if (response.data !== '沒重複!') {
       isUsernameRepeat.value = true
       console.log(isUsernameRepeat.value)
-      
+      message.warning("此學號已被註冊");
       usernamecheck = false;
     } else {
      
       usernamecheck = true;
     }
   } catch (error) {
-    console.error('error', error);
+    // console.error('error', error);
   }
 
   return new Promise((resolve) => {
@@ -241,13 +240,11 @@ const handleSignUp = async () => {
           password: password,
           username: username,
         });
-        alert('註冊成功，歡迎使用者，請登入頁面!');
-        window.location.href = '/';
+
+        message.info("註冊成功，歡迎使用者，請登入頁面!");
       } catch (error) {
         console.error('error', error);
       }
-    } else {
-      errorText.value = '密碼輸入不相同';
     }
   }
 };
