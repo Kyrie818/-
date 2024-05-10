@@ -26,8 +26,6 @@ const class_options= defineModel("class_options")
 const type_options= defineModel("type_options")
 const active = ref(false);
 const showTimer = computed(() => { return route.name === 'question';});
-const value1 = ref()
-const value2 = ref()
 const props = defineProps(['NewPermissions']);
 const options1= [
         {
@@ -57,23 +55,6 @@ const options2= [
       ]
 
 const inverted = ref(false);
-onMounted(() => {
-  const storedvalue1 = localStorage.getItem('value1');
-  const storedvalue2 = localStorage.getItem('value2');
-
-  if (storedvalue1 !== null || storedvalue1 !== undefined) {
-    value1.value = JSON.parse(storedvalue1);
-  }
-  if (storedvalue2 !== null || storedvalue2 !== undefined) {
-    value2.value = JSON.parse(storedvalue2);
-  }
-});
-
-onBeforeUnmount(() => {
-  localStorage.setItem('value1', JSON.stringify(value1.value));
-  localStorage.setItem('value2', JSON.stringify(value2.value));
-
-});
 
 const countdown_finished = ref(null);
 

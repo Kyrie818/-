@@ -28,11 +28,16 @@ const newtheme = ref()
 const theme = ref(darkTheme);
 const PermissionsRef = {isboss: ref(false), name: ref()};
 const placement = ref("top");
-const time = ref(60*1000)
+const timeobj = ref([{
+  index: null,
+  time: 60 * 1000,
+  class: null,
+  session: null,
+}]);
 const loadingBarTargetRef = ref(void 0)
 
 // Provide these references globally
-provide('time', time);
+provide('timeData', timeobj);
 provide('placement', placement);
 provide('loadingBarTargetRef', loadingBarTargetRef)
 
@@ -77,9 +82,10 @@ onMounted(() => {
   if (savedTheme !== undefined && savedTheme !== null ) {
     newtheme.value = JSON.parse(savedTheme)
   } 
-  const savedTime = localStorage.getItem('time')
+  const savedTime = localStorage.getItem('savedTime')
   if (savedTime !== undefined && savedTime !== null ) {
-    time.value = JSON.parse(savedTime)
+    timeobj.value = JSON.parse(savedTime)
+    // console.log(timeobj.value)
   } 
   watchEffect(() => {
     // Watch for theme changes updates
@@ -87,8 +93,9 @@ onMounted(() => {
       switchTheme(newtheme.value)
     }
     //Watch for time changes update and save to local.
-    if(time.value != undefined && time.value !== null){
-      localStorage.setItem('time', time.value)
+    if(timeobj.value != undefined && timeobj.value !== null){
+      localStorage.setItem('savedTime', JSON.stringify(timeobj.value))
+      // console.log(`${JSON.stringify(timeobj.value)} saved.`)
     }
   });
 })

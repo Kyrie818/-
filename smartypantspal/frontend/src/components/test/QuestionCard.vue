@@ -72,7 +72,7 @@ watch(answer_value, (newValue, oldValue) => {
 });
 
 const getButtonStyle = (optionValue, questionId, selectedOption,student_answer) => {
-  console.log(student_answer)
+  // console.log(student_answer)
   let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
   // console.log(`比对题目ID: ${questionId} 的答案，选项值: '${optionValue}', 用户选择: '${selectedOption}'`);
   
@@ -120,7 +120,7 @@ const getButtonStyle = (optionValue, questionId, selectedOption,student_answer) 
 .card_footer{
   font-size: 1rem;
 }
-.n-radio /deep/ .n-radio__label {
+.n-radio :deep() .n-radio__label {
   font-size: 1.2rem; /* 修改 n-radio 標籤的字體大小 */
 }
 @media (max-width: 1380px) {
@@ -133,7 +133,7 @@ const getButtonStyle = (optionValue, questionId, selectedOption,student_answer) 
   .card_body{
     font-size: 0.9rem;
   }
-  .n-radio /deep/ .n-radio__label {
+  .n-radio :deep() .n-radio__label {
     font-size: 0.7rem; /* 改變媒體查詢中的 n-radio 標籤字體大小 */
   }
   .card_footer{

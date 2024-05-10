@@ -22,6 +22,7 @@ const route = useRoute();
 const inputsLocked = ref(false); // 交卷後鎖定
 const QuestionObj= defineModel("QuestionObj")
 const childComponentRefs = ref({});
+const timeData = inject('timeData');
 // console.log(QuestionObj.value)
 const props = defineProps({
   NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
@@ -60,6 +61,7 @@ const validateAccess = () => {  //驗證當前頁面路由參數與組件內資�
   }
 };
 validateAccess();
+
 function shuffleArray(array) {
   const arrayCopy = [...array]; // 创建原数组的副本
   for (let i = arrayCopy.length - 1; i > 0; i--) {

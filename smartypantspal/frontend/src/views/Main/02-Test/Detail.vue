@@ -41,9 +41,9 @@ const validateAccess = () => {  //驗證當前頁面路由參數與組件內資�
   if (!idMatches) {
     router.replace('/403');
   }else{
-    console.log(className)
-    console.log(sessionRange)
-    console.log("MATCH")
+    // console.log(className)
+    // console.log(sessionRange)
+    // console.log("MATCH")
     axios.get('http://127.0.0.1/api/get_question', {
     params: {
       class_option: className,
@@ -53,9 +53,9 @@ const validateAccess = () => {  //驗證當前頁面路由參數與組件內資�
     withCredentials: true,
   })
   .then(response => {
-    console.log(response.data);
+    // console.log(response.data);
     questionObj.value = response.data;
-    console.log(questionObj.value);
+    // console.log(questionObj.value);
   })
   .catch(error => {
     // console.error(error);
@@ -77,7 +77,7 @@ const validateAccess = () => {  //驗證當前頁面路由參數與組件內資�
       // console.log(response.data)
       answer_value.value = response.data
       
-      console.log(answer_value.value)
+      // console.log(answer_value.value)
 
       // emit('login-success', response.data); //no use now
     })
@@ -102,7 +102,7 @@ const validateAccess = () => {  //驗證當前頁面路由參數與組件內資�
       // console.log(response.data)
       
       student_answer.value = response.data
-      console.log(student_answer.value)
+      // console.log(student_answer.value)
 
       // emit('login-success', response.data); //no use now
     })
