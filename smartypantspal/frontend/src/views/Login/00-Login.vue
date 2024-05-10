@@ -4,7 +4,7 @@
     <!-- Naive UI space with vertical alignment and content class -->
     <n-space vertical class="content">
       <!-- Naive UI card component -->
-      <n-card>
+      <n-card class="card_content">
         <!-- Naive UI tabs component -->
         <n-tabs
           class="card-tabs"
@@ -38,13 +38,13 @@
             <n-form ref="signupForm" :model="signupData" :rules="signupRules">
               <n-grid :cols="8" :x-gap="24">
                 <n-form-item-gi :span="8" label="User name" path="username">
-                  <n-input v-model:value="signupData.username" placeholder="Username" />
+                  <n-input v-model:value="signupData.username" placeholder="學號" />
                 </n-form-item-gi>
                 <n-form-item-gi :span="8" label="Password" path="password">
-                  <n-input @input="handlePasswordInput" v-model:value="signupData.password" type="password" placeholder="Password"/>
+                  <n-input @input="handlePasswordInput" v-model:value="signupData.password" type="password" placeholder="用一個好記的拜託"/>
                 </n-form-item-gi>
                 <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" label="Repeat Password" path="Rpassword">
-                  <n-input :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder="Repeat Password"/>
+                  <n-input :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder=""/>
                 </n-form-item-gi>
               </n-grid>             
             </n-form>
@@ -92,7 +92,7 @@ const loginRules = {
         if (!value) {
           return new Error("沒有帳號怎麼登入?");
         } else if (!/^\d{10}$/.test(value)) {
-          return new Error("我就不信你他媽的學號長這樣");
+          return new Error("我就不信你的學號長這樣");
         }
         return true;
       },
@@ -112,7 +112,7 @@ const signupRules = {
           // console.log(value)
           return new Error("???");
         } else if (!/^\d{10}$/.test(value)) {
-          return new Error("我就不信你他媽的學號長這樣");
+          return new Error("我就不信你的學號長這樣");
         }
         return true;
       },
@@ -120,8 +120,8 @@ const signupRules = {
     // Add more validation rules as needed
   ],
   password: [
-    { required: true, message: 'Please input your password', trigger: 'blur' },
-    { min: 6, message: 'Password length should be at least 6 characters', trigger: 'blur' }
+    { required: true, message: '你註冊哪個網站不用密碼?', trigger: 'blur' },
+    { min: 6, message: '再多一點', trigger: 'blur' }
   ],
   Rpassword: [
     {
@@ -261,7 +261,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Scoped CSS styles for the component */
+/* 基本樣式保持不變 */
 .main {
   height: 100vh;
   width: 100vw;
@@ -269,12 +269,46 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   background-color: rgb(39, 94, 107); /* Adjust background color as needed */
+  /*background-image: url('../../assets/login_bk.webp');
+  background-size: cover; 
+  background-position: center; */
 }
 
 .content {
   text-align: center;
-  font-size: 32px; /* Adjust font size as needed */
 
 }
+
+.card_content {
+  max-width: 90vw; /* 限制最大寬度，避免在較大屏幕上過寬 */
+   /*background-color: rgba(24,56,71,0.4);  */
+  backdrop-filter: blur(10px);
+}
+
+/* 小於1380px寬度的設備適用 */
+@media (max-width: 1380px) {
+  .card_content {
+    width: 60vw; /* 在小屏幕上更緊湊的顯示 */
+  }
+  
+}
+
+/* 針對手機及小屏裝置的樣式 */
+@media (max-width: 768px) {
+  .card_content {
+    width: 95vw; /* 在小屏幕上更緊湊的顯示 */
+  }
+  .card_head, .card_body, .card_footer {
+    font-size: 0.8rem; /* 縮小字體大小 */
+  }
+}
+
+/* 針對高解析度螢幕，如Retina顯示屏 */
+@media screen and (min-resolution: 2dppx) {
+  .card_content {
+    padding: 1rem; /* 增加內間距以改善觸控操作的空間 */
+  }
+}
+
 </style>
  

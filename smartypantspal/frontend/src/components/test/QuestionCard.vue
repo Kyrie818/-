@@ -1,13 +1,13 @@
 <template>
   <n-card class="cards">
     <template #header>
-      <span>{{ item.id + ". " + item.question_title }}</span>
+      <span class="card_head">{{ item.id + ". " + item.question_title }}</span>
     </template>
     <!-- 判断题目类型是否为radio -->
     <n-radio-group v-if="item.question_type === 'radio'" v-model:value="item.selectedOption" :name="`radiobuttongroup${item.id}`" :disabled="locked">
       <n-grid :cols="2" style="gap: 10px;">
         <n-grid-item v-for="(option, i) in item.options" :key="i">
-          <n-card :bordered="true" :style="getButtonStyle(option.value, item.original_id,item.selectedOption,student_answer)">
+          <n-card class="card_body" :bordered="true" :style="getButtonStyle(option.value, item.original_id,item.selectedOption,student_answer)">
             <n-radio
               :value="option.value"
               :disabled="option.disabled"
@@ -18,10 +18,10 @@
       </n-grid>
     </n-radio-group>
     <!-- 判断题目类型是否为text -->
-    <n-input v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked"/>
+    <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked"/>
     <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
     <template #footer>
-      <span>Degree: {{ item.degree }}</span>
+      <span class="card_footer">Degree: {{ item.degree }}</span>
     </template>
   </n-card>
 </template>
@@ -110,9 +110,34 @@ const getButtonStyle = (optionValue, questionId, selectedOption,student_answer) 
   width: 50dvw;
   background-color: hsla(50, 0%, 70%, 0.1); 
 }
+
+.card_head{
+  font-size: 1.2rem;
+}
+.card_body{
+  font-size: 1.2rem;
+}
+.card_footer{
+  font-size: 1rem;
+}
+.n-radio /deep/ .n-radio__label {
+  font-size: 1.2rem; /* 修改 n-radio 標籤的字體大小 */
+}
 @media (max-width: 1380px) {
   .cards{
     width: 90dvw;
+  }
+  .card_head{
+    font-size: 0.9rem;
+  }
+  .card_body{
+    font-size: 0.9rem;
+  }
+  .n-radio /deep/ .n-radio__label {
+    font-size: 0.7rem; /* 改變媒體查詢中的 n-radio 標籤字體大小 */
+  }
+  .card_footer{
+    font-size: 0.7rem;
   }
 }
 /* 針對放大的情況 */

@@ -87,7 +87,7 @@
       icon: renderIcon(BuildIcon),
     },
     {
-      label: "Logout",
+      label: "登出",
       key: "logout",
       icon: renderIcon(LogOutIcon),
     }

@@ -90,7 +90,7 @@ const menuOptions = ref([
     label: () => h(
       RouterLink,
       { to: { name: "Home" } },
-      { default: () => 'Home' }
+      { default: () => '首頁' }
     ),
     key: 'Home',
     icon: renderIcon(HomeIcon)
@@ -99,7 +99,7 @@ const menuOptions = ref([
     label: () => h(
       RouterLink,
       { to: { name: "history" } },
-      { default: () => 'Test System' }
+      { default: () => '測驗系統' }
     ),
     key: 'history',
     icon: renderIcon(Book)
@@ -179,7 +179,7 @@ const menuOptions = ref([
           {
             onClick: logout,
           },
-          { default: () => "Logout" }
+          { default: () => "登出" }
         ),
         key: "logout",
         icon: renderIcon(LogOutIcon),
