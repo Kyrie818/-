@@ -1,5 +1,5 @@
 <template>
-  <n-card style="width: 50dvw;background-color: hsla(50, 0%, 70%, 0.1); ">
+  <n-card class="cards">
     <template #header>
       <span>{{ item.id + ". " + item.question_title }}</span>
     </template>
@@ -82,16 +82,16 @@ const getButtonStyle = (optionValue, questionId, selectedOption,student_answer) 
     // 如果当前选项是正确的答案
     if (answer.anwser === optionValue) {
       // console.log('答案匹配，将外圈设置为绿色');
-      return 'border-color: #90ee90; border-width: 2px;'; // 绿色边框
+      return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #90ee90; border-width: 2px;'; // 绿色边框
     } 
     // 如果当前选项是用户选择的选项，但不是正确答案
     else if (selectedOption === optionValue && answer.anwser !== selectedOption) {
       // console.log('用户选择的答案不匹配，将外圈设置为红色');
-      return 'border-color: #ff6347; border-width: 2px;'; // 红色边框
+      return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // 红色边框
     }
     else if (student_answer === optionValue && answer.anwser !== selectedOption) {
       // console.log('用户选择的答案不匹配，将外圈设置为红色');
-      return 'border-color: #ff6347; border-width: 2px;'; // 红色边框
+      return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // 红色边框
     }
   } else {
     // console.log(`题目ID: ${questionId} 的答案未找到`);
@@ -106,5 +106,17 @@ const getButtonStyle = (optionValue, questionId, selectedOption,student_answer) 
 </script>
 
 <style scoped>
- 
+.cards{
+  width: 50dvw;
+  background-color: hsla(50, 0%, 70%, 0.1); 
+}
+@media (max-width: 1380px) {
+  .cards{
+    width: 90dvw;
+  }
+}
+/* 針對放大的情況 */
+@media screen and (min-resolution: 2dppx) {
+
+}
 </style>

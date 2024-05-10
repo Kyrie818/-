@@ -1,22 +1,14 @@
 <template>
-  <n-card :bordered="false" style="flex-grow: 1;flex-direction: column; display: flex;">
-    <n-scrollbar style="max-height: 93vh">
-      <n-flex vertical>
-        <n-flex justify="space-around" size="large">
-          <n-flex class="table" vertical justify="space-around">
-            <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="inputsLocked" v-model:QuestionObj="QuestionObj" v-model:AnswerObj="answer_value"  />
-          </n-flex>
-
+  <n-flex style="height: 95vh; display: flex; flex-direction: column;">
+    <n-scrollbar style="flex: 1; overflow-y: auto;">
+      <n-flex justify="space-around" size="large">
+        <n-flex class="table" vertical justify="space-around" style="margin: 20px;">
+          <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="inputsLocked" v-model:QuestionObj="QuestionObj" v-model:AnswerObj="answer_value"  />
+          <div style="text-align: center;">-End of test-</div>
         </n-flex>
-        <n-flex justify="space-around" size="large">
-          -End of test-
-        </n-flex> 
-        <n-flex justify="space-around" size="large">
-          &nbsp;
-        </n-flex> 
       </n-flex>
     </n-scrollbar>
-  </n-card>  
+  </n-flex>  
 </template>
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
@@ -296,3 +288,14 @@ watch(answer_value, (newValue, oldValue) => {
 });
 
 </script>
+
+<style>
+
+@media (max-width: 1380px) {
+
+}
+/* 針對放大的情況 */
+@media screen and (min-resolution: 2dppx) {
+
+}
+</style>

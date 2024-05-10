@@ -125,7 +125,6 @@ const handleClick1 = async () => {
   }else{
     // button1Clicked.value = !button1Clicked.value
     // console.log(flag)
-    message.warning("已作答過")
     message.error("導航守衛已拒絕此操作")
   }
 };
