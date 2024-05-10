@@ -4,7 +4,7 @@
       <n-flex vertical>
         <n-flex justify="space-around" size="large">
           <n-flex class="table" vertical justify="space-around">
-            <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="inputsLocked" v-model:QuestionObj="QuestionObj" v-model:AnswerObj="answer_value"  />
+            <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="inputsLocked" v-model:QuestionObj="QuestionObj" v-model:AnswerObj="answer_value"   />
           </n-flex>
 
         </n-flex>

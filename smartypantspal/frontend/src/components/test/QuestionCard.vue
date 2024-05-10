@@ -7,7 +7,7 @@
     <n-radio-group v-if="item.question_type === 'radio'" v-model:value="item.selectedOption" :name="`radiobuttongroup${item.id}`" :disabled="locked">
       <n-grid :cols="2" style="gap: 10px;">
         <n-grid-item v-for="(option, i) in item.options" :key="i">
-          <n-card :bordered="true" :style="getButtonStyle(option.value, item.original_id,item.selectedOption,student_answer)">
+          <n-card :bordered="true" :style="getButtonStyle(option.value, item.original_id,item.selectedOption,choice_question_answer )">
             <n-radio
               :value="option.value"
               :disabled="option.disabled"
@@ -21,8 +21,10 @@
     <n-input v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked"/>
     <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
     <template #footer>
-      <span>Degree: {{ item.degree }}</span>
+      <div><span>Degree: {{ item.degree }}</span></div>
+      <!-- <div><span>Explain: {{ item.explain }}</span></div> -->
     </template>
+    
   </n-card>
 </template>
 
@@ -33,8 +35,11 @@ import { NCard, NRadioGroup, NRadio, NGrid, NGridItem } from 'naive-ui'
 import { onMounted } from 'vue';
 import { defineExpose } from 'vue'
 const emit = defineEmits();
-
-
+const choice_question_answer = ref([]);//detail用
+const choice_question = ref([]);//detail用
+const text_question_answer = ref([]);//detail用
+const text_question = ref([])
+const items = defineModel("items")
 const props = defineProps({
   item: {
     type: Object,
@@ -45,10 +50,10 @@ const props = defineProps({
   }
 });
 const item = defineModel("item")
-const value= defineModel("QuestionObj")
+const question = defineModel("QuestionObj")
 // console.log(value.value)
 const answer_value= defineModel("AnswerObj")
-const student_answer = defineModel("StudentAnswer")//detail傳來的
+const StudentAnswer = defineModel("StudentAnswer")//detail傳來的
 function record(){
   // console.log(answer_value.value)
   // console.log(item.value)
@@ -71,38 +76,102 @@ watch(answer_value, (newValue, oldValue) => {
   deep: true // 对于对象或数组内部变化的侦听
 });
 
-const getButtonStyle = (optionValue, questionId, selectedOption,student_answer) => {
-  console.log(student_answer)
-  let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
-  // console.log(`比对题目ID: ${questionId} 的答案，选项值: '${optionValue}', 用户选择: '${selectedOption}'`);
+const getButtonStyle = (optionValue, questionId, selectedOption, choice_question_answer,value) => {//用來判斷正確答案顯示綠框,學生選錯的顯示紅框
+  console.log(choice_question_answer)
+  console.log(question.value)
+  console.log(value)
   
+  let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
   const answer = answer_value.value.find(answer => answer.question_id === questionId);
+
   if (answer) {
-    // console.log(`找到的答案: '${answer.anwser}'`);
     // 如果当前选项是正确的答案
     if (answer.anwser === optionValue) {
-      // console.log('答案匹配，将外圈设置为绿色');
       return 'border-color: #90ee90; border-width: 2px;'; // 绿色边框
     } 
     // 如果当前选项是用户选择的选项，但不是正确答案
     else if (selectedOption === optionValue && answer.anwser !== selectedOption) {
-      // console.log('用户选择的答案不匹配，将外圈设置为红色');
       return 'border-color: #ff6347; border-width: 2px;'; // 红色边框
     }
-    else if (student_answer === optionValue && answer.anwser !== selectedOption) {
-      // console.log('用户选择的答案不匹配，将外圈设置为红色');
+    // 检查 choice_question_answers 数组中是否包含当前 optionValue 且不是正确答案
+    else if (choice_question_answer.includes(optionValue) && answer.anwser !== optionValue) {
       return 'border-color: #ff6347; border-width: 2px;'; // 红色边框
     }
   } else {
-    // console.log(`题目ID: ${questionId} 的答案未找到`);
+    console.log(`题目ID: ${questionId} 的答案未找到`);
   }
-
-  //如果没有匹配或未选择，不应用特殊样式
+  
+  // 如果没有匹配或未选择，不应用特殊样式
   return style;
 };
 
- 
- 
+
+function extractQuestionIds() {//記住選擇題的題號
+  // 筛选选择题并提取题号
+  choice_question.value = question.value
+    .filter(q => q.question_type === '選擇題')
+    .map(q => q.question_id);
+
+  // 筛选简答题并提取题号
+  text_question.value = question.value
+    .filter(q => q.question_type === '簡答題')
+    .map(q => q.question_id);
+
+  console.log('选择题题号:', choice_question.value);
+  console.log('简答题题号:', text_question.value);
+}
+
+function extractChoiceQuestionAnswers() {//把選擇題和簡答題答案放進到各自的陣列
+  // 分割 question_id_csv 和 student_answer 为数组
+  const questionIds = StudentAnswer.value[0].question_id_csv.split(', ').map(Number);
+  const answers = StudentAnswer.value[0].student_anwser.split(', ');
+
+
+  // 遍历所有题号，查看它们是否是选择题或简答题，并存储相应的答案
+  questionIds.forEach((id, index) => {
+    if (index < answers.length) {
+      if (choice_question.value.includes(id)) {
+        // 是选择题，存储选择题答案
+        choice_question_answer.value.push(answers[index]);
+      } else if (text_question.value.includes(id)) {
+        // 是简答题，存储简答题答案
+        text_question_answer.value.push(answers[index]);
+      }
+    }
+    console.log(text_question_answer.value)
+  });
+
+  console.log('选择题答案:', choice_question_answer.value);
+  console.log('简答题答案:', text_question_answer.value);
+}
+
+function updateTextAnswers(items, text_question_answer) {//把學生簡答題紀錄塞到textarea做顯示
+  console.log(items.value)
+  let answerIndex = 0;  // 用于追踪当前答案的索引
+  console.log(text_question_answer.value)
+  console.log(text_question_answer.value.length)
+  items.value.forEach(item => {
+    if (item.question_type === 'text') {
+      if (answerIndex < text_question_answer.value.length) {
+        item.value = text_question_answer.value[answerIndex];  // 将答案赋值给item.value
+        answerIndex++;  // 移动到下一个答案
+      } else {
+        // 如果没有更多的答案可用，可选择赋空字符串或保持原值
+        item.value = '';  // 或者可以不改变它，根据需要选择
+      }
+    }
+    console.log(items.value)
+  });
+}
+
+
+watch(StudentAnswer, (newValue, oldValue) => {
+  if (Object.keys(newValue).length > 0) { // 检查对象是否有数据
+    extractQuestionIds();
+    extractChoiceQuestionAnswers()
+    updateTextAnswers(items, text_question_answer)
+  }
+});
 </script>
 
 <style scoped>
