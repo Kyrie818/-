@@ -3,7 +3,7 @@
     <n-scrollbar style="max-height: 93vh">
       <n-flex justify="space-around" size="large">
         <n-flex class="table" vertical justify="space-around">
-          <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="true" v-model:QuestionObj="questionObj" v-model:AnswerObj="answer_value" v-model:StudentAnswer="student" v-model:items="items" />
+          <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="true" v-model:QuestionObj="questionObj" v-model:AnswerObj="answer_value" v-model:StudentAnswer="StudentAnswer" v-model:items="items" v-model:gpt_judge="gpt_judge" />
         </n-flex>
       </n-flex>
       <n-flex justify="space-around" size="large">
@@ -23,10 +23,10 @@ const router = useRouter();
 const route = useRoute();
 const questionObj = ref([]);
 const answer_value=ref([]);
-const student=ref([]);
+const StudentAnswer=ref([]);
 const choice_question= ref([]);
 const items = ref([]);
-const childComponentRefs = ref({});
+const gpt_judge = ref([]);
 // console.log(QuestionObj.value)
 const props = defineProps({
   NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
@@ -106,10 +106,10 @@ const idMatches = id === props.NewPermissions.name.value.toString();
       // console.log(response.data)
       console.log(response.data)
        
-      student.value = response.data
-      console.log(student.value)
+      StudentAnswer.value = response.data
+      console.log(StudentAnswer.value)
       
-      console.log(student.value)
+   
       
       // emit('login-success', response.data); //no use now
     })
@@ -117,7 +117,35 @@ const idMatches = id === props.NewPermissions.name.value.toString();
       // console.error(error);
       // message.error('something went wrong');
     });
-    
+    axios.get('http://127.0.0.1/api/get_gpt_judge', {
+      params: {
+        class_option: className,
+        type_option: sessionRange,
+        student: id
+      },
+      withCredentials: true,
+    })
+    .then(response => {
+      
+      // console.log("!!!!!!!!!!!");
+      // console.log("@@", response.data[2].authInfo.isboss);
+      // console.log('response ', response.data,response)
+      // console.log("1111AnswerObj.value:", answer_value.value)
+      // console.log("AnswerObj:", answer_value)
+      // console.log(response.data)
+      console.log(response.data)
+      gpt_judge.value = response.data
+      console.log(gpt_judge.value)
+     
+      
+   
+      
+      // emit('login-success', response.data); //no use now
+    })
+    .catch(error => {
+      // console.error(error);
+      // message.error('something went wrong');
+    });
 
     
   }

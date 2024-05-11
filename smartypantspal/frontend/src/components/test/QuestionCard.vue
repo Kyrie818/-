@@ -21,8 +21,19 @@
     <n-input v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked"/>
     <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
     <template #footer>
-      <div><span>Degree: {{ item.degree }}</span></div>
-      <!-- <div><span>Explain: {{ item.explain }}</span></div> -->
+      <div><span>degree: {{ item.degree }}</span></div>
+      
+      <div v-if="isDetailRoute">
+        <div v-if="item.question_type === 'radio'">
+          <span>explain: {{ item.explain }}</span>
+        </div>
+        <div v-if="item.question_type === 'text'">
+          <span>{{ item.explain }}</span>
+        </div>
+      </div>
+  
+ 
+
     </template>
     
   </n-card>
@@ -38,8 +49,9 @@ const emit = defineEmits();
 const choice_question_answer = ref([]);//detail用
 const choice_question = ref([]);//detail用
 const text_question_answer = ref([]);//detail用
-const text_question = ref([])
+const text_question = ref([])//detail用
 const items = defineModel("items")
+const isDetailRoute = computed(() => route.path.includes('/detail'));
 const props = defineProps({
   item: {
     type: Object,
@@ -49,11 +61,13 @@ const props = defineProps({
     type: Boolean
   }
 });
+const route = useRoute();
 const item = defineModel("item")
 const question = defineModel("QuestionObj")
 // console.log(value.value)
 const answer_value= defineModel("AnswerObj")
 const StudentAnswer = defineModel("StudentAnswer")//detail傳來的
+const gpt_judge =  defineModel("gpt_judge")//detail傳來的
 function record(){
   // console.log(answer_value.value)
   // console.log(item.value)
@@ -106,7 +120,7 @@ const getButtonStyle = (optionValue, questionId, selectedOption, choice_question
 };
 
 
-function extractQuestionIds() {//記住選擇題的題號
+function extractQuestionIds() {//Detail用 記住選擇題的題號
   // 筛选选择题并提取题号
   choice_question.value = question.value
     .filter(q => q.question_type === '選擇題')
@@ -121,7 +135,7 @@ function extractQuestionIds() {//記住選擇題的題號
   console.log('简答题题号:', text_question.value);
 }
 
-function extractChoiceQuestionAnswers() {//把選擇題和簡答題答案放進到各自的陣列
+function extractChoiceQuestionAnswers() {//Detail用 把選擇題和簡答題答案放進到各自的陣列
   // 分割 question_id_csv 和 student_answer 为数组
   const questionIds = StudentAnswer.value[0].question_id_csv.split(', ').map(Number);
   const answers = StudentAnswer.value[0].student_anwser.split(', ');
@@ -145,7 +159,7 @@ function extractChoiceQuestionAnswers() {//把選擇題和簡答題答案放進�
   console.log('简答题答案:', text_question_answer.value);
 }
 
-function updateTextAnswers(items, text_question_answer) {//把學生簡答題紀錄塞到textarea做顯示
+function updateTextAnswers(items, text_question_answer) {//Detail用 把學生簡答題紀錄塞到textarea做顯示
   console.log(items.value)
   let answerIndex = 0;  // 用于追踪当前答案的索引
   console.log(text_question_answer.value)
@@ -165,13 +179,72 @@ function updateTextAnswers(items, text_question_answer) {//把學生簡答題紀
 }
 
 
-watch(StudentAnswer, (newValue, oldValue) => {
+watch(StudentAnswer, (newValue, oldValue) => {//detail用 若收到StudentAnswer後開始
   if (Object.keys(newValue).length > 0) { // 检查对象是否有数据
     extractQuestionIds();
     extractChoiceQuestionAnswers()
     updateTextAnswers(items, text_question_answer)
   }
 });
+
+const choice_explains = computed(() => {//detail用 把選擇題解釋塞到choice_explains
+  // 在控制台输出当前 answer_value 的值以便调试
+  console.log(answer_value.value);
+
+  // 检查当前路由是否为 '/detail'
+  if (route.path.includes('/detail')) {
+    return answer_value.value.map(answer =>
+      answer.explain || 'No explanation'
+    );
+  } else {
+    return []; // 如果不在 '/detail' 路径，返回一个空数组或其他默认值
+  }
+});
+
+
+const gpt_explains = computed(() => {//detail用 把簡答題解釋塞到gpt_explains
+  // 检查当前路由是否为 '/detail'
+  if (route.path.includes('/detail')) {
+    return gpt_judge.value.flatMap(gpt_judge =>
+      gpt_judge.anwser_explain ? gpt_judge.anwser_explain.split(',') : ['No gpt explanation']
+    );
+  } else {
+    return []; // 如果不在 '/detail' 路径，则返回空数组或其他默认值
+  }
+});
+
+watch(gpt_explains, (newVal, oldVal) => {
+  // 可以在这里添加额外的条件判断
+  updateTextExplanations();
+  updateRadioExplanations()
+});
+const updateTextExplanations = () => {//將gpt_explains塞到item.explain
+  if (!items.value || !gpt_explains.value) return;
+
+  let explainIndex = 0;  // 用来追踪 gpt_explains.value 中当前的索引
+  items.value.forEach((item) => {
+    if (item.question_type === 'text') {
+      if (explainIndex < gpt_explains.value.length) {
+        item.explain = gpt_explains.value[explainIndex];
+        explainIndex++;  // 更新索引以便于下一个 'text' 类型的 item 赋值
+      }
+    }
+  });
+};
+const updateRadioExplanations = () => {//將gpt_explains塞到item.explain
+  if (!items.value || !choice_explains.value) return;
+
+  let explainIndex = 0;  // 用来追踪 gpt_explains.value 中当前的索引
+  items.value.forEach((item) => {
+    if (item.question_type === 'radio') {
+      if (explainIndex < choice_explains.value.length) {
+        item.explain = choice_explains.value[explainIndex];
+        explainIndex++;  // 更新索引以便于下一个 'text' 类型的 item 赋值
+      }
+    }
+  });
+};
+
 </script>
 
 <style scoped>

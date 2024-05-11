@@ -260,7 +260,7 @@ const uploadstudentanswer = () => {
         student_anwser: student_answer,
         score: totalScoreForChoiceQuestions,
         question_id:question_ID,
-        date: 0,
+        date: formatDateTime(new Date()),
       },
       withCredentials: true, // 使请求支持跨域 cookies
     });
@@ -276,6 +276,16 @@ const uploadstudentanswer = () => {
   }
 };
 
+function formatDateTime(date) {
+  const d = new Date(date);
+  const year = d.getFullYear();
+  const month = (`0${d.getMonth() + 1}`).slice(-2);
+  const day = (`0${d.getDate()}`).slice(-2);
+  const hour = (`0${d.getHours()}`).slice(-2);
+  const minute = (`0${d.getMinutes()}`).slice(-2);
+  const second = (`0${d.getSeconds()}`).slice(-2);
+  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+}
 
 
 watch(answer_value, (newValue, oldValue) => {
@@ -286,7 +296,7 @@ watch(answer_value, (newValue, oldValue) => {
     logUserInputs();
     correctAnswers();
     uploadstudentanswer();
-    totalScoreForChoiceQuestions=totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
+    // totalScoreForChoiceQuestions=totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
     emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
     console.log(totalScoreForChoiceQuestions)
   }
