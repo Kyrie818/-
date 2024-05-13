@@ -90,7 +90,7 @@ const menuOptions = ref([
     label: () => h(
       RouterLink,
       { to: { name: "Home" } },
-      { default: () => 'Home' }
+      { default: () => '首頁' }
     ),
     key: 'Home',
     icon: renderIcon(HomeIcon)
@@ -99,7 +99,7 @@ const menuOptions = ref([
     label: () => h(
       RouterLink,
       { to: { name: "history" } },
-      { default: () => 'Test System' }
+      { default: () => '測驗系統' }
     ),
     key: 'history',
     icon: renderIcon(Book)
@@ -179,7 +179,7 @@ const menuOptions = ref([
           {
             onClick: logout,
           },
-          { default: () => "Logout" }
+          { default: () => "登出" }
         ),
         key: "logout",
         icon: renderIcon(LogOutIcon),
@@ -244,10 +244,18 @@ onMounted(() => {
   });
   watchEffect(() => {
     const newRouteName = route.currentRoute.value.name;
-    // console.log('Current Route:', newRouteName);
-    // console.log('activeKey.value:', activeKey.value);
+
     if (newRouteName !== activeKey.value) {
-      activeKey.value = route.currentRoute.value.name;
+      if(newRouteName == 'question' || newRouteName == 'Detail'){
+        activeKey.value = 'history'
+        // console.log('Current Route:', newRouteName);
+        // console.log('activeKey.value:', activeKey.value);
+      }else{
+        activeKey.value = route.currentRoute.value.name;
+        // console.log('Current Route:', newRouteName);
+        // console.log('activeKey.value:', activeKey.value);
+      }
+      
     }
   });
 

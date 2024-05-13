@@ -32,7 +32,7 @@ const props = defineProps(['NewPermissions']);
 
 const class_option = defineModel("class_option")
 const type_option = defineModel("type_option")
-
+const timeData = inject('timeData');
 // const emit = defineEmits(['themeChange', 'PermissionsUpdate']);
 let Question= defineModel("QuestionObj")
 let answer_value= defineModel("AnswerObj")
@@ -103,7 +103,8 @@ const handleClick1 = async () => {
           emit('start-countdown');
           Question.value = response.data; // 使用响应数据更新 Question 对象
           // console.log("Adjusted QuestionObj.value:", Question.value);
-          button1Clicked.value = true; 
+          button1Clicked.value = true;
+          addTimeObject();
           router.push({
             name: 'question',
             params: {
@@ -125,7 +126,6 @@ const handleClick1 = async () => {
   }else{
     // button1Clicked.value = !button1Clicked.value
     // console.log(flag)
-    message.warning("已作答過")
     message.error("導航守衛已拒絕此操作")
   }
 };
@@ -155,19 +155,41 @@ const getAnswer = ()=>{
       // message.error('something went wrong');
     });
 }
+function addTimeObject() {
+  const newTimeIndex = class_option.value + type_option.value;
+  const found = timeData.value.find(item => item.index === newTimeIndex);
+  if (!found) {
+    console.log(newTimeIndex)
+    timeData.value.push({
+      index: newTimeIndex,
+      time: timeData.value[0].time,  // 默认时间值
+      class: class_option.value,
+      session: type_option.value,
+    });
+  }
+  // console.log(timeData)
+}
+function killTimeObject() {
+  const { id, class: className, sessionRange } = route.params;
+  const newTimeIndex = className + sessionRange;
+  const index = timeData.value.findIndex(item => item.index === newTimeIndex);
+  timeData.value[index].time = -1
+}
 const handleClick2=() => {
+  killTimeObject();
   emit('stop-countdown');
   button2Clicked.value = true
   // console.log(class_option.value,type_option.value)
   dialog.info({
     title: "通知",
-    content: "已排入批改排程",
+    content: "排入批改排程?",
     positiveText: "確定", 
     maskClosable: false,
     closable: false,
     onPositiveClick: () => {
       getAnswer();
-    } 
+    },
+
   });
   
 };

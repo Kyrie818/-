@@ -6,14 +6,16 @@
         <!-- Application title -->
         <div class="title">ITS</div>
         <!-- Custom navigation bar component -->
-        <navigationbar :NewPermissions="props.NewPermissions"/>
+        <n-flex vertical justify="center">
+          <navigationbar :NewPermissions="props.NewPermissions"/>
+        </n-flex>
         <!-- User component to handle user related functionalities -->
         <User :NewPermissions="props.NewPermissions"/>
       </n-flex>
     </n-layout-header>
     <n-layout>
       <!-- Main content area where router views are displayed -->
-      <div class="router">
+      <div>
           <router-view :NewPermissions="props.NewPermissions" v-model="theme"/>
       </div>
     </n-layout>
@@ -152,6 +154,8 @@ onUnmounted(() => {
 <style> 
 .title{
   align-self: center;
+  font-weight: bold;
+  font-size: 20px;
 }
 .container {
   display: flex;
@@ -165,5 +169,28 @@ onUnmounted(() => {
 }
 .n-layout .n-layout-scroll-container {
   overflow-x: unset;  
+}
+
+.nav_bar{
+  height: 5vh;
+}
+
+/* 當視窗寬度小於800px時，調整布局 */
+@media (max-width: 1380px) {
+  .body {
+    font-size: 12px; /* 縮小字體大小以適應較小屏幕 */
+  }
+  .nav_bar{
+    height: 7vh;
+  }
+  .title{
+    font-size: 25px;
+  }
+}
+/* 針對放大的情況 */
+@media screen and (min-resolution: 2dppx) {
+  .body {
+    font-size: 18px; /* 放大字體對高分辨率螢幕 */
+  }
 }
 </style>

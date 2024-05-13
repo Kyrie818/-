@@ -94,6 +94,12 @@ function todetail(record) {
   /* 文本大小 */
   font-size: 20px; /* 或根据需要调整 */
 }
- 
-  </style>
+@media (max-width: 1380px) {
+
+}
+/* 針對放大的情況 */
+@media screen and (min-resolution: 2dppx) {
+
+}
+</style>
   

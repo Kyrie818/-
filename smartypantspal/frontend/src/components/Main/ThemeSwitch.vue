@@ -23,19 +23,6 @@
   <script setup>
   import { NSwitch } from 'naive-ui';
   // Import necessary functions from Vue
-  import { ref } from 'vue';
-  
-  // Reactive variable for switch state
-  const active = defineModel()
-  
-  // Event emitter for emitting 'theme-change' event
-  const emit = defineEmits(['themeChange']);
-  
-  // Event handler for switch value change
-  const handleChange = (value) => {
-    // Emit an event to notify the parent component (App.vue)
-    // console.log(value)
-    emit('themeChange', value);
-  };
+ 
   </script>
   

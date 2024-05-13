@@ -1,17 +1,16 @@
 <template>
-  <n-card :bordered="false" style="flex-grow: 1;flex-direction: column; display: flex;">
-    <n-scrollbar style="max-height: 93vh">
+  <n-flex class="body">
+    <n-scrollbar style="flex: 1; overflow-y: auto;">
       <n-flex justify="space-around" size="large">
-        <n-flex class="table" vertical justify="space-around">
+        <n-flex class="table" vertical justify="space-around" style="margin: 20px;">
           <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="true" v-model:QuestionObj="questionObj" v-model:AnswerObj="answer_value" v-model:StudentAnswer="StudentAnswer" v-model:items="items" v-model:gpt_judge="gpt_judge" />
+          <div style="text-align: center;">-End of test-</div>
         </n-flex>
       </n-flex>
-      <n-flex justify="space-around" size="large">
-          -End of test-
-      </n-flex> 
     </n-scrollbar>
-  </n-card>  
+  </n-flex>  
 </template>
+
 <script setup>
 import { ref, computed  } from 'vue'
 import { onMounted, onUnmounted } from 'vue';
@@ -44,9 +43,9 @@ const idMatches = id === props.NewPermissions.name.value.toString();
   if (!idMatches) {
     router.replace('/403');
   }else{
-    console.log(className)
-    console.log(sessionRange)
-    console.log("MATCH")
+    // console.log(className)
+    // console.log(sessionRange)
+    // console.log("MATCH")
     axios.get('http://127.0.0.1/api/get_question', {
     params: {
       class_option: className,
@@ -56,9 +55,9 @@ const idMatches = id === props.NewPermissions.name.value.toString();
     withCredentials: true,
   })
   .then(response => {
-    console.log(response.data);
+    // console.log(response.data);
     questionObj.value = response.data;
-    console.log(questionObj.value);
+    // console.log(questionObj.value);
   })
   .catch(error => {
     // console.error(error);
@@ -80,7 +79,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
       // console.log(response.data)
       answer_value.value = response.data
       updateItems()
-      console.log(answer_value.value)
+      // console.log(answer_value.value)
 
       // emit('login-success', response.data); //no use now
     })
@@ -138,8 +137,9 @@ const idMatches = id === props.NewPermissions.name.value.toString();
       console.log(gpt_judge.value)
      
       
-   
-      
+      //student_answer.value = response.data
+      //console.log(student_answer.value)
+
       // emit('login-success', response.data); //no use now
     })
     .catch(error => {
@@ -200,3 +200,22 @@ function updateItems() {//用來發動transformData
 }
 
 </script>
+
+<style scoped>
+.body{
+  height: 95vh;
+  display: flex; 
+  flex-direction: column;
+}
+@media (max-width: 1380px) {
+  .body{
+    height: 93vh;
+    display: flex; 
+    flex-direction: column;
+  }
+}
+/* 針對放大的情況 */
+@media screen and (min-resolution: 2dppx) {
+
+}
+</style>

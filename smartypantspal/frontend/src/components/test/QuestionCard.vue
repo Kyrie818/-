@@ -1,13 +1,13 @@
 <template>
-  <n-card style="width: 50dvw;background-color: hsla(50, 0%, 70%, 0.1); ">
+  <n-card class="cards">
     <template #header>
-      <span>{{ item.id + ". " + item.question_title }}</span>
+      <span class="card_head">{{ item.id + ". " + item.question_title }}</span>
     </template>
     <!-- 判断题目类型是否为radio -->
     <n-radio-group v-if="item.question_type === 'radio'" v-model:value="item.selectedOption" :name="`radiobuttongroup${item.id}`" :disabled="locked">
       <n-grid :cols="2" style="gap: 10px;">
         <n-grid-item v-for="(option, i) in item.options" :key="i">
-          <n-card :bordered="true" :style="getButtonStyle(option.value, item.original_id,item.selectedOption,choice_question_answer )">
+          <n-card class="card_body" :bordered="true" :style="getButtonStyle(option.value, item.original_id,item.selectedOption,choice_question_answer )">
             <n-radio
               :value="option.value"
               :disabled="option.disabled"
@@ -18,20 +18,20 @@
       </n-grid>
     </n-radio-group>
     <!-- 判断题目类型是否为text -->
-    <n-input v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked"/>
+    <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked"/>
     <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
     <template #footer>
-      <div><span>degree: {{ item.degree }}</span></div>
-      
-      <div v-if="isDetailRoute">
-        <div v-if="item.question_type === 'radio'">
-          <span>explain: {{ item.explain }}</span>
-        </div>
-        <div v-if="item.question_type === 'text'">
-          <span>{{ item.explain }}</span>
+      <div>
+        <span class="card_footer">degree: {{ item.degree }}</span>
+        <div v-if="isDetailRoute">
+          <div v-if="item.question_type === 'radio'">
+            <span>explain: {{ item.explain }}</span>
+          </div>
+          <div v-if="item.question_type === 'text'">
+            <span>{{ item.explain }}</span>
+          </div>
         </div>
       </div>
-  
  
 
     </template>
@@ -91,7 +91,7 @@ watch(answer_value, (newValue, oldValue) => {
 });
 
 const getButtonStyle = (optionValue, questionId, selectedOption, choice_question_answer,value) => {//用來判斷正確答案顯示綠框,學生選錯的顯示紅框
-  console.log(choice_question_answer)
+  // console.log(choice_question_answer)
   console.log(question.value)
   console.log(value)
   
@@ -101,15 +101,15 @@ const getButtonStyle = (optionValue, questionId, selectedOption, choice_question
   if (answer) {
     // 如果当前选项是正确的答案
     if (answer.anwser === optionValue) {
-      return 'border-color: #90ee90; border-width: 2px;'; // 绿色边框
+      return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #90ee90; border-width: 2px;'; // 绿色边框
     } 
     // 如果当前选项是用户选择的选项，但不是正确答案
     else if (selectedOption === optionValue && answer.anwser !== selectedOption) {
-      return 'border-color: #ff6347; border-width: 2px;'; // 红色边框
+      return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // 红色边框
     }
     // 检查 choice_question_answers 数组中是否包含当前 optionValue 且不是正确答案
     else if (choice_question_answer.includes(optionValue) && answer.anwser !== optionValue) {
-      return 'border-color: #ff6347; border-width: 2px;'; // 红色边框
+      return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // 红色边框
     }
   } else {
     console.log(`题目ID: ${questionId} 的答案未找到`);
@@ -248,5 +248,42 @@ const updateRadioExplanations = () => {//將gpt_explains塞到item.explain
 </script>
 
 <style scoped>
- 
+.cards{
+  width: 50dvw;
+  background-color: hsla(50, 0%, 70%, 0.1); 
+}
+
+.card_head{
+  font-size: 1.2rem;
+}
+.card_body{
+  font-size: 1.2rem;
+}
+.card_footer{
+  font-size: 1rem;
+}
+.n-radio :deep() .n-radio__label {
+  font-size: 1.2rem; /* 修改 n-radio 標籤的字體大小 */
+}
+@media (max-width: 1380px) {
+  .cards{
+    width: 90dvw;
+  }
+  .card_head{
+    font-size: 0.9rem;
+  }
+  .card_body{
+    font-size: 0.9rem;
+  }
+  .n-radio :deep() .n-radio__label {
+    font-size: 0.7rem; /* 改變媒體查詢中的 n-radio 標籤字體大小 */
+  }
+  .card_footer{
+    font-size: 0.7rem;
+  }
+}
+/* 針對放大的情況 */
+@media screen and (min-resolution: 2dppx) {
+
+}
 </style>
