@@ -189,9 +189,23 @@ const gpt_response_table = (req, res) => {
     res.send(result); // 回傳修改成功訊息
   }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
 };
+
+
+const articlGetGptJudge = (req, res) => {
+  const SearchValues = req.query;
+  // console.log(SearchValues,'@@@')
+  articleModule.GetGptJudge(SearchValues).then((result) => {
+    res.send(result); // 成功回傳result結果
+  }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
+};
+
+
+
+
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
 module.exports.articleGetStudentTable = articleGetStudentTable;
 module.exports.articleCatchStudentTable = articleCatchStudentTable;
 module.exports.articlGetAnswer = articlGetAnswer;
 module.exports.gpt_response_table = gpt_response_table;
+module.exports.articlGetGptJudge = articlGetGptJudge;

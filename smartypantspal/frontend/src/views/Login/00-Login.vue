@@ -22,26 +22,19 @@
               <n-grid :cols="8" :x-gap="24">
                 <n-form-item-gi :span="8" label="User name" path="username">
                   <n-input @keyup.enter="handleLogin" v-model:value="loginData.username" placeholder="學號" />
-                  <!-- <n-input @keyup.enter="handleLogin" v-model:value="username" type="text" :show-button="false" placeholder="你可以試試輸入學號以外的，沒有用就是了" /> -->
                 </n-form-item-gi>
                 <!-- Form item for password -->
                 <n-form-item-gi :span="8" label="Password" path="password">
                   <n-input @keyup.enter="handleLogin" v-model:value="loginData.password" type="password" placeholder="自訂的密碼，忘了沒救" />
                 </n-form-item-gi>
-                <!-- <n-form-item-gi :span="12">
-                  <n-button @click="handleLogin" type="primary" block strong>
-                    Login
-                  </n-button>
-                </n-form-item-gi> -->
               </n-grid>
               <n-button @click="handleLogin" type="primary" block strong>
                 Login
               </n-button>
             </n-form>
-            
           </n-tab-pane>
           <!-- Signup tab pane (commented out for simplicity) -->
-            <n-tab-pane name="signup" tab="Sign_up">
+          <n-tab-pane name="signup" tab="Sign_up">
             <n-form ref="signupForm" :model="signupData" :rules="signupRules">
               <n-grid :cols="8" :x-gap="24">
                 <n-form-item-gi :span="8" label="User name" path="username">
@@ -53,9 +46,6 @@
                 <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" label="Repeat Password" path="Rpassword">
                   <n-input :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder="Repeat Password"/>
                 </n-form-item-gi>
-                <!-- <n-form-item-row label="E-mail" path="email">
-                  <n-input v-model:value="signupData.email_sign_up" placeholder="E-mail"/>
-                </n-form-item-gi> -->
               </n-grid>             
             </n-form>
             <n-button @click="handleSignUp" type="primary" block strong>
@@ -77,7 +67,6 @@ import axios from 'axios';
 const message = useMessage()
 const theme = defineModel()
 // Define emitted events
-// const emit = defineEmits(['login-success', 'themeChange']);
 const emit = defineEmits(['themeChange', 'PermissionsUpdate']);
 // Define reactive variables for user credentials
 //sign up define
@@ -95,6 +84,7 @@ const loginData = ref({
 });
 // Get router instance
 const router = useRouter();
+// Setup the form rules of login and signup tabs.
 const loginRules = {
   username: [
     { required: true,trigger: ["blur"] ,
@@ -154,6 +144,7 @@ const signupRules = {
     { type: 'email', message: 'Please input a valid email', trigger: 'blur' }
   ]
 };
+// Setup signup password validators
 function validatePasswordStartWith(rule, value) {
   return !!signupData.value.password && signupData.value.password.startsWith(value) && signupData.value.password.length >= value.length;
 }
@@ -168,29 +159,23 @@ function handlePasswordInput() {
 
 // Function to handle login
 const handleLogin = (e) => {
-  // console.log("login triggered")
-  // console.log("loginData.username.value", loginData.value.username)
-  // console.log("loginData", loginData)
-  // console.log("loginData.password.value", loginData.value.password)
   e.preventDefault();
-  loginForm.value?.validate((errors) => { // 调用 validate 方法
+  loginForm.value?.validate((errors) => { //This will first check the validate status, then doing login process.
     if (!errors) {
       axios.post('http://127.0.0.1/loginn', {
-        email: loginData.value.username,
+        username: loginData.value.username,
         password: loginData.value.password
       }, {
         withCredentials: true,
       })
       .then(response => {
-        // console.log('response.data[2].authInfo.isboss: ', response.data[2].authInfo.isboss)
-        // console.log('response: ', response.data[2].authInfo.name)
         emit('PermissionsUpdate', response.data[2].authInfo)
-        router.push({ name: 'Home' });
+        router.replace({ name: 'Home' });
       })
       .catch(error => {
         console.error(error);
-        // message.error('帳號或密碼錯誤，請再試一次');
-        message.error(`${error}`);
+        message.error('帳號或密碼錯誤，請再試一次');
+        // message.error(`${error}`);
       });
     } else { 
       message.error("WTF");
@@ -201,14 +186,68 @@ const handleLogin = (e) => {
 
 // Function to handle signup (commented out for simplicity)
 
-const handleSignUp = () => {
-  signupForm.value?.validate((errors) => {
-    if (!errors) {
-      // console.log('submit:', signupData.value);
+
+
+const check_username = async (username) => {
+  let usernamecheck = false;
+
+  try {
+    const response = await axios.post('http://127.0.0.1/check_username', {
+      username:  signupData.value.username,
+    });
+    console.log(response);
+    // message.warning("!!");
+    if (response.data !== '沒重複!') {
+      console.log(response.data);
+     
+      message.warning("此學號已被註冊");
+      usernamecheck = false;
     } else {
-      message.error('error submit!!', errors);
+     
+      usernamecheck = true;
     }
+  } catch (error) {
+    // console.error('error', error);
+  }
+
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(usernamecheck);
+    }, 100);
   });
+};
+
+const handleSignUp = async () => {
+  console.log('User entered username:', signupData.value.username);
+  console.log('User entered password:',signupData.value.password)
+  console.log('User entered Rpassword:',signupData.value.Rpassword)
+  
+  const errorText = '';
+  const password = signupData.value.password;
+  const password2 = signupData.value.Rpassword;
+  const username = signupData.value.username;
+
+  const checkusername = await check_username(username);
+
+  
+
+  if (checkusername) {
+    console.log(password2);
+    if (password === password2) {
+      try {
+        const response = await axios.post('http://127.0.0.1/signup', {
+          
+          password: password,
+          username: username,
+        });
+
+        message.info("註冊成功，歡迎使用者，請登入頁面!");
+        
+      } catch (error) {
+        console.error('error', error);
+      }
+    }
+  }
 };
 
 

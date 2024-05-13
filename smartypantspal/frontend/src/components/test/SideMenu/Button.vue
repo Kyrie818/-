@@ -84,7 +84,7 @@ const handleClick1 = async () => {
       if (response.data.length > 0) {
         const item = response.data[0]; // 只关注第一个题目
         const now = new Date(); // 获取当前本地时间
-
+        console.log(item.start_time)
         // 转换 start_time 和 end_time 为 Date 对象
         const startTime = new Date(item.start_time);
         const endTime = new Date(item.end_time);

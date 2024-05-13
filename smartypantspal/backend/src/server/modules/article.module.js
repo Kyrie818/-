@@ -394,10 +394,7 @@ const GetQuestion = (SearchValues) => {
           console.log('!!!!!!!')
           // 動態調整內容(等教師系統開發完成)
           console.log("@@@@@@@!!",class_option,typeof(class_option))
-          if (class_option == 'CV') {
-            console.log('DSsadasd')
-            class_option = '電腦視覺'
-          }
+          
 
           if (type_option == 'week1') {
             type_option = 'session1'
@@ -504,7 +501,7 @@ const GetStudentTable = (SearchValues) => {
   });
 };
 /*  Article GET 取得  */
-const CatchStudentTable = (SearchValues) => {
+const CatchStudentTable = (SearchValues) => {//history顯示的
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => { // 資料庫連線
       if (connectionError) {
@@ -550,10 +547,7 @@ const GetAnswer = (SearchValues) => {
           console.log('!!!!!!!')
           // 動態調整內容(等教師系統開發完成)
           console.log("@@@@@@@!!",class_option,typeof(class_option))
-          if (class_option == 'CV') {
-            console.log('DSsadasd')
-            class_option = '電腦視覺'
-          }
+          
 
           if (type_option == 'week1') {
             type_option = 'session1'
@@ -666,9 +660,48 @@ const gpt_table = (insertValues) => {
     });
   });
 };
+
+/*  Article GET 取得  */
+const GetGptJudge = (SearchValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } else {
+        let degree = SearchValues.degree
+        console.log(SearchValues, degree)
+        //test
+
+        let mysqlbody = `SELECT * FROM gpt_judge where class=? AND session_range=? AND student=?`
+        conn.query(mysqlbody, [SearchValues.class_option, SearchValues.type_option, SearchValues.student], (error, result) => {  // Article撈取所有欄位的值組
+          console.log(result)
+          if (error) {
+            console.error('SQL error: ', error);
+            reject(error); // 寫入資料庫有問題時回傳錯誤
+          } else {
+            resolve(result); // 撈取成功回傳 JSON 資料
+            console.log("搜尋")
+          }
+          conn.release();
+        }
+        );
+
+
+
+
+      }
+    });
+  });
+};
+
+
+
+
+
 module.exports.GetQuestion = GetQuestion;
 module.exports.upload_student_table = upload_student_table;
 module.exports.GetStudentTable = GetStudentTable;
 module.exports.CatchStudentTable = CatchStudentTable;
 module.exports.GetAnswer = GetAnswer;
 module.exports.gpt_table = gpt_table;
+module.exports.GetGptJudge = GetGptJudge;

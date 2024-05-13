@@ -4,7 +4,7 @@
       <n-flex vertical>
         <n-flex justify="space-around" size="large">
           <n-flex class="table" vertical justify="space-around">
-            <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="inputsLocked" v-model:QuestionObj="QuestionObj" v-model:AnswerObj="answer_value"  />
+            <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="inputsLocked" v-model:QuestionObj="QuestionObj" v-model:AnswerObj="answer_value"   />
           </n-flex>
 
         </n-flex>
@@ -260,7 +260,7 @@ const uploadstudentanswer = () => {
         student_anwser: student_answer,
         score: totalScoreForChoiceQuestions,
         question_id:question_ID,
-        date: 0,
+        date: formatDateTime(new Date()),
       },
       withCredentials: true, // 使请求支持跨域 cookies
     });
@@ -276,17 +276,29 @@ const uploadstudentanswer = () => {
   }
 };
 
+function formatDateTime(date) {
+  const d = new Date(date);
+  const year = d.getFullYear();
+  const month = (`0${d.getMonth() + 1}`).slice(-2);
+  const day = (`0${d.getDate()}`).slice(-2);
+  const hour = (`0${d.getHours()}`).slice(-2);
+  const minute = (`0${d.getMinutes()}`).slice(-2);
+  const second = (`0${d.getSeconds()}`).slice(-2);
+  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+}
 
 
 watch(answer_value, (newValue, oldValue) => {
   // 检查 newValue 是否非空,得到資料後開始批改
+  console.log(answer_value.value)
+  
   if (newValue && newValue.length > 0) {
     logUserInputs();
     correctAnswers();
     uploadstudentanswer();
     // totalScoreForChoiceQuestions=totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
-    // emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
-    // console.log(totalScoreForChoiceQuestions)
+    emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
+    console.log(totalScoreForChoiceQuestions)
   }
 }, {
   immediate: false, // 如果你希望在挂载时即使是空数组也触发，可以设置为 true

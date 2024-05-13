@@ -111,6 +111,11 @@ const routes = [
     component: () => import('../components/ResultPage/403.vue')
   },
   {
+    path: '/500', // Redirect root path to the main page's home
+    name: 'ServerError',
+    component: () => import('../components/ResultPage/500.vue')
+  },
+  {
     path: '/:pathMatch(.*)', // Match all unmatched paths, redirect to the login page
     // redirect: '/login',
     name: '404',
@@ -126,34 +131,37 @@ const router = createRouter({
 
 // Define check function for authentication before route navigation
 const check_function = async (to, from, next) => {
-  try {
-    // Send a GET request with credentials to check user login status
-    const response = await axios.get('http://127.0.0.1/login_check', { withCredentials: true });
-    if (response.data[4] == true) {
-      // User is logged in
-      // console.log(response)
-      if (to.path === '/login') {
-        // console.log('11');
-        next(from.path); // If the target route is the login page, redirect back to the source route
+  if (to.path === '/500') {
+    next();  // 如果是跳转到错误页面或登录页面，不进行登录检查
+  } else {
+    try {
+      // Send a GET request with credentials to check user login status
+      const response = await axios.get('http://127.0.0.1/login_check', { withCredentials: true });
+      if (response.data[4] == true) {
+        // User is logged in
+        // console.log(response)
+        if (to.path === '/login') {
+          // console.log('11');
+          next(from.path); // If the target route is the login page, redirect back to the source route
+        } else {
+          // console.log('22');
+          next(); // Normal navigation in other cases
+        }
       } else {
-        // console.log('22');
-        next(); // Normal navigation in other cases
+        // User is not logged in
+        // console.log('33');
+        if (to.path !== '/login') {
+          // console.log('44');
+          next('/login'); // If the target route is not the login page, redirect to the login page
+        } else {
+          // console.log('55');
+          next(); // Normal navigation in other cases
+        }
       }
-    } else {
-      // User is not logged in
-      // console.log('33');
-      if (to.path !== '/login') {
-        // console.log('44');
-        next('/login'); // If the target route is not the login page, redirect to the login page
-      } else {
-        // console.log('55');
-        next(); // Normal navigation in other cases
-      }
+    } catch (error) {
+      console.error(error);
+      next('/500'); // 導航到500錯誤頁面
     }
-  } catch (error) {
-    // Request error, redirect to the login page
-    console.error(error);
-    next('/login');
   }
 };
 
