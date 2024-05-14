@@ -128,11 +128,11 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes
 });
-
+let flag = false
 // Define check function for authentication before route navigation
 const check_function = async (to, from, next) => {
-  if (to.path === '/500') {
-    next();  // 如果是跳转到错误页面或登录页面，不进行登录检查
+  if (flag) {
+    next();  
   } else {
     try {
       // Send a GET request with credentials to check user login status
@@ -140,7 +140,9 @@ const check_function = async (to, from, next) => {
       if (response.data[4] == true) {
         // User is logged in
         // console.log(response)
+        flag = false
         if (to.path === '/login') {
+
           // console.log('11');
           next(from.path); // If the target route is the login page, redirect back to the source route
         } else {
@@ -148,6 +150,7 @@ const check_function = async (to, from, next) => {
           next(); // Normal navigation in other cases
         }
       } else {
+        flag = false
         // User is not logged in
         // console.log('33');
         if (to.path !== '/login') {
@@ -160,6 +163,7 @@ const check_function = async (to, from, next) => {
       }
     } catch (error) {
       console.error(error);
+      flag = false
       next('/500'); // 導航到500錯誤頁面
     }
   }

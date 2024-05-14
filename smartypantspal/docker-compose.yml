@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  nginx:
+    build: ./nginx
+    image: nginx:v24.59.04  
+    ports:
+      - "8080:80"          # Nginx 監聽主機的 80 端口
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf  # 確保這個路徑指向您的 Nginx 配置文件
+    networks:
+      - webnet
+    depends_on:
+      - frontend
+      - backend
+
+  frontend:
+    build: ./frontend
+    image: vue-frontend:v24.59.04
+    ports:
+      - "5173:5173"      # 映射前端服務的 5173 端口到主機的 5173 端口
+    networks:
+      - webnet
+    depends_on:
+      - backend         # 確保後端服務在前端服務之前啟動
+
+  backend:
+    build: ./backend
+    image: nodemon-backend:v24.59.04
+    ports:
+      - "80:80"          # 映射後端服務的 80 端口到主機的 80 端口
+    networks:
+      - webnet
+
+networks:
+  webnet:                # 定義一個網絡，所有服務都在這個網絡內通訊
+

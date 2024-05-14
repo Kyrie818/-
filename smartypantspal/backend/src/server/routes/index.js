@@ -31,13 +31,22 @@ router.get('/sql', (req, res) => {
 });
 var authInfo = {}
 router.post('/loginn', function (request, response) {
+  console.log("--loginn--")
   pool.getConnection((err, conn) => {
     if (err) {
-      console.log("not connected due to error: " + err);
+      console.log("--loginn--")
+      console.log(`not connected due to error:  + ${err}`);
+      console.log("--End of loginn--")
     } else {
       let username = request.body.username; // 使用用户名而非邮箱
       let password = request.body.password;
-      console.log(username, password, request.body, request.query, '%%%&&&')
+      console.log("--log user input")
+      console.log({
+        "username":username, 
+        "password":password, 
+        "request.body":request.body,
+        "request.query": request.query
+      })
       request.session.loggedin = false;
       // Ensure the input fields exists and are not empty
       if (username && password) {
@@ -49,21 +58,31 @@ router.post('/loginn', function (request, response) {
             // Authenticate the user
             request.session.loggedin = true;
             request.session.username = results[0].username;
-
-            console.log(results, "^^^^", results[0]['isboss']);
+            console.log("--Authenticate the user")
+            console.log({
+              "results.length > 0:":"",
+              "results":results,
+              "results[0]['isboss']}":results[0]['isboss']}
+            );
             let permissions = results[0]['isboss'] === '管理員';
             let authInfo = { 'name': request.session.username, 'isboss': permissions };
 
             // Store user information in session
             request.session.authInfo = authInfo;
-            console.log(request.session.authInfo, '###', request.session, '***', request.sessionID);
+            console.log({
+              "request.session.authInfo:":request.session.authInfo,  
+              "request.session":request.session,
+              "request.sessionID":request.sessionID
+            });
 
             // Update session ID in the database
             pool.query('UPDATE login SET session_id=? WHERE username = ?', [request.sessionID, request.session.username], function (error, updateResults, fields) {
               if (error) {
                 console.error('SQL error: ', error);
+                console.log("--End of loginn--")
               } else {
-                console.log("Session ID updated");
+                console.log("--Session ID updated");
+                console.log("--End of loginn--")
               }
               conn.end();
             });
@@ -74,11 +93,13 @@ router.post('/loginn', function (request, response) {
           } else {
             response.send('帳號或密碼輸入錯誤!');
             console.log("帳號或密碼輸入錯誤");
+            console.log("--End of loginn--")
           }
           conn.end();
         });
       } else {
         response.send('請輸入您的帳號密碼!');
+        console.log("--End of loginn--")
         conn.end();
       }
     }
@@ -265,13 +286,22 @@ router.get('/permission_interface', function (request, response) {
 
 router.get('/login_check', function (request, response) {
   // If the user is loggedin
+  console.log("--login_check--")
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("not connected due to error: " + err);
       response.status(500).send('Server error');
+      console.log("--End of login_check--")
       return; // 提前返回，避免进一步执行
     } else {
-      console.log(request.session.username, 'adssad',request.session,request.sessionID)
+      console.log("執行登入檢查:")
+      console.log({
+        // request:request,
+        // "request.session":request.session
+        "request.session.username":request.session.username,
+        "request.session":request.session, 
+        "request.sessionID":request.sessionID
+      })
       let username = request.session.username;
       // Ensure the input fields exists and are not empty
       if (username) {
@@ -283,13 +313,17 @@ router.get('/login_check', function (request, response) {
 
           // console.log(results[0].session_id,,"%%%")
           let sessionid = [results[0].session_id, request.sessionID, results[0].username, results[0].isboss,request.session.loggedin]
-          console.log(sessionid)
+          console.log({
+            sessionid:sessionid
+          })
           response.send(sessionid)
+          console.log("--End of login_check--")
           conn.end();
         });
       } else {
         response.send('error')
         response.end();
+        console.log("--End of login_check--")
       }
     }
   });
