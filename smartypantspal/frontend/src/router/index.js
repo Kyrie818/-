@@ -57,7 +57,7 @@ const routes = [
                 // console.log("to.params.class", to.params.class);
                 // console.log("to.params.sessionRange", to.params.sessionRange);
                 // console.log("to.params.id", to.params.id);
-                axios.get('http://127.0.0.1/api/check_student_table', {
+                axios.get('http://127.0.0.1:4090/api/check_student_table', {
                   params: {
                     class_option: to.params.class,
                     type_option: to.params.sessionRange,
@@ -136,7 +136,7 @@ const check_function = async (to, from, next) => {
   } else {
     try {
       // Send a GET request with credentials to check user login status
-      const response = await axios.get('http://127.0.0.1/login_check', { withCredentials: true });
+      const response = await axios.get('http://127.0.0.1:4090/login_check', { withCredentials: true });
       if (response.data[4] == true) {
         // User is logged in
         // console.log(response)
@@ -163,7 +163,8 @@ const check_function = async (to, from, next) => {
       }
     } catch (error) {
       console.error(error);
-      flag = false
+      flag = true
+      console.log(`flag4: ${flag}`);
       next('/500'); // 導航到500錯誤頁面
     }
   }
