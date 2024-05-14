@@ -160,7 +160,7 @@ const uploadshortData = async (short_question_array) => {
     // console.log("short_anwser_request_array:", studentShortAnwser)
     const response = await axios({
       method: 'post',
-      url: 'http://127.0.0.1/api/upload_gpt_response_table',
+      url: 'http://127.0.0.1:4090/api/upload_gpt_response_table',
       data: {
         class: class_option.value,
         session: type_option.value,
@@ -245,7 +245,7 @@ const uploadstudentanswer = () => {
     // console.log("question_ID:", question_ID)
     axios({
       method: 'post',
-      url: 'http://127.0.0.1/api/upload_student_table',
+      url: 'http://127.0.0.1:4090/api/upload_student_table',
       data: {
         class: class_option.value,
         session: type_option.value,

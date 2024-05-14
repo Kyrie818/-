@@ -135,7 +135,7 @@ const handleKeydown = (event) => {
 // Function to handle user logout
 const logout = async () => {
   try {
-    const response = await axios.post('http://127.0.0.1/logout', {}, { withCredentials: true });
+    const response = await axios.post('http://127.0.0.1:4090/logout', {}, { withCredentials: true });
     router.push({ name: "Login" })
   } catch (error) {
     message.error('Something went wrong during logout');
