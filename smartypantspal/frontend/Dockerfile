@@ -20,6 +20,6 @@ FROM nginx
 WORKDIR /app
 COPY --from=0 /app/dist ./dist/
 # 當然別忘了我們的 NGINX 設定檔
-COPY ./nginx.conf /etc/nginx/conf.d/
-EXPOSE 5173
+COPY ./default.conf /etc/nginx/conf.d/
+EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]
