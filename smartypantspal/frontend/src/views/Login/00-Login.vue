@@ -162,7 +162,7 @@ const handleLogin = (e) => {
   e.preventDefault();
   loginForm.value?.validate((errors) => { //This will first check the validate status, then doing login process.
     if (!errors) {
-      axios.post('http://127.0.0.1/loginn', {
+      axios.post('http://127.0.0.1:4090/loginn', {
         username: loginData.value.username,
         password: loginData.value.password
       }, {
@@ -192,7 +192,7 @@ const check_username = async (username) => {
   let usernamecheck = false;
 
   try {
-    const response = await axios.post('http://127.0.0.1/check_username', {
+    const response = await axios.post('http://127.0.0.1:4090/check_username', {
       username:  signupData.value.username,
     });
     console.log(response);
@@ -235,7 +235,7 @@ const handleSignUp = async () => {
     console.log(password2);
     if (password === password2) {
       try {
-        const response = await axios.post('http://127.0.0.1/signup', {
+        const response = await axios.post('http://127.0.0.1:4090/signup', {
           
           password: password,
           username: username,
