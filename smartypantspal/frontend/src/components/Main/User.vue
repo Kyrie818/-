@@ -126,7 +126,7 @@ const logout = async () => {
 
   try {
     // Wait for Axios POST request to complete
-    const response = await axios.post('http://127.0.0.1:4090/logout', {}, { withCredentials: true });
+    const response = await axios.post('http://127.0.0.1/logout', {}, { withCredentials: true });
     // console.log("Logout successful:", response.data);
 
     // Logic after API call completion and success

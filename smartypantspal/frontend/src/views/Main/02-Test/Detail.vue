@@ -46,7 +46,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
     // console.log(className)
     // console.log(sessionRange)
     // console.log("MATCH")
-    axios.get('http://127.0.0.1:4090/api/get_question', {
+    axios.get('http://127.0.0.1/api/get_question', {
     params: {
       class_option: className,
       type_option: sessionRange,
@@ -63,7 +63,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
     // console.error(error);
     // message.error("操作失败，请重试");
   });
-  axios.get('http://127.0.0.1:4090/api/get_answer', {
+  axios.get('http://127.0.0.1/api/get_answer', {
     params: {
     class_option: className,
     type_option: sessionRange,
@@ -87,7 +87,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
       // console.error(error);
       // message.error('something went wrong');
     });
-    axios.get('http://127.0.0.1:4090/api/check_student_table', {
+    axios.get('http://127.0.0.1/api/check_student_table', {
       params: {
         class_option: className,
         type_option: sessionRange,
@@ -116,7 +116,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
       // console.error(error);
       // message.error('something went wrong');
     });
-    axios.get('http://127.0.0.1:4090/api/get_gpt_judge', {
+    axios.get('http://127.0.0.1/api/get_gpt_judge', {
       params: {
         class_option: className,
         type_option: sessionRange,
