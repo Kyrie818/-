@@ -6,4 +6,4 @@ docker build -t frontend .
 docker run -p 5173:5173 -d frontend
 
 
-docker-compose up -d
+docker-compse up -d

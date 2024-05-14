@@ -49,7 +49,7 @@
   let records = ref([])
   onMounted(() => {
       
-      axios.get('http://127.0.0.1:4090/api/catch_student_table', {
+      axios.get('http://127.0.0.1/api/catch_student_table', {
         params: {
           student: props.NewPermissions.name.value, // 假设 student 是响应式引用，类似于 class_option 和 type_option
         },

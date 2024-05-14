@@ -41,7 +41,7 @@ const questionState = async (class_option, type_option, id) => {
     // console.log({class_option: class_option,
     //     type_option: type_option,
     //     student: id})
-    const response = await axios.get('http://127.0.0.1:4090/api/check_student_table', {
+    const response = await axios.get('http://127.0.0.1/api/check_student_table', {
       params: {
         class_option: class_option,
         type_option: type_option,
@@ -71,7 +71,7 @@ const handleClick1 = async () => {
     //   sessionRange: type_option.value
     // });
     // console.log(class_option.value,'SDSDSD')
-    axios.get('http://127.0.0.1:4090/api/get_question', {
+    axios.get('http://127.0.0.1/api/get_question', {
       params: {
       class_option: class_option.value,
       type_option: type_option.value,
@@ -130,7 +130,7 @@ const handleClick1 = async () => {
   }
 };
 const getAnswer = ()=>{
-  axios.get('http://127.0.0.1:4090/api/get_answer', {
+  axios.get('http://127.0.0.1/api/get_answer', {
     params: {
     class_option: class_option.value,
     type_option: type_option.value,

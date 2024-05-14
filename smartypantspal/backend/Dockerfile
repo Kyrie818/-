@@ -15,7 +15,7 @@ RUN npm install -g nodemon
 COPY . .
 
 # Make port 80 available to the world outside this container
-EXPOSE 4090
+EXPOSE 80
 
 # Define the command to run your app using CMD which defines your runtime
 # Using 'nodemon' instead of 'npm start' directly for automatic reloading
