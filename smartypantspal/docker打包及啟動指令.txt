@@ -6,4 +6,6 @@ docker build -t frontend .
 docker run -p 5173:5173 -d frontend
 
 
-docker-compse up -d
+docker-compose build --no-cache
+docker-compose up --force-recreate
+docker-compose up -d 
