@@ -27,10 +27,23 @@ services:
     build: ./backend
     image: nodemon:v24.59.06
     ports:
-      - "4090:4090"          # 映射後端服務的 80 端口到主機的 80 端口
+      - "4090:4090"
     networks:
       - webnet
+    depends_on:
+      - redis
 
-networks:
-  webnet:                # 定義一個網絡，所有服務都在這個網絡內通訊
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"
+    networks:
+      - webnet
+    volumes:
+      - redis_data:/data
+networks:              # 定義一個網絡，所有服務都在這個網絡內通訊
+  webnet:
+
+volumes:
+  redis_data:              
 

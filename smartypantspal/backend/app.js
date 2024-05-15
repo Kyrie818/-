@@ -8,14 +8,22 @@ var indexRouter = require('./src/server/routes/index'); //引入 routes下的ind
 var usersRouter = require('./src/server/routes/users');
 var api = require('./src/server/routes/article.route');
 const session = require('express-session');
+const RedisStore = require("connect-redis").default
+const redis = require('redis');
 var imgupload = require('./routes/imgupload');
 var app = express();
 const cookieParser = require('cookie-parser');
+let redisClient = redis.createClient({
+  host: 'redis', // Docker Compose service name
+  port: 6379
+});
+
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
 app.use(cookieParser());
 app.use(session({
+  store: new RedisStore({ client: redisClient }),
   secret: 'secret',
   resave: false,
   saveUninitialized: true,
@@ -50,7 +58,8 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(logger('dev'));
 app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: true }));
+
 // app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public'))); //設定抓取public裡的靜態檔案
 app.get('/', function(request, response) {
@@ -86,10 +95,9 @@ app.use(function(err, req, res, next) {
   res.setHeader('Access-Control-Allow-Methods', 'PUT,POST,GET,DELETE,OPTIONS');
   res.setHeader('Access-Control-Max-Age', '3600');
   // render the error page
+  
   res.status(err.status || 500);
   res.render('error');
 });
-
-
 
 module.exports = app;
