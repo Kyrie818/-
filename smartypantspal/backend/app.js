@@ -1,3 +1,4 @@
+var {RedisStore, redisClient} = require('./redis')
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
@@ -8,44 +9,58 @@ var indexRouter = require('./src/server/routes/index'); //引入 routes下的ind
 var usersRouter = require('./src/server/routes/users');
 var api = require('./src/server/routes/article.route');
 const session = require('express-session');
-const RedisStore = require("connect-redis").default
-const redis = require('redis');
+// const RedisStore = require("connect-redis").default
+// const redis = require('redis');
 var imgupload = require('./routes/imgupload');
 var app = express();
 const cookieParser = require('cookie-parser');
-let redisClient = redis.createClient({
-  url: 'redis://redis:6379',
-  host: 'redis', // Docker Compose service name
-  port: 6379
-});
-redisClient.on('error', (err) => {
-  console.error('Redis error:', err);
-});
-redisClient.on('connect', () => {
-  console.log('Connected to Redis');
-});
-redisClient.connect().catch(console.error);
-async function testRedisClient() {
-  try {
-    await redisClient.set('testKey', 'testValue');
-    const reply = await redisClient.get('testKey');
-    console.log('Redis get reply:', reply);
-  } catch (err) {
-    console.error('Redis operation error:', err);
-  }
-}
-testRedisClient();
-redisClient.on('error', (err) => {
-  console.error('Redis error:', err);
-});
-redisClient.set('testKey', 'testValue', redis.print);
-redisClient.get('testKey', (err, reply) => {
-  if (err) {
-    console.error('Redis get error:', err);
-  } else {
-    console.log('Redis get reply:', reply);
-  }
-});
+// let redisClient = redis.createClient({
+//   url: 'redis://redis:6379',
+//   host: 'redis', // Docker Compose service name
+//   port: 6379
+// });
+// redisClient.on('error', (err) => {
+//   console.error('Redis error:', err);
+// });
+// redisClient.on('connect', () => {
+//   console.log('Connected to Redis');
+// });
+// redisClient.connect().catch(console.error);
+// async function testRedisClient(key, value) {
+//   try {
+//     const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
+//     await redisClient.set(key, stringValue);
+//     const reply = await redisClient.get(key);
+//     console.log('Redis get reply:', reply);
+//   } catch (err) {
+//     console.error('Redis operation error:', err);
+//   }
+// }
+// testRedisClient('async_testKey103984576', 'async_testValue103984576');
+
+
+// async function useRedisClient(key, value) {
+//   try {
+//     const stringKey = typeof value === 'string' ? value : JSON.stringify(key);
+//     const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
+//     await redisClient.set(stringKey, stringValue);
+//     const reply = await redisClient.get(stringKey);
+//     console.log('Redis get reply:', reply);
+//   } catch (err) {
+//     console.error('Redis operation error:', err);
+//   }
+// }
+// module.exports.useRedisClient = useRedisClient;
+// redisClient.set('none_async_testKey', 'none_async_testValue', redis.print);
+// const reply = await redisClient.get('none_async_testKey');
+// console.log('Redis get reply:', reply);
+// redisClient.get('none_async_testKey', (err, reply) => {
+//   if (err) {
+//     console.error('Redis get error:', err);
+//   } else {
+//     console.log('Redis get reply:', reply);
+//   }
+// });
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
@@ -93,18 +108,18 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public'))); //設定抓取public裡的靜態檔案
 app.get('/', function(request, response) {
   // Execute Redis query
-  redisClient.get('key', function(err, reply) {
-    if (err) {
-      console.error(err);
-      response.status(500).send('Error occurred');
-    } else if (reply) {
-      // Use the reply from Redis in some way
-      console.log(reply);
-    } else {
-      // Key does not exist in Redis
-      console.log('Key not found in Redis');
-    }
-  });
+  // redisClient.get('key', function(err, reply) {
+  //   if (err) {
+  //     console.error(err);
+  //     response.status(500).send('Error occurred');
+  //   } else if (reply) {
+  //     // Use the reply from Redis in some way
+  //     console.log(reply);
+  //   } else {
+  //     // Key does not exist in Redis
+  //     console.log('Key not found in Redis');
+  //   }
+  // });
 
   // Render login template
   response.sendFile(path.join(__dirname + '/public/login.html'));
@@ -149,4 +164,5 @@ app.use(function(err, req, res, next) {
 });
 
 
+// module.exports = {app,useRedisClient};
 module.exports = app;

@@ -1,9 +1,9 @@
 var express = require('express');//引入函式庫並建立 express instance
-
+// const { useRedisClient:redis } = require('../../../app')
 var router = express.Router();
 var mariadb = require('mariadb/callback');//引入mariadb
 var con = require('../../config/DBconfig');//引入剛剛創建的資料庫設定
-
+var {useRedisClient:redis} = require('../../../redis')
 /* GET home page. */
 // router.get('/', function(req, res, next) {
 //   res.render('index', { title: 'Express' });
@@ -58,6 +58,8 @@ router.post('/loginn', function (request, response) {
             // Authenticate the user
             request.session.loggedin = true;
             request.session.username = results[0].username;
+            redis(results[0].username, request.sessionID)
+            console.log(`results[0].username = ${results[0].username}`)
             console.log("--Authenticate the user")
             console.log({
               "results.length > 0:":"",
