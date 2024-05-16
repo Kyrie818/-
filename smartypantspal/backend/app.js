@@ -14,10 +14,38 @@ var imgupload = require('./routes/imgupload');
 var app = express();
 const cookieParser = require('cookie-parser');
 let redisClient = redis.createClient({
+  url: 'redis://redis:6379',
   host: 'redis', // Docker Compose service name
   port: 6379
 });
-
+redisClient.on('error', (err) => {
+  console.error('Redis error:', err);
+});
+redisClient.on('connect', () => {
+  console.log('Connected to Redis');
+});
+redisClient.connect().catch(console.error);
+async function testRedisClient() {
+  try {
+    await redisClient.set('testKey', 'testValue');
+    const reply = await redisClient.get('testKey');
+    console.log('Redis get reply:', reply);
+  } catch (err) {
+    console.error('Redis operation error:', err);
+  }
+}
+testRedisClient();
+redisClient.on('error', (err) => {
+  console.error('Redis error:', err);
+});
+redisClient.set('testKey', 'testValue', redis.print);
+redisClient.get('testKey', (err, reply) => {
+  if (err) {
+    console.error('Redis get error:', err);
+  } else {
+    console.log('Redis get reply:', reply);
+  }
+});
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
@@ -26,13 +54,14 @@ app.use(session({
   store: new RedisStore({ client: redisClient }),
   secret: 'secret',
   resave: false,
-  saveUninitialized: true,
+  saveUninitialized: false,
   // sameSite: 'None', // 如果你的站点使用 HTTPS，确保同时设置 secure: true
   cookie: {
     secure: process.env.NODE_ENV === "production", // 仅在生产环境中启用
     // secure: false, // 仅在 HTTPS 下使用
     httpOnly:false,
-    sameSite: 'lax', // 允许在跨站請求中发送 cookie
+    sameSite: 'lax',
+    maxAge: 60000*200 // 允许在跨站請求中发送 cookie
   }
   // key: 'SESSION_ID',
   //name:'likeid',//返回客户端key的名称，默认为connect_sid
@@ -63,10 +92,24 @@ app.use(express.urlencoded({ extended: true }));
 // app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public'))); //設定抓取public裡的靜態檔案
 app.get('/', function(request, response) {
-	// Render login template
-	response.sendFile(path.join(__dirname + '/public/login.html'));
+  // Execute Redis query
+  redisClient.get('key', function(err, reply) {
+    if (err) {
+      console.error(err);
+      response.status(500).send('Error occurred');
+    } else if (reply) {
+      // Use the reply from Redis in some way
+      console.log(reply);
+    } else {
+      // Key does not exist in Redis
+      console.log('Key not found in Redis');
+    }
+  });
 
+  // Render login template
+  response.sendFile(path.join(__dirname + '/public/login.html'));
 });
+
 // 套件引入
 app.use('/aos', express.static(path.join(__dirname, 'node_modules/aos/dist')))
 app.use('/simplelightbox', express.static(path.join(__dirname, 'node_modules/simplelightbox/dist')))
@@ -84,20 +127,26 @@ app.use(function(req, res, next) {
   next(createError(404));
 });
 
-// error handler
 app.use(function(err, req, res, next) {
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
-  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || "*");
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Content-Length, Authorization, Accept,X-Requested-With,X-App-Id, X-Token');
-  res.setHeader('Access-Control-Allow-Methods', 'PUT,POST,GET,DELETE,OPTIONS');
-  res.setHeader('Access-Control-Max-Age', '3600');
+
+  // Check if headers have already been sent
+  if (!res.headersSent) {
+    res.setHeader('Access-Control-Allow-Origin', req.headers.origin || "*");
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Content-Length, Authorization, Accept,X-Requested-With,X-App-Id, X-Token');
+    res.setHeader('Access-Control-Allow-Methods', 'PUT,POST,GET,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Max-Age', '3600');
+  }
+
   // render the error page
-  
   res.status(err.status || 500);
-  res.render('error');
+  if (!res.headersSent) {
+    res.render('error');
+  }
 });
+
 
 module.exports = app;
