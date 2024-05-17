@@ -1,50 +1,38 @@
 version: '3.8'
 services:
-  # nginx:
-  #   build: ./nginx
-  #   image: nginx:v24.59.04  
-  #   ports:
-  #     - "8080:80"          # Nginx 監聽主機的 80 端口
-  #   volumes:
-  #     - ./nginx/nginx.conf:/etc/nginx/nginx.conf  # 確保這個路徑指向您的 Nginx 配置文件
-  #   networks:
-  #     - webnet
-  #   depends_on:
-  #     - frontend
-  #     - backend
-
   frontend:
-    build: ./frontend
-    image: vue:v24.59.06
+    build: ./frontend                  # Build the frontend service from the ./frontend directory
+    image: vue:v24.59.06               # Use the vue:v24.59.06 image for the frontend service
     ports:
-      - "80:80"      # 映射前端服務的 5173 端口到主機的 5173 端口
+      - "80:80"                        # Map port 80 of the frontend service to port 80 on the host machine
     networks:
-      - webnet
+      - webnet                         # Connect the frontend service to the webnet network
     depends_on:
-      - backend         # 確保後端服務在前端服務之前啟動
+      - backend                        # Ensure the backend service starts before the frontend service
 
   backend:
-    build: ./backend
-    image: nodemon:v24.59.06
+    build: ./backend                   # Build the backend service from the ./backend directory
+    image: nodemon:v24.59.06           # Use the nodemon:v24.59.06 image for the backend service
     ports:
-      - "4090:4090"
+      - "4090:4090"                    # Map port 4090 of the backend service to port 4090 on the host machine
     networks:
-      - webnet
+      - webnet                         # Connect the backend service to the webnet network
     depends_on:
-      - redis
+      - redis                          # Ensure the redis service starts before the backend service
     links:
-      - redis
+      - redis                          # Link the backend service to the redis service
+
   redis:
-    image: redis:latest
+    image: redis:latest                # Use the latest redis image for the redis service
     ports:
-      - "6379:6379"
+      - "6379:6379"                    # Map port 6379 of the redis service to port 6379 on the host machine
     networks:
-      - webnet
+      - webnet                         # Connect the redis service to the webnet network
     volumes:
-      - redis_data:/data
-networks:              # 定義一個網絡，所有服務都在這個網絡內通訊
+      - redis_data:/data               # Mount the redis_data volume to /data inside the redis container
+
+networks:                              # Define a network named webnet for all services to communicate within
   webnet:
 
 volumes:
-  redis_data:              
-
+  redis_data:                          # Define a volume named redis_data to persist Redis data

@@ -1,25 +1,29 @@
-# Dockerfile
-
+# This Dockerfile uses a multi-stage build process to create a lightweight production image.
+# By separating the build and runtime stages, we can reduce the final image size and only include the necessary files.
 # Stage-A
-# 用一個有 node 環境的 Image，來
+# Pull the Node.js environment, specifying the long-term support (LTS) version based on Alpine Linux
 FROM node:lts-alpine
-
-# 建置 dist/
+# Set the working directory to /app
 WORKDIR /app
+# Copy any JSON files in the local root directory that start with "package" to the working directory
 COPY package*.json ./
+# Run npm install to install the necessary packages
 RUN npm install
+# Copy all the local files to the working directory
 COPY . .
+# Build Vue application
 RUN npm run build
-
-
 # Stage-B: 
-# 使用 NGINX image
+# Use the NGINX image, we use nginx as our front server
 FROM nginx
-
-# 從 Stage-A COPY 過的內容，只取需要的 dist/ 資料夾，放入 NGINX Image 中
+# Set the working directory to /app
 WORKDIR /app
+# Copy only the dist/ folder from Stage-A to the NGINX image.This folder contains files after we build Vue application.
 COPY --from=0 /app/dist ./dist/
-# 當然別忘了我們的 NGINX 設定檔
+# Overwrite the default NGINX configuration file with our custom configuration
+# This is done to ensure that NGINX serves our application correctly with the specific settings we need
 COPY ./default.conf /etc/nginx/conf.d/
+# Expose port 80 to allow web traffic
 EXPOSE 80
+# Start NGINX in the foreground
 CMD ["nginx", "-g", "daemon off;"]

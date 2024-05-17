@@ -14,6 +14,7 @@ const session = require('express-session');
 var imgupload = require('./routes/imgupload');
 var app = express();
 const cookieParser = require('cookie-parser');
+const { fail } = require('assert');
 // let redisClient = redis.createClient({
 //   url: 'redis://redis:6379',
 //   host: 'redis', // Docker Compose service name
@@ -72,7 +73,7 @@ app.use(session({
   saveUninitialized: false,
   // sameSite: 'None', // 如果你的站点使用 HTTPS，确保同时设置 secure: true
   cookie: {
-    secure: process.env.NODE_ENV === "production", // 仅在生产环境中启用
+    // secure: process.env.NODE_ENV === "production", // 仅在生产环境中启用
     // secure: false, // 仅在 HTTPS 下使用
     httpOnly:false,
     sameSite: 'lax',

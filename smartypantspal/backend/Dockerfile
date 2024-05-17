@@ -1,22 +1,16 @@
-# Use the official Node.js 16 as a parent image
+# Use the Node.js version 18 environment
 FROM node:18
-
-# Set the working directory in the container
+# Set the working directory to /usr/src/app
 WORKDIR /usr/src/app
-
-# Copy the package.json file and package-lock.json file
+# Copy any JSON files in the local root directory that start with "package" to the working directory
 COPY package*.json ./
-
-# Install dependencies, including 'nodemon' globally
+# Run npm install to install the necessary packages
 RUN npm install
+# Install nodemon globally to automatically restart the node application when file changes in the directory are detected
 RUN npm install -g nodemon
-
-# Copy the rest of your application's code
+# Copy all the local files to the working directory
 COPY . .
-
-# Make port 80 available to the world outside this container
+# Expose port 4090 to allow external access to this port
 EXPOSE 4090
-
-# Define the command to run your app using CMD which defines your runtime
-# Using 'nodemon' instead of 'npm start' directly for automatic reloading
-CMD ["nodemon", "./bin/www"]
+# Start the application with nodemon, specifying the entry point file
+CMD ["nodemon", "./bin/www"]`

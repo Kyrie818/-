@@ -32,6 +32,7 @@ router.get('/sql', (req, res) => {
 var authInfo = {}
 router.post('/loginn', function (request, response) {
   console.log("--loginn--")
+  console.log({sessionID:request.sessionID})
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("--loginn--")
@@ -289,6 +290,7 @@ router.get('/permission_interface', function (request, response) {
 router.get('/login_check', function (request, response) {
   // If the user is loggedin
   console.log("--login_check--")
+  console.log({sessionID:request.sessionID})
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("not connected due to error: " + err);
