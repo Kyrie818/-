@@ -179,13 +179,14 @@ function updateTextAnswers(items, text_question_answer) {//Detail用 把學生�
 }
 
 
-watch(StudentAnswer, (newValue, oldValue) => {//detail用 若收到StudentAnswer後開始
-  if (Object.keys(newValue).length > 0) { // 检查对象是否有数据
-    extractQuestionIds();
-    extractChoiceQuestionAnswers()
-    updateTextAnswers(items, text_question_answer)
-  }
-});
+onMounted(() => {
+      // 检查路由是否包含 'detail' 并调用函数
+      if (route.fullPath.includes('detail')) {
+        extractQuestionIds();
+        extractChoiceQuestionAnswers();
+        updateTextAnswers(items, text_question_answer);
+      }
+    });
 
 const choice_explains = computed(() => {//detail用 把選擇題解釋塞到choice_explains
   // 在控制台输出当前 answer_value 的值以便调试
@@ -193,11 +194,11 @@ const choice_explains = computed(() => {//detail用 把選擇題解釋塞到choi
 
   // 检查当前路由是否为 '/detail'
   if (route.path.includes('/detail')) {
-    return answer_value.value.map(answer =>
-      answer.explain || 'No explanation'
-    );
+    return answer_value.value
+      .filter(answer => choice_question.value.includes(answer.question_id))
+      .map(answer => answer.explain || 'No explanation');
   } else {
-    return []; // 如果不在 '/detail' 路径，返回一个空数组或其他默认值
+    return [];
   }
 });
 

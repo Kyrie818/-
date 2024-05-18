@@ -51,47 +51,6 @@ const idMatches = id === props.NewPermissions.name.value.toString();
     // console.log(className)
     // console.log(sessionRange)
     // console.log("MATCH")
-    axios.get(GetQuestionAPI, {
-    params: {
-      class_option: className,
-      type_option: sessionRange,
-    },
-    
-    withCredentials: true,
-  })
-  .then(response => {
-    // console.log(response.data);
-    questionObj.value = response.data;
-    // console.log(questionObj.value);
-  })
-  .catch(error => {
-    // console.error(error);
-    // message.error("操作失败，请重试");
-  });
-  axios.get(GetAnswerAPI, {
-    params: {
-    class_option: className,
-    type_option: sessionRange,
-  },
-  withCredentials: true,
-  })
-    .then(response => {
-      // console.log("!!!!!!!!!!!");
-      // console.log("@@", response.data[2].authInfo.isboss);
-      // console.log('response ', response.data,response)
-      // console.log("1111AnswerObj.value:", answer_value.value)
-      // console.log("AnswerObj:", answer_value)
-      // console.log(response.data)
-      answer_value.value = response.data
-      updateItems()
-      // console.log(answer_value.value)
-
-      // emit('login-success', response.data); //no use now
-    })
-    .catch(error => {
-      // console.error(error);
-      // message.error('something went wrong');
-    });
     axios.get(CheckStudentTableAPI, {
       params: {
         class_option: className,
@@ -101,60 +60,72 @@ const idMatches = id === props.NewPermissions.name.value.toString();
       withCredentials: true,
     })
     .then(response => {
-      
-      // console.log("!!!!!!!!!!!");
-      // console.log("@@", response.data[2].authInfo.isboss);
-      // console.log('response ', response.data,response)
-      // console.log("1111AnswerObj.value:", answer_value.value)
-      // console.log("AnswerObj:", answer_value)
-      // console.log(response.data)
-      console.log(response.data)
-       
-      StudentAnswer.value = response.data
-      console.log(StudentAnswer.value)
-      
-   
-      
-      // emit('login-success', response.data); //no use now
+      if (response.data.length === 0) {
+        // 推回 history 組件
+        router.push({ name: 'history' });
+      } else {
+        StudentAnswer.value = response.data;
+        
+        // 触发其他 API 请求
+        axios.get(GetQuestionAPI, {
+          params: {
+            class_option: className,
+            type_option: sessionRange,
+          },
+          withCredentials: true,
+        })
+        .then(response => {
+          questionObj.value = response.data;
+        })
+        .catch(error => {
+          console.error(error);
+          // message.error("操作失败，请重试");
+        });
+
+        axios.get(GetAnswerAPI, {
+          params: {
+            class_option: className,
+            type_option: sessionRange,
+          },
+          withCredentials: true,
+        })
+        .then(response => {
+          answer_value.value = response.data;
+          updateItems();
+        })
+        .catch(error => {
+          console.error(error);
+          // message.error('something went wrong');
+        });
+
+        axios.get(GetGPTjudgeAPI, {
+          params: {
+            class_option: className,
+            type_option: sessionRange,
+            student: id
+          },
+          withCredentials: true,
+        })
+        .then(response => {
+          gpt_judge.value = response.data;
+        })
+        .catch(error => {
+          console.error(error);
+          // message.error('something went wrong');
+        });
+      }
     })
     .catch(error => {
-      // console.error(error);
+      console.error(error);
       // message.error('something went wrong');
+      // 若發生錯誤，也可以選擇推回 history 組件
+      router.push({ name: 'history' });
     });
-    axios.get(GetGPTjudgeAPI, {
-      params: {
-        class_option: className,
-        type_option: sessionRange,
-        student: id
-      },
-      withCredentials: true,
-    })
-    .then(response => {
-      
-      // console.log("!!!!!!!!!!!");
-      // console.log("@@", response.data[2].authInfo.isboss);
-      // console.log('response ', response.data,response)
-      // console.log("1111AnswerObj.value:", answer_value.value)
-      // console.log("AnswerObj:", answer_value)
-      // console.log(response.data)
-      console.log(response.data)
-      gpt_judge.value = response.data
-      console.log(gpt_judge.value)
-     
-      
-      //student_answer.value = response.data
-      //console.log(student_answer.value)
-
-      // emit('login-success', response.data); //no use now
-    })
-    .catch(error => {
-      // console.error(error);
-      // message.error('something went wrong');
-    });
-
-    
   }
 };
+
+    
+
 validateAccess();
 
 
