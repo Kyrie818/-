@@ -42,14 +42,14 @@
   import axios from 'axios';
   import { useRouter } from 'vue-router';
   import { EnterOutline as EnterOutlineIcon } from '@vicons/ionicons5';
-
+  import { CatchStudentTableAPI } from'@/config/ApiRoutes';
   const router = useRouter();
   const props = defineProps(['NewPermissions']);
   // console.log(props.NewPermissions.name.value)
   let records = ref([])
   onMounted(() => {
       
-      axios.get('http://127.0.0.1:4090/api/catch_student_table', {
+      axios.get(CatchStudentTableAPI, {
         params: {
           student: props.NewPermissions.name.value, // 假设 student 是响应式引用，类似于 class_option 和 type_option
         },

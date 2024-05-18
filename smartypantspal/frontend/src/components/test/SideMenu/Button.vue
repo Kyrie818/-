@@ -23,6 +23,7 @@ import { LogInOutline as LogInIcon } from "@vicons/ionicons5";
 import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
 import { useMessage, useDialog } from 'naive-ui';
+import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI } from '@/config/ApiRoutes'
 const dialog = useDialog();
 const message = useMessage();
 const router = useRouter();
@@ -41,7 +42,7 @@ const questionState = async (class_option, type_option, id) => {
     // console.log({class_option: class_option,
     //     type_option: type_option,
     //     student: id})
-    const response = await axios.get('http://127.0.0.1:4090/api/check_student_table', {
+    const response = await axios.get(CheckStudentTableAPI, {
       params: {
         class_option: class_option,
         type_option: type_option,
@@ -71,7 +72,7 @@ const handleClick1 = async () => {
     //   sessionRange: type_option.value
     // });
     // console.log(class_option.value,'SDSDSD')
-    axios.get('http://127.0.0.1:4090/api/get_question', {
+    axios.get(GetQuestionAPI, {
       params: {
       class_option: class_option.value,
       type_option: type_option.value,
@@ -130,7 +131,7 @@ const handleClick1 = async () => {
   }
 };
 const getAnswer = ()=>{
-  axios.get('http://127.0.0.1:4090/api/get_answer', {
+  axios.get(GetAnswerAPI, {
     params: {
     class_option: class_option.value,
     type_option: type_option.value,

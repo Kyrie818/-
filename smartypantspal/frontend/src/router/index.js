@@ -5,6 +5,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import main from '../views/Main/00-Main.vue';
 import Login from '../views/Login/00-Login.vue';
 import axios from 'axios';
+import { loggedinAPI, CheckStudentTableAPI } from '@/config/ApiRoutes'
 const check = true
 // Define route rules
 const routes = [
@@ -57,7 +58,7 @@ const routes = [
                 // console.log("to.params.class", to.params.class);
                 // console.log("to.params.sessionRange", to.params.sessionRange);
                 // console.log("to.params.id", to.params.id);
-                axios.get('http://127.0.0.1:4090/api/check_student_table', {
+                axios.get(CheckStudentTableAPI, {
                   params: {
                     class_option: to.params.class,
                     type_option: to.params.sessionRange,
@@ -136,7 +137,7 @@ const check_function = async (to, from, next) => {
   } else {
     try {
       // Send a GET request with credentials to check user login status
-      const response = await axios.get('http://127.0.0.1:4090/login_check', { withCredentials: true });
+      const response = await axios.get(loggedinAPI, { withCredentials: true });
       if (response.data[4] == true) {
         // User is logged in
         // console.log(response)

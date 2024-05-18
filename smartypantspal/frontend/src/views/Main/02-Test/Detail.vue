@@ -18,6 +18,11 @@ import QuestionCard from '@/components/test/QuestionCard.vue'
 import { NButton } from 'naive-ui'
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
+import { 
+  CheckStudentTableAPI, 
+  GetQuestionAPI,
+  GetAnswerAPI, 
+  GetGPTjudgeAPI }  from'@/config/ApiRoutes';
 const router = useRouter();
 const route = useRoute();
 const questionObj = ref([]);
@@ -46,7 +51,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
     // console.log(className)
     // console.log(sessionRange)
     // console.log("MATCH")
-    axios.get('http://127.0.0.1:4090/api/get_question', {
+    axios.get(GetQuestionAPI, {
     params: {
       class_option: className,
       type_option: sessionRange,
@@ -63,7 +68,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
     // console.error(error);
     // message.error("操作失败，请重试");
   });
-  axios.get('http://127.0.0.1:4090/api/get_answer', {
+  axios.get(GetAnswerAPI, {
     params: {
     class_option: className,
     type_option: sessionRange,
@@ -87,7 +92,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
       // console.error(error);
       // message.error('something went wrong');
     });
-    axios.get('http://127.0.0.1:4090/api/check_student_table', {
+    axios.get(CheckStudentTableAPI, {
       params: {
         class_option: className,
         type_option: sessionRange,
@@ -116,7 +121,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
       // console.error(error);
       // message.error('something went wrong');
     });
-    axios.get('http://127.0.0.1:4090/api/get_gpt_judge', {
+    axios.get(GetGPTjudgeAPI, {
       params: {
         class_option: className,
         type_option: sessionRange,

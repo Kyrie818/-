@@ -36,7 +36,7 @@ import {
   NLayoutHeader,
   NFlex,
 } from 'naive-ui';
-
+import { logoutAPI }  from'@/config/ApiRoutes';
 // Hook initialization for dialog, message, and router functionalities
 const dialog = useDialog();
 const message = useMessage();
@@ -135,7 +135,7 @@ const handleKeydown = (event) => {
 // Function to handle user logout
 const logout = async () => {
   try {
-    const response = await axios.post('http://127.0.0.1:4090/logout', {}, { withCredentials: true });
+    const response = await axios.post(logoutAPI, {}, { withCredentials: true });
     router.push({ name: "Login" })
   } catch (error) {
     message.error('Something went wrong during logout');

@@ -17,6 +17,10 @@ import QuestionCard from '@/components/test/QuestionCard.vue'
 import { NButton, useMessage } from 'naive-ui'
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
+import {
+    UploadGPTresAPI,
+    UploadstdTableAPI
+  } from'@/config/ApiRoutes';
 const router = useRouter();
 const route = useRoute();
 const inputsLocked = ref(false); // 交卷後鎖定
@@ -160,7 +164,7 @@ const uploadshortData = async (short_question_array) => {
     // console.log("short_anwser_request_array:", studentShortAnwser)
     const response = await axios({
       method: 'post',
-      url: 'http://127.0.0.1:4090/api/upload_gpt_response_table',
+      url: UploadGPTresAPI,
       data: {
         class: class_option.value,
         session: type_option.value,
@@ -245,7 +249,7 @@ const uploadstudentanswer = () => {
     // console.log("question_ID:", question_ID)
     axios({
       method: 'post',
-      url: 'http://127.0.0.1:4090/api/upload_student_table',
+      url: UploadstdTableAPI,
       data: {
         class: class_option.value,
         session: type_option.value,

@@ -64,6 +64,7 @@ import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
+import{ loginAPI, CheckNameAPI, signupAPI } from'@/config/ApiRoutes';
 const message = useMessage()
 const theme = defineModel()
 // Define emitted events
@@ -162,7 +163,7 @@ const handleLogin = (e) => {
   e.preventDefault();
   loginForm.value?.validate((errors) => { //This will first check the validate status, then doing login process.
     if (!errors) {
-      axios.post('http://127.0.0.1:4090/loginn', {
+      axios.post(loginAPI, {
         username: loginData.value.username,
         password: loginData.value.password
       }, {
@@ -192,7 +193,7 @@ const check_username = async (username) => {
   let usernamecheck = false;
 
   try {
-    const response = await axios.post('http://127.0.0.1:4090/check_username', {
+    const response = await axios.post(CheckNameAPI, {
       username:  signupData.value.username,
     });
     console.log(response);
@@ -235,7 +236,7 @@ const handleSignUp = async () => {
     console.log(password2);
     if (password === password2) {
       try {
-        const response = await axios.post('http://127.0.0.1:4090/signup', {
+        const response = await axios.post(signupAPI, {
           
           password: password,
           username: username,
