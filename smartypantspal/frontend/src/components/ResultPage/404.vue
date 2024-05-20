@@ -1,7 +1,7 @@
 <template>
   <n-card class="content" :bordered="false" >
     <n-flex vertical justify="center" style="height: 100dvh;">
-      <n-result status="404" title="404 查無此頁"
+      <n-result status="404" title="404"
       description="頁面不存在，你個小王八蛋別想亂來(#`皿´)" size="huge">
         <template #footer>
           <n-flex vertical>

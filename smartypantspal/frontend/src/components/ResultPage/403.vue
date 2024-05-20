@@ -1,8 +1,8 @@
 <template>
   <n-card class="content" :bordered="false" >
     <n-flex vertical justify="center" style="height: 100dvh;">
-      <n-result status="403" title="403 權限不足"
-      description="我們盡責的導航守衛不會放過你，還想刷新頁面啊?你以為我沒想到嗎?(╬ﾟдﾟ)▄︻┻┳═一" size="huge">
+      <n-result status="403" title="403"
+      description="我們盡責的導航守衛不會放過你。你以為我沒想到你的操作嗎?(╬ﾟдﾟ)▄︻┻┳═一" size="huge">
         <template #footer>
           <n-flex vertical>
             <n-countdown :render="renderCountdown" :precision="3" :duration="5000" :active="true" @finish="gohome"/>

@@ -251,7 +251,7 @@ const updateRadioExplanations = () => {//將gpt_explains塞到item.explain
 <style scoped>
 .cards{
   width: 50dvw;
-  background-color: hsla(50, 0%, 70%, 0.1); 
+  background-color: hsla(194, 100%, 75%, 0.1); 
 }
 
 .card_head{

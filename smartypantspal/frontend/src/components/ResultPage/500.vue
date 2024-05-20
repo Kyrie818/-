@@ -1,7 +1,7 @@
 <template>
   <n-card class="content" :bordered="false" >
     <n-flex vertical justify="center" style="height: 100dvh;">
-      <n-result status="500" title="500 伺服器錯誤"
+      <n-result status="500" title="500"
       description="這肯定不是我的問題 ¯\_(ツ)_/¯" size="huge">
       <template #footer>
       </template>

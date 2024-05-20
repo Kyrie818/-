@@ -62,7 +62,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
     .then(response => {
       if (response.data.length === 0) {
         // 推回 history 組件
-        router.push({ name: 'history' });
+        router.replace({ name: '403' });
       } else {
         StudentAnswer.value = response.data;
         
