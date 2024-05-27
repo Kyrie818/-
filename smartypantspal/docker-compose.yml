@@ -1,6 +1,7 @@
 version: '3.8'
 services:
   frontend:
+    container_name: vue-nginx-frontend
     build: ./frontend                  # Build the frontend service from the ./frontend directory
     image: vue:v24.59.06               # Use the vue:v24.59.06 image for the frontend service
     ports:
@@ -11,6 +12,7 @@ services:
       - backend                        # Ensure the backend service starts before the frontend service
 
   backend:
+    container_name: nodemon-backend
     build: ./backend                   # Build the backend service from the ./backend directory
     image: nodemon:v24.59.06           # Use the nodemon:v24.59.06 image for the backend service
     ports:
