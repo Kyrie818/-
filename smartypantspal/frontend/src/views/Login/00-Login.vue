@@ -170,8 +170,13 @@ const handleLogin = (e) => {
         withCredentials: true,
       })
       .then(response => {
+        // console.log(response)
         emit('PermissionsUpdate', response.data[2].authInfo)
-        router.replace({ name: 'Home' });
+        let sid  = response.data[3]
+        router.replace({ 
+          name: 'Home', 
+          query:{ sid  } 
+        });
       })
       .catch(error => {
         console.error(error);

@@ -91,7 +91,7 @@ router.post('/loginn', function (request, response) {
             });
 
             // Respond with success message
-            let mes = ["成功", request.session.username, request.session];
+            let mes = ["成功", request.session.username, request.session, request.sessionID];
             response.send(mes);
           } else {
             response.send('帳號或密碼輸入錯誤!');

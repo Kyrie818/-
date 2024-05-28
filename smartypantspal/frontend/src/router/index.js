@@ -130,10 +130,11 @@ const router = createRouter({
   routes
 });
 let flag = false
+let sid = ''; 
 // Define check function for authentication before route navigation
 const check_function = async (to, from, next) => {
   if (flag) {
-    next();  
+    return true;
   } else {
     try {
       // Send a GET request with credentials to check user login status
@@ -142,38 +143,41 @@ const check_function = async (to, from, next) => {
         // User is logged in
         // console.log(response)
         flag = false
-        if (to.path === '/login') {
-
-          // console.log('11');
-          next(from.path); // If the target route is the login page, redirect back to the source route
-        } else {
-          // console.log('22');
-          next(); // Normal navigation in other cases
+        if (!sid) {
+          sid = response.data[0]; // 儲存 sid
         }
-      } else {
-        flag = false
-        // User is not logged in
-        // console.log('33');
-        if (to.path !== '/login') {
-          // console.log('44');
-          next('/login'); // If the target route is not the login page, redirect to the login page
+        if (to.path === '/login') {
+          return from.path;
         } else {
-          // console.log('55');
-          next(); // Normal navigation in other cases
+          return true;
+        }
+      }  else {
+        flag = false;
+        if (to.path !== '/login') {
+          return '/login';
+        } else {
+          return true;
         }
       }
-    } catch (error) {
+    }catch (error) {
       console.error(error);
-      flag = true
-      console.log(`flag4: ${flag}`);
-      next('/500'); // 導航到500錯誤頁面
+      flag = true;
+      return '/500';
     }
   }
 };
 
 router.beforeEach(async (to, from, next) => {
-  await check_function(to, from, next);
+  const result = await check_function(to, from);
+  if (result === true) {
+    if (to.path !== '/login' && !to.query.sid && sid) {
+      next({ path: to.path, query: { ...to.query, sid } });
+    } else {
+      next();
+    }
+  } else {
+    next(result);
+  }
 });
-
 // Export router instance
 export default router;
