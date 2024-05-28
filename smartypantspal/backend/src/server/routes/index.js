@@ -290,6 +290,7 @@ router.get('/permission_interface', function (request, response) {
 router.get('/login_check', function (request, response) {
   // If the user is loggedin
   console.log("--login_check--")
+  console.log(`Received sid: ${request.query.sid}`);
   console.log({sessionID:request.sessionID})
   pool.getConnection((err, conn) => {
     if (err) {

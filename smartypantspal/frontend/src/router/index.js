@@ -138,7 +138,7 @@ const check_function = async (to, from, next) => {
   } else {
     try {
       // Send a GET request with credentials to check user login status
-      const response = await axios.get(loggedinAPI, { withCredentials: true });
+      const response = await axios.get(`${loggedinAPI}?sid=${sid}`, { withCredentials: true });
       if (response.data[4] == true) {
         // User is logged in
         // console.log(response)
