@@ -23,7 +23,7 @@ def require_gpt(short_question,question_content):
 
     # 准备请求的数据
     data = {
-        "model": "gpt-4-0125-preview",  # 指定模型
+        "model": "gpt-4o-2024-05-13",  # 指定模型
         "messages": [
             {"role": "user", "content": content}
         ],
@@ -59,7 +59,7 @@ def require_explain_gpt(short_question,question_content):
 
     # 准备请求的数据
     data = {
-        "model": "gpt-4-0125-preview",  # 指定模型
+        "model": "gpt-4o-2024-05-13",  # 指定模型
         "messages": [
             {"role": "user", "content": content}
         ],
@@ -151,13 +151,40 @@ if __name__ == '__main__':
                     sql = "UPDATE gpt_judge SET anwser_explain = '%s' ,gpt_response = '%s' where gpt_response_id = '%d' " % (comma_separated_string_explain,comma_separated_string_anwser,gpt_id)
                     # print(sql)
                     cursor.execute(sql)
-                    db.commit()
+                    
+                    # 去抓這個學生student_anwser的選擇題分數和該次考試的總題數來算出簡答題分數再把總分傳到student_anwser
+                    student_id = data[i]['student']
+                    student_score_sql = "SELECT score, question_id_csv FROM student_anwser WHERE student = %s"
+                    cursor.execute(student_score_sql, (student_id,))
+                    student_data = cursor.fetchone()
+                    if student_data:
+                        student_score = student_data['score']
+                        question_id_csv = student_data['question_id_csv']
+                        question_len = len(question_id_csv.split(','))
+                        print(f"Student ID: {student_id}, Score: {student_score}, Question Length: {question_len}")
+                        # 每題的分數
+                        score_per_question = 100 / question_len
+                        
+                        # 計算正確的題數
+                        correct_answers = comma_separated_string_anwser.split(',').count('正確')
+                        
+                        # 計算總得分
+                        total_score = student_score + correct_answers * score_per_question
+
+                        print(f"Student ID: {student_id}, Total Score: {total_score}")
+                        update_score_sql = "UPDATE student_anwser SET total_score = %s WHERE student = %s"
+                        cursor.execute(update_score_sql, (total_score, student_id))
+                    else:
+                        student_score = None
+                        question_len = None
+                        print(f"Student ID: {student_id} has no scores or question IDs recorded.")
+                    
                     # time.sleep(5)  # 延迟5秒
-                
+                    db.commit()
                     # print(explain_list)
             break        
     finally:
-        db.close()       # 使用 join() 方法將列表轉換為以逗號分隔的字符串s
+        db.close()       # 使用 join() 方法將列表轉換為以逗號分隔的字符串sd
         # global list
         # execute SQL query using execute() method.
         # cursor.execute("SELECT VERSION()")
