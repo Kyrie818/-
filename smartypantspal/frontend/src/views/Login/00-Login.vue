@@ -159,34 +159,38 @@ function handlePasswordInput() {
 }
 
 // Function to handle login
-const handleLogin = (e) => {
+const handleLogin = async (e) => {
   e.preventDefault();
-  loginForm.value?.validate((errors) => { //This will first check the validate status, then doing login process.
-    if (!errors) {
-      axios.post(loginAPI, {
+  try {
+    const valid = await new Promise((resolve) => {
+      loginForm.value?.validate((errors) => {
+        resolve(!errors);
+      });
+    });
+
+    if (valid) {
+      const response = await axios.post(loginAPI, {
         username: loginData.value.username,
         password: loginData.value.password
       }, {
         withCredentials: true,
-      })
-      .then(response => {
-        // console.log(response)
-        emit('PermissionsUpdate', response.data[2].authInfo)
-        let sid  = response.data[3]
-        router.replace({ 
-          name: 'Home', 
-          query:{ sid  } 
-        });
-      })
-      .catch(error => {
-        console.error(error);
-        message.error('帳號或密碼錯誤，請再試一次');
-        // message.error(`${error}`);
       });
-    } else { 
+
+      // console.log(response);
+      emit('PermissionsUpdate', response.data[2].authInfo);
+      let sid = response.data[3];
+      router.replace({ 
+        name: 'Home', 
+        query: { sid } 
+      });
+    } else {
       message.error("WTF");
     }
-  });
+  } catch (error) {
+    console.error(error);
+    message.error('帳號或密碼錯誤，請再試一次');
+    // message.error(`${error}`);
+  }
 };
 
 

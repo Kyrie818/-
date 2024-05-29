@@ -136,46 +136,92 @@ const check_function = async (to, from, next) => {
   if (flag) {
     return true;
   } else {
-    try {
-      // Send a GET request with credentials to check user login status
-      const response = await axios.get(`${loggedinAPI}?sid=${sid}`, { withCredentials: true });
-      if (response.data[4] == true) {
-        // User is logged in
-        // console.log(response)
-        flag = false
-        if (!sid) {
-          sid = response.data[0]; // 儲存 sid
+    if(to.path === '/500'){
+      return from.path
+    }else{
+      try {
+        // console.log({
+        //   'to.query.sid':to.query.sid,
+        //   'from.query.sid':from.query.sid,
+        //   sid: sid
+        // })
+        if (from.path === '/login') {
+          sid = to.query.sid
         }
-        if (to.path === '/login') {
-          return from.path;
+        // Send a GET request with credentials to check user login status
+        const response = await axios.get(`${loggedinAPI}?sid=${sid}`, { withCredentials: true });
+        if (response.data[4] == true) {
+          // User is logged in
+          // console.log(response)
+          flag = false
+          // console.log('response.data[4] == true')
+          // console.log({
+          //   sid: sid,
+          //   'response.data[0]': response.data[0],
+          // })
+          if (sid == '') {
+            // console.log("--sid = ''--")
+            // console.log({
+            //   sid: sid,
+            //   'response.data[0]': response.data[0],
+            // })
+            sid = response.data[0]; // 儲存 sid
+            // console.log("--sid = response.data[0]--")
+            // console.log({
+            //   sid: sid
+            // })
+          }
+          if (to.path === '/login') {
+            return from.path;
+          } else {
+            return true;
+          }
         } else {
-          return true;
+          flag = false;
+          if (to.path !== '/login') {
+            return '/login';
+          } else {
+            return true;
+          }
         }
-      }  else {
-        flag = false;
-        if (to.path !== '/login') {
-          return '/login';
-        } else {
-          return true;
-        }
+      }catch (error) {
+        console.error(error);
+        flag = true;
+        return '/500';
       }
-    }catch (error) {
-      console.error(error);
-      flag = true;
-      return '/500';
     }
   }
 };
 
 router.beforeEach(async (to, from, next) => {
   const result = await check_function(to, from);
-  if (result === true) {
+  if (result === true && flag == false) {
     if (to.path !== '/login' && !to.query.sid && sid) {
+      // console.log({
+      //   "to.path":to.path,
+      //   '!to.query.sid':!to.query.sid,
+      //   sid:sid
+      // })
+      console.log({flag:flag})
       next({ path: to.path, query: { ...to.query, sid } });
     } else {
+      // console.log({
+      //   "to.path":to.path,
+      //   '!to.query.sid':!to.query.sid,
+      //   sid:sid
+      // })
+      console.log({flag:flag})
       next();
     }
-  } else {
+  } 
+  // else if(result === true && flag == true){
+  //   sid = ''
+  //   console.log({flag:flag})
+  //   next();
+  // } 
+  else {
+    sid = ''
+    console.log({flag:flag})
     next(result);
   }
 });
