@@ -18,14 +18,13 @@
 
 
 <script setup>
-import { ref, onBeforeUnmount, computed, watch, watchEffect } from 'vue';
+import { ref, computed } from 'vue';
 import { LogInOutline as LogInIcon } from "@vicons/ionicons5";
 import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
 import { useMessage, useDialog } from 'naive-ui';
 import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI } from '@/config/ApiRoutes'
-import { Alert } from 'bootstrap';
-const dialog = useDialog();
+// const dialog = useDialog();
 const message = useMessage();
 const router = useRouter();
 const route = useRoute();
