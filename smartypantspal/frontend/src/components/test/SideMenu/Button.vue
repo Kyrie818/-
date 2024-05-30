@@ -18,12 +18,13 @@
 
 
 <script setup>
-import { ref, onBeforeUnmount, computed } from 'vue';
+import { ref, onBeforeUnmount, computed, watch, watchEffect } from 'vue';
 import { LogInOutline as LogInIcon } from "@vicons/ionicons5";
 import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
 import { useMessage, useDialog } from 'naive-ui';
 import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI } from '@/config/ApiRoutes'
+import { Alert } from 'bootstrap';
 const dialog = useDialog();
 const message = useMessage();
 const router = useRouter();
@@ -176,25 +177,39 @@ function killTimeObject() {
   const index = timeData.value.findIndex(item => item.index === newTimeIndex);
   timeData.value[index].time = -1
 }
-const handleClick2=() => {
+const handleClick2 = () => {
   killTimeObject();
   emit('stop-countdown');
-  button2Clicked.value = true
-  // console.log(class_option.value,type_option.value)
-  dialog.info({
-    title: "通知",
-    content: "排入批改排程?",
-    positiveText: "確定", 
-    maskClosable: false,
-    closable: false,
-    onPositiveClick: () => {
-      getAnswer();
-    },
+  button2Clicked.value = true;
+  // console.log(route)
+  // const RouteName = route.name;
+  // let unwatch;  // 用於存儲watch的返回值以便停止監聽
 
-  });
-  
+  // if (RouteName === 'question') {
+  //   unwatch = router.afterEach((to, from) => {
+  //     getAnswer();
+  //     dialog.destroyAll();
+  //     if (unwatch) unwatch();  // 路由變化後停止監聽
+  //   });
+  // }
+  let answer = confirm("即將排入批改排程")
+  if(answer){
+      getAnswer()
+      message.info("已交卷 d(`･∀･)b ")
+    }else{
+      alert("你無法取消 (ﾉ>ω<)ﾉ ", getAnswer())
+    }
+  // dialog.info({
+  //   title: "通知",
+  //   content: "排入批改排程?",
+  //   positiveText: "確定", 
+  //   maskClosable: false,
+  //   closable: false,
+  //   onPositiveClick: () => {
+  //     getAnswer();
+  //   },
+  // });
 };
-
 
 const button1Clicked = ref(false);
 const button2Clicked = ref(false);
