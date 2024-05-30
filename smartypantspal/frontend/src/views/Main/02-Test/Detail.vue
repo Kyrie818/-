@@ -1,6 +1,13 @@
 <template>
-  <n-flex class="body">
+  <n-flex class="body" vertical>
     <n-scrollbar style="flex: 1; overflow-y: auto;">
+      <div class="fixed-button">
+        <n-button size="tiny" strong secondary circle type="info" @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項，未作答或作答正確只會看見一個綠色框',{ duration: 5e3})">
+          <template #icon>
+            <n-icon><InfoIcon/></n-icon>
+          </template>
+        </n-button>
+      </div>
       <n-flex justify="space-around" size="large">
         <n-flex class="table" vertical justify="space-around" style="margin: 20px;">
           <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="true" v-model:QuestionObj="questionObj" v-model:AnswerObj="answer_value" v-model:StudentAnswer="StudentAnswer" v-model:items="items" v-model:gpt_judge="gpt_judge" />
@@ -13,9 +20,10 @@
 
 <script setup>
 import { ref, computed  } from 'vue'
+import { InformationCircleOutline as InfoIcon } from "@vicons/ionicons5";
 import { onMounted, onUnmounted } from 'vue';
 import QuestionCard from '@/components/test/QuestionCard.vue'
-import { NButton } from 'naive-ui'
+import { NButton, useMessage } from 'naive-ui'
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
 import { 
@@ -25,6 +33,7 @@ import {
   GetGPTjudgeAPI }  from'@/config/ApiRoutes';
 const router = useRouter();
 const route = useRoute();
+const message = useMessage();
 const questionObj = ref([]);
 const answer_value=ref([]);
 const StudentAnswer=ref([]);
@@ -193,5 +202,9 @@ function updateItems() {//用來發動transformData
 /* 針對放大的情況 */
 @media screen and (min-resolution: 2dppx) {
 
+}
+.fixed-button {
+  position: absolute;
+  z-index: 1000; /* 确保按钮在最上层 */
 }
 </style>

@@ -316,7 +316,7 @@ router.get('/login_check', function (request, response) {
           if (error) throw error;
           // If the account exists
 
-          // console.log(results[0].session_id,,"%%%")
+          console.log(results[0])
           let sessionid = [results[0].session_id, request.sessionID, results[0].username, results[0].isboss,request.session.loggedin]
           console.log({
             sessionid:sessionid
