@@ -19,7 +19,7 @@
               <td>{{ index + 1 }}</td>
               <td>{{ record.class }}</td>
               <td>{{ record.session_range }}</td>
-              <td>{{ record.score }}</td>
+              <td>{{ record.total_score ? record.total_score : '批改中' }}</td>
               <td>{{ new Date(record.anwser_date).toLocaleDateString() }}</td>
               <td> <EnterOutlineIcon style="width: 25px; cursor: pointer;" @click="todetail(record)" /></td>
             </tr>
