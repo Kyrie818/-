@@ -19,7 +19,7 @@ api_url = 'https://api.openai.com/v1/chat/completions'
 
 def require_gpt(short_question,question_content):
 
-    content ="你是一位專業的資訊工程教授，我希望你幫我批改簡答題，我會提供給你一個問題和答案，你只需判斷後回答我'正確'或者'錯誤'不須生成其餘文字，問題：" + short_question + "答案:" + question_content
+    content ="你是一位專業的資訊工程教授，我希望你幫我批改簡答題，我會提供給你一個問題和答案，你只需判斷後回答我'正確'或者'錯誤'不須生成其餘文字，若寫'Unfilled'則是錯誤，問題：" + short_question + "答案:" + question_content
 
     # 准备请求的数据
     data = {
@@ -55,7 +55,7 @@ def require_gpt(short_question,question_content):
 
 def require_explain_gpt(short_question,question_content):
 
-    content ="你是一位專業的資訊工程教授，我希望你幫我批改簡答題，我會提供給你一個問題和答案，你判斷後正確或錯誤後，只需回答我為甚麼，請'簡短'的回覆我，格式為'explain:'不需生成其餘文字和正確與錯誤，問題：" + short_question + "答案:" + question_content
+    content ="你是一位專業的資訊工程教授，我希望你幫我批改簡答題，我會提供給你一個問題和學生的答案，你判斷後正確或錯誤後，根據學生的答案提供一個簡短的解釋，格式為'explain:'不需生成其餘文字和正確與錯誤，問題：" + short_question + "答案:" + question_content
 
     # 准备请求的数据
     data = {
