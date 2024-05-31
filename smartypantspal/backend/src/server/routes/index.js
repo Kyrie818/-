@@ -291,6 +291,19 @@ router.get('/login_check', function (request, response) {
   // If the user is loggedin
   console.log("--login_check--")
   console.log(`Received sid: ${request.query.sid}`);
+  console.log(`Received usr: ${request.query.usr}`);
+  if( request.query.sid && request.query.usr){
+    console.log("解碼sid及usr")
+    const decodedSid = atob(request.query.sid);
+    const decodedUsr = atob(request.query.usr);
+    console.log({
+      sid:request.query.sid,
+      decodedSid:decodedSid,
+      usr:request.query.usr,
+      decodedUsr:decodedUsr
+    })  
+  }
+
   console.log({sessionID:request.sessionID})
   pool.getConnection((err, conn) => {
     if (err) {

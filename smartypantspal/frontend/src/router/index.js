@@ -130,7 +130,8 @@ const router = createRouter({
   routes
 });
 let flag = false
-let sid = ''; 
+let sid = '' 
+let usr = ''
 // Define check function for authentication before route navigation
 const check_function = async (to, from, next) => {
   if (flag) {
@@ -147,9 +148,17 @@ const check_function = async (to, from, next) => {
         // })
         if (from.path === '/login') {
           sid = to.query.sid
+          usr = to.query.usr
         }
+        // else if (from.path !== '/login' && sid !== to.query.sid && (sid)){
+        //   console.log({
+        //     sid:sid,
+        //     "to.query.sid":to.query.sid
+        //   })
+        //   to.query.sid = sid
+        // }
         // Send a GET request with credentials to check user login status
-        const response = await axios.get(`${loggedinAPI}?sid=${sid}`, { withCredentials: true });
+        const response = await axios.get(`${loggedinAPI}?sid=${sid}&usr=${usr}`, { withCredentials: true });
         if (response.data[4] == true) {
           // User is logged in
           // console.log(response)
@@ -165,11 +174,14 @@ const check_function = async (to, from, next) => {
             //   sid: sid,
             //   'response.data[0]': response.data[0],
             // })
-            sid = response.data[0]; // 儲存 sid
+            sid = btoa(response.data[0]); // 儲存 sid
             // console.log("--sid = response.data[0]--")
             // console.log({
             //   sid: sid
             // })
+          }
+          if (usr == '') {
+            usr = btoa(response.data[2]); // 儲存 usr
           }
           if (to.path === '/login') {
             return from.path;
@@ -196,21 +208,21 @@ const check_function = async (to, from, next) => {
 router.beforeEach(async (to, from, next) => {
   const result = await check_function(to, from);
   if (result === true && flag == false) {
-    if (to.path !== '/login' && !to.query.sid && sid) {
+    if (to.path !== '/login' && (!to.query.sid || !to.query.usr) && (sid && usr))  {
       // console.log({
       //   "to.path":to.path,
       //   '!to.query.sid':!to.query.sid,
       //   sid:sid
       // })
       console.log({flag:flag})
-      next({ path: to.path, query: { ...to.query, sid } });
+      next({ path: to.path, query: { ...to.query, sid: sid, usr: usr } });
     } else {
       // console.log({
       //   "to.path":to.path,
       //   '!to.query.sid':!to.query.sid,
       //   sid:sid
       // })
-      console.log({flag:flag})
+      // console.log({flag:flag})
       next();
     }
   } 
@@ -220,8 +232,8 @@ router.beforeEach(async (to, from, next) => {
   //   next();
   // } 
   else {
-    sid = ''
-    console.log({flag:flag})
+    // sid = '';
+    // usr = '';
     next(result);
   }
 });

@@ -179,9 +179,19 @@ const handleLogin = async (e) => {
       // console.log(response);
       emit('PermissionsUpdate', response.data[2].authInfo);
       let sid = response.data[3];
+      let usr = response.data[2].authInfo.name
+      const encodedSid = btoa(sid);
+      const encodedUsr = btoa(usr);
+      console.log({
+        sid:sid,
+        encodedSid:encodedSid,
+        usr:usr,
+        encodedUsr:encodedUsr
+      })
+      console.log(response.data[2].authInfo)
       router.replace({ 
         name: 'Home', 
-        query: { sid } 
+        query: { sid:encodedSid , usr:encodedUsr } 
       });
     } else {
       message.error("WTF");
