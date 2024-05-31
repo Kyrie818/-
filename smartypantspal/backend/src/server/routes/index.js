@@ -292,10 +292,12 @@ router.get('/login_check', function (request, response) {
   console.log("--login_check--")
   console.log(`Received sid: ${request.query.sid}`);
   console.log(`Received usr: ${request.query.usr}`);
+  let decodedSid = ''
+  let decodedUsr = ''
   if( request.query.sid && request.query.usr){
     console.log("解碼sid及usr")
-    const decodedSid = atob(request.query.sid);
-    const decodedUsr = atob(request.query.usr);
+    decodedSid = atob(request.query.sid);
+    decodedUsr = atob(request.query.usr);
     console.log({
       sid:request.query.sid,
       decodedSid:decodedSid,
@@ -304,7 +306,7 @@ router.get('/login_check', function (request, response) {
     })  
   }
 
-  console.log({sessionID:request.sessionID})
+  // console.log({sessionID:request.sessionID})
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("not connected due to error: " + err);
@@ -316,11 +318,12 @@ router.get('/login_check', function (request, response) {
       console.log({
         // request:request,
         // "request.session":request.session
-        "request.session.username":request.session.username,
-        "request.session":request.session, 
-        "request.sessionID":request.sessionID
+        // "request.session.username":request.session.username,
+        // "request.session":request.session, 
+        // "request.sessionID":request.sessionID
       })
-      let username = request.session.username;
+      // let username = request.session.username;
+      let username = decodedUsr;
       // Ensure the input fields exists and are not empty
       if (username) {
         // Execute SQL query that'll select the account from the database based on the specified username and password
@@ -330,10 +333,11 @@ router.get('/login_check', function (request, response) {
           // If the account exists
 
           console.log(results[0])
-          let sessionid = [results[0].session_id, request.sessionID, results[0].username, results[0].isboss,request.session.loggedin]
-          console.log({
-            sessionid:sessionid
-          })
+          // let sessionid = [results[0].session_id, request.sessionID, results[0].username, results[0].isboss,request.session.loggedin]
+          let sessionid = [results[0].session_id, decodedSid, results[0].username, results[0].isboss,request.session.loggedin]
+          // console.log({
+          //   sessionid:sessionid
+          // })
           response.send(sessionid)
           console.log("--End of login_check--")
           conn.end();

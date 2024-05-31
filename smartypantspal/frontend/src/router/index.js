@@ -130,8 +130,8 @@ const router = createRouter({
   routes
 });
 let flag = false
-let sid = '' 
-let usr = ''
+let sid = localStorage.getItem('sid') || '';
+let usr = localStorage.getItem('usr') || '';
 // Define check function for authentication before route navigation
 const check_function = async (to, from, next) => {
   if (flag) {
@@ -149,14 +149,27 @@ const check_function = async (to, from, next) => {
         if (from.path === '/login') {
           sid = to.query.sid
           usr = to.query.usr
+          localStorage.setItem('sid', sid);
+          console.log(localStorage.getItem('sid'))
+          localStorage.setItem('usr', usr);
+          console.log(localStorage.getItem('usr'))
         }
-        // else if (from.path !== '/login' && sid !== to.query.sid && (sid)){
-        //   console.log({
-        //     sid:sid,
-        //     "to.query.sid":to.query.sid
-        //   })
-        //   to.query.sid = sid
-        // }
+        else if (from.path !== '/login' && (sid !== to.query.sid || usr !== to.query.usr) && (sid && usr)){
+          // console.log({
+          //   sid:sid,
+          //   "to.query.sid":to.query.sid,
+          //   usr:usr,
+          //   "to.query.usr":to.query.usr
+          // })
+          // to.query.sid = sid
+          // to.query.usr = usr
+          // console.log({
+          //   sid:sid,
+          //   "to.query.sid":to.query.sid,
+          //   usr:usr,
+          //   "to.query.usr":to.query.usr
+          // })
+        }
         // Send a GET request with credentials to check user login status
         const response = await axios.get(`${loggedinAPI}?sid=${sid}&usr=${usr}`, { withCredentials: true });
         if (response.data[4] == true) {
@@ -175,6 +188,7 @@ const check_function = async (to, from, next) => {
             //   'response.data[0]': response.data[0],
             // })
             sid = btoa(response.data[0]); // 儲存 sid
+            localStorage.setItem('sid', sid);
             // console.log("--sid = response.data[0]--")
             // console.log({
             //   sid: sid
@@ -182,6 +196,7 @@ const check_function = async (to, from, next) => {
           }
           if (usr == '') {
             usr = btoa(response.data[2]); // 儲存 usr
+            localStorage.setItem('usr', usr);
           }
           if (to.path === '/login') {
             return from.path;
@@ -191,6 +206,8 @@ const check_function = async (to, from, next) => {
         } else {
           flag = false;
           if (to.path !== '/login') {
+            sid = '' 
+            usr = ''
             return '/login';
           } else {
             return true;
@@ -214,7 +231,7 @@ router.beforeEach(async (to, from, next) => {
       //   '!to.query.sid':!to.query.sid,
       //   sid:sid
       // })
-      console.log({flag:flag})
+      // console.log({flag:flag})
       next({ path: to.path, query: { ...to.query, sid: sid, usr: usr } });
     } else {
       // console.log({
