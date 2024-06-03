@@ -292,6 +292,7 @@ router.get('/login_check', function (request, response) {
   console.log("--login_check--")
   console.log(`Received sid: ${request.query.sid}`);
   console.log(`Received usr: ${request.query.usr}`);
+  console.log('loggined:',request.query.loggedin)
   let decodedSid = ''
   let decodedUsr = ''
   if( request.query.sid && request.query.usr){

@@ -29,15 +29,22 @@ const routes = [
     // },
     children: [
       // Child page routes
-      { path: 'home', name: 'Home', 
-        component: () => import('../views/Main/01-Home.vue') },
-      { path: 'test/', name: 'test', 
+      {
+        path: 'home', name: 'Home',
+        component: () => import('../views/Main/01-Home.vue')
+      },
+      {
+        path: 'test/', name: 'test',
         component: () => import('../views/Main/02-Test.vue'),
-        children:[
-          { path: 'history', name: 'history', 
-            component: () => import('../views/Main/02-Test/History.vue'),},
-          { path: 'detail/:id/:class/:sessionRange', name: 'Detail', 
-            component: () => import('../views/Main/02-Test/Detail.vue')},
+        children: [
+          {
+            path: 'history', name: 'history',
+            component: () => import('../views/Main/02-Test/History.vue'),
+          },
+          {
+            path: 'detail/:id/:class/:sessionRange', name: 'Detail',
+            component: () => import('../views/Main/02-Test/Detail.vue')
+          },
           {
             path: 'question/:id/:class/:sessionRange',  // 添加参数
             name: 'question',
@@ -53,7 +60,7 @@ const routes = [
                 console.log("導航守衛已拒絕此操作");
                 console.log("權限不足, 請經使用正規方式進入頁面");
                 next({ name: '403' } || to.meta.fallback || from.path);  // 导航到 403 页面
-              } 
+              }
               else {
                 // console.log("to.params.class", to.params.class);
                 // console.log("to.params.sessionRange", to.params.sessionRange);
@@ -66,40 +73,52 @@ const routes = [
                   },
                   withCredentials: true,
                 })
-                .then(response => {
-                  // console.log('response.data: ', response.data);
-                  if(response.data.length === 0) {
-                    next();  // 如果检查通过，继续
-                  } else {
-                    console.log("導航守衛已拒絕此操作");
-                    next({ name: 'history' } || to.meta.fallback || from.path);  // 如果数据存在，重定向到 history
-                  }
-                })
-                .catch(error => {
-                  console.error('API error: ', error);
-                  console.log("導航守衛已禁止此操作");
-                  next({ name: '403' } || to.meta.fallback || from.path);  // API 调用失败，导航到 403 页面
-                });
+                  .then(response => {
+                    // console.log('response.data: ', response.data);
+                    if (response.data.length === 0) {
+                      next();  // 如果检查通过，继续
+                    } else {
+                      console.log("導航守衛已拒絕此操作");
+                      next({ name: 'history' } || to.meta.fallback || from.path);  // 如果数据存在，重定向到 history
+                    }
+                  })
+                  .catch(error => {
+                    console.error('API error: ', error);
+                    console.log("導航守衛已禁止此操作");
+                    next({ name: '403' } || to.meta.fallback || from.path);  // API 调用失败，导航到 403 页面
+                  });
               }
             },
           }
-            
-  
-          
+
+
+
         ]
       },
-      { path: 'practice', name: 'practice', 
-        component: () => import('../views/Main/03-Practice.vue') },
-      { path: 'analize', name: 'analize', 
-        component: () => import('../views/Main/04-Analize.vue') },
-      { path: 'manage', name: 'manage', 
-        component: () => import('../views/Main/05-Manage.vue') },
-      { path: 'class', name: 'class', 
-        component: () => import('../views/Main/06-Class.vue') },
-      { path: 'user_dashbroad', name: 'UserDashbroad', 
-        component: () => import('../views/Main/07-0-UserDashbroad.vue') },
-      { path: 'setting', name: 'setting', 
-        component: () => import('../views/Main/07-1-Setting.vue') }
+      {
+        path: 'practice', name: 'practice',
+        component: () => import('../views/Main/03-Practice.vue')
+      },
+      {
+        path: 'analize', name: 'analize',
+        component: () => import('../views/Main/04-Analize.vue')
+      },
+      {
+        path: 'manage', name: 'manage',
+        component: () => import('../views/Main/05-Manage.vue')
+      },
+      {
+        path: 'class', name: 'class',
+        component: () => import('../views/Main/06-Class.vue')
+      },
+      {
+        path: 'user_dashbroad', name: 'UserDashbroad',
+        component: () => import('../views/Main/07-0-UserDashbroad.vue')
+      },
+      {
+        path: 'setting', name: 'setting',
+        component: () => import('../views/Main/07-1-Setting.vue')
+      }
     ]
   },
   {
@@ -132,14 +151,17 @@ const router = createRouter({
 let flag = false
 let sid = localStorage.getItem('sid') || '';
 let usr = localStorage.getItem('usr') || '';
+// let localStorage_loggedin = localStorage.getItem('loggedin') || false;
+
 // Define check function for authentication before route navigation
 const check_function = async (to, from, next) => {
+
   if (flag) {
     return true;
   } else {
-    if(to.path === '/500'){
+    if (to.path === '/500') {
       return from.path
-    }else{
+    } else {
       try {
         // console.log({
         //   'to.query.sid':to.query.sid,
@@ -147,14 +169,16 @@ const check_function = async (to, from, next) => {
         //   sid: sid
         // })
         if (from.path === '/login') {
-          sid = to.query.sid
-          usr = to.query.usr
-          localStorage.setItem('sid', sid);
-          console.log(localStorage.getItem('sid'))
-          localStorage.setItem('usr', usr);
-          console.log(localStorage.getItem('usr'))
+          sid = localStorage.getItem('sid')
+          usr = localStorage.getItem('usr')
+          // sid = to.query.sid
+          // usr = to.query.usr
+          // localStorage.setItem('sid', sid);
+          // console.log(localStorage.getItem('sid'))
+          // localStorage.setItem('usr', usr);
+          // console.log(localStorage.getItem('usr'))
         }
-        else if (from.path !== '/login' && (sid !== to.query.sid || usr !== to.query.usr) && (sid && usr)){
+        else if (from.path !== '/login' && (sid !== to.query.sid || usr !== to.query.usr) && (sid && usr)) {
           // console.log({
           //   sid:sid,
           //   "to.query.sid":to.query.sid,
@@ -170,8 +194,11 @@ const check_function = async (to, from, next) => {
           //   "to.query.usr":to.query.usr
           // })
         }
+        console.log("loggined:", localStorage.getItem('loggedin'))
         // Send a GET request with credentials to check user login status
-        const response = await axios.get(`${loggedinAPI}?sid=${sid}&usr=${usr}`, { withCredentials: true });
+        const response = await axios.get(`${loggedinAPI}?sid=${sid}&usr=${usr}&loggedin=${localStorage.getItem('loggedin')}`,
+         { withCredentials: true });
+        
         if (response.data[4] == true) {
           // User is logged in
           // console.log(response)
@@ -206,14 +233,14 @@ const check_function = async (to, from, next) => {
         } else {
           flag = false;
           if (to.path !== '/login') {
-            sid = '' 
+            sid = ''
             usr = ''
             return '/login';
           } else {
             return true;
           }
         }
-      }catch (error) {
+      } catch (error) {
         console.error(error);
         flag = true;
         return '/500';
@@ -224,15 +251,17 @@ const check_function = async (to, from, next) => {
 
 router.beforeEach(async (to, from, next) => {
   const result = await check_function(to, from);
+  // console.log('localStorage_loggedin:',localStorage_loggedin)
   if (result === true && flag == false) {
-    if (to.path !== '/login' && (!to.query.sid || !to.query.usr) && (sid && usr))  {
+    if (to.path !== '/login' && (!to.query.sid || !to.query.usr) && (sid && usr)) {
       // console.log({
       //   "to.path":to.path,
       //   '!to.query.sid':!to.query.sid,
       //   sid:sid
       // })
       // console.log({flag:flag})
-      next({ path: to.path, query: { ...to.query, sid: sid, usr: usr } });
+      // next({ path: to.path, query: { ...to.query, sid: sid, usr: usr } });
+      next()
     } else {
       // console.log({
       //   "to.path":to.path,
@@ -242,7 +271,7 @@ router.beforeEach(async (to, from, next) => {
       // console.log({flag:flag})
       next();
     }
-  } 
+  }
   // else if(result === true && flag == true){
   //   sid = ''
   //   console.log({flag:flag})
