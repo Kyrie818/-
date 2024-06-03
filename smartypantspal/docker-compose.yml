@@ -16,7 +16,7 @@ services:
     build: ./backend                   # Build the backend service from the ./backend directory
     image: nodemon:v24.59.06           # Use the nodemon:v24.59.06 image for the backend service
     ports:
-      - "4090:4090"                    # Map port 4090 of the backend service to port 4090 on the host machine
+      - "8080:8080"                    # Map port 8080 of the backend service to port 8080 on the host machine
     networks:
       - webnet                         # Connect the backend service to the webnet network
     depends_on:

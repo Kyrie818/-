@@ -2,6 +2,21 @@
 FROM node:18
 # Set the working directory to /usr/src/app
 WORKDIR /usr/src/app
+# Install python 
+RUN apt-get update && \
+    apt-get install -y \
+    python3.11 \
+    python3.11-dev \
+    python3.11-venv \
+    python3-pip && \
+    ln -s /usr/bin/python3.11 /usr/bin/python && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+# Create python envirments
+RUN python -m venv /usr/src/app/venv
+# Install python packages and avtive virtual envirments
+COPY requirements.txt ./
+RUN /usr/src/app/venv/bin/pip install --no-cache-dir -r requirements.txt
 # Copy any JSON files in the local root directory that start with "package" to the working directory
 COPY package*.json ./
 # Run npm install to install the necessary packages
@@ -10,7 +25,7 @@ RUN npm install
 RUN npm install -g nodemon
 # Copy all the local files to the working directory
 COPY . .
-# Expose port 4090 to allow external access to this port
-EXPOSE 4090
+# Expose port 8080 to allow external access to this port
+EXPOSE 8080
 # Start the application with nodemon, specifying the entry point file
 CMD ["nodemon", "./bin/www"]`

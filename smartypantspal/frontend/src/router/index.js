@@ -148,101 +148,69 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes
 });
-let flag = false
-let sid = localStorage.getItem('sid') || '';
-let usr = localStorage.getItem('usr') || '';
-// let localStorage_loggedin = localStorage.getItem('loggedin') || false;
 
+let flag = false
 // Define check function for authentication before route navigation
 const check_function = async (to, from, next) => {
-
+  console.log("--check_function--")
   if (flag) {
+    console.log(`flag = ${flag}`)
+    console.log(`return true`)
     return true;
   } else {
+    console.log(`flag = ${flag}`)
     if (to.path === '/500') {
+      console.log(`to.path = ${to.path}`)
+      console.log(`return from.path('${from.path}')`)
       return from.path
     } else {
+      console.log(`to.path = ${to.path}`)
       try {
-        // console.log({
-        //   'to.query.sid':to.query.sid,
-        //   'from.query.sid':from.query.sid,
-        //   sid: sid
-        // })
-        if (from.path === '/login') {
-          sid = localStorage.getItem('sid')
-          usr = localStorage.getItem('usr')
-          // sid = to.query.sid
-          // usr = to.query.usr
-          // localStorage.setItem('sid', sid);
-          // console.log(localStorage.getItem('sid'))
-          // localStorage.setItem('usr', usr);
-          // console.log(localStorage.getItem('usr'))
-        }
-        else if (from.path !== '/login' && (sid !== to.query.sid || usr !== to.query.usr) && (sid && usr)) {
-          // console.log({
-          //   sid:sid,
-          //   "to.query.sid":to.query.sid,
-          //   usr:usr,
-          //   "to.query.usr":to.query.usr
-          // })
-          // to.query.sid = sid
-          // to.query.usr = usr
-          // console.log({
-          //   sid:sid,
-          //   "to.query.sid":to.query.sid,
-          //   usr:usr,
-          //   "to.query.usr":to.query.usr
-          // })
-        }
-        console.log("loggined:", localStorage.getItem('loggedin'))
+        console.log(`try`)
         // Send a GET request with credentials to check user login status
-        const response = await axios.get(`${loggedinAPI}?sid=${sid}&usr=${usr}&loggedin=${localStorage.getItem('loggedin')}`,
+        console.log(`--call API`)
+        console.log({
+          "localStorage.getItem('sid')":localStorage.getItem('sid'),
+          "localStorage.getItem('usr')":localStorage.getItem('usr'),
+          "localStorage.getItem('loggedin')":localStorage.getItem('loggedin'),
+        })
+        const response = await axios.get(`${loggedinAPI}?sid=${localStorage.getItem('sid')}&usr=${localStorage.getItem('usr')}&loggedin=${localStorage.getItem('loggedin')}`,
          { withCredentials: true });
         
-        if (response.data[4] == true) {
+        if (response.data[4] == 'true') {
+          console.log(`response.data[4] = ${response.data[4]}`)
           // User is logged in
-          // console.log(response)
+          console.log(response)
           flag = false
-          // console.log('response.data[4] == true')
-          // console.log({
-          //   sid: sid,
-          //   'response.data[0]': response.data[0],
-          // })
-          if (sid == '') {
-            // console.log("--sid = ''--")
-            // console.log({
-            //   sid: sid,
-            //   'response.data[0]': response.data[0],
-            // })
-            sid = btoa(response.data[0]); // 儲存 sid
-            localStorage.setItem('sid', sid);
-            // console.log("--sid = response.data[0]--")
-            // console.log({
-            //   sid: sid
-            // })
-          }
-          if (usr == '') {
-            usr = btoa(response.data[2]); // 儲存 usr
-            localStorage.setItem('usr', usr);
-          }
           if (to.path === '/login') {
+            console.log(`to.path = ${to.path}`)
+            console.log(`return from.path('${from.path}')`)
             return from.path;
           } else {
+            console.log(`return true`)
             return true;
           }
         } else {
+          console.log(`response.data[4] = ${response.data[4]}`)
+          console.log(typeof(response.data[4]))
+          console.log(response.data[4])
+          console.log(`response.data[4] = ${response.data}`)
           flag = false;
           if (to.path !== '/login') {
-            sid = ''
-            usr = ''
+            console.log(`to.path = ${to.path}`)
+            console.log(`return '/login'`)
             return '/login';
           } else {
+            console.log(`return true`)
             return true;
           }
         }
       } catch (error) {
+        console.log(`error`)
         console.error(error);
         flag = true;
+        console.log(`flag = ${flag}`)
+        console.log(`return '/500'`)
         return '/500';
       }
     }
@@ -251,35 +219,13 @@ const check_function = async (to, from, next) => {
 
 router.beforeEach(async (to, from, next) => {
   const result = await check_function(to, from);
-  // console.log('localStorage_loggedin:',localStorage_loggedin)
+  console.log(`result = ${result}`)
   if (result === true && flag == false) {
-    if (to.path !== '/login' && (!to.query.sid || !to.query.usr) && (sid && usr)) {
-      // console.log({
-      //   "to.path":to.path,
-      //   '!to.query.sid':!to.query.sid,
-      //   sid:sid
-      // })
-      // console.log({flag:flag})
-      // next({ path: to.path, query: { ...to.query, sid: sid, usr: usr } });
-      next()
-    } else {
-      // console.log({
-      //   "to.path":to.path,
-      //   '!to.query.sid':!to.query.sid,
-      //   sid:sid
-      // })
-      // console.log({flag:flag})
-      next();
-    }
+    console.log(`result = ${result} | flag = ${flag}`)
+    next()
   }
-  // else if(result === true && flag == true){
-  //   sid = ''
-  //   console.log({flag:flag})
-  //   next();
-  // } 
   else {
-    // sid = '';
-    // usr = '';
+    console.log(`result = ${result} | flag = ${flag}`)
     next(result);
   }
 });

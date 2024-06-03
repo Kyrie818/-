@@ -290,15 +290,17 @@ router.get('/permission_interface', function (request, response) {
 router.get('/login_check', function (request, response) {
   // If the user is loggedin
   console.log("--login_check--")
-  console.log(`Received sid: ${request.query.sid}`);
-  console.log(`Received usr: ${request.query.usr}`);
-  console.log('loggined:',request.query.loggedin)
+  console.log(`Received sid: ${request.query.sid}(${typeof(request.query.sid)})`);
+  console.log(`Received usr: ${request.query.usr}(${typeof(request.query.usr)})`);
+  console.log(`Received loggedin: ${request.query.loggedin}(${typeof(request.query.loggedin)})`);
   let decodedSid = ''
   let decodedUsr = ''
-  if( request.query.sid && request.query.usr){
+  let username = '';
+  if( request.query.sid !== "null" && request.query.usr !== "null"){
     console.log("解碼sid及usr")
     decodedSid = atob(request.query.sid);
     decodedUsr = atob(request.query.usr);
+    username = decodedUsr.toString()
     console.log({
       sid:request.query.sid,
       decodedSid:decodedSid,
@@ -316,26 +318,22 @@ router.get('/login_check', function (request, response) {
       return; // 提前返回，避免进一步执行
     } else {
       console.log("執行登入檢查:")
+    
       console.log({
-        // request:request,
-        // "request.session":request.session
-        // "request.session.username":request.session.username,
-        // "request.session":request.session, 
-        // "request.sessionID":request.sessionID
+        "username":username,
+        "typeof(username)":typeof(username)
       })
-      // let username = request.session.username;
-      let username = decodedUsr;
       // Ensure the input fields exists and are not empty
-      if (username) {
+      if (username !== '') {
         // Execute SQL query that'll select the account from the database based on the specified username and password
         pool.query('SELECT * FROM login WHERE username = ? ', [username], function (error, results, fields) {
           // If there is an issue with the query, output the error
           if (error) throw error;
           // If the account exists
 
-          console.log(results[0])
+          console.log(results)
           // let sessionid = [results[0].session_id, request.sessionID, results[0].username, results[0].isboss,request.session.loggedin]
-          let sessionid = [results[0].session_id, decodedSid, results[0].username, results[0].isboss,request.session.loggedin]
+          let sessionid = ["don't ever think of if little bitch (╬☉д⊙) ", decodedSid, results[0].username, results[0].isboss,request.query.loggedin]
           // console.log({
           //   sessionid:sessionid
           // })

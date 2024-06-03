@@ -39,14 +39,14 @@ const props = defineProps(['NewPermissions']);
 // console.log(props.NewPermissions)
 
 onMounted(() => {
-  // const storedQuestionObj = localStorage.getItem('QuestionObj');
+  // const storedQuestionObj = sessionStorage.getItem('QuestionObj');
   // if (storedQuestionObj !== null || storedQuestionObj !== undefined) {
   //   QuestionObj.value = JSON.parse(storedQuestionObj);
   // }
 });
 
 onBeforeUnmount(() => {
-  localStorage.setItem('QuestionObj', JSON.stringify(QuestionObj.value));
+  // sessionStorage.setItem('QuestionObj', JSON.stringify(QuestionObj.value));
 });
 </script>
 

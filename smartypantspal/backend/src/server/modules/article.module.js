@@ -1,6 +1,6 @@
 var mariadb = require('mariadb/callback');
 var con = require('../../config/DBconfig');
-const { spawn } = require('child_process');
+const { exec } = require('child_process');
 
 const pool = mariadb.createPool({
   port: con.port, // 連接阜號
@@ -617,7 +617,13 @@ const gpt_table = (insertValues) => {
             reject(error);
           } else  {
             // SQL 插入成功，现在执行 Python 脚本
-            const pythonProcess = spawn('python', ['gpt.py']); // 替换 'your_script.py', 'arg1', 'arg2' 为实际的 Python 脚本路径和参数
+            const pythonProcess = exec('/usr/src/app/venv/bin/python gpt.py', (error, stdout, stderr) => {
+              if (error) {
+                console.error(`exec error: ${error}`);
+                return;
+              }
+              console.log(`Python output: ${stdout}`);
+            }); // 替换 'your_script.py', 'arg1', 'arg2' 为实际的 Python 脚本路径和参数
             // let gpt_id 
             pythonProcess.stdout.on('data', (data) => {
               console.log(`stdout: ${data}`);
@@ -630,7 +636,7 @@ const gpt_table = (insertValues) => {
             });
 
             pythonProcess.on('close', (code) => {
-              console.log(`子进程退出，退出码 ${code}`);
+              console.log(`subprocess exited with exit code ${code}`);
               conn.release(); // Python 脚本执行完成，释放数据库连接
               if (code === 0) {
                 // let mysqlbody = `SELECT * FROM gpt_judge where gpt_id = ?`

@@ -177,7 +177,8 @@ const handleLogin = async (e) => {
       });
       // console.log(response);
       emit('PermissionsUpdate', response.data[2].authInfo);
-      localStorage.setItem('loggedin',response.data[2].loggedin )
+      localStorage.setItem('loggedin',response.data[2].loggedin)
+      
       let sid = response.data[3];
       let usr = response.data[2].authInfo.name
       const encodedSid = btoa(sid);
@@ -186,11 +187,14 @@ const handleLogin = async (e) => {
         sid:sid,
         encodedSid:encodedSid,
         usr:usr,
-        encodedUsr:encodedUsr
+        encodedUsr:encodedUsr,
+        "response.data[2].loggedin":response.data[2].loggedin,
+        response:response
       })
       console.log(response.data[2].authInfo)
       localStorage.setItem('sid', encodedSid);
       localStorage.setItem('usr', encodedUsr);
+      // localStorage.setItem('loggedin', true);
       router.replace({ 
         name: 'Home', 
         // query: { sid:encodedSid , usr:encodedUsr } 
