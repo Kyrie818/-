@@ -1,4 +1,4 @@
-var BaseRoute   = "http://127.0.0.1:8080"
+var BaseRoute   = "http://127.0.0.1:8888"
 var loginAPI    = `${BaseRoute}/loginn`
 var loggedinAPI = `${BaseRoute}/login_check`
 var CheckNameAPI = `${BaseRoute}/check_username`

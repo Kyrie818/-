@@ -129,7 +129,7 @@ function ExtractAnswer() {
 const uploadshortData = async (short_question_array) => {
   try {
     let user_name = props.NewPermissions.name.value
-    const response = await axios({
+    await axios({
       method: 'post',
       url: UploadGPTresAPI,
       data: {
@@ -141,9 +141,6 @@ const uploadshortData = async (short_question_array) => {
       },
       withCredentials: true, // 使请求支持跨域 cookies
     });
-
-    const firstLine = response.data.split('\n')[0];
-    return firstLine
     // 这里处理响应，比如更新UI或状态
   } catch (error) {
     message.error("處理過程發生錯誤:上傳簡答題回答時失敗");
@@ -208,11 +205,10 @@ const uploadstudentanswer = () => {
       },
       withCredentials: true, // 使请求支持跨域 cookies
     });
-    const firstLine = response.data.split('\n')[0];
-    return firstLine
     // 这里处理响应，比如更新UI或状态
   } catch (error) {
     message.error("處理過程發生錯誤:上傳選擇題失敗");
+    console.error(error)
     // 处理错误，比如显示错误消息
     // 注意：axios中捕获的错误对象不同，可能需要根据error.response或error.request等来获取具体信息
   }

@@ -25,7 +25,7 @@ RUN npm install
 RUN npm install -g nodemon
 # Copy all the local files to the working directory
 COPY . .
-# Expose port 8080 to allow external access to this port
-EXPOSE 8080
+# Expose port 8888 to allow external access to this port
+EXPOSE 8888
 # Start the application with nodemon, specifying the entry point file
 CMD ["nodemon", "./bin/www"]`
