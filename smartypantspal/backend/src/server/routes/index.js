@@ -3,7 +3,7 @@ var express = require('express');//引入函式庫並建立 express instance
 var router = express.Router();
 var mariadb = require('mariadb/callback');//引入mariadb
 var con = require('../../config/DBconfig');//引入剛剛創建的資料庫設定
-var {useRedisClient:redis} = require('../../../redis')
+var { useRedisClient: redis } = require('../../../redis')
 /* GET home page. */
 // router.get('/', function(req, res, next) {
 //   res.render('index', { title: 'Express' });
@@ -32,7 +32,7 @@ router.get('/sql', (req, res) => {
 var authInfo = {}
 router.post('/loginn', function (request, response) {
   console.log("--loginn--")
-  console.log({sessionID:request.sessionID})
+  console.log({ sessionID: request.sessionID })
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("--loginn--")
@@ -43,9 +43,9 @@ router.post('/loginn', function (request, response) {
       let password = request.body.password;
       console.log("--log user input")
       console.log({
-        "username":username, 
-        "password":password, 
-        "request.body":request.body,
+        "username": username,
+        "password": password,
+        "request.body": request.body,
         "request.query": request.query
       })
       request.session.loggedin = false;
@@ -63,9 +63,10 @@ router.post('/loginn', function (request, response) {
             console.log(`results[0].username = ${results[0].username}`)
             console.log("--Authenticate the user")
             console.log({
-              "results.length > 0:":"",
-              "results":results,
-              "results[0]['isboss']}":results[0]['isboss']}
+              "results.length > 0:": "",
+              "results": results,
+              "results[0]['isboss']}": results[0]['isboss']
+            }
             );
             let permissions = results[0]['isboss'] === '管理員';
             let authInfo = { 'name': request.session.username, 'isboss': permissions };
@@ -73,9 +74,9 @@ router.post('/loginn', function (request, response) {
             // Store user information in session
             request.session.authInfo = authInfo;
             console.log({
-              "request.session.authInfo:":request.session.authInfo,  
-              "request.session":request.session,
-              "request.sessionID":request.sessionID
+              "request.session.authInfo:": request.session.authInfo,
+              "request.session": request.session,
+              "request.sessionID": request.sessionID
             });
 
             // Update session ID in the database
@@ -108,67 +109,67 @@ router.post('/loginn', function (request, response) {
     }
   });
 });
-router.post('/check_email', function (request, response) {
-  pool.getConnection((err, conn) => {
-    if (err) {
-      console.log("not connected due to error: " + err);
-    } else {
-      let email = request.body.email;
-      // Ensure the input fields exists and are not empty
-      if (email) {
-        // Execute SQL query that'll select the account from the database based on the specified username and password
-        pool.query('SELECT * FROM login WHERE email = ? ', [email], function (error, results, fields) {
-          // If there is an issue with the query, output the error
-          if (error) throw error;
-          // If the account exists
-          if (results.length > 0) {
-            // Authenticate the user
-            // Redirect to home page
-            response.send('信箱已註冊');
+// router.post('/check_email', function (request, response) {
+//   pool.getConnection((err, conn) => {
+//     if (err) {
+//       console.log("not connected due to error: " + err);
+//     } else {
+//       let email = request.body.email;
+//       // Ensure the input fields exists and are not empty
+//       if (email) {
+//         // Execute SQL query that'll select the account from the database based on the specified username and password
+//         pool.query('SELECT * FROM login WHERE email = ? ', [email], function (error, results, fields) {
+//           // If there is an issue with the query, output the error
+//           if (error) throw error;
+//           // If the account exists
+//           if (results.length > 0) {
+//             // Authenticate the user
+//             // Redirect to home page
+//             response.send('信箱已註冊');
 
-          } else {
-            response.send('沒重複!');
-          }
-          conn.end();
-        });
-      } else {
-        response.send('請輸入信箱!');
-        conn.end();
-      }
-    }
-  });
-});
+//           } else {
+//             response.send('沒重複!');
+//           }
+//           conn.end();
+//         });
+//       } else {
+//         response.send('請輸入信箱!');
+//         conn.end();
+//       }
+//     }
+//   });
+// });
 
-router.post('/check_username', function (request, response) {
-  pool.getConnection((err, conn) => {
-    if (err) {
-      console.log("not connected due to error: " + err);
-    } else {
-      let username = request.body.username;
-      // Ensure the input fields exists and are not empty
-      if (username) {
-        // Execute SQL query that'll select the account from the database based on the specified username and password
-        pool.query('SELECT * FROM login WHERE username = ? ', [username], function (error, results, fields) {
-          // If there is an issue with the query, output the error
-          if (error) throw error;
-          // If the account exists
-          if (results.length > 0) {
-            // Authenticate the user
-            // Redirect to home page
-            response.send('使用者已存在');
+// router.post('/check_username', function (request, response) {
+//   pool.getConnection((err, conn) => {
+//     if (err) {
+//       console.log("not connected due to error: " + err);
+//     } else {
+//       let username = request.body.username;
+//       // Ensure the input fields exists and are not empty
+//       if (username) {
+//         // Execute SQL query that'll select the account from the database based on the specified username and password
+//         pool.query('SELECT * FROM login WHERE username = ? ', [username], function (error, results, fields) {
+//           // If there is an issue with the query, output the error
+//           if (error) throw error;
+//           // If the account exists
+//           if (results.length > 0) {
+//             // Authenticate the user
+//             // Redirect to home page
+//             response.send('使用者已存在');
 
-          } else {
-            response.send('沒重複!');
-          }
-          conn.end();
-        });
-      } else {
-        response.send('請輸入使用者名稱!');
-        conn.end();
-      }
-    }
-  });
-});
+//           } else {
+//             response.send('沒重複!');
+//           }
+//           conn.end();
+//         });
+//       } else {
+//         response.send('請輸入使用者名稱!');
+//         conn.end();
+//       }
+//     }
+//   });
+// });
 router.post('/signup', function (request, response) {
   pool.getConnection((err, conn) => {
     if (err) {
@@ -182,16 +183,16 @@ router.post('/signup', function (request, response) {
       // Ensure the input fields exists and are not empty
       if (password && username) {
         // Execute SQL query that'll insert the new user into the database
-        pool.query('INSERT INTO login(password, username, isboss, session_id) VALUES (?, ?, ?, ?)', 
+        pool.query('INSERT INTO login(password, username, isboss, session_id) VALUES (?, ?, ?, ?)',
           [password, username, '使用者', 'NOT Login'], function (error, results, fields) {
-          // If there is an issue with the query, output the error
-          if (error) {
-            console.error('SQL error: ', error); // Writing to database failed, return error
-          } else if (results.affectedRows == 1) {
-            response.send('用戶新增成功');
-          }
-          conn.end();
-        });
+            // If there is an issue with the query, output the error
+            if (error) {
+              console.error('SQL error: ', error); // Writing to database failed, return error
+            } else if (results.affectedRows == 1) {
+              response.send('用戶新增成功');
+            }
+            conn.end();
+          });
       } else {
         response.send('請輸入完整資料!');
         conn.end();
@@ -201,58 +202,58 @@ router.post('/signup', function (request, response) {
 });
 
 //權限更新
-router.post('/updata_permission', function (request, response) {
+// router.post('/updata_permission', function (request, response) {
 
-  pool.getConnection((err, conn) => {
-    if (err) {
-      console.log("not connected due to error: " + err);
-    } else {
-      let user = request.body.user
-      let permission = request.body.permission;
-      console.log(request.body)
-      // Execute SQL query that'll select the account from the database based on the specified username and password
-      let query = 'update login set isboss ="' + permission + '" where username = "' + user + '"'
-      console.log(query)
-      pool.query(query, function (error, results, fields) {
-        // If there is an issue with the query, output the error
-        if (error) {
-          console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
-        } else {
-          response.send(results);
-        }
-        conn.end();
-      });
+//   pool.getConnection((err, conn) => {
+//     if (err) {
+//       console.log("not connected due to error: " + err);
+//     } else {
+//       let user = request.body.user
+//       let permission = request.body.permission;
+//       console.log(request.body)
+//       // Execute SQL query that'll select the account from the database based on the specified username and password
+//       let query = 'update login set isboss ="' + permission + '" where username = "' + user + '"'
+//       console.log(query)
+//       pool.query(query, function (error, results, fields) {
+//         // If there is an issue with the query, output the error
+//         if (error) {
+//           console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
+//         } else {
+//           response.send(results);
+//         }
+//         conn.end();
+//       });
 
-    }
-  });
-});
+//     }
+//   });
+// });
 
 //權限介面
-router.get('/permission_interface', function (request, response) {
-  // If the user is loggedin
-  pool.getConnection((err, conn) => {
-    if (err) {
-      console.log("not connected due to error: " + err);
-    } else {
-      // Ensure the input fields exists and are not empty
-      // Execute SQL query that'll select the account from the database based on the specified username and password
-      pool.query('SELECT * FROM login ', function (error, results, fields) {
-        // If there is an issue with the query, output the error
-        if (error) throw error;
-        // If the account exists
+// router.get('/permission_interface', function (request, response) {
+//   // If the user is loggedin
+//   pool.getConnection((err, conn) => {
+//     if (err) {
+//       console.log("not connected due to error: " + err);
+//     } else {
+//       // Ensure the input fields exists and are not empty
+//       // Execute SQL query that'll select the account from the database based on the specified username and password
+//       pool.query('SELECT * FROM login ', function (error, results, fields) {
+//         // If there is an issue with the query, output the error
+//         if (error) throw error;
+//         // If the account exists
 
-        // console.log(results[0].session_id,,"%%%")
+//         // console.log(results[0].session_id,,"%%%")
 
-        response.send(results)
-        response.end();
-        conn.end();
-      });
+//         response.send(results)
+//         response.end();
+//         conn.end();
+//       });
 
-    }
-  });
-  // Not logged in
-  // response.send(request.session);
-});
+//     }
+//   });
+//   // Not logged in
+//   // response.send(request.session);
+// });
 // router.get('/test', function (request, response) {
 //   // If the user is loggedin
 //   pool.getConnection((err, conn) => {
@@ -290,23 +291,23 @@ router.get('/permission_interface', function (request, response) {
 router.get('/login_check', function (request, response) {
   // If the user is loggedin
   console.log("--login_check--")
-  console.log(`Received sid: ${request.query.sid}(${typeof(request.query.sid)})`);
-  console.log(`Received usr: ${request.query.usr}(${typeof(request.query.usr)})`);
-  console.log(`Received loggedin: ${request.query.loggedin}(${typeof(request.query.loggedin)})`);
+  console.log(`Received sid: ${request.query.sid}(${typeof (request.query.sid)})`);
+  console.log(`Received usr: ${request.query.usr}(${typeof (request.query.usr)})`);
+  console.log(`Received loggedin: ${request.query.loggedin}(${typeof (request.query.loggedin)})`);
   let decodedSid = ''
   let decodedUsr = ''
   let username = '';
-  if( request.query.sid !== "null" && request.query.usr !== "null"){
+  if (request.query.sid !== "null" && request.query.usr !== "null") {
     console.log("解碼sid及usr")
     decodedSid = atob(request.query.sid);
     decodedUsr = atob(request.query.usr);
     username = decodedUsr.toString()
     console.log({
-      sid:request.query.sid,
-      decodedSid:decodedSid,
-      usr:request.query.usr,
-      decodedUsr:decodedUsr
-    })  
+      sid: request.query.sid,
+      decodedSid: decodedSid,
+      usr: request.query.usr,
+      decodedUsr: decodedUsr
+    })
   }
 
   // console.log({sessionID:request.sessionID})
@@ -318,10 +319,10 @@ router.get('/login_check', function (request, response) {
       return; // 提前返回，避免进一步执行
     } else {
       console.log("執行登入檢查:")
-    
+
       console.log({
-        "username":username,
-        "typeof(username)":typeof(username)
+        "username": username,
+        "typeof(username)": typeof (username)
       })
       // Ensure the input fields exists and are not empty
       if (username !== '') {
@@ -333,7 +334,7 @@ router.get('/login_check', function (request, response) {
 
           console.log(results)
           // let sessionid = [results[0].session_id, request.sessionID, results[0].username, results[0].isboss,request.session.loggedin]
-          let sessionid = ["don't ever think of if little bitch (╬☉д⊙) ", decodedSid, results[0].username, results[0].isboss,request.query.loggedin]
+          let sessionid = ["don't ever think of if little bitch (╬☉д⊙) ", decodedSid, results[0].username, results[0].isboss, request.query.loggedin]
           // console.log({
           //   sessionid:sessionid
           // })
