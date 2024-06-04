@@ -45,7 +45,6 @@
   import { CatchStudentTableAPI } from'@/config/ApiRoutes';
   const router = useRouter();
   const props = defineProps(['NewPermissions']);
-  // console.log(props.NewPermissions.name.value)
   let records = ref([])
   onMounted(() => {
       
@@ -56,13 +55,10 @@
         
       })
       .then(response => {
-        // console.log("!!!!!!!!!!!");
-        // console.log('response ', response.data, response);
         records.value = response.data
-        // console.log(records)
       })
       .catch(error => {
-        // console.error(error);
+        message.error("處理過程發生錯誤");
       });
 });
 function todetail(record) {

@@ -50,11 +50,6 @@ const gohome = ()=>{
 }
 const renderCountdown = ({seconds, milliseconds}) => {
   progress.value = ((5-(seconds+milliseconds/1000))/5)*100;
-  // console.log({
-  //     seconds: seconds,
-  //     milliseconds: milliseconds
-  //   })
-  // console.log(progress.value)
   if(seconds ===0 && milliseconds < 300){
     progress.value = 100;
     loadingBar.finish()

@@ -64,7 +64,6 @@ const props = defineProps({
 const route = useRoute();
 const item = defineModel("item")
 const question = defineModel("QuestionObj")
-// console.log(value.value)
 const answer_value= defineModel("AnswerObj")
 const StudentAnswer = defineModel("StudentAnswer")//detail傳來的
 const gpt_judge =  defineModel("gpt_judge")//detail傳來的
@@ -91,10 +90,7 @@ watch(answer_value, (newValue, oldValue) => {
 });
 
 const getButtonStyle = (optionValue, questionId, selectedOption, choice_question_answer,value) => {//用來判斷正確答案顯示綠框,學生選錯的顯示紅框
-  // console.log(choice_question_answer)
-  console.log(question.value)
-  console.log(value)
-  
+ 
   let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
   const answer = answer_value.value.find(answer => answer.question_id === questionId);
 
@@ -111,8 +107,6 @@ const getButtonStyle = (optionValue, questionId, selectedOption, choice_question
     else if (choice_question_answer.includes(optionValue) && answer.anwser !== optionValue) {
       return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // 红色边框
     }
-  } else {
-    console.log(`题目ID: ${questionId} 的答案未找到`);
   }
   
   // 如果没有匹配或未选择，不应用特殊样式
@@ -130,9 +124,6 @@ function extractQuestionIds() {//Detail用 記住選擇題的題號
   text_question.value = question.value
     .filter(q => q.question_type === '簡答題')
     .map(q => q.question_id);
-
-  console.log('选择题题号:', choice_question.value);
-  console.log('简答题题号:', text_question.value);
 }
 
 function extractChoiceQuestionAnswers() {//Detail用 把選擇題和簡答題答案放進到各自的陣列
@@ -152,18 +143,11 @@ function extractChoiceQuestionAnswers() {//Detail用 把選擇題和簡答題答
         text_question_answer.value.push(answers[index]);
       }
     }
-    console.log(text_question_answer.value)
   });
-
-  console.log('选择题答案:', choice_question_answer.value);
-  console.log('简答题答案:', text_question_answer.value);
 }
 
 function updateTextAnswers(items, text_question_answer) {//Detail用 把學生簡答題紀錄塞到textarea做顯示
-  console.log(items.value)
   let answerIndex = 0;  // 用于追踪当前答案的索引
-  console.log(text_question_answer.value)
-  console.log(text_question_answer.value.length)
   items.value.forEach(item => {
     if (item.question_type === 'text') {
       if (answerIndex < text_question_answer.value.length) {
@@ -174,7 +158,6 @@ function updateTextAnswers(items, text_question_answer) {//Detail用 把學生�
         item.value = '';  // 或者可以不改变它，根据需要选择
       }
     }
-    console.log(items.value)
   });
 }
 
@@ -190,7 +173,6 @@ onMounted(() => {
 
 const choice_explains = computed(() => {//detail用 把選擇題解釋塞到choice_explains
   // 在控制台输出当前 answer_value 的值以便调试
-  console.log(answer_value.value);
 
   // 检查当前路由是否为 '/detail'
   if (route.path.includes('/detail')) {

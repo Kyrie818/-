@@ -15,12 +15,7 @@
 <script setup>
 import ThemeSwitch from '@/components/Main/ThemeSwitch.vue';
 const theme = defineModel()
-const active =ref(false)
-onMounted(() => {
-  watchEffect(() => {
-    // console.log(theme.value )
-  });
-})
+
 
 </script>
 

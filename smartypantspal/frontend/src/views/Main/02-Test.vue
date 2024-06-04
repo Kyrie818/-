@@ -25,8 +25,6 @@
 <script setup>
 import SideMenu from '@/components/test/SideMenu.vue';
 import { ref, onBeforeUnmount, onMounted } from 'vue';
- 
-
 const QuestionObj= ref([])
 const AnswerObj= ref([])
 const class_options= ref()
@@ -36,21 +34,6 @@ const handleScoreUpdate = (newScore) => {
   totalScoreForChoiceQuestions.value = newScore;
 };
 const props = defineProps(['NewPermissions']);
-// console.log(props.NewPermissions)
-
-onMounted(() => {
-  // const storedQuestionObj = sessionStorage.getItem('QuestionObj');
-  // if (storedQuestionObj !== null || storedQuestionObj !== undefined) {
-  //   QuestionObj.value = JSON.parse(storedQuestionObj);
-  // }
-});
-
-onBeforeUnmount(() => {
-  // sessionStorage.setItem('QuestionObj', JSON.stringify(QuestionObj.value));
-});
 </script>
 
-<style scoped>
-
-</style>
 

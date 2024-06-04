@@ -12,9 +12,9 @@
 </template>
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
-import { onMounted, onUnmounted } from 'vue';
+import { onMounted } from 'vue';
 import QuestionCard from '@/components/test/QuestionCard.vue'
-import { NButton, useMessage } from 'naive-ui'
+import { useMessage } from 'naive-ui'
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
 import {
@@ -25,9 +25,6 @@ const router = useRouter();
 const route = useRoute();
 const inputsLocked = ref(false); // 交卷後鎖定
 const QuestionObj= defineModel("QuestionObj")
-const childComponentRefs = ref({});
-const timeData = inject('timeData');
-// console.log(QuestionObj.value)
 const props = defineProps({
   NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
   totalScoreForChoiceQuestions: Number // 明确指定为Number类型
@@ -39,11 +36,8 @@ const message = useMessage();
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
 var question_ID = [];
-// console.log(answer_value.value)
 let totalScoreForChoiceQuestions =  defineModel("totalScoreForChoiceQuestions")
-// console.log(totalScoreForChoiceQuestions.value)
 const emit = defineEmits(['update:totalScoreForChoiceQuestions']); // 定义事件以更新父组件的值
-const childRef = ref(null)//控制Question card 的 record改變選項顏色
 const items = computed(() => transformData(QuestionObj.value)) 
 const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
   const { id, class: className, sessionRange } = route.params;
@@ -51,14 +45,6 @@ const validateAccess = () => {  //驗證當前頁面路由參數與組件內資�
   const classMatches = className === class_option.value;
   const sessionRangeMatches = sessionRange === type_option.value;
   if (!idMatches || !classMatches || !sessionRangeMatches) {
-    // console.log({
-    //   id: id,
-    //   name: props.NewPermissions.name.value,
-    //   className: className,
-    //   class_option: class_option.value,
-    //   sessionRange: sessionRange,
-    //   type_option: type_option.value,
-    // })
     router.replace('/403');
   }else{
     message.info("作答開始，任何重載入、切分頁皆不允許，試試就逝世(◔౪◔)")
@@ -72,13 +58,11 @@ function shuffleArray(array) {
     const j = Math.floor(Math.random() * (i + 1));
     [arrayCopy[i], arrayCopy[j]] = [arrayCopy[j], arrayCopy[i]]; // 交换副本中的元素
   }
-  // console.log(arrayCopy)
   return arrayCopy; // 返回随机化后的副本
 }
 
 function transformData(QuestionObj) {
   if (!Array.isArray(QuestionObj)) {
-    // console.error('Expected an array');
     return [];
   }
 
@@ -114,30 +98,21 @@ function transformData(QuestionObj) {
   });
 }
 const logUserInputs = () => {
-
-  // console.log('----User inputs----');
   // Sort items based on original_id before processing
   items.value.sort((a, b) => a.original_id - b.original_id).forEach((item) => {
     // Store the original_id in question_ID array
     question_ID.push(item.original_id);
-    
-    // console.log(`Question ${item.id} (${item.question_type}):`);
-    // console.log(`Original id ${item.original_id} `);
     if (item.question_type === 'radio') {
       const selectedOption = item.options.find(option => option.value === item.selectedOption);
-      // console.log(selectedOption ? "Label: "+selectedOption.label+"\nValue: "+selectedOption.value : 'None selected');
       // Add the selected option to the student_answer array
       student_answer.push(selectedOption ? selectedOption.value : 'None selected');
     } else if (item.question_type === 'text') {
-      // console.log(item.value ? "Text input: "+item.value : 'Unfilled');
       // Add the text input to the student_answer array
       studentShortAnwser.push(item.value ? item.value : 'Unfilled')
       student_answer.push(item.value ? item.value : 'Unfilled');
     }
   });
   // Log the question_ID and student_answer arrays
-  // console.log('Question IDs:', question_ID);
-  console.log('Student Answers:', student_answer);
 };
 
 
@@ -149,19 +124,11 @@ function ExtractAnswer() {
   });
 
   // 在控制台中查看提取的值
-  // console.log(answers);
   return answers
 }
 const uploadshortData = async (short_question_array) => {
-  console.log(studentShortAnwser)
   try {
     let user_name = props.NewPermissions.name.value
-    // console.log("user_name:", user_name)
-    // console.log("class.value:", class_option.value)
-    // console.log("session.value:", type_option.value)
-    // console.log("student.value:", user_name)
-    // console.log("short_question_arr:", short_question_array)
-    // console.log("short_anwser_request_array:", studentShortAnwser)
     const response = await axios({
       method: 'post',
       url: UploadGPTresAPI,
@@ -175,21 +142,17 @@ const uploadshortData = async (short_question_array) => {
       withCredentials: true, // 使请求支持跨域 cookies
     });
 
-    // console.log(response.data); // 注意：axios将响应数据放在data属性中
     const firstLine = response.data.split('\n')[0];
     return firstLine
     // 这里处理响应，比如更新UI或状态
   } catch (error) {
-    console.log("error", error);
+    message.error("處理過程發生錯誤");
     // 处理错误，比如显示错误消息
     // 注意：axios中捕获的错误对象不同，可能需要根据error.response或error.request等来获取具体信息
   }
 }
 const correctAnswers = () => {
-  
-  // console.log(items.value);
   inputsLocked.value = !inputsLocked.value;
-  
   let correctCount = 0; // 正确选择题答案计数
   const totalQuestions = items.value.length; // 总题目数量
   const choiceQuestions = items.value.filter(item => item.question_type === 'radio'); // 过滤出所有的选择题
@@ -206,9 +169,6 @@ const correctAnswers = () => {
 
     // 假设用户的选择存储在某个属性中，例如 question.selectedOption
     const userAnswerValue = question.options.find(option => option.value === question.selectedOption)?.label || 'None selected';
-    // console.log(`Question ID: ${question.original_id}:`);
-    // console.log(`Correct Answer: ${correctAnswer ? correctAnswer.answer : 'Answer not found'}`);
-    // console.log(`Selected Value: ${userAnswerValue}`);
     // 检查是否选择了正确的答案
     if (correctAnswer && question.selectedOption && correctAnswer.answer === userAnswerValue) {
       correctCount++; // 如果用户选择的是正确答案
@@ -218,21 +178,14 @@ const correctAnswers = () => {
   // 將簡答題答案紀錄加入資料庫
   let short_question_array = [] //簡答題的題目
   const choiceQuestionsText = items.value.filter(item => item.question_type === 'text'); // 过滤出所有的选择题
-  // console.log(totalQuestions, choiceQuestionsText, '@@@@@@@',studentShortAnwser)
   const shortQuestionLength = choiceQuestionsText.length
   for (let i = 0; i < shortQuestionLength; i++) {
-    // console.log(choiceQuestionsText[i]['question_title'])
     short_question_array.push(choiceQuestionsText[i]['question_title'])
   }
   uploadshortData(short_question_array)
   router.push({ name: 'history' });
-  // let split_string = correctShortAnwserCount.split(',')
-  // // 使用 filter 方法来筛选出数组中值为 "正確" 的元素，然后获取这个数组的长度
-  // let correct_count_short_anwser = split_string.filter(item => item === '正確').length;
-  // console.log(correct_count_short_anwser); // 这将输出 "正確" 出现的次数
   //计算选择题的得分
   totalScoreForChoiceQuestions = (correctCount  / choiceQuestions.length) * choiceQuestionsContribution;
-  // console.log(`Total score for choice questions: ${totalScoreForChoiceQuestions.toFixed(2)} (Correct answers: ${correctCount} out of ${choiceQuestions.length} choice questions)`);
   totalScoreForChoiceQuestions = totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
 };
 
@@ -240,13 +193,6 @@ const correctAnswers = () => {
 const uploadstudentanswer = () => {
  try {
     let user_name = props.NewPermissions.name.value
-    // console.log("###########################")
-    // console.log("user_name:", user_name)
-    // console.log("class.value:", class_option.value)
-    // console.log("session.value:", type_option.value)
-    // console.log("student.value:", user_name)
-    // console.log("student_answer:", student_answer)
-    // console.log("question_ID:", question_ID)
     axios({
       method: 'post',
       url: UploadstdTableAPI,
@@ -262,13 +208,11 @@ const uploadstudentanswer = () => {
       },
       withCredentials: true, // 使请求支持跨域 cookies
     });
-
-    // console.log(response.data); // 注意：axios将响应数据放在data属性中
     const firstLine = response.data.split('\n')[0];
     return firstLine
     // 这里处理响应，比如更新UI或状态
   } catch (error) {
-    console.log("error", error);
+    message.error("處理過程發生錯誤");
     // 处理错误，比如显示错误消息
     // 注意：axios中捕获的错误对象不同，可能需要根据error.response或error.request等来获取具体信息
   }
@@ -287,16 +231,12 @@ function formatDateTime(date) {
 
 
 watch(answer_value, (newValue, oldValue) => {
-  // 检查 newValue 是否非空,得到資料後開始批改
-  console.log(answer_value.value)
-  
+  // 检查 newValue 是否非空,得到資料後開始批改  
   if (newValue && newValue.length > 0) {
     logUserInputs();
     correctAnswers();
     uploadstudentanswer();
-    // totalScoreForChoiceQuestions=totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
     emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
-    console.log(totalScoreForChoiceQuestions)
   }
 }, {
   immediate: false, // 如果你希望在挂载时即使是空数组也触发，可以设置为 true
@@ -306,18 +246,16 @@ watch(answer_value, (newValue, oldValue) => {
 // 禁用复制和粘贴的函数
 function disableCopyPaste(event) {
   event.preventDefault();
-  // alert('Copying and pasting is disabled on this website.');
+  message.warning("禁止使用複製貼上");
 }
 
 onMounted(() => {
-  console.log('Component mounted, adding event listeners.');
   // 在组件挂载后添加事件监听器
   document.addEventListener('copy', disableCopyPaste);
   document.addEventListener('paste', disableCopyPaste);
 });
 
 onBeforeUnmount(() => {
-  console.log('Component before unmount, removing event listeners.');
   // 在组件卸载前移除事件监听器
   document.removeEventListener('copy', disableCopyPaste);
   document.removeEventListener('paste', disableCopyPaste);

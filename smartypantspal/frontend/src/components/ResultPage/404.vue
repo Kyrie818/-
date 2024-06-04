@@ -44,17 +44,10 @@ const loadingBar = useLoadingBar()
 const loadingBarTargetRef = inject('loadingBarTargetRef')
 const progress = ref(0);
 const gohome = ()=>{
-  // message.info("gohome")
   loadingBar.finish()
   router.replace("/main/home")
 }
 const renderCountdown = ({seconds, milliseconds}) => {
-  
-  // console.log({
-  //     seconds: seconds,
-  //     milliseconds: milliseconds
-  //   })
-  // console.log(progress.value)
   if(seconds ===0 && milliseconds < 300){
     progress.value = 100;
     loadingBar.finish()

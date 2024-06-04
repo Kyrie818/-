@@ -85,7 +85,6 @@ onMounted(() => {
   const savedTime = localStorage.getItem('savedTime')
   if (savedTime !== undefined && savedTime !== null ) {
     timeobj.value = JSON.parse(savedTime)
-    // console.log(timeobj.value)
   } 
   watchEffect(() => {
     // Watch for theme changes updates
@@ -95,7 +94,6 @@ onMounted(() => {
     //Watch for time changes update and save to local.
     if(timeobj.value != undefined && timeobj.value !== null){
       localStorage.setItem('savedTime', JSON.stringify(timeobj.value))
-      // console.log(`${JSON.stringify(timeobj.value)} saved.`)
     }
   });
 })

@@ -40,26 +40,18 @@ const StudentAnswer=ref([]);
 const choice_question= ref([]);
 const items = ref([]);
 const gpt_judge = ref([]);
-// console.log(QuestionObj.value)
 const props = defineProps({
   NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
   totalScoreForChoiceQuestions: Number // 明确指定为Number类型
 });
-// const answer_value= ref('')
 const class_option = defineModel("class_options")  
 const type_option = defineModel("type_options")  
 const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
 const { id, class: className, sessionRange } = route.params;
 const idMatches = id === props.NewPermissions.name.value.toString();
-  // const classMatches = className === class_option.value;
-  // const sessionRangeMatches = sessionRange === type_option.value;
-  
-  if (!idMatches) {
+    if (!idMatches) {
     router.replace('/403');
   }else{
-    // console.log(className)
-    // console.log(sessionRange)
-    // console.log("MATCH")
     axios.get(CheckStudentTableAPI, {
       params: {
         class_option: className,
@@ -87,8 +79,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
           questionObj.value = response.data;
         })
         .catch(error => {
-          console.error(error);
-          // message.error("操作失败，请重试");
+          message.error("處理過程發生錯誤");
         });
 
         axios.get(GetAnswerAPI, {
@@ -103,8 +94,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
           updateItems();
         })
         .catch(error => {
-          console.error(error);
-          // message.error('something went wrong');
+          message.error("處理過程發生錯誤");
         });
 
         axios.get(GetGPTjudgeAPI, {
@@ -119,15 +109,13 @@ const idMatches = id === props.NewPermissions.name.value.toString();
           gpt_judge.value = response.data;
         })
         .catch(error => {
-          console.error(error);
-          // message.error('something went wrong');
+          message.error("處理過程發生錯誤");
         });
       }
     })
     .catch(error => {
-      console.error(error);
-      // message.error('something went wrong');
-      // 若發生錯誤，也可以選擇推回 history 組件
+      message.error("處理過程發生錯誤");
+      // 若發生錯誤，推回 history 組件
       router.push({ name: 'history' });
     });
   }
@@ -144,7 +132,7 @@ const childRef = ref(null)//控制Question card 的 record改變選項顏色
 
 function transformData(questionObj) {//轉換資料格式丟給items
   if (!Array.isArray(questionObj)) {
-    console.error('Expected an array');
+    message.error("處理過程發生錯誤");
     return [];
   }
 
@@ -171,7 +159,6 @@ function transformData(questionObj) {//轉換資料格式丟給items
 
       // 将选择题的 original_id 添加到 choice_question 中
       choice_question.value.push(item.question_id);
-      console.log(choice_question.value)
       
     }
     
@@ -180,7 +167,6 @@ function transformData(questionObj) {//轉換資料格式丟給items
 }
 
 function updateItems() {//用來發動transformData
-
   items.value = transformData(questionObj.value); // 使用 transformData 函数来转换数据
 }
 

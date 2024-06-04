@@ -69,7 +69,9 @@ const message = useMessage()
 const theme = defineModel()
 // Define emitted events
 const emit = defineEmits(['themeChange', 'PermissionsUpdate']);
+
 // Define reactive variables for user credentials
+
 //sign up define
 const signupForm = ref(null);
 const signupData = ref({
@@ -110,7 +112,6 @@ const signupRules = {
     { required: true,trigger: ["blur"] ,
       validator(rule, value) {
         if (!value) {
-          // console.log(value)
           return new Error("???");
         } else if (!/^\d{10}$/.test(value)) {
           return new Error("我就不信你的學號長這樣");
@@ -175,7 +176,6 @@ const handleLogin = async (e) => {
       }, {
         withCredentials: true,
       });
-      // console.log(response);
       emit('PermissionsUpdate', response.data[2].authInfo);
       localStorage.setItem('loggedin',response.data[2].loggedin)
       
@@ -183,29 +183,16 @@ const handleLogin = async (e) => {
       let usr = response.data[2].authInfo.name
       const encodedSid = btoa(sid);
       const encodedUsr = btoa(usr);
-      console.log({
-        sid:sid,
-        encodedSid:encodedSid,
-        usr:usr,
-        encodedUsr:encodedUsr,
-        "response.data[2].loggedin":response.data[2].loggedin,
-        response:response
-      })
-      console.log(response.data[2].authInfo)
       localStorage.setItem('sid', encodedSid);
       localStorage.setItem('usr', encodedUsr);
-      // localStorage.setItem('loggedin', true);
       router.replace({ 
         name: 'Home', 
-        // query: { sid:encodedSid , usr:encodedUsr } 
       });
     } else {
       message.error("WTF");
     }
   } catch (error) {
-    console.error(error);
     message.error('帳號或密碼錯誤，請再試一次');
-    // message.error(`${error}`);
   }
 };
 
@@ -221,11 +208,7 @@ const check_username = async (username) => {
     const response = await axios.post(CheckNameAPI, {
       username:  signupData.value.username,
     });
-    console.log(response);
-    // message.warning("!!");
     if (response.data !== '沒重複!') {
-      console.log(response.data);
-     
       message.warning("此學號已被註冊");
       usernamecheck = false;
     } else {
@@ -233,7 +216,7 @@ const check_username = async (username) => {
       usernamecheck = true;
     }
   } catch (error) {
-    // console.error('error', error);
+    message.error("處理過程發生錯誤");
   }
 
   return new Promise((resolve) => {
@@ -244,10 +227,6 @@ const check_username = async (username) => {
 };
 
 const handleSignUp = async () => {
-  console.log('User entered username:', signupData.value.username);
-  console.log('User entered password:',signupData.value.password)
-  console.log('User entered Rpassword:',signupData.value.Rpassword)
-  
   const errorText = '';
   const password = signupData.value.password;
   const password2 = signupData.value.Rpassword;
@@ -258,7 +237,6 @@ const handleSignUp = async () => {
   
 
   if (checkusername) {
-    console.log(password2);
     if (password === password2) {
       try {
         const response = await axios.post(signupAPI, {
@@ -270,7 +248,7 @@ const handleSignUp = async () => {
         message.info("註冊成功，歡迎使用者，請登入頁面!");
         
       } catch (error) {
-        console.error('error', error);
+        message.error("處理過程發生錯誤");
       }
     }
   }

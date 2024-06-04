@@ -13,20 +13,12 @@ const routes = [
     path: '/login', // Login page route
     name: 'Login',
     component: Login,
-    // beforeEnter: async (to, from, next) => {
-    //   // Execute asynchronous check function before entering the route
-    //   await check_function(to, from, next);
-    // }
   },
   {
     path: '/main', // Main page route
     name: 'main',
     redirect: '/main/home',
     component: main,
-    // beforeEnter: async (to, from, next) => {
-    //   // Execute asynchronous check function before entering the route
-    //   await check_function(to, from, next);
-    // },
     children: [
       // Child page routes
       {
@@ -51,20 +43,10 @@ const routes = [
             component: () => import('../views/Main/02-Test/Question.vue'),
             meta: { fallback: '/main/test/history' },
             beforeEnter: (to, from, next) => {
-              // console.log("Received params:", to.params);
-              // console.log("to.params.class", to.params.class);
-              // console.log("to.params.sessionRange", to.params.sessionRange);
-              // console.log("to.params.id", to.params.id);
               if (!to.params.class || !to.params.sessionRange || !to.params.id) {
-                // console.log("Missing parameters", to.params);
-                console.log("導航守衛已拒絕此操作");
-                console.log("權限不足, 請經使用正規方式進入頁面");
                 next({ name: '403' } || to.meta.fallback || from.path);  // 导航到 403 页面
               }
               else {
-                // console.log("to.params.class", to.params.class);
-                // console.log("to.params.sessionRange", to.params.sessionRange);
-                // console.log("to.params.id", to.params.id);
                 axios.get(CheckStudentTableAPI, {
                   params: {
                     class_option: to.params.class,
@@ -74,17 +56,13 @@ const routes = [
                   withCredentials: true,
                 })
                   .then(response => {
-                    // console.log('response.data: ', response.data);
                     if (response.data.length === 0) {
                       next();  // 如果检查通过，继续
                     } else {
-                      console.log("導航守衛已拒絕此操作");
                       next({ name: 'history' } || to.meta.fallback || from.path);  // 如果数据存在，重定向到 history
                     }
                   })
                   .catch(error => {
-                    console.error('API error: ', error);
-                    console.log("導航守衛已禁止此操作");
                     next({ name: '403' } || to.meta.fallback || from.path);  // API 调用失败，导航到 403 页面
                   });
               }
@@ -152,65 +130,35 @@ const router = createRouter({
 let flag = false
 // Define check function for authentication before route navigation
 const check_function = async (to, from, next) => {
-  console.log("--check_function--")
   if (flag) {
-    console.log(`flag = ${flag}`)
-    console.log(`return true`)
     return true;
   } else {
-    console.log(`flag = ${flag}`)
     if (to.path === '/500') {
-      console.log(`to.path = ${to.path}`)
-      console.log(`return from.path('${from.path}')`)
       return from.path
     } else {
-      console.log(`to.path = ${to.path}`)
       try {
-        console.log(`try`)
         // Send a GET request with credentials to check user login status
-        console.log(`--call API`)
-        console.log({
-          "localStorage.getItem('sid')":localStorage.getItem('sid'),
-          "localStorage.getItem('usr')":localStorage.getItem('usr'),
-          "localStorage.getItem('loggedin')":localStorage.getItem('loggedin'),
-        })
         const response = await axios.get(`${loggedinAPI}?sid=${localStorage.getItem('sid')}&usr=${localStorage.getItem('usr')}&loggedin=${localStorage.getItem('loggedin')}`,
          { withCredentials: true });
         
         if (response.data[4] == 'true') {
-          console.log(`response.data[4] = ${response.data[4]}`)
           // User is logged in
-          console.log(response)
           flag = false
           if (to.path === '/login') {
-            console.log(`to.path = ${to.path}`)
-            console.log(`return from.path('${from.path}')`)
             return from.path;
           } else {
-            console.log(`return true`)
             return true;
           }
         } else {
-          console.log(`response.data[4] = ${response.data[4]}`)
-          console.log(typeof(response.data[4]))
-          console.log(response.data[4])
-          console.log(`response.data[4] = ${response.data}`)
           flag = false;
           if (to.path !== '/login') {
-            console.log(`to.path = ${to.path}`)
-            console.log(`return '/login'`)
             return '/login';
           } else {
-            console.log(`return true`)
             return true;
           }
         }
       } catch (error) {
-        console.log(`error`)
-        console.error(error);
         flag = true;
-        console.log(`flag = ${flag}`)
-        console.log(`return '/500'`)
         return '/500';
       }
     }
@@ -219,13 +167,10 @@ const check_function = async (to, from, next) => {
 
 router.beforeEach(async (to, from, next) => {
   const result = await check_function(to, from);
-  console.log(`result = ${result}`)
   if (result === true && flag == false) {
-    console.log(`result = ${result} | flag = ${flag}`)
     next()
   }
   else {
-    console.log(`result = ${result} | flag = ${flag}`)
     next(result);
   }
 });

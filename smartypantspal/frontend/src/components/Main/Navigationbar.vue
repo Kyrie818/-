@@ -6,14 +6,6 @@
       <n-menu v-model:value="activeKey" mode="horizontal" :options="menuOptions" responsive />
     </div>
     <div v-else-if="!isMenuVisible">
-      <!-- Toggle Button -->
-      <!-- <button @click="toggleMenu" class="menu-toggle-button"> -->
-      <!-- Menu -->
-      <!-- ����?�Ψ�?�Ӥ��ϥ� {{ }} -->
-      <!-- <n-icon v-slot="{ Component }">
-          <component :is="renderMenuIcon()"></component>
-        </n-icon> -->
-      <!-- </button> -->
       <n-dropdown trigger="click" :options="menuOptions">
         <n-button> 
         <template #icon>
@@ -29,11 +21,9 @@
 
 <script setup>
 // Import necessary functions and components from Vue
-import { defineComponent, h, onMounted, onUnmounted, ref, watch, onBeforeMount } from 'vue';
+import { h, onMounted, onUnmounted, ref, watch, onBeforeMount } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { NMenu, NIcon } from "naive-ui";
-// ?�J���w??
-import { MenuOutline } from '@vicons/ionicons5';
 import {
   HomeOutline as HomeIcon,
   Build as BuildIcon,
@@ -46,41 +36,18 @@ import {
   LibraryOutline as Library,
   BookOutline as Book,
   Menu as menus,
-  ChevronDownOutline as ChevronDown, 
 } from "@vicons/ionicons5";
 import axios from 'axios';
 import { logoutAPI } from '@/config/ApiRoutes';
 // Set up router
 const route = useRouter();
-
-const renderMenuIcon = () => h(NIcon, null, { default: () => h(MenuOutline) });
 const windowWidth = ref(window.innerWidth);
 const isMenuVisible = ref(window.innerWidth >= 1380);
 // Define reactive variables and props
 const activeKey = ref('');
-const isMobile = ref(window.innerWidth < 768); // ��?768px?��???��?��?��
-// const emit = defineEmits(['logout']);
-const menu = defineComponent({
-  components: {
-    menus
-  }
-});
-
-
-const updateIsMobile = () => {
-  isMobile.value = window.innerWidth < 768;
-};
-
-
 const props = defineProps(['NewPermissions']);
-// console.log('props.NewPermissions.isboss:', props.NewPermissions.isboss.value)
-// console.log('props.NewPermissions.name:', props.NewPermissions.name.value)
-// console.log('props.NewPermissions.name:', String(props.NewPermissions.name.value))
-// const emit = defineEmits(['logout']);
-const isBoss = ref(true)
 // Define function to render icons
 const renderIcon = (icon) => () => h(NIcon, null, { default: () => h(icon) });
-const bossRef = ref(false);
  
 
 
@@ -193,28 +160,18 @@ watchEffect(() => {
   }else{
     menuOptions.value[6].show = false
   }
-  // console.log('isMenuVisible :', isMenuVisible.value);
-  // console.log('menuOptions :',menuOptions)
-  // console.log('isMenuVisible.rawvalue[6].show :', menuOptions.value[6].show)
 });
 // Define logout function
 const logout = async () => {
-  // console.log('Starting logout process...');
-
   try {
     // Wait for Axios POST request to complete
     const response = await axios.post(logoutAPI, {}, { withCredentials: true });
-    // console.log("Logout successful:", response.data);
-
     // Logic after API call completion and success
     const logstatus = false;
-    // emit('logout', logstatus); //no use enow
-    // console.log('Logout process completed');
     route.push({ name: "Login" }) //direct to Login page
   } catch (error) {
     // Handle error if request fails
-    // console.error("Logout failed:", error);
-    // message.error('Something went wrong during logout');
+    message.error("處理過程發生錯誤");
   }
 };
 onBeforeMount(() => {
@@ -226,18 +183,13 @@ onMounted(() => {
 
   const handleResize = () => {
     windowWidth.value = window.innerWidth;
-  }; // ��l?�Τ@���H?�m���̪�??
+  };
   window.addEventListener('resize', handleResize);
-  // �ϥ�watchEffect��watch???windowWidth��?��
   watch(windowWidth, (newWidth) => {
-    // ���unewWidth��s��L?�u��?��ާ@
-    // console.log(`New window width: ${newWidth}`);
     if (newWidth >= 1380) {
       isMenuVisible.value = true
-      // console.log('isMenuVisible:', isMenuVisible)
     } else {
       isMenuVisible.value = false
-      // console.log('isMenuVisible:', isMenuVisible)
     }
  
     handleResize();
@@ -248,12 +200,8 @@ onMounted(() => {
     if (newRouteName !== activeKey.value) {
       if(newRouteName == 'question' || newRouteName == 'Detail'){
         activeKey.value = 'history'
-        // console.log('Current Route:', newRouteName);
-        // console.log('activeKey.value:', activeKey.value);
       }else{
         activeKey.value = route.currentRoute.value.name;
-        // console.log('Current Route:', newRouteName);
-        // console.log('activeKey.value:', activeKey.value);
       }
       
     }

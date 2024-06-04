@@ -23,7 +23,7 @@
 </template>
 
 <script setup>
-import { inject, ref, onMounted, onUnmounted, defineComponent } from 'vue';
+import { inject, onMounted, onUnmounted } from 'vue';
 import navigationbar from '@/components/Main/Navigationbar.vue';
 import User from '@/components/Main/User.vue';
 import { useRouter } from 'vue-router';
@@ -127,9 +127,6 @@ const handleKeydown = (event) => {
       showIcon:false 
     });
   }  
-  // else if(router.currentRoute.value.name == "question"){
-  //   message.warning("Terminal  is not allow to use in this page.")
-  // }
 };
 
 // Function to handle user logout
