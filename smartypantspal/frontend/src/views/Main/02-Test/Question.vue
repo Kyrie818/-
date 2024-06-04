@@ -1,4 +1,4 @@
-<template>
+<template @contextmenu.prevent>
   <n-flex style="height: 95vh; display: flex; flex-direction: column;">
     <n-scrollbar style="flex: 1; overflow-y: auto;">
       <n-flex justify="space-around" size="large">
@@ -131,13 +131,13 @@ const logUserInputs = () => {
     } else if (item.question_type === 'text') {
       // console.log(item.value ? "Text input: "+item.value : 'Unfilled');
       // Add the text input to the student_answer array
-      studentShortAnwser.push(item.value)
+      studentShortAnwser.push(item.value ? item.value : 'Unfilled')
       student_answer.push(item.value ? item.value : 'Unfilled');
     }
   });
   // Log the question_ID and student_answer arrays
   // console.log('Question IDs:', question_ID);
-  // console.log('Student Answers:', student_answer);
+  console.log('Student Answers:', student_answer);
 };
 
 
@@ -153,7 +153,7 @@ function ExtractAnswer() {
   return answers
 }
 const uploadshortData = async (short_question_array) => {
-  // console.log('asdasd')
+  console.log(studentShortAnwser)
   try {
     let user_name = props.NewPermissions.name.value
     // console.log("user_name:", user_name)
@@ -303,6 +303,25 @@ watch(answer_value, (newValue, oldValue) => {
   deep: true // 对于对象或数组内部变化的侦听
 });
 
+// 禁用复制和粘贴的函数
+function disableCopyPaste(event) {
+  event.preventDefault();
+  // alert('Copying and pasting is disabled on this website.');
+}
+
+onMounted(() => {
+  console.log('Component mounted, adding event listeners.');
+  // 在组件挂载后添加事件监听器
+  document.addEventListener('copy', disableCopyPaste);
+  document.addEventListener('paste', disableCopyPaste);
+});
+
+onBeforeUnmount(() => {
+  console.log('Component before unmount, removing event listeners.');
+  // 在组件卸载前移除事件监听器
+  document.removeEventListener('copy', disableCopyPaste);
+  document.removeEventListener('paste', disableCopyPaste);
+});
 </script>
 
 <style>
