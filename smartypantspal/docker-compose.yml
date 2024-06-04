@@ -3,7 +3,7 @@ services:
   frontend:
     container_name: vue-nginx-frontend
     build: ./frontend                  # Build the frontend service from the ./frontend directory
-    image: vue:v24.59.06               # Use the vue:v24.59.06 image for the frontend service
+    image: yoruneko0901/vue:v24.06.04               # Use the vue:v24.59.06 image for the frontend service
     ports:
       - "80:80"                        # Map port 80 of the frontend service to port 80 on the host machine
     networks:
@@ -14,7 +14,7 @@ services:
   backend:
     container_name: nodemon-backend
     build: ./backend                   # Build the backend service from the ./backend directory
-    image: nodemon:v24.59.06           # Use the nodemon:v24.59.06 image for the backend service
+    image: yoruneko0901/nodemon:v24.06.04           # Use the nodemon:v24.59.06 image for the backend service
     ports:
       - "8080:8080"                    # Map port 8080 of the backend service to port 8080 on the host machine
     networks:
