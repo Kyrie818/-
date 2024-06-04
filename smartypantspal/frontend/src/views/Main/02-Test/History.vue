@@ -58,7 +58,7 @@
         records.value = response.data
       })
       .catch(error => {
-        message.error("處理過程發生錯誤");
+        message.error("處理過程發生錯誤:作答紀錄獲取失敗");
       });
 });
 function todetail(record) {

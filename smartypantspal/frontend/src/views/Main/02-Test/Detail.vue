@@ -79,7 +79,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
           questionObj.value = response.data;
         })
         .catch(error => {
-          message.error("處理過程發生錯誤");
+          message.error("處理過程發生錯誤:題目資訊獲取失敗");
         });
 
         axios.get(GetAnswerAPI, {
@@ -94,7 +94,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
           updateItems();
         })
         .catch(error => {
-          message.error("處理過程發生錯誤");
+          message.error("處理過程發生錯誤:選擇題答案資訊獲取失敗");
         });
 
         axios.get(GetGPTjudgeAPI, {
@@ -109,12 +109,12 @@ const idMatches = id === props.NewPermissions.name.value.toString();
           gpt_judge.value = response.data;
         })
         .catch(error => {
-          message.error("處理過程發生錯誤");
+          message.error("處理過程發生錯誤:簡答題答案資訊獲取失敗");
         });
       }
     })
     .catch(error => {
-      message.error("處理過程發生錯誤");
+      message.error("處理過程發生錯誤:作答記錄獲取失敗");
       // 若發生錯誤，推回 history 組件
       router.push({ name: 'history' });
     });
@@ -132,7 +132,7 @@ const childRef = ref(null)//控制Question card 的 record改變選項顏色
 
 function transformData(questionObj) {//轉換資料格式丟給items
   if (!Array.isArray(questionObj)) {
-    message.error("處理過程發生錯誤");
+    message.error("處理過程發生錯誤:資料格式異常");
     return [];
   }
 

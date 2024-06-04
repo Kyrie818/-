@@ -94,7 +94,7 @@ const logout = async () => {
     // Logic after API call completion and success
     route.push({ name: "Login" }) //direct to Login page
   } catch (error) {
-    message.error("處理過程發生錯誤");
+    message.error("處理過程發生錯誤:登出失敗");
   }
 };
 
@@ -103,7 +103,6 @@ const handleSelect = (key) => {
     logout();
   }else {
     activeKey.value = key;
- 
   }
 };
 watchEffect(() => {

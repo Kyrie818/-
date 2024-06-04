@@ -146,7 +146,7 @@ const uploadshortData = async (short_question_array) => {
     return firstLine
     // 这里处理响应，比如更新UI或状态
   } catch (error) {
-    message.error("處理過程發生錯誤");
+    message.error("處理過程發生錯誤:上傳簡答題回答時失敗");
     // 处理错误，比如显示错误消息
     // 注意：axios中捕获的错误对象不同，可能需要根据error.response或error.request等来获取具体信息
   }
@@ -212,7 +212,7 @@ const uploadstudentanswer = () => {
     return firstLine
     // 这里处理响应，比如更新UI或状态
   } catch (error) {
-    message.error("處理過程發生錯誤");
+    message.error("處理過程發生錯誤:上傳選擇題失敗");
     // 处理错误，比如显示错误消息
     // 注意：axios中捕获的错误对象不同，可能需要根据error.response或error.request等来获取具体信息
   }

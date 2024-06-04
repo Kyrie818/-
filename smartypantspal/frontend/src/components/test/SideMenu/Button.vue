@@ -47,7 +47,7 @@ const questionState = async (class_option, type_option, id) => {
     });
     return response.data.length === 0;
   } catch (error) {
-    message.error("處理過程發生錯誤");
+    message.error("處理過程發生錯誤:作答記錄檢查失敗");
     throw error;  // This will allow the calling function to handle the error.
   }
 }
@@ -95,7 +95,7 @@ const handleClick1 = async () => {
       }
     })
     .catch(error => {
-      message.error("處理過程發生錯誤");
+      message.error("處理過程發生錯誤:題目資訊獲取失敗");
     });
   }else{
     message.error("導航守衛已拒絕此操作")
@@ -114,7 +114,7 @@ const getAnswer = ()=>{
       message.info("已交卷 d(`･∀･)b ")
     })
     .catch(error => {
-      message.error("處理過程發生錯誤");
+      message.error("處理過程發生錯誤:資料獲取失敗");
     });
 }
 function addTimeObject() {
@@ -139,14 +139,7 @@ const handleClick2 = () => {
   killTimeObject();
   emit('stop-countdown');
   button2Clicked.value = true;
-  let answer = alert("將排入批改排程")
-  if(answer){
-    getAnswer()
-  }
-
-  // else{
-  //   alert("你無法取消 (ﾉ>ω<)ﾉ ", getAnswer())
-  // }
+  alert("將排入批改排程", getAnswer())
   // dialog.info({
   //   title: "通知",
   //   content: "排入批改排程?",

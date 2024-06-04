@@ -216,7 +216,7 @@ const check_username = async (username) => {
       usernamecheck = true;
     }
   } catch (error) {
-    message.error("處理過程發生錯誤");
+    message.error("處理過程發生錯誤:使用者帳號檢查失敗");
   }
 
   return new Promise((resolve) => {
@@ -248,7 +248,7 @@ const handleSignUp = async () => {
         message.info("註冊成功，歡迎使用者，請登入頁面!");
         
       } catch (error) {
-        message.error("處理過程發生錯誤");
+        message.error("處理過程發生錯誤:註冊失敗");
       }
     }
   }
