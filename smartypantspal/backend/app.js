@@ -11,7 +11,7 @@ var api = require('./src/server/routes/article.route');
 const session = require('express-session');
 // const RedisStore = require("connect-redis").default
 // const redis = require('redis');
-var imgupload = require('./routes/imgupload');
+// var imgupload = require('./routes/imgupload');
 var app = express();
 const cookieParser = require('cookie-parser');
 const { fail } = require('assert');
@@ -123,7 +123,7 @@ app.get('/', function(request, response) {
   // });
 
   // Render login template
-  response.sendFile(path.join(__dirname + '/public/login.html'));
+  // response.sendFile(path.join(__dirname + '/public/login.html'));
 });
 
 // 套件引入
@@ -137,7 +137,7 @@ app.use('/datatablebs4', express.static(path.join(__dirname, 'node_modules/datat
 app.use('/', indexRouter); //將上面引入檔案路由設定
 app.use('/users', usersRouter);
 app.use('/api', api);
-app.use('/img', imgupload);
+// app.use('/img', imgupload);
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
   next(createError(404));
