@@ -11,7 +11,9 @@ RUN apt-get update && \
     python3-pip && \
     ln -s /usr/bin/python3.11 /usr/bin/python && \
     apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/* 
+RUN apt-get update && \
+    apt-get install nano -y 
 # Create python envirments
 RUN python -m venv /usr/src/app/venv
 # Install python packages and avtive virtual envirments

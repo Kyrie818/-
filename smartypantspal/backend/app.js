@@ -94,7 +94,7 @@ app.use(session({
 
 // CORS 配置
 const corsOptions = {
-  origin: ['http://localhost','http://127.0.0.1'], // 你的前端应用的来源
+  origin: ['http://localhost','http://127.0.0.1','https://smartypantspal.com', 'http://35.221.230.245'], // 你的前端应用的来源
   credentials: true // 允许发送cookies
 };
 

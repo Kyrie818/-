@@ -99,9 +99,12 @@ if __name__ == '__main__':
         # Open database connection
         db = pymysql.connect(
             host='host.docker.internal',
+            # host='localhost ',
             # host='127.0.0.1',
-            user='root',
-            password='',
+            # user='root',
+            # password='',
+            user='admin',
+            password='209balsdiA',
             database='gpt_database',
             charset='utf8mb4',
             cursorclass=pymysql.cursors.DictCursor)
