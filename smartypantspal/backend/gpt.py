@@ -98,8 +98,8 @@ if __name__ == '__main__':
     try:
         # Open database connection
         db = pymysql.connect(
-            host='host.docker.internal',
-            # host='127.0.0.1',
+            # host='host.docker.internal',
+            host='127.0.0.1',
             user='root',
             password='',
             database='gpt_database',

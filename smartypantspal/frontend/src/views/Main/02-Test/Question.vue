@@ -1,4 +1,4 @@
-<template @contextmenu.prevent>
+<template>
   <n-flex style="height: 95vh; display: flex; flex-direction: column;">
     <n-scrollbar style="flex: 1; overflow-y: auto;">
       <n-flex justify="space-around" size="large">

@@ -94,7 +94,7 @@ const getButtonStyle = (optionValue, questionId, selectedOption, choice_question
   let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
   const answer = answer_value.value.find(answer => answer.question_id === questionId);
 
-  if (answer) {
+  if (answer&&route.path.includes('/detail')) {
     // 如果当前选项是正确的答案
     if (answer.anwser === optionValue) {
       return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #90ee90; border-width: 2px;'; // 绿色边框
