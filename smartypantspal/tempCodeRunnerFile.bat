@@ -1,1 +1,1 @@
-cd C:/Users/user/Desktop/repository/smartypantspal-docker/smartypantspal/
+docker-compose build --no-cache
