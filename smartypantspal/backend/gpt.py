@@ -57,12 +57,12 @@ def require_gpt(short_question, question_content):
 
 def require_explain_gpt(short_question, question_content):
 
-    content = "你是一位專業的資訊工程教授，我希望你幫我批改簡答題，我會提供給你一個問題和學生的答案，你判斷後正確或錯誤後，根據學生的答案提供一個簡短的解釋，格式為'explain:'不需生成其餘文字和正確與錯誤，問題：" + \
-        short_question + "答案:" + question_content
+    content = "你是一位專業的資訊工程教授，我希望你幫我批改簡答題，我會提供給你一個問題和學生的答案，你判斷後正確或錯誤後，根據學生的答案提供一個簡短的解釋，想像你直接在跟學生解釋為何正確或錯誤，只需要給我解釋就好，格式為'explain:'不需生成其餘文字和正確或錯誤，問題是：" + \
+        short_question + "答案是:" + question_content
 
     # 准备请求的数据
     data = {
-        "model": "gpt-4o-2024-05-13",  # 指定模型
+        "model": "gpt-4-turbo",  # 指定模型
         "messages": [
             {"role": "user", "content": content}
         ],

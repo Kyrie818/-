@@ -1,7 +1,7 @@
 var mariadb = require('mariadb/callback');
 var con = require('../../config/DBconfig');
-const { exec } = require('child_process');
-
+// const { exec } = require('child_process');
+const { spawn } = require('child_process');
 const pool = mariadb.createPool({
   port: con.port, // 連接阜號
   host: con.host, // 主機名稱 
@@ -85,8 +85,8 @@ const upload_student_table = (insertValues) => {
         const questionIdsString = insertValues.question_id.join(', ');
 
         console.log(insertValues);
-        conn.query('INSERT INTO student_anwser(class, session_range, degree, student, student_anwser, score, question_id_csv, anwser_date) values(?,?,?,?,?,?,?,?)',
-          [insertValues.class, insertValues.session, insertValues.degree, insertValues.student, studentAnswersString, insertValues.score, questionIdsString, insertValues.date], (error, result) => {
+        conn.query('INSERT INTO student_anwser(class, session_range, degree, student, student_anwser, score, question_id_csv, anwser_date,total_score) values(?,?,?,?,?,?,?,?,?)',
+          [insertValues.class, insertValues.session, insertValues.degree, insertValues.student, studentAnswersString, insertValues.score, questionIdsString, insertValues.date, insertValues.total_score,], (error, result) => {
             if (error) {
               console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
               reject(error);
