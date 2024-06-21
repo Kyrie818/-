@@ -4,7 +4,7 @@
       <!-- Navigation bar section -->
       <n-flex class="nav_bar" justify="space-around" size="large">
         <!-- Application title -->
-        <div class="title">ITS</div>
+        <div class="title">SmartyPantsPal</div>
         <!-- Custom navigation bar component -->
         <n-flex vertical justify="center">
           <navigationbar :NewPermissions="props.NewPermissions"/>
