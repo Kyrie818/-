@@ -48,6 +48,8 @@
   align-items: center;
   height: 100vh;
 }*/
+
+/* 參考影片:https://youtu.be/uQNpr09UOAY?si=l8pN74ZTMDhJdmZc */
 .Main {
   background-color: #1a2b34;
   margin: 0;
