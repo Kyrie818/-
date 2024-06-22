@@ -13,12 +13,12 @@
         <User :NewPermissions="props.NewPermissions"/>
       </n-flex>
     </n-layout-header>
-    <n-layout>
+    <n-layout-content>
       <!-- Main content area where router views are displayed -->
       <div>
           <router-view :NewPermissions="props.NewPermissions" v-model="theme"/>
       </div>
-    </n-layout>
+    </n-layout-content>
   </n-layout>
 </template>
 
@@ -34,6 +34,8 @@ import {
   useDialogReactiveList,
   NLayout, 
   NLayoutHeader,
+  NLayoutContent,
+  NLayoutFooter,
   NFlex,
 } from 'naive-ui';
 import { logoutAPI }  from'@/config/ApiRoutes';
@@ -167,6 +169,7 @@ onUnmounted(() => {
 .n-layout .n-layout-scroll-container {
   overflow-x: unset;  
 }
+
 
 .nav_bar{
   height: 5vh;
