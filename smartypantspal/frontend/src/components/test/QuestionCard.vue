@@ -91,9 +91,10 @@ watch(answer_value, (newValue, oldValue) => {
 
 const getButtonStyle = (optionValue, questionId, selectedOption, choice_question_answer,value) => {//用來判斷正確答案顯示綠框,學生選錯的顯示紅框
  
+  console.log(item.selectedOption)
   let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
   const answer = answer_value.value.find(answer => answer.question_id === questionId);
-
+  
   if (answer&&route.path.includes('/detail')) {
     // 如果当前选项是正确的答案
     if (answer.anwser === optionValue) {
@@ -112,6 +113,22 @@ const getButtonStyle = (optionValue, questionId, selectedOption, choice_question
   // 如果没有匹配或未选择，不应用特殊样式
   return style;
 };
+
+function assignAnswersToItems(items, choice_question_answers) {
+
+  console.log(choice_question.value)
+
+  let answerIndex = 0;
+  // 遍歷 items.value 數組，並賦予每個 item 的 selectedOption 屬性對應的答案
+  items.value.forEach((item) => {
+    if (item.question_type === 'radio' && answerIndex < choice_question_answers.value.length) {
+      item.selectedOption = choice_question_answers.value[answerIndex];  // 为文本类型问题赋值对应的答案
+      console.log('Assigned:', item.selectedOption, 'to text question ID:', item.id);
+      answerIndex++;  // 移动到下一个答案
+    }
+  });
+}
+
 
 
 function extractQuestionIds() {//Detail用 記住選擇題的題號
@@ -138,12 +155,15 @@ function extractChoiceQuestionAnswers() {//Detail用 把選擇題和簡答題答
       if (choice_question.value.includes(id)) {
         // 是选择题，存储选择题答案
         choice_question_answer.value.push(answers[index]);
+        
       } else if (text_question.value.includes(id)) {
         // 是简答题，存储简答题答案
         text_question_answer.value.push(answers[index]);
       }
     }
+    
   });
+  
 }
 
 function updateTextAnswers(items, text_question_answer) {//Detail用 把學生簡答題紀錄塞到textarea做顯示
@@ -168,6 +188,7 @@ onMounted(() => {
         extractQuestionIds();
         extractChoiceQuestionAnswers();
         updateTextAnswers(items, text_question_answer);
+        assignAnswersToItems(items, choice_question_answer)
       }
     });
 

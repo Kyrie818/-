@@ -57,7 +57,7 @@ def require_gpt(short_question, question_content):
 
 def require_explain_gpt(short_question, question_content):
 
-    content = "你是一位專業的資訊工程教授，我希望你幫我批改簡答題，我會提供給你一個問題和學生的答案，你判斷後正確或錯誤後，根據學生的答案提供一個簡短的解釋，想像你直接在跟學生解釋為何正確或錯誤，只需要給我解釋就好，格式為'explain:'不需生成其餘文字和正確或錯誤，問題是：" + \
+    content = "你是一位專業的資訊工程教授，我希望你幫我批改簡答題，我會提供給你一個問題和答案，你判斷後正確或錯誤後，根據答案提供一個簡短的解釋，只提供解釋就好不需要回復正確或錯誤，格式為'explain:'後面加上你的回覆，問題是：" + \
         short_question + "答案是:" + question_content
 
     # 准备请求的数据

@@ -140,36 +140,36 @@ router.post('/loginn', function (request, response) {
 //   });
 // });
 
-// router.post('/check_username', function (request, response) {
-//   pool.getConnection((err, conn) => {
-//     if (err) {
-//       console.log("not connected due to error: " + err);
-//     } else {
-//       let username = request.body.username;
-//       // Ensure the input fields exists and are not empty
-//       if (username) {
-//         // Execute SQL query that'll select the account from the database based on the specified username and password
-//         pool.query('SELECT * FROM login WHERE username = ? ', [username], function (error, results, fields) {
-//           // If there is an issue with the query, output the error
-//           if (error) throw error;
-//           // If the account exists
-//           if (results.length > 0) {
-//             // Authenticate the user
-//             // Redirect to home page
-//             response.send('使用者已存在');
+router.post('/check_username', function (request, response) {
+  pool.getConnection((err, conn) => {
+    if (err) {
+      console.log("not connected due to error: " + err);
+    } else {
+      let username = request.body.username;
+      // Ensure the input fields exists and are not empty
+      if (username) {
+        // Execute SQL query that'll select the account from the database based on the specified username and password
+        pool.query('SELECT * FROM login WHERE username = ? ', [username], function (error, results, fields) {
+          // If there is an issue with the query, output the error
+          if (error) throw error;
+          // If the account exists
+          if (results.length > 0) {
+            // Authenticate the user
+            // Redirect to home page
+            response.send('使用者已存在');
 
-//           } else {
-//             response.send('沒重複!');
-//           }
-//           conn.end();
-//         });
-//       } else {
-//         response.send('請輸入使用者名稱!');
-//         conn.end();
-//       }
-//     }
-//   });
-// });
+          } else {
+            response.send('沒重複!');
+          }
+          conn.end();
+        });
+      } else {
+        response.send('請輸入使用者名稱!');
+        conn.end();
+      }
+    }
+  });
+});
 router.post('/signup', function (request, response) {
   pool.getConnection((err, conn) => {
     if (err) {
