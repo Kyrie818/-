@@ -81,7 +81,7 @@ const router = useRouter();
 
 // Function to handle login
 const handleLogin = () => {
-  axios.post('http://127.0.0.1/loginn', {
+  axios.post('http://127.0.0.1/api/loginn', {
     email: username.value,
     password: password.value
   }, {

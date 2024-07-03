@@ -17,7 +17,7 @@ const pool = mariadb.createPool({
   connectionLimit: con.connectionLimit
 });
 /* mariadb連線測試 */
-router.get('/sql', (req, res) => {
+router.get('/api/sql', (req, res) => {
 
   pool.getConnection((err, conn) => {
     if (err) {
@@ -30,7 +30,7 @@ router.get('/sql', (req, res) => {
   });
 });
 var authInfo = {}
-router.post('/loginn', function (request, response) {
+router.post('/api/loginn', function (request, response) {
   console.log("--loginn--")
   console.log({ sessionID: request.sessionID })
   pool.getConnection((err, conn) => {
@@ -140,7 +140,7 @@ router.post('/loginn', function (request, response) {
 //   });
 // });
 
-// router.post('/check_username', function (request, response) {
+// router.post('/api/check_username', function (request, response) {
 //   pool.getConnection((err, conn) => {
 //     if (err) {
 //       console.log("not connected due to error: " + err);
@@ -170,7 +170,7 @@ router.post('/loginn', function (request, response) {
 //     }
 //   });
 // });
-router.post('/signup', function (request, response) {
+router.post('/api/signup', function (request, response) {
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("not connected due to error: " + err);
@@ -288,7 +288,7 @@ router.post('/signup', function (request, response) {
 //   // response.send(request.session);
 // });
 
-router.get('/login_check', function (request, response) {
+router.get('/api/login_check', function (request, response) {
   // If the user is loggedin
   console.log("--login_check--")
   console.log(`Received sid: ${request.query.sid}(${typeof (request.query.sid)})`);
@@ -379,7 +379,7 @@ router.get('/login_check', function (request, response) {
 //     }
 //   });
 // });
-router.post('/logout', async (request, response) => {
+router.post('/api/logout', async (request, response) => {
   let information = request.session;
 
   // 使用连接池获取连接

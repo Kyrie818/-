@@ -68,7 +68,7 @@ const router = createRouter({
 const check_function = async (to, from, next) => {
   try {
     // Send a GET request with credentials to check user login status
-    const response = await axios.get('http://127.0.0.1/login_check', { withCredentials: true });
+    const response = await axios.get('http://127.0.0.1/api/login_check', { withCredentials: true });
     if (response.data[4] == true) {
       // User is logged in
       // console.log(response)
