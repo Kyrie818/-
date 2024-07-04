@@ -34,13 +34,14 @@ const timeobj = ref([{
   class: null,
   session: null,
 }]);
+const ModStatus = ref("normal");
 const loadingBarTargetRef = ref(void 0)
 
 // Provide these references globally
 provide('timeData', timeobj);
 provide('placement', placement);
 provide('loadingBarTargetRef', loadingBarTargetRef)
-
+provide('ModStatus', ModStatus);
 //Use themeOverrides to perform customized theme
 let themeOverrides = darkthemeOverrides;
 

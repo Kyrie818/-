@@ -1,4 +1,4 @@
-var {RedisStore, redisClient} = require('./redis')
+// var {RedisStore, redisClient} = require('./redis')
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
@@ -67,7 +67,7 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
 app.use(cookieParser());
 app.use(session({
-  store: new RedisStore({ client: redisClient }),
+  // store: new RedisStore({ client: redisClient }),
   secret: 'secret',
   resave: false,
   saveUninitialized: false,

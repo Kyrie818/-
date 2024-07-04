@@ -27,6 +27,7 @@ const type_options= defineModel("type_options")
 const active = ref(false);
 const showTimer = computed(() => { return route.name === 'question';});
 const props = defineProps(['NewPermissions']);
+const ModStatus = inject('ModStatus');
 const options1= [
         {
           label: "Computer Vision",
@@ -59,7 +60,13 @@ const inverted = ref(false);
 const countdown_finished = ref(null);
 
 const handleCountdownFinished = () => {
-  if (countdown_finished.value) {
+  if(ModStatus.value == "test" ){
+    // console.log("handleCountdownFinished not triggered.")
+    // console.log(ModStatus.value)
+    return
+  }else if (countdown_finished.value) {
+    // console.log("handleCountdownFinished triggered.")
+    // console.log(ModStatus.value)
     countdown_finished.value.handleClick2(); // 调用 AnotherComponent 组件中的方法
   }
 };

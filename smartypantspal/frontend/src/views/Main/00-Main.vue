@@ -28,6 +28,7 @@ import navigationbar from '@/components/Main/Navigationbar.vue';
 import User from '@/components/Main/User.vue';
 import { useRouter } from 'vue-router';
 import axios from 'axios';
+import { useTerminal } from '@/utils/terminal';
 import { 
   useMessage ,
   useDialog , 
@@ -48,6 +49,7 @@ const theme = defineModel()
 const props = defineProps(['NewPermissions']);
 // Inject placement setting from parent or other providers
 const placement = inject('placement');
+const ModStatus = inject('ModStatus');
 const placementArray = [
   // Array of available placements for messages
   { placement: "top"},
@@ -57,9 +59,20 @@ const placementArray = [
   { placement: "bottom-left"},
   { placement: "bottom-right"}
 ];
-
+const placementMap = {
+  '-t': 'top',
+  '-b': 'bottom',
+  '-tl': 'top-left',
+  '-tr': 'top-right',
+  '-bl': 'bottom-left',
+  '-br': 'bottom-right'
+};
 // Function to change message placement
 const changeMsgPlacement = (newPlacement) => {
+  if (!newPlacement) {
+    message.info(`Current message placement is ${placement.value}`);
+    return;
+  }
   const isValidPlacement = placementArray.some(p => p.placement === newPlacement);
   if (isValidPlacement) {
     placement.value = newPlacement;
@@ -72,6 +85,45 @@ const changeMsgPlacement = (newPlacement) => {
   }
 };
 
+const ModArray = [
+  // Array of available placements for messages
+  { Mod: "test"},
+  { Mod: "normal"},
+];
+const ModMap = {
+  '-t': 'test',
+  '-n': 'normal',
+};
+const changeMod = (newMod) => {
+  // console.log(props)
+  if(props.NewPermissions.isboss.value){
+    if (!newMod) {
+      message.info(`Current mod is ${ModStatus.value}`);
+      return;
+    }
+    const isValidMod = ModArray.some(p => p.Mod === newMod);
+    if (isValidMod) {
+      try{
+        ModStatus.value = newMod;
+        message.info(`Access mod changed to ${newMod}`);
+        // message.info("This change won't save.")
+      }
+      catch(error){
+        message.error('An error occured when changing mod.');
+        console.log(error)
+      }
+    }else{
+      message.error('Invalid mod specified');
+      const availableMod = ModArray.map(p => p.Mod).join(', ');
+      message.info(`Avaliable mod: ${availableMod}`, {duration: 5e3, showIcon: false})
+    } 
+  }else{
+    message.error('Access Denied');
+  }
+  // console.log({
+  //   mod: ModStatus.value
+  // })
+};
 // Function to toggle the theme
 const changetheme = () =>{
   theme.value = !theme.value
@@ -80,57 +132,21 @@ const changetheme = () =>{
 }
 
 // Command pattern for handling special keyboard inputs
-const commands = {
+const customCommands  = {
   '/logout': () => logout(),
   '/changetheme': () => changetheme(),
   '/theme': () => changetheme(),
-  '/exit': () => {
-    dialog.destroyAll(); 
-  },
-  '/list': () => {
-    const commandList = Object.keys(commands).join(', ');
-    message.info(`Available commands: ${commandList}`, {duration: 10e3, showIcon: false});
-  },
   '/msg': (val) => {
-    changeMsgPlacement(val);
-  }
+    const fullPlacement = placementMap[val] || val;
+    changeMsgPlacement(fullPlacement);
+  },
+  '/mod': (val) => {
+    const fullMod = ModMap[val] || val;
+    changeMod(fullMod);
+  },
+  
 };
-
-const dialogReactiveList = useDialogReactiveList() 
-const handleKeydown = (event) => {
-  if (event.key === '/' && dialogReactiveList.value.length === 0 && router.currentRoute.value.name !== "question") {
-    dialog.warning({
-      title: '>_',
-      content: () => {
-        return h('input', {
-          type: 'text',
-          placeholder: 'use /exit to close terminal.',
-          onKeydown: (e) => {
-            if (e.key === 'Enter') {
-              const input = e.target.value.trim();
-              const parts = input.split(' '); 
-              const command = parts[0];
-              const params = parts.slice(1).join(' ');
-              if (commands[command]) {
-                commands[command](params);
-                dialog.destroyAll();
-              } else {
-                message.warning('Invalid command. Use /list to see all commands.');
-              }
-            }
-          },
-          style: { width: '100%' }
-        });
-      },
-      autoFocus:true, 
-      closable :false,
-      maskClosable: false,
-      closeOnEsc:false, 
-      showIcon:false 
-    });
-  }  
-};
-
+const { handleKeydown, commands } = useTerminal(customCommands);
 // Function to handle user logout
 const logout = async () => {
   try {

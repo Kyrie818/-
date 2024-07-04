@@ -3,7 +3,7 @@
     <n-layout-header></n-layout-header>
     <n-layout-content>
       <div class="Main">
-        <div ref="container" class="container">
+        <!-- <div ref="container" class="container">
           <div class="row">
             <div class="cell size-6 red"></div>
             <div class="cell size-2"></div>
@@ -84,7 +84,7 @@
             <div class="cell size-10"></div>
             <div class="cell size-6 blue"></div>
           </div>
-        </div>
+        </div> -->
         <h1 class="slogn">Intelligent tutoring system</h1>
       </div>
     </n-layout-content>

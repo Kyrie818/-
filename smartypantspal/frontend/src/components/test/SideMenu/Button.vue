@@ -29,7 +29,7 @@ const router = useRouter();
 const route = useRoute();
 const emit = defineEmits(['start-countdown', 'stop-countdown']);
 const props = defineProps(['NewPermissions']);
-
+const ModStatus = inject('ModStatus');
 const class_option = defineModel("class_option")
 const type_option = defineModel("type_option")
 const timeData = inject('timeData');

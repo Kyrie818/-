@@ -65,6 +65,7 @@ import { useRouter } from 'vue-router';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
 import{ loginAPI, CheckNameAPI, signupAPI } from'@/config/ApiRoutes';
+import { useTerminal } from '@/utils/terminal';
 const message = useMessage()
 const theme = defineModel()
 // Define emitted events
@@ -253,8 +254,19 @@ const handleSignUp = async () => {
     }
   }
 };
+const customCommands = {
+  '/mod': () => {
+    message.info('working.');
+  }
+};
+const { handleKeydown, commands } = useTerminal(customCommands);
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown);
+});
 
-
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown);
+});
 // Lifecycle hook when component is mounted
 onMounted(() => {
   // Add watcher for prefers-color-scheme
