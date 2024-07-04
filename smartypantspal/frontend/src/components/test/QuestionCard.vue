@@ -18,8 +18,7 @@
       </n-grid>
     </n-radio-group>
     <!-- 判断题目类型是否为text -->
-    <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked"/>
-    <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
+    <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(textIndices[item.id])"/> <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
     <template #footer>
       <div>
         <span class="card_footer">degree: {{ item.degree }}</span>
@@ -91,7 +90,7 @@ watch(answer_value, (newValue, oldValue) => {
 
 const getButtonStyle = (optionValue, questionId, selectedOption, choice_question_answer,value) => {//用來判斷正確答案顯示綠框,學生選錯的顯示紅框
  
-  console.log(item.selectedOption)
+  console.log(gpt_results.value)
   let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
   const answer = answer_value.value.find(answer => answer.question_id === questionId);
   
@@ -113,6 +112,42 @@ const getButtonStyle = (optionValue, questionId, selectedOption, choice_question
   // 如果没有匹配或未选择，不应用特殊样式
   return style;
 };
+
+const textIndices = computed(() => {
+  let indices = [];
+  if (route.fullPath.includes('detail')){
+  let count = 0;
+  for (let item of items.value) {
+    if (item.question_type === 'text') {
+      indices[item.id] = count++;
+    }
+  }
+  }
+  return indices;
+  
+});
+
+const getTextareaStyle = (index) => {
+  if (route.path.includes('/detail')){
+  if (gpt_results.value && index < gpt_results.value.length) {
+    const result = gpt_results.value[index];
+    console.log(result);
+
+    if (result === "正確") {
+      return { 'border-color': '#90ee90', 'border-width': '2px', 'border-style': 'solid' };
+    } else if (result === "錯誤") {
+      return { 'border-color': '#ff6347', 'border-width': '2px', 'border-style': 'solid' };
+    }
+  }
+  }
+  // 如果结果不存在或没有答案状态，则返回默认样式
+  return ;
+  
+};
+
+
+
+
 
 function assignAnswersToItems(items, choice_question_answers) {
 
@@ -217,6 +252,17 @@ const gpt_explains = computed(() => {//detail用 把簡答題解釋塞到gpt_exp
   }
 });
 
+const gpt_results = computed(() => {//detail用 把簡答題解釋塞到gpt_explains
+  // 检查当前路由是否为 '/detail'
+  if (route.path.includes('/detail')) {
+    return gpt_judge.value.flatMap(gpt_judge =>
+      gpt_judge.gpt_response ? gpt_judge.gpt_response.split(',') : ['No gpt results']
+    );
+  } else {
+    return []; // 如果不在 '/detail' 路径，则返回空数组或其他默认值
+  }
+});
+
 watch(gpt_explains, (newVal, oldVal) => {
   // 可以在这里添加额外的条件判断
   updateTextExplanations();
@@ -235,10 +281,10 @@ const updateTextExplanations = () => {//將gpt_explains塞到item.explain
     }
   });
 };
-const updateRadioExplanations = () => {//將gpt_explains塞到item.explain
+const updateRadioExplanations = () => {//將choice_explains塞到選擇題的item.explain
   if (!items.value || !choice_explains.value) return;
 
-  let explainIndex = 0;  // 用来追踪 gpt_explains.value 中当前的索引
+  let explainIndex = 0;  // 用来追踪 choice_explains.value 中当前的索引
   items.value.forEach((item) => {
     if (item.question_type === 'radio') {
       if (explainIndex < choice_explains.value.length) {

@@ -62,15 +62,23 @@
       });
 });
 function todetail(record) {
+  // 检查 total_score 是否为 null 或 undefined
+  const score = record.total_score !== null && record.total_score !== undefined ? record.total_score : '批改中';
+  
+
+
   router.push({
     name: 'Detail',
     params: {
       id: props.NewPermissions.name.value,
       class: record.class, // 科目
       sessionRange: record.session_range, // 範圍
+      score: score,  // 使用处理后的分数
     },
   });
 }
+
+
 
 
 

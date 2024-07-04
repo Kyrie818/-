@@ -1,13 +1,13 @@
 <template>
    
-      <h1>Score: {{ score }}</h1>
+      <h1>Score: {{ totalScore }}</h1>
    
   </template>
   
   <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, inject } from 'vue';
 import { useRouter } from 'vue-router';
-
+let totalScore = inject('totalScore');
 // �ϥ� useRouter Composition API
 const router = useRouter();
 
