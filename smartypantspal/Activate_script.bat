@@ -1,4 +1,5 @@
 @echo off
+cd smartypantspal
 cd backend
 start cmd /k npm start
 
