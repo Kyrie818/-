@@ -75,7 +75,18 @@ const routes = [
       },
       {
         path: 'practice', name: 'practice',
-        component: () => import('../views/Main/03-Practice.vue')
+        component: () => import('../views/Main/03-Practice.vue'),
+        children: [
+          {
+            path: 'record', name: 'record',
+            component: () => import('../views/Main/03-Practice/History.vue'),
+          },
+          {
+            path: 'quiz/:id/:class/:sessionRange', name: 'quiz',
+            component: () => import('../views/Main/03-Practice/Question.vue')
+          },
+          
+        ]
       },
       {
         path: 'analize', name: 'analize',

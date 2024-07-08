@@ -21,7 +21,7 @@
     <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(textIndices[item.id])"/> <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
     <template #footer>
       <div>
-        <span class="card_footer">degree: {{ item.degree }}</span>
+        
         <div v-if="isDetailRoute">
           <div v-if="item.question_type === 'radio'">
             <span>explain: {{ item.explain }}</span>
