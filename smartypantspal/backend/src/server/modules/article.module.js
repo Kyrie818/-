@@ -18,12 +18,12 @@ const GetQuestion = (SearchValues) => {
       if (connectionError) {
         reject(connectionError); // 若連線有問題回傳錯誤
       } else {
-        let degree = SearchValues.degree
+        let class_range = SearchValues.class_range
         let class_option = SearchValues.class_option
         let type_option = SearchValues.type_option
 
         //test
-        if (degree == undefined) {
+        if (class_range == undefined) {
           console.log('!!!!!!!')
           // 動態調整內容(等教師系統開發完成)
           console.log("@@@@@@@!!",class_option,typeof(class_option))
@@ -50,10 +50,12 @@ const GetQuestion = (SearchValues) => {
           }
           );
           //pred
-        } else if (degree == '容易' || degree == '一般' || degree == '困難') {
+        } else {
           console.log('#####')
-          let mysqlbody = `SELECT * FROM pred_question where class=? AND question_type=? AND degree=? AND use_type=? AND class_range IN(?)`
-          conn.query(mysqlbody, [SearchValues.class_option, SearchValues.type_option, SearchValues.degree, '練習', SearchValues.range_array], (error, result) => {  // Article撈取所有欄位的值組
+          console.log(class_range)
+          // let mysqlbody = `SELECT * FROM pred_question where class=? AND question_type=? AND degree=? AND use_type=? AND class_range IN(?)`
+          let mysqlbody = `SELECT question_id,question_type,degree,content,start_time,end_time FROM pred_question where class=? AND use_type=?  AND class_range IN (?)`
+          conn.query(mysqlbody, [SearchValues.class_option, SearchValues.type_option, SearchValues.class_range, '練習', SearchValues.range_array], (error, result) => {  // Article撈取所有欄位的值組
             console.log(result)
             if (error) {
               console.error('SQL error: ', error);

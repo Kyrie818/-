@@ -2,7 +2,7 @@
   <div style="padding:10px; flex-grow: 1;flex-direction: column; display: flex;"> 
     <n-flex vertical>
       <n-select class="side_content" v-model:value="class_options" :options="options1"  placeholder="Select Subject" />
-      <n-select class="side_content" v-model:value="type_options" :options="options2"  placeholder="Select Session"/>
+      <n-select class="side_content" v-model:value="type_options" multiple :options="options2"  placeholder="Select Session"/>
       <Button  ref="countdown_finished" @start-countdown="active = true" @stop-countdown="active = false" class="side_content" :class_option="class_options" :type_option="type_options" v-model:QuestionObj="QuestionObj"  v-model:AnswerObj="AnswerObj" :NewPermissions="props.NewPermissions"></Button>
       <Timer v-if="showTimer" @countdown-finished="handleCountdownFinished" :active="active" class="side_content" style="justify-content: center;"></Timer>
       <Score v-if="showScore"  class="side_content" v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions" ></Score>
@@ -43,12 +43,17 @@ const options1= [
 const options2= [
         {
           label: "Week1",
-          value: "session1",
+          value: "第一周",
          
         },
         {
           label: "Week2",
-          value: "session2",
+          value: "第二周",
+         
+        },
+        {
+          label: "Week3",
+          value: "第三周",
          
         }
        

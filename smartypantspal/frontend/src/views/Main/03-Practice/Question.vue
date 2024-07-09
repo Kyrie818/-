@@ -12,18 +12,26 @@
             :key="currentIndex"
           />
         </div>
-        <n-button @click="nextQuestion" :disabled="currentIndex >= items.length">作答完畢</n-button>
-        <n-progress
-          type="line"
-          :percentage="progressPercentage"
-          processing
-          style="width: 50vh; margin-top: 10vh;"
-        />
+        <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
+          <n-button @click="logUserInputs" :disabled="lock_commit_answer" >作答完畢</n-button>
+          <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1">下一题</n-button>
+        </div>
+        <div style="margin-top: 10vh;">
+          <n-progress
+            type="line"
+            :percentage="progressPercentage"
+            :show-indicator="false"
+            processing
+            style="width: 50vh;"
+          />
+          <div style="text-align: center; margin-top: 10px;">
+            {{ displayProgress }}
+          </div>
+        </div>
       </n-flex>
     </n-flex>
   </n-flex>
 </template>
-
 
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
@@ -48,28 +56,33 @@ const answer_value= defineModel("AnswerObj")
 const class_option = defineModel("class_options")  
 const type_option = defineModel("type_options")  
 const message = useMessage();
+const lock_commit_answer = ref(false)
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
 var question_ID = [];
 const currentIndex = ref(0); // 当前显示的问题索引
 const progressPercentage = computed(() => {
-  return (currentIndex.value / items.value.length) * 100;
+  return ((currentIndex.value + 1) / items.value.length) * 100;
+});
+
+const displayProgress = computed(() => {
+  return `${currentIndex.value + 1} / ${items.value.length}`;
 });
 let have_text_question = false
 
 const items = computed(() => transformData(QuestionObj.value)) 
-const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
-  const { id, class: className, sessionRange } = route.params;
-  const idMatches = id === props.NewPermissions.name.value.toString();
-  const classMatches = className === class_option.value;
-  const sessionRangeMatches = sessionRange === type_option.value;
-  if (!idMatches || !classMatches || !sessionRangeMatches) {
-    router.replace('/403');
-  }else{
-    // message.info("作答開始，任何重載入、切分頁皆不允許，試試就逝世(◔౪◔)")
-  }
-};
-validateAccess();
+// const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
+//   const { id, class: className, sessionRange } = route.params;
+//   const idMatches = id === props.NewPermissions.name.value.toString();
+//   const classMatches = className === class_option.value;
+//   const sessionRangeMatches = sessionRange === type_option.value;
+//   if (!idMatches || !classMatches || !sessionRangeMatches) {
+//     router.replace('/403');
+//   }else{
+//     // message.info("作答開始，任何重載入、切分頁皆不允許，試試就逝世(◔౪◔)")
+//   }
+// };
+// validateAccess();
 
 function shuffleArray(array) {
   const arrayCopy = [...array]; // 创建原数组的副本
@@ -119,22 +132,31 @@ function transformData(QuestionObj) {
   });
 }
 const logUserInputs = () => {
-  // Sort items based on original_id before processing
-  items.value.sort((a, b) => a.original_id - b.original_id).forEach((item) => {
-    // Store the original_id in question_ID array
-    question_ID.push(item.original_id);
-    if (item.question_type === 'radio') {
-      const selectedOption = item.options.find(option => option.value === item.selectedOption);
-      // Add the selected option to the student_answer array
-      student_answer.push(selectedOption ? selectedOption.value : 'None selected');
-    } else if (item.question_type === 'text') {
-      // Add the text input to the student_answer array
-      studentShortAnwser.push(item.value ? item.value : 'Unfilled')
-      student_answer.push(item.value ? item.value : 'Unfilled');
-    }
-  });
-  // Log the question_ID and student_answer arrays
+  lock_commit_answer.value = true
+  if (items.value.length === 0) return;
+
+  // 获取当前索引的 item
+  const currentItem = items.value[currentIndex.value];
+
+  // 存储当前索引的 original_id
+  question_ID.push(currentItem.original_id);
+
+  if (currentItem.question_type === 'radio') {
+    const selectedOption = currentItem.options.find(option => option.value === currentItem.selectedOption);
+    // 将选择的选项添加到 student_answer 数组中
+    student_answer.push(selectedOption ? selectedOption.value : 'None selected');
+    console.log(student_answer);
+  } else if (currentItem.question_type === 'text') {
+    // 将文本输入添加到 student_answer 数组中
+    studentShortAnwser.push(currentItem.value ? currentItem.value : 'Unfilled');
+    student_answer.push(currentItem.value ? currentItem.value : 'Unfilled');
+    console.log(student_answer);
+  }
+
+  // 输出 question_ID 和 student_answer 数组
+  console.log(question_ID, student_answer);
 };
+
 
 
 function ExtractAnswer() {
@@ -285,6 +307,7 @@ onBeforeUnmount(() => {
 const nextQuestion = () => {
   if (currentIndex.value < items.value.length) {
     currentIndex.value += 1;
+    lock_commit_answer.value = false
   }
 };
 
