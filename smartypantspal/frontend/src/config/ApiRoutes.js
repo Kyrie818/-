@@ -1,5 +1,5 @@
-// var BaseRoute   = "//smartypantspal.com"
-var BaseRoute   = "//127.0.0.1:8888"
+// var BaseRoute   = "//smartypantspal.com" //for product version
+var BaseRoute   = "//127.0.0.1:8888" //for dev and docker version
 var loginAPI    = `${BaseRoute}/api/loginn`
 var loggedinAPI = `${BaseRoute}/api/login_check`
 var CheckNameAPI = `${BaseRoute}/api/check_username`

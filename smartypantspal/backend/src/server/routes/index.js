@@ -291,9 +291,11 @@ router.post('/signup', function (request, response) {
 router.get('/api/login_check', function (request, response) {
   // If the user is loggedin
   console.log("--login_check--")
-  console.log(`Received sid: ${request.query.sid}(${typeof (request.query.sid)})`);
-  console.log(`Received usr: ${request.query.usr}(${typeof (request.query.usr)})`);
-  console.log(`Received loggedin: ${request.query.loggedin}(${typeof (request.query.loggedin)})`);
+  // console.log(`Received sid: ${request.query.sid}(${typeof (request.query.sid)})`);
+  console.log(`Session stored sid: ${request.sessionID}`)
+  // console.log(`Received usr: ${request.query.usr}(${typeof (request.query.usr)})`);
+  console.log(`Session stored usr: ${request.session.username}`)
+  // console.log(`Received loggedin: ${request.query.loggedin}(${typeof (request.query.loggedin)})`);
   let decodedSid = ''
   let decodedUsr = ''
   let username = '';
@@ -309,6 +311,8 @@ router.get('/api/login_check', function (request, response) {
       decodedUsr: decodedUsr
     })
   }
+
+
 
   // console.log({sessionID:request.sessionID})
   pool.getConnection((err, conn) => {
