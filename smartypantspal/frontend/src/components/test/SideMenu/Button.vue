@@ -54,7 +54,14 @@ const questionState = async (class_option, type_option, id) => {
 
 
 const handleClick1 = async () => {
-  const flag = await questionState(class_option.value, type_option.value, props.NewPermissions.name.value)
+  let flag = await questionState(class_option.value, type_option.value, props.NewPermissions.name.value)
+  if(ModStatus.value == "test" ){
+    flag = true
+    console.log({
+      flag: flag,
+      ModStatus: ModStatus.value
+    })
+  }
   if(flag){
     emit('start-countdown');
     axios.get(GetQuestionAPI, {
@@ -98,7 +105,8 @@ const handleClick1 = async () => {
       message.error("處理過程發生錯誤:題目資訊獲取失敗");
     });
   }else{
-    message.error("導航守衛已拒絕此操作")
+    message.error("已作答過")
+    // message.error("導航守衛已拒絕此操作")
   }
 };
 const getAnswer = ()=>{
