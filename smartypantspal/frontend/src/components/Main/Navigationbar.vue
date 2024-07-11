@@ -75,10 +75,10 @@ const menuOptions = ref([
     label: () => h(
       RouterLink,
       { to: { name: "practice" } },
-      { default: () => 'Practice System' }
+      { default: () => '練習系統' }
     ),
     key: 'practice',
-    show: false, 
+    show: true, 
     icon: renderIcon(Library)
   },
   {

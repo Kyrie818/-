@@ -23,7 +23,7 @@
 </template>
 
 <script setup>
-import { inject, onMounted, onUnmounted } from 'vue';
+import { inject, onMounted, onUnmounted,provide,ref } from 'vue';
 import navigationbar from '@/components/Main/Navigationbar.vue';
 import User from '@/components/Main/User.vue';
 import { useRouter } from 'vue-router';
@@ -164,6 +164,11 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeydown);
 });
+
+const totalScore = ref("");
+
+provide('totalScore', totalScore);
+
 </script>
 
 <style> 

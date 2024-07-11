@@ -5,7 +5,7 @@
       <n-select class="side_content" v-model:value="type_options" :options="options2"  placeholder="Select Session"/>
       <Button  ref="countdown_finished" @start-countdown="active = true" @stop-countdown="active = false" class="side_content" :class_option="class_options" :type_option="type_options" v-model:QuestionObj="QuestionObj"  v-model:AnswerObj="AnswerObj" :NewPermissions="props.NewPermissions"></Button>
       <Timer v-if="showTimer" @countdown-finished="handleCountdownFinished" :active="active" class="side_content" style="justify-content: center;"></Timer>
-      <!-- <Score v-if="showScore" class="side_content" v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions" ></Score> -->
+      <Score v-if="showScore"  class="side_content" v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions" ></Score>
     </n-flex>
   </div>
   
@@ -70,6 +70,9 @@ const handleCountdownFinished = () => {
     countdown_finished.value.handleClick2(); // 调用 AnotherComponent 组件中的方法
   }
 };
+
+const showScore = computed(() => route.path.includes('/detail'));
+
 </script>
 <style>
  /* 适用于side_content?的通用居中?式 */

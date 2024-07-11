@@ -36,6 +36,7 @@ const message = useMessage();
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
 var question_ID = [];
+let have_text_question = false
 let totalScoreForChoiceQuestions =  defineModel("totalScoreForChoiceQuestions")
 const emit = defineEmits(['update:totalScoreForChoiceQuestions']); // 定义事件以更新父组件的值
 const items = computed(() => transformData(QuestionObj.value)) 
@@ -93,6 +94,8 @@ function transformData(QuestionObj) {
       // 在设置选项之前随机化选项的顺序
       options = shuffleArray(options);
       newItem.options = options;
+    } else if (item.question_type === "簡答題") {
+      have_text_question = true;
     }
 
     return newItem;
@@ -180,7 +183,9 @@ const correctAnswers = () => {
   for (let i = 0; i < shortQuestionLength; i++) {
     short_question_array.push(choiceQuestionsText[i]['question_title'])
   }
-  uploadshortData(short_question_array)
+  if(have_text_question===true){
+    uploadshortData(short_question_array)
+  }
   router.push({ name: 'history' });
   //计算选择题的得分
   totalScoreForChoiceQuestions = (correctCount  / choiceQuestions.length) * choiceQuestionsContribution;
@@ -191,6 +196,7 @@ const correctAnswers = () => {
 const uploadstudentanswer = () => {
  try {
     let user_name = props.NewPermissions.name.value
+    let total_score = have_text_question ? null : totalScoreForChoiceQuestions;
     axios({
       method: 'post',
       url: UploadstdTableAPI,
@@ -203,6 +209,7 @@ const uploadstudentanswer = () => {
         score: totalScoreForChoiceQuestions,
         question_id:question_ID,
         date: formatDateTime(new Date()),
+        total_score: total_score
       },
       withCredentials: true, // 使请求支持跨域 cookies
     });

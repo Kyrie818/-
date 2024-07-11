@@ -34,7 +34,7 @@ const routes = [
             component: () => import('../views/Main/02-Test/History.vue'),
           },
           {
-            path: 'detail/:id/:class/:sessionRange', name: 'Detail',
+            path: 'detail/:id/:class/:sessionRange/:score', name: 'Detail',
             component: () => import('../views/Main/02-Test/Detail.vue')
           },
           {
@@ -75,7 +75,18 @@ const routes = [
       },
       {
         path: 'practice', name: 'practice',
-        component: () => import('../views/Main/03-Practice.vue')
+        component: () => import('../views/Main/03-Practice.vue'),
+        children: [
+          {
+            path: 'record', name: 'record',
+            component: () => import('../views/Main/03-Practice/History.vue'),
+          },
+          {
+            path: 'question', name: 'quiz',
+            component: () => import('../views/Main/03-Practice/Question.vue')
+          },
+          
+        ]
       },
       {
         path: 'analize', name: 'analize',

@@ -19,7 +19,7 @@
 </template>
 
 <script setup>
-import { ref, computed  } from 'vue'
+import { ref, computed,inject  } from 'vue'
 import { InformationCircleOutline as InfoIcon } from "@vicons/ionicons5";
 import { onMounted, onUnmounted } from 'vue';
 import QuestionCard from '@/components/test/QuestionCard.vue'
@@ -40,6 +40,7 @@ const StudentAnswer=ref([]);
 const choice_question= ref([]);
 const items = ref([]);
 const gpt_judge = ref([]);
+const totalScoreForChoiceQuestions = 100
 const props = defineProps({
   NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
   totalScoreForChoiceQuestions: Number // 明确指定为Number类型
@@ -47,7 +48,8 @@ const props = defineProps({
 const class_option = defineModel("class_options")  
 const type_option = defineModel("type_options")  
 const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
-const { id, class: className, sessionRange } = route.params;
+const { id, class: className, sessionRange, score } = route.params;
+let totalScore = inject('totalScore');
 const idMatches = id === props.NewPermissions.name.value.toString();
     if (!idMatches) {
     router.replace('/403');
@@ -66,7 +68,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
         router.replace({ name: '403' });
       } else {
         StudentAnswer.value = response.data;
-        
+        console.log(score)
         // 触发其他 API 请求
         axios.get(GetQuestionAPI, {
           params: {
@@ -76,7 +78,8 @@ const idMatches = id === props.NewPermissions.name.value.toString();
           withCredentials: true,
         })
         .then(response => {
-          questionObj.value = response.data;
+          questionObj.value = response.data;      
+          totalScore.value = score
         })
         .catch(error => {
           message.error("處理過程發生錯誤:題目資訊獲取失敗");
@@ -107,6 +110,7 @@ const idMatches = id === props.NewPermissions.name.value.toString();
         })
         .then(response => {
           gpt_judge.value = response.data;
+          console.log(gpt_judge.value)
         })
         .catch(error => {
           message.error("處理過程發生錯誤:簡答題答案資訊獲取失敗");

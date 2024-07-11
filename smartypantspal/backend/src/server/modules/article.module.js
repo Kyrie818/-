@@ -1,7 +1,7 @@
 var mariadb = require('mariadb/callback');
 var con = require('../../config/DBconfig');
-const { exec } = require('child_process');
-
+// const { exec } = require('child_process');
+const { spawn } = require('child_process');
 const pool = mariadb.createPool({
   port: con.port, // 連接阜號
   host: con.host, // 主機名稱 
@@ -18,12 +18,12 @@ const GetQuestion = (SearchValues) => {
       if (connectionError) {
         reject(connectionError); // 若連線有問題回傳錯誤
       } else {
-        let degree = SearchValues.degree
+        let class_range = SearchValues.class_range
         let class_option = SearchValues.class_option
         let type_option = SearchValues.type_option
 
         //test
-        if (degree == undefined) {
+        if (class_range == undefined) {
           console.log('!!!!!!!')
           // 動態調整內容(等教師系統開發完成)
           console.log("@@@@@@@!!",class_option,typeof(class_option))
@@ -50,10 +50,12 @@ const GetQuestion = (SearchValues) => {
           }
           );
           //pred
-        } else if (degree == '容易' || degree == '一般' || degree == '困難') {
+        } else {
           console.log('#####')
-          let mysqlbody = `SELECT * FROM pred_question where class=? AND question_type=? AND degree=? AND use_type=? AND class_range IN(?)`
-          conn.query(mysqlbody, [SearchValues.class_option, SearchValues.type_option, SearchValues.degree, '練習', SearchValues.range_array], (error, result) => {  // Article撈取所有欄位的值組
+          console.log(class_range)
+          // let mysqlbody = `SELECT * FROM pred_question where class=? AND question_type=? AND degree=? AND use_type=? AND class_range IN(?)`
+          let mysqlbody = `SELECT question_id,question_type,degree,content,start_time,end_time FROM pred_question where class=? AND use_type=?  AND class_range IN (?)`
+          conn.query(mysqlbody, [SearchValues.class_option, SearchValues.type_option, SearchValues.class_range, '練習', SearchValues.range_array], (error, result) => {  // Article撈取所有欄位的值組
             console.log(result)
             if (error) {
               console.error('SQL error: ', error);
@@ -85,8 +87,8 @@ const upload_student_table = (insertValues) => {
         const questionIdsString = insertValues.question_id.join(', ');
 
         console.log(insertValues);
-        conn.query('INSERT INTO student_anwser(class, session_range, degree, student, student_anwser, score, question_id_csv, anwser_date) values(?,?,?,?,?,?,?,?)',
-          [insertValues.class, insertValues.session, insertValues.degree, insertValues.student, studentAnswersString, insertValues.score, questionIdsString, insertValues.date], (error, result) => {
+        conn.query('INSERT INTO student_anwser(class, session_range, degree, student, student_anwser, score, question_id_csv, anwser_date,total_score) values(?,?,?,?,?,?,?,?,?)',
+          [insertValues.class, insertValues.session, insertValues.degree, insertValues.student, studentAnswersString, insertValues.score, questionIdsString, insertValues.date, insertValues.total_score,], (error, result) => {
             if (error) {
               console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
               reject(error);
