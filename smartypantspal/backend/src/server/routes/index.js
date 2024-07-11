@@ -3,7 +3,7 @@ var express = require('express');//引入函式庫並建立 express instance
 var router = express.Router();
 var mariadb = require('mariadb/callback');//引入mariadb
 var con = require('../../config/DBconfig');//引入剛剛創建的資料庫設定
-var { useRedisClient: redis } = require('../../../redis')
+// var { useRedisClient: redis } = require('../../../redis')
 /* GET home page. */
 // router.get('/', function(req, res, next) {
 //   res.render('index', { title: 'Express' });
