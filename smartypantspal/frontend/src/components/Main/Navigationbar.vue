@@ -68,13 +68,13 @@ const menuOptions = ref([
       { to: { name: "history" } },
       { default: () => '測驗系統' }
     ),
-    key: 'history',
+    key: 'test',
     icon: renderIcon(Book)
   },
   {
     label: () => h(
       RouterLink,
-      { to: { name: "practice" } },
+      { to: { name: "record" } },
       { default: () => '練習系統' }
     ),
     key: 'practice',
@@ -194,18 +194,44 @@ onMounted(() => {
  
     handleResize();
   });
-  watchEffect(() => {
-    const newRouteName = route.currentRoute.value.name;
 
-    if (newRouteName !== activeKey.value) {
-      if(newRouteName == 'question' || newRouteName == 'Detail'){
-        activeKey.value = 'history'
-      }else{
-        activeKey.value = route.currentRoute.value.name;
-      }
-      
+  const routeKeyMappings = [
+    { regex: /^\/main\/home/, key: 'Home' },
+    { regex: /^\/main\/test\/*/, key: 'test' },
+    { regex: /^\/main\/practice\/*/, key: 'practice' },
+    { regex: /^\/main\/analize/, key: 'analize' },
+    { regex: /^\/main\/manage/, key: 'manage' },
+    { regex: /^\/main\/class/, key: 'class' },
+    { regex: /^\/main\/userdashbroad/, key: 'UserDashbroad' },
+    { regex: /^\/main\/setting/, key: 'setting' },
+    { regex: /^\/main\/logout/, key: 'logout' },
+  ];
+
+  watchEffect(() => {
+    const fullPath = route.currentRoute.value.fullPath;
+
+    // 使用正則表達式匹配 fullPath
+    const matchedMapping = routeKeyMappings.find(mapping => mapping.regex.test(fullPath));
+    if (matchedMapping && matchedMapping.key !== activeKey.value) {
+      activeKey.value = matchedMapping.key;
     }
   });
+
+  // watchEffect(() => {
+  //   const newRouteName = route.currentRoute.value.name;
+
+  //   if (newRouteName !== activeKey.value) {
+  //     if(newRouteName == 'question' || newRouteName == 'Detail'){
+  //       activeKey.value = 'history'
+  //     }
+  //     else if(newRouteName == 'record' || newRouteName == 'quiz'){
+  //       activeKey.value = 'record'
+  //     }
+  //     else{
+  //       activeKey.value = route.currentRoute.value.name;
+  //     }
+  //   }
+  // });
 
   onUnmounted(() => {
     window.removeEventListener('resize', handleResize);

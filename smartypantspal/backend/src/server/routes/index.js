@@ -59,7 +59,7 @@ router.post('/api/loginn', function (request, response) {
             // Authenticate the user
             request.session.loggedin = true;
             request.session.username = results[0].username;
-            redis(results[0].username, request.sessionID)
+            // redis(results[0].username, request.sessionID)
             console.log(`results[0].username = ${results[0].username}`)
             console.log("--Authenticate the user")
             console.log({
@@ -170,7 +170,7 @@ router.post('/api/check_username', function (request, response) {
     }
   });
 });
-router.post('/signup', function (request, response) {
+router.post('/api/signup', function (request, response) {
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("not connected due to error: " + err);
@@ -291,30 +291,7 @@ router.post('/signup', function (request, response) {
 router.get('/api/login_check', function (request, response) {
   // If the user is loggedin
   console.log("--login_check--")
-  // console.log(`Received sid: ${request.query.sid}(${typeof (request.query.sid)})`);
-  console.log(`Session stored sid: ${request.sessionID}`)
-  // console.log(`Received usr: ${request.query.usr}(${typeof (request.query.usr)})`);
-  console.log(`Session stored usr: ${request.session.username}`)
-  // console.log(`Received loggedin: ${request.query.loggedin}(${typeof (request.query.loggedin)})`);
-  let decodedSid = ''
-  let decodedUsr = ''
-  let username = '';
-  if (request.query.sid !== "null" && request.query.usr !== "null") {
-    console.log("解碼sid及usr")
-    decodedSid = atob(request.query.sid);
-    decodedUsr = atob(request.query.usr);
-    username = decodedUsr.toString()
-    console.log({
-      sid: request.query.sid,
-      decodedSid: decodedSid,
-      usr: request.query.usr,
-      decodedUsr: decodedUsr
-    })
-  }
-
-
-
-  // console.log({sessionID:request.sessionID})
+  console.log({sessionID:request.sessionID})
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("not connected due to error: " + err);
@@ -325,23 +302,26 @@ router.get('/api/login_check', function (request, response) {
       console.log("執行登入檢查:")
 
       console.log({
-        "username": username,
-        "typeof(username)": typeof (username)
+        // request:request,
+        // "request.session":request.session
+        "request.session.username":request.session.username,
+        "request.session":request.session, 
+        "request.sessionID":request.sessionID
       })
+      let username = request.session.username;
       // Ensure the input fields exists and are not empty
-      if (username !== '') {
+      if (username) {
         // Execute SQL query that'll select the account from the database based on the specified username and password
         pool.query('SELECT * FROM login WHERE username = ? ', [username], function (error, results, fields) {
           // If there is an issue with the query, output the error
           if (error) throw error;
           // If the account exists
 
-          console.log(results)
-          // let sessionid = [results[0].session_id, request.sessionID, results[0].username, results[0].isboss,request.session.loggedin]
-          let sessionid = ["don't ever think of if little bitch (╬☉д⊙) ", decodedSid, results[0].username, results[0].isboss, request.query.loggedin]
-          // console.log({
-          //   sessionid:sessionid
           // })
+          let sessionid = [results[0].session_id, request.sessionID, results[0].username, results[0].isboss,request.session.loggedin]
+          console.log({
+            sessionid:sessionid
+          })
           response.send(sessionid)
           console.log("--End of login_check--")
           conn.end();

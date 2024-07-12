@@ -14,7 +14,7 @@ const session = require('express-session');
 // var imgupload = require('./routes/imgupload');
 var app = express();
 const cookieParser = require('cookie-parser');
-const { fail } = require('assert');
+// const { fail } = require('assert');
 // let redisClient = redis.createClient({
 //   url: 'redis://redis:6379',
 //   host: 'redis', // Docker Compose service name

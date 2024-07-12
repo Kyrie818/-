@@ -7,6 +7,8 @@
       <n-card class="card_content">
         <!-- Naive UI tabs component -->
         <n-tabs
+          :value="activeTab"
+          @update:value="handleTabChange"
           class="card-tabs"
           default-value="signin"
           justify-content="space-evenly"
@@ -70,7 +72,10 @@ const message = useMessage()
 const theme = defineModel()
 // Define emitted events
 const emit = defineEmits(['themeChange', 'PermissionsUpdate']);
-
+const activeTab = ref('signin');
+const handleTabChange = (newValue) => {
+  activeTab.value = newValue;
+};
 // Define reactive variables for user credentials
 
 //sign up define
@@ -177,23 +182,23 @@ const handleLogin = async (e) => {
       }, {
         withCredentials: true,
       });
-      emit('PermissionsUpdate', response.data[2].authInfo);
-      localStorage.setItem('loggedin',response.data[2].loggedin)
-      
-      let sid = response.data[3];
-      let usr = response.data[2].authInfo.name
-      const encodedSid = btoa(sid);
-      const encodedUsr = btoa(usr);
-      localStorage.setItem('sid', encodedSid);
-      localStorage.setItem('usr', encodedUsr);
-      router.replace({ 
-        name: 'Home', 
-      });
+      if(typeof(response.data)== "string"){
+        message.error(response.data)
+      }else{
+        // console.log(response)
+        emit('PermissionsUpdate', response.data[2].authInfo);
+        // console.log(response.data[2].authInfo)
+        message.info("登入成功，歡迎使用本系統", { duration: 1e3 })
+        router.replace({ 
+          name: 'Home', 
+        });
+      }
     } else {
       message.error("WTF");
     }
   } catch (error) {
-    message.error('帳號或密碼錯誤，請再試一次');
+    console.log(error)
+    message.error('處理過程發生錯誤:登入失敗');
   }
 };
 
@@ -235,7 +240,6 @@ const handleSignUp = async () => {
 
   const checkusername = await check_username(username);
 
-  
 
   if (checkusername) {
     if (password === password2) {
@@ -247,6 +251,9 @@ const handleSignUp = async () => {
         });
 
         message.info("註冊成功，歡迎使用者，請登入頁面!");
+        loginData.value.username = username;
+        loginData.value.password = password;
+        activeTab.value = 'signin';  // Switch to login tab
         
       } catch (error) {
         message.error("處理過程發生錯誤:註冊失敗");

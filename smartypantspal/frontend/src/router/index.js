@@ -74,7 +74,7 @@ const routes = [
         ]
       },
       {
-        path: 'practice', name: 'practice',
+        path: 'practice/', name: 'practice',
         component: () => import('../views/Main/03-Practice.vue'),
         children: [
           {
@@ -149,10 +149,10 @@ const check_function = async (to, from, next) => {
     } else {
       try {
         // Send a GET request with credentials to check user login status
-        const response = await axios.get(`${loggedinAPI}?sid=${localStorage.getItem('sid')}&usr=${localStorage.getItem('usr')}&loggedin=${localStorage.getItem('loggedin')}`,
+        const response = await axios.get(loggedinAPI,
          { withCredentials: true });
         
-        if (response.data[4] == 'true') {
+        if (response.data[4] == true) {
           // User is logged in
           flag = false
           if (to.path === '/login') {
