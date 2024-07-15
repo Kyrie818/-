@@ -17,6 +17,11 @@
       <!-- Main content area where router views are displayed -->
       <div>
           <router-view v-slot="{ Component }" :NewPermissions="props.NewPermissions" v-model="theme">
+            <!-- <transition
+              :name="transitionName"
+              mode="out-in"
+              :duration="500"
+            > -->
             <transition
               name="fade"
               mode="out-in"
@@ -58,6 +63,30 @@ const props = defineProps(['NewPermissions']);
 // Inject placement setting from parent or other providers
 const placement = inject('placement');
 const ModStatus = inject('ModStatus');
+
+// const pageOrder = [
+//   { regex: /^\/main\/home/, index: 1 },
+//   { regex: /^\/main\/test\/*/, index: 2 },
+//   { regex: /^\/main\/practice\/*/, index: 3 }
+// ]
+// const transitionName = ref('slide-right')
+
+// const currentPageIndex = computed(() => {
+//   const routePath = router.currentRoute.value.path;  
+//   const matchingRule = pageOrder.find(rule => rule.regex.test(routePath));
+//   return matchingRule ? matchingRule.index : 0;
+// });
+// let previousPageIndex = 0; 
+// watch(currentPageIndex, (newIndex) => {
+//   transitionName.value = newIndex > previousPageIndex ? 'slide-left' : 'slide-right';
+//   console.log({
+//     currentPageIndex: currentPageIndex.value,
+//     "transitionName.value":transitionName.value,
+//     "previousPageIndex":previousPageIndex,
+//     "newIndex":newIndex
+//   })
+//   previousPageIndex = newIndex;  
+// });
 const placementArray = [
   // Array of available placements for messages
   { placement: "top"},
@@ -221,6 +250,30 @@ provide('totalScore', totalScore);
   .body {
     font-size: 18px; /* 放大字體對高分辨率螢幕 */
   }
+}
+.slide-right-enter-from,
+.slide-left-leave-to {
+  opacity: 0;
+  transform: translateX(-100%);
+}
+.slide-left-enter-from,
+.slide-right-leave-to {
+  opacity: 0;
+  transform: translateX(100%);
+}
+
+.slide-right-leave-from,
+.slide-right-enter-to,
+.slide-left-leave-from,
+.slide-left-enter-to {
+  opacity: 1;
+}
+
+.slide-right-leave-active,
+.slide-right-enter-active,
+.slide-left-leave-active,
+.slide-left-enter-active {
+  transition: all 0.5s;
 }
 .fade-enter-active,
 .fade-leave-active {
