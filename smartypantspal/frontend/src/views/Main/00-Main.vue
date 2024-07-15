@@ -16,7 +16,15 @@
     <n-layout-content>
       <!-- Main content area where router views are displayed -->
       <div>
-          <router-view :NewPermissions="props.NewPermissions" v-model="theme"/>
+          <router-view v-slot="{ Component }" :NewPermissions="props.NewPermissions" v-model="theme">
+            <transition
+              name="fade"
+              mode="out-in"
+              :duration="300"
+            >
+              <component :is="Component" />
+            </transition>
+          </router-view>
       </div>
     </n-layout-content>
   </n-layout>
@@ -213,5 +221,14 @@ provide('totalScore', totalScore);
   .body {
     font-size: 18px; /* 放大字體對高分辨率螢幕 */
   }
+}
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>
