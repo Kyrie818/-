@@ -46,7 +46,7 @@
                   <n-input @input="handlePasswordInput" v-model:value="signupData.password" type="password" placeholder="用一個好記的拜託"/>
                 </n-form-item-gi>
                 <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" label="Repeat Password" path="Rpassword">
-                  <n-input :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder=""/>
+                  <n-input @keyup.enter="handleSignUp" :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder=""/>
                 </n-form-item-gi>
               </n-grid>             
             </n-form>
