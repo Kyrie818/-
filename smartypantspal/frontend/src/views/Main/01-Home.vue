@@ -1,101 +1,76 @@
 <template>
   <n-layout>
-    <n-layout-header></n-layout-header>
     <n-layout-content>
-      <div class="Main">
-        <!-- <div ref="container" class="container">
-          <div class="row">
-            <div class="cell size-6 red"></div>
-            <div class="cell size-2"></div>
-            <div class="cell size-10 yellow"></div>
-            <div class="cell size-6"></div>
-            <div class="cell size-10"></div>
-            <div class="cell size-6 blue"></div>
-          </div>
-          <div class="row">
-            <div class="cell size-6 red"></div>
-            <div class="cell size-2"></div>
-            <div class="cell size-10 yellow"></div>
-            <div class="cell size-6"></div>
-            <div class="cell size-10 yellow"></div>
-            <div class="cell size-10"></div>
-            <div class="cell size-6 blue"></div>
-          </div>
-          <div class="row">
-            <div class="cell size-6 red"></div>
-            <div class="cell size-2"></div>
-            <div class="cell size-6 blue"></div>
-            <div class="cell size-10 yellow"></div>
-            <div class="cell size-6"></div>
-            <div class="cell size-10"></div>
-            <div class="cell size-6 blue"></div>
-          </div>
-          <div class="row">
-            <div class="cell size-14 red"></div>
-            <div class="cell size-8"></div>
-            <div class="cell size-6 blue"></div>
-            <div class="cell size-18 yellow"></div>
-            <div class="cell size-6"></div>
-            <div class="cell size-10 red"></div>
-            <div class="cell size-12 invisible"></div>
-          </div>
-          <div class="row">
-            <div class="cell size-6 red"></div>
-            <div class="cell size-2"></div>
-            <div class="cell size-6 blue"></div>
-            <div class="cell size-10 yellow"></div>
-            <div class="cell size-6"></div>
-            <div class="cell size-10"></div>
-            <div class="cell size-6 blue"></div>
-          </div>
-          <div class="row">
-            <div class="cell size-6 red"></div>
-            <div class="cell size-2"></div>
-            <div class="cell size-6 blue"></div>
-            <div class="cell size-10 yellow"></div>
-            <div class="cell size-6"></div>
-            <div class="cell size-10"></div>
-            <div class="cell size-6 blue"></div>
-          </div>
-          <div class="row">
-            <div class="cell size-6 red"></div>
-            <div class="cell size-2"></div>
-            <div class="cell size-6 blue"></div>
-            <div class="cell size-10 yellow"></div>
-            <div class="cell size-6"></div>
-            <div class="cell size-10"></div>
-            <div class="cell size-6 blue"></div>
-          </div>
-          <div class="row">
-            <div class="cell size-6 red"></div>
-            <div class="cell size-2"></div>
-            <div class="cell size-6 blue"></div>
-            <div class="cell size-10 yellow"></div>
-            <div class="cell size-6"></div>
-            <div class="cell size-10"></div>
-            <div class="cell size-6 blue"></div>
-          </div>
-          <div class="row">
-            <div class="cell size-6 red"></div>
-            <div class="cell size-2"></div>
-            <div class="cell size-6 blue"></div>
-            <div class="cell size-10 yellow"></div>
-            <div class="cell size-6"></div>
-            <div class="cell size-10"></div>
-            <div class="cell size-6 blue"></div>
-          </div>
-        </div> -->
-        <h1 class="slogn">Intelligent tutoring system</h1>
+      <div class="page">
+        <div class="Main">
+          <n-grid cols="1 400:4 600:4" :x-gap="12" :y-gap="12">
+            <n-gi span="1 400:1 600:1 800:1">
+              <n-grid cols="1 400:1 600:1" :x-gap="12" :y-gap="12">
+                <n-gi span="1 400:1 600:1 800:1">
+                  <n-card tag='div' class="section announce">
+                    <h2>公告</h2>
+                    <p>重要的課程更新和通知。</p>
+                    <n-badge :value="2" dot  :offset="[2,10]">
+                      <n-button type="info" @click="goToRoute('announce')">查看公告</n-button>
+                    </n-badge>
+                  </n-card>
+                </n-gi>
+                <n-gi span="1 400:1 600:1 800:1">
+                  <n-card tag='div' class="section announce">
+                      <h2>成績預警</h2>
+                      <p>尚未公布</p>
+                      <n-button type="info" @click="goToRoute('announce')">查看詳情</n-button>
+                  </n-card>
+                </n-gi>
+              </n-grid>  
+            </n-gi>
+            <n-gi span="1 400:3 600:3 800:3">
+              <n-flex justify="space-around" size="large">
+                <n-grid cols="1 400:2 600:2" :x-gap="12" :y-gap="12">
+                  <n-gi>
+                    <n-card tag='div' class="section activity">
+                      <h2>最近活動</h2>
+                      <p>查看最近的學習記錄和成果</p>
+                      <n-button type="info" @click="goToRoute('history')">查看詳情</n-button>
+                    </n-card>
+                  </n-gi>
+                  <n-gi>
+                    <n-card tag='div' class="section exams">
+                      <h2>即將到來的考試</h2>
+                      <p>下一次考試：電腦視覺</p>
+                      <n-button type="warning" @click="goToRoute('history')">準備考試</n-button>
+                    </n-card>
+                  </n-gi>
+                </n-grid>
+                <n-card tag='div' class="section progress">
+                  <h2>課程進度</h2>
+                  <n-progress :percentage="75"></n-progress>
+                  <p>完成了 75% 的課程內容。</p>
+                </n-card>
+              </n-flex>
+            </n-gi>
+          </n-grid>  
+        </div>
       </div>
     </n-layout-content>
+    
   </n-layout>
 </template>
 
 <script setup>
 import { onMounted, ref } from 'vue';
-
+import { useRouter } from 'vue-router';
+import { useMessage } from 'naive-ui';
 const container = ref(null);
-
+const router = useRouter();
+const message = useMessage()
+function goToRoute(name) {
+  if(name == 'announce' ){
+    message.warning('頁面建置中')
+  }else{
+    router.push({ name });
+  }
+}
 onMounted(() => {
   const containerElement = container.value;
   if (containerElement) {
@@ -117,138 +92,38 @@ onMounted(() => {
 
 <style scoped>
 body {
+  margin: 0;
+  padding: 0;
   background: #1A2B34;
-  margin: 0;
-  padding-top: 25px;
-  padding-left: 25px;
+  color: white;
 }
-
 .Main {
-  margin: 0;
-  padding: 50px;
-  display: flex;
-  align-items: flex-start;
-  align-items: center;
-  flex-direction: row;
-  justify-content: center;
-}
-.slogn {
-  padding-left: 50px;
-  align-self: flex-start;
-  display: flex;
-  flex-direction: row;
-  font-size: 85px;
-}
-.container {
-  position: relative;
-  width: 650px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  overflow: hidden;
-}
-
-.row {
-  height: 10px;
-  display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
-  translate: var(--offset);
+  width: 75%;
+  margin:50px;
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.section {
+  padding: 20px;
+  border-radius: 10px;
 }
 
-:not(.duplicate) > .row {
-  animation: load-row 1s calc(var(--delay) * 100ms + 500ms) forwards;
+h2 {
+  margin-top: 0;
 }
 
-.container.no-load:not(.slide) .row {
-  animation: none;
-  translate: 0;
+.section .n-button {
+  margin-top: 10px;
 }
 
-.cell {
-  height: 100%;
-  width: calc(var(--size, 2) * 10px);
-  background-color: #465862;
-  border-radius: 1000px;
-}
-
-.cell.size-2 { --size: 2; }
-.cell.size-3 { --size: 3; }
-.cell.size-4 { --size: 4; }
-.cell.size-5 { --size: 5; }
-.cell.size-6 { --size: 6; }
-.cell.size-7 { --size: 7; }
-.cell.size-8 { --size: 8; }
-.cell.size-9 { --size: 9; }
-.cell.size-10 { --size: 10; }
-.cell.size-12 { --size: 12; }
-.cell.size-14 { --size: 14; }
-.cell.size-16 { --size: 16; }
-.cell.size-18 { --size: 18; }
-.cell.size-20 { --size: 20; }
-
-.cell.blue { background-color: #56B3B4; }
-.cell.red { background-color: #EA5E5E; }
-.cell.yellow { background-color: #F7BA3E; }
-.cell.purple { background-color: #BF85BF; }
-.cell.invisible { background-color: #1A2B34; }
-
-.row:nth-child(1) { --delay: 1; --offset: 150px; }
-.row:nth-child(2) { --delay: 2; --offset: -100px; }
-.row:nth-child(3) { --delay: 3; --offset: 200px; }
-.row:nth-child(4) { --delay: 4; --offset: -100px; }
-.row:nth-child(5) { --delay: 5; --offset: 200px; }
-.row:nth-child(6) { --delay: 6; --offset: -50px; }
-.row:nth-child(7) { --delay: 7; --offset: 150px; }
-.row:nth-child(8) { --delay: 8; --offset: -100px; }
-.row:nth-child(9) { --delay: 9; --offset: 50px; }
-.row:nth-child(10) { --delay: 10; --offset: -150px; }
-.row:nth-child(11) { --delay: 11; --offset: 150px; }
-.row:nth-child(12) { --delay: 12; --offset: 250px; }
-.row:nth-child(13) { --delay: 13; --offset: -250px; }
-/*.row:nth-child(2n-1) { --offset: -150px; }
-.row:nth-child(2n) { --offset: 150dvw; }*/
-@keyframes load-row {
-  100% {
-    translate: 0;
-  }
-}
-
-.container.slide:not(.duplicate) > .row {
-  animation: slide 1s calc((var(--delay) - 1) * 100ms ) both;
-}
-
-.row:nth-child(2n) {
-  --direction: -1;
-}
-
-@keyframes slide {
-  0% {
-    translate: 0;
-  }
-
-  100% {
-    translate: calc(650px * var(--direction, 1));
-  }
-}
-
-.container.duplicate {
-  position: absolute;
-}
-
-.container.duplicate .row {
-  translate: 650px;
-}
-
-.container.slide .container.duplicate .row {
-  animation: slide 1s calc((var(--delay) - 1) * 100ms - 250ms) reverse both;
-}
-
-.container.slide .container.duplicate .row:nth-child(2n-1) {
-  --direction: -1;
-}
-
-.container.slide .container.duplicate .row:nth-child(2n) {
-  --direction: 1;
-}
+ 
 </style>
