@@ -16,20 +16,33 @@
     <n-layout-content>
       <!-- Main content area where router views are displayed -->
       <div>
-          <router-view v-slot="{ Component }" :NewPermissions="props.NewPermissions" v-model="theme">
-            <!-- <transition
-              :name="transitionName"
-              mode="out-in"
-              :duration="500"
-            > -->
-            <transition
-              name="fade"
-              mode="out-in"
-              :duration="300"
-            >
-              <component :is="Component" />
-            </transition>
-          </router-view>
+        <loading v-model:active="isLoading"
+        :can-cancel="false"
+        :is-full-page="false"
+        background-color="rgba(26, 43, 52, 1)"
+        :opacity="1"
+        transition="none"
+        >
+        <div class="loadingio-spinner-spinner-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+        <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+        </div></div>
+        <div class="loading-text">Loading</div>
+        </loading>
+        <router-view v-slot="{ Component }" :NewPermissions="props.NewPermissions" v-model="theme">
+          <!-- <transition
+            :name="transitionName"
+            mode="out-in"
+            :duration="500"
+          > -->
+          <!-- <transition
+            name="fade"
+            mode="out-in"
+            :duration="300"
+          >
+            <component :is="Component" />
+          </transition> -->
+          <component :is="Component" />
+        </router-view>
       </div>
     </n-layout-content>
   </n-layout>
@@ -53,6 +66,8 @@ import {
   NFlex,
 } from 'naive-ui';
 import { logoutAPI }  from'@/config/ApiRoutes';
+import Loading from 'vue-loading-overlay';
+import 'vue-loading-overlay/dist/css/index.css';
 // Hook initialization for dialog, message, and router functionalities
 const dialog = useDialog();
 const message = useMessage();
@@ -63,7 +78,10 @@ const props = defineProps(['NewPermissions']);
 // Inject placement setting from parent or other providers
 const placement = inject('placement');
 const ModStatus = inject('ModStatus');
+const isMenuDisable = ref(false)
+provide('isMenuDisable', isMenuDisable)
 
+const isLoading = ref(false)
 // const pageOrder = [
 //   { regex: /^\/main\/home/, index: 1 },
 //   { regex: /^\/main\/test\/*/, index: 2 },
@@ -87,6 +105,19 @@ const ModStatus = inject('ModStatus');
 //   })
 //   previousPageIndex = newIndex;  
 // });
+router.beforeEach((to, from, next) => {
+  isLoading.value = true; // Start loading
+  console.log('Start loading')
+  isMenuDisable.value = true
+  next();
+});
+router.afterEach(() => {
+  setTimeout(() => { // Optionally add a timeout for better UX
+    isLoading.value = false; // Stop loading
+    isMenuDisable.value = false
+    console.log('Stop loading')
+  }, 500); // Adjust time based on your needs
+});
 const placementArray = [
   // Array of available placements for messages
   { placement: "top"},
@@ -209,6 +240,7 @@ provide('totalScore', totalScore);
 </script>
 
 <style> 
+@import url('https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@100;200;300;400;500;600;700;800;900&display=swap');
 .title{
   align-self: center;
   font-weight: bold;
@@ -283,5 +315,93 @@ provide('totalScore', totalScore);
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+@keyframes ldio-yzaezf3dcmj {
+  0% { opacity: 1 }
+  100% { opacity: 0 }
+}
+.ldio-yzaezf3dcmj div {
+  left: 94px;
+  top: 48px;
+  position: absolute;
+  animation: ldio-yzaezf3dcmj linear 1s infinite;
+  background: #ffda78;
+  width: 12px;
+  height: 24px;
+  border-radius: 6px / 12px;
+  transform-origin: 6px 52px;
+}.ldio-yzaezf3dcmj div:nth-child(1) {
+  transform: rotate(0deg);
+  animation-delay: -0.9166666666666666s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(2) {
+  transform: rotate(30deg);
+  animation-delay: -0.8333333333333334s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(3) {
+  transform: rotate(60deg);
+  animation-delay: -0.75s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(4) {
+  transform: rotate(90deg);
+  animation-delay: -0.6666666666666666s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(5) {
+  transform: rotate(120deg);
+  animation-delay: -0.5833333333333334s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(6) {
+  transform: rotate(150deg);
+  animation-delay: -0.5s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(7) {
+  transform: rotate(180deg);
+  animation-delay: -0.4166666666666667s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(8) {
+  transform: rotate(210deg);
+  animation-delay: -0.3333333333333333s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(9) {
+  transform: rotate(240deg);
+  animation-delay: -0.25s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(10) {
+  transform: rotate(270deg);
+  animation-delay: -0.16666666666666666s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(11) {
+  transform: rotate(300deg);
+  animation-delay: -0.08333333333333333s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(12) {
+  transform: rotate(330deg);
+  animation-delay: 0s;
+  background: #ffda78;
+}
+.loadingio-spinner-spinner-2by998twmg8 {
+  width: 200px;
+  height: 200px;
+  display: inline-block;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0);
+}
+.ldio-yzaezf3dcmj {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform: translateZ(0) scale(1);
+  backface-visibility: hidden;
+  transform-origin: 0 0; /* see note above */
+}
+.ldio-yzaezf3dcmj div { box-sizing: content-box; }
+.loading-text {
+  color: white;
+  font-size: 25px;
+  text-align: center;
+  font-family: "Saira Condensed", sans-serif;
+  font-weight: 700;
+  font-style: normal;  
 }
 </style>

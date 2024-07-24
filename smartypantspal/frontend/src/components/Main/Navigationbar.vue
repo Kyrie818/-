@@ -6,14 +6,20 @@
       <n-menu v-model:value="activeKey" mode="horizontal" :options="menuOptions" responsive />
     </div>
     <div v-else-if="!isMenuVisible">
-      <n-dropdown trigger="click" :options="menuOptions">
-        <n-button> 
-        <template #icon>
-          <n-icon>
-            <menus />
-          </n-icon>
-        </template>
-        Menu</n-button>
+      <n-dropdown trigger="click" :options="menuOptions" :show-arrow="false" placement="bottom-start">
+        <n-popover trigger="hover" placement="left-start" :disabled="!isMenuDisable">
+          <template #trigger>
+            <n-button :disabled="isMenuDisable"> 
+              <template #icon>
+                  <n-icon>
+                    <menus />
+                  </n-icon>
+                </template>
+                Menu
+              </n-button>
+            </template>
+          <span v-if="isMenuDisable">載入中</span>
+        </n-popover>
       </n-dropdown>
     </div>
   </div>
@@ -21,7 +27,7 @@
 
 <script setup>
 // Import necessary functions and components from Vue
-import { h, onMounted, onUnmounted, ref, watch, onBeforeMount } from 'vue';
+import { h, onMounted, onUnmounted, ref, watch, onBeforeMount, inject } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { NMenu, NIcon } from "naive-ui";
 import {
@@ -48,7 +54,7 @@ const activeKey = ref('');
 const props = defineProps(['NewPermissions']);
 // Define function to render icons
 const renderIcon = (icon) => () => h(NIcon, null, { default: () => h(icon) });
- 
+const isMenuDisable = inject('isMenuDisable');
 
 
 // Define menu options with links and icons
