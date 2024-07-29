@@ -8,7 +8,7 @@
               <n-gi span="1">
                 <n-card tag='div' class="section announce">
                   <h2>公告</h2> 
-                    <n-infinite-scroll style="height: 240px" :distance="10" @load="handleLoad">
+                    <n-infinite-scroll style="height: 250px" :distance="10" @load="handleLoad">
                       <div v-for="i in count" :key="i" class="item">
                         公告訊息{{ i }}
                       </div>
@@ -21,7 +21,7 @@
               <n-gi span="1">
                 <n-card tag='div' class="section announce">
                     <h2>成績預警</h2>
-                    <n-infinite-scroll style="height: 240px" :distance="10" @load="handleLoad">
+                    <n-infinite-scroll style="height: 130px" :distance="10" @load="handleLoad">
                       <div v-for="i in count" :key="i" class="item">
                         您在課目{{ i }}已被列為預警對象
                       </div>
@@ -145,7 +145,6 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   width: 75%;
-  margin:30px;
   padding:20px;
 }
 .page {
