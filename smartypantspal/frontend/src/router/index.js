@@ -34,7 +34,7 @@ const routes = [
             component: () => import('../views/Main/02-Test/History.vue'),
           },
           {
-            path: 'detail/:id/:class/:sessionRange/:score', name: 'Detail',
+            path: 'detail/:id/:class/:sessionRange', name: 'Detail',
             component: () => import('../views/Main/02-Test/Detail.vue')
           },
           {
