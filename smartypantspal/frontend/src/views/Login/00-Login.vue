@@ -27,7 +27,7 @@
                 </n-form-item-gi>
                 <!-- Form item for password -->
                 <n-form-item-gi :span="8" label="Password" path="password">
-                  <n-input @keyup.enter="handleLogin" v-model:value="loginData.password" type="password" placeholder="自訂的密碼，忘了沒救" />
+                  <n-input @keyup.enter="handleLogin" v-model:value="loginData.password" type="password" placeholder="密碼" />
                 </n-form-item-gi>
               </n-grid>
               <n-button @click="handleLogin" type="primary" block strong>
@@ -43,10 +43,10 @@
                   <n-input v-model:value="signupData.username" placeholder="學號" />
                 </n-form-item-gi>
                 <n-form-item-gi :span="8" label="Password" path="password">
-                  <n-input @input="handlePasswordInput" v-model:value="signupData.password" type="password" placeholder="用一個好記的拜託"/>
+                  <n-input @input="handlePasswordInput" v-model:value="signupData.password" type="password" placeholder="密碼"/>
                 </n-form-item-gi>
                 <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" label="Repeat Password" path="Rpassword">
-                  <n-input @keyup.enter="handleSignUp" :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder=""/>
+                  <n-input @keyup.enter="handleSignUp" :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder="再次輸入密碼"/>
                 </n-form-item-gi>
               </n-grid>             
             </n-form>
@@ -99,9 +99,9 @@ const loginRules = {
     { required: true,trigger: ["blur"] ,
       validator(rule, value) {
         if (!value) {
-          return new Error("沒有帳號怎麼登入?");
+          return new Error("請輸入帳號");
         } else if (!/^\d{10}$/.test(value)) {
-          return new Error("我就不信你的學號長這樣");
+          return new Error("格式錯誤");
         }
         return true;
       },
@@ -109,7 +109,7 @@ const loginRules = {
     // Add more validation rules as needed
   ],
   password: [
-    { required: true, message: '沒有密碼怎麼登入?', trigger: ["blur"] },
+    { required: true, message: '請輸入密碼', trigger: ["blur"] },
     // Add more validation rules as needed
   ],
 };
@@ -118,9 +118,9 @@ const signupRules = {
     { required: true,trigger: ["blur"] ,
       validator(rule, value) {
         if (!value) {
-          return new Error("???");
+          return new Error("請輸入帳號");
         } else if (!/^\d{10}$/.test(value)) {
-          return new Error("我就不信你的學號長這樣");
+          return new Error("格式錯誤");
         }
         return true;
       },
@@ -128,8 +128,8 @@ const signupRules = {
     // Add more validation rules as needed
   ],
   password: [
-    { required: true, message: '你註冊哪個網站不用密碼?', trigger: 'blur' },
-    { min: 6, message: '再多一點', trigger: 'blur' }
+    { required: true, message: '請輸入密碼', trigger: 'blur' },
+    { min: 6, message: '格式不符，請至少輸入六個字元', trigger: 'blur' }
   ],
   Rpassword: [
     {
@@ -138,12 +138,12 @@ const signupRules = {
       trigger: ["blur"]
     },
     { validator: validatePasswordStartWith,
-      message: "手殘?",
+      message: "密碼不一致",
       trigger: "blur"
     },
     {
       validator: validatePasswordSame,
-      message: "手殘?",
+      message: "密碼不一致",
       trigger: ["blur"]
     }
   ],
@@ -188,7 +188,7 @@ const handleLogin = async (e) => {
         // console.log(response)
         emit('PermissionsUpdate', response.data[2].authInfo);
         // console.log(response.data[2].authInfo)
-        message.info("登入成功，歡迎使用本系統", { duration: 1e3 })
+        // message.info("登入成功，歡迎使用本系統", { duration: 1e3 })
         router.replace({ 
           name: 'Home', 
         });
@@ -250,11 +250,10 @@ const handleSignUp = async () => {
           username: username,
         });
 
-        message.info("註冊成功，歡迎使用者，請登入頁面!");
+        message.info("註冊成功，請登入頁面");
         loginData.value.username = username;
         loginData.value.password = password;
         activeTab.value = 'signin';  // Switch to login tab
-        
       } catch (error) {
         message.error("處理過程發生錯誤:註冊失敗");
       }
