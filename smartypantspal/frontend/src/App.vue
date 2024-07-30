@@ -38,6 +38,7 @@ const ModStatus = ref("normal");
 const loadingBarTargetRef = ref(void 0)
 
 // Provide these references globally
+provide('theme', newtheme)
 provide('timeData', timeobj);
 provide('placement', placement);
 provide('loadingBarTargetRef', loadingBarTargetRef)
