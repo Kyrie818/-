@@ -107,7 +107,7 @@ const isLoading = ref(false)
 // });
 router.beforeEach((to, from, next) => {
   isLoading.value = true; // Start loading
-  console.log('Start loading')
+  // console.log('Start loading')
   isMenuDisable.value = true
   next();
 });
@@ -115,7 +115,7 @@ router.afterEach(() => {
   setTimeout(() => { // Optionally add a timeout for better UX
     isLoading.value = false; // Stop loading
     isMenuDisable.value = false
-    console.log('Stop loading')
+    // console.log('Stop loading')
   }, 500); // Adjust time based on your needs
 });
 const placementArray = [
