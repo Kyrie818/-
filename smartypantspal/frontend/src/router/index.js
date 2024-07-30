@@ -142,26 +142,26 @@ let flag = false
 // Define check function for authentication before route navigation
 const check_function = async (to, from, next) => {
   if (flag) {
+    flag = false
     return true;
   } else {
     if (to.path === '/500') {
+      flag = false
       return from.path
-    } else {
+    } else { 
       try {
         // Send a GET request with credentials to check user login status
         const response = await axios.get(loggedinAPI,
-         { withCredentials: true });
-        
+        { withCredentials: true });
+        flag = false
         if (response.data[4] == true) {
           // User is logged in
-          flag = false
           if (to.path === '/login') {
             return from.path;
           } else {
             return true;
           }
         } else {
-          flag = false;
           if (to.path !== '/login') {
             return '/login';
           } else {
