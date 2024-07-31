@@ -16,7 +16,19 @@
     <n-layout-content>
       <!-- Main content area where router views are displayed -->
       <div>
-        <loading v-model:active="isLoading"
+        <loading v-if="theme" v-model:active="isLoading"
+        :can-cancel="false"
+        :is-full-page="false"
+        background-color="rgba(255, 255, 255, 1)"
+        :opacity="1"
+        transition="none"
+        >
+        <div class="loadingio-spinner-spinner-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+        <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+        </div></div>
+        <div class="loading-text">Loading</div>
+        </loading>
+        <loading v-else-if="!theme" v-model:active="isLoading"
         :can-cancel="false"
         :is-full-page="false"
         background-color="rgba(26, 43, 52, 1)"
@@ -73,7 +85,7 @@ const dialog = useDialog();
 const message = useMessage();
 const router = useRouter();
 // Dynamic theming support
-const theme = defineModel()
+const theme = inject('theme')
 const props = defineProps(['NewPermissions']);
 // Inject placement setting from parent or other providers
 const placement = inject('placement');
@@ -244,7 +256,10 @@ provide('totalScore', totalScore);
 .title{
   align-self: center;
   font-weight: bold;
-  font-size: 20px;
+  font-size: 30px;
+  font-family: "Saira Condensed", sans-serif;
+  font-weight: 700;
+  font-style: normal;  
 }
 .container {
   display: flex;
@@ -397,7 +412,6 @@ provide('totalScore', totalScore);
 }
 .ldio-yzaezf3dcmj div { box-sizing: content-box; }
 .loading-text {
-  color: white;
   font-size: 25px;
   text-align: center;
   font-family: "Saira Condensed", sans-serif;

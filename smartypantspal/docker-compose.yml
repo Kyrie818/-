@@ -5,7 +5,7 @@ services:
       backend:
         condition: service_started
         required: true
-    image: yoruneko0901/smartypantspal-frontend:v1.2.14
+    image: yoruneko0901/smartypantspal-frontend:v1.2.20
     build:
       context: ./frontend
       dockerfile: Dockerfile
@@ -22,7 +22,7 @@ services:
     container_name: nodemon-backend
     extra_hosts:
       - host.docker.internal=host-gateway
-    image: yoruneko0901/smartypantspal-backend:v1.2.14
+    image: yoruneko0901/smartypantspal-backend:v1.2.20
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -34,7 +34,7 @@ services:
         target: 8888
         published: "8888"
         protocol: tcp
-    networks:
+networks:
   webnet:
     name: smartypantspal_webnet
     driver: bridge
