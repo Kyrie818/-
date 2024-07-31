@@ -7,7 +7,7 @@ import io
 
 # 重定向标准输出，使用 UTF-8 编码
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
-api_key = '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'
+api_key = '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'
 question_content = ''
 
 # 设置API的URL
