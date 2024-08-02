@@ -239,9 +239,13 @@ const handleSignUp = async () => {
   const username = signupData.value.username;
 
   const checkusername = await check_username(username);
+  const valid = await new Promise((resolve) => {
+    signupForm.value?.validate((errors) => {
+        resolve(!errors);
+      });
+    });
 
-
-  if (checkusername) {
+  if (checkusername&&valid) {
     if (password === password2) {
       try {
         const response = await axios.post(signupAPI, {
