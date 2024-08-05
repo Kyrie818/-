@@ -3,8 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "start": "nodemon ./bin/www",
-    "swagger": "node ./swagger.js"
+    "start": "nodemon ./bin/www"
   },
   "dependencies": {
     "@popperjs/core": "^2.11.6",
@@ -34,7 +33,7 @@
     "redis": "^4.6.14",
     "request": "^2.88.2",
     "simplelightbox": "^2.13.0",
-    "swagger-ui-express": "^5.0.1",
+    "swagger-ui-express": "^4.1.6",
     "tui-context-menu": "^2.1.9",
     "xlsx": "^0.18.5"
   }

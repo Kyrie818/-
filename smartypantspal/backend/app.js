@@ -16,6 +16,19 @@ const swaggerDoc = require('./swagger-output.json');
 // var imgupload = require('./routes/imgupload');
 var app = express();
 const cookieParser = require('cookie-parser');
+
+// // Swagger UI 路徑
+var server = app.listen(3001, function() {
+    // console.log('Express server listening on port ' + server.address().port);
+});
+app.use('/api-docs', (req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    // console.log(`Swagger UI accessed: ${req.method} ${req.originalUrl} - ${res.statusCode} [${duration}ms]`);
+  });
+  next();
+}, swaggerUi.serve, swaggerUi.setup(swaggerDoc));
 // const { fail } = require('assert');
 // let redisClient = redis.createClient({
 //   url: 'redis://redis:6379',
@@ -167,7 +180,6 @@ app.use(function(err, req, res, next) {
   }
 });
 
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDoc));
 
 // module.exports = {app,useRedisClient};
 module.exports = app;
