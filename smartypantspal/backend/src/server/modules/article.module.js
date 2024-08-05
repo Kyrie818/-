@@ -102,6 +102,19 @@ const upload_student_table = (insertValues) => {
   });
 };
 
+const update_practice_table = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        console.log(insertValues);
+      }
+    })
+  })
+}
+
 
 /*  Article GET 取得  */
 const GetStudentTable = (SearchValues) => {

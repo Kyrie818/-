@@ -9,6 +9,8 @@ var indexRouter = require('./src/server/routes/index'); //引入 routes下的ind
 var usersRouter = require('./src/server/routes/users');
 var api = require('./src/server/routes/article.route');
 const session = require('express-session');
+const swaggerUi = require("swagger-ui-express");
+const swaggerDoc = require('./swagger-output.json');
 // const RedisStore = require("connect-redis").default
 // const redis = require('redis');
 // var imgupload = require('./routes/imgupload');
@@ -165,6 +167,7 @@ app.use(function(err, req, res, next) {
   }
 });
 
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDoc));
 
 // module.exports = {app,useRedisClient};
 module.exports = app;

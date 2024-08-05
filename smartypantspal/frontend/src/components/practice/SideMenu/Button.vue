@@ -39,8 +39,10 @@ const handleClick1 = async () => {
     })
     .then(response => {
           Question.value = response.data
+          console.log(Question.value);
           // 處理student_table_state的狀態
           Question.value = response.data; // 使用响应数据更新 Question 对象
+          console.log(Question.value)
           button1Clicked.value = true;
           router.push({
             name: 'quiz'

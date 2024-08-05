@@ -17,8 +17,12 @@ const pool = mariadb.createPool({
   connectionLimit: con.connectionLimit
 });
 /* mariadb連線測試 */
-router.get('/api/sql', (req, res) => {
-
+router.get('/api/sql', 
+  /*
+    #swagger.tags = ['database']
+    #swagger.description = '資料庫連線'
+  */
+  (req, res) => {
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("not connected due to error: " + err);
@@ -30,7 +34,29 @@ router.get('/api/sql', (req, res) => {
   });
 });
 var authInfo = {}
-router.post('/api/loginn', function (request, response) {
+router.post('/api/loginn', 
+  /*
+    #swagger.tags = ['login'];
+    #swagger.description = '使用者登入系統'
+    #swagger.parameters['username'] = {
+      in: 'body',
+      description: '使用者帳號',
+      required: true,
+      type: 'string' 
+     }
+    #swagger.parameters['password'] = {
+      in: 'body',
+      description: '使用者密碼',
+      required: true,
+      type: 'string'
+     }
+    #swagger.responses[200] = {
+      description: '登入成功',
+      schema: {$ref: '#/definitions/loginResponse'}
+     }
+    
+  */
+  function (request, response) {
   console.log("--loginn--")
   console.log({ sessionID: request.sessionID })
   pool.getConnection((err, conn) => {
@@ -141,6 +167,16 @@ router.post('/api/loginn', function (request, response) {
 // });
 
 router.post('/api/check_username', function (request, response) {
+  /*
+    #swagger.tags = ['login']
+    #swagger.description = '去資料庫檢查這個帳號是否有人使用'
+    #swagger.parameters['usrename'] = {
+      in: 'body',
+      description: '使用者帳號',
+      require: true,
+      type: 'string'
+     }
+  */
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("not connected due to error: " + err);
@@ -170,7 +206,24 @@ router.post('/api/check_username', function (request, response) {
     }
   });
 });
-router.post('/api/signup', function (request, response) {
+router.post('/api/signup', 
+  /*
+    #swagger.tage = ['login']
+    #swagger.description = '使用者註冊帳戶'
+    #swagger.parameters['usrename'] = {
+      in: 'body',
+      description: '使用者帳號',
+      require: true,
+      type: 'string'
+     }
+    #swagger.parameters['password'] = {
+      in: 'body',
+      description: '使用者密碼',
+      require: true,
+      type: 'string'
+     }
+  */
+  function (request, response) {
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("not connected due to error: " + err);

@@ -1,0 +1,414 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "SmartyPantsPal API",
+    "description": "Description",
+    "version": "1.0.0"
+  },
+  "host": "127.0.0.1:3000",
+  "basePath": "/",
+  "tags": [
+    {
+      "name": "login",
+      "description": "登入相關的api"
+    },
+    {
+      "name": "question",
+      "description": "取得題目以及答案相關的api"
+    },
+    {
+      "name": "student",
+      "description": "跟學生有關的api"
+    }
+  ],
+  "schemes": [
+    "http"
+  ],
+  "path": {
+    "/api/get_question": {
+      "get": {
+        "tags": ["question"],
+        "description": "去資料庫抓取題目",
+        "parameters": {
+          "in": "query",
+          "properties": {
+            "class_range": {"description": "第幾周的題目", "type": "string", "example": "第一周"},
+            "class_option": {"description": "課堂名稱", "type": "string", "example": "cv"},
+            "type_option": {"description": "題目章節", "type": "string", "example": "session1"}
+          }
+        },
+        "response": {
+          "成功": {
+            "description": "成功取得題目，所回傳的資訊",
+            "content": {
+              "mediaType": "application/json",
+              "example": [
+                {
+                  "question_id": 1,
+                  "question_type": "選擇題",
+                  "degree": "容易",
+                  "content": "下列哪一個符合梯度下降的意義,A.使所有圖像都有相同的解析度,B.幫助模型的訓練收斂得更快,C.使模型可以只處理黑白圖像,D.使所有圖像都有相同的尺寸",
+                  "start_time": "2024-01-08T16:00:00.000Z",
+                  "end_time": "2024-08-30T06:25:00.000Z"
+                }
+              ]
+            }
+          },
+          "找不到題目": {
+            "description": "如果資料庫搜尋沒結果，會回傳空值"
+          },
+          "error": {
+            "content": "回傳error值"
+          }
+        }
+        
+      }
+    },
+    "/api/get_answer": {
+      "get": {
+        "tags": ["question"],
+        "description": "去資料庫抓選擇題的答案，會根據type_option去判斷要抓取的答案是測驗還是練習",
+        "parameters": {
+          "in": "query",
+          "properties": {
+            "degree": {"description": "題目難易度", "type": "string", "required": false},
+            "class_option": {"description": "課程名稱", "type": "string", "required": true},
+            "type_option": {"description": "題目章節", "type": "string", "example": "session1", "example": "練習"},
+            "class_range": {"description": "第幾周的內容", "type": "string", "example": "第一周"}
+          }
+        },
+        "response": {
+          "成功": {
+            "description": "成功取得答案，所回傳的資訊",
+            "content": {
+              "mediaType": "application/json",
+              "example": {
+                "question_id": 1,
+                "question_type": "選擇題",
+                "degree": "容易",
+                "content": "下列哪一個符合梯度下降的意義,A.使所有圖像都有相同的解析度,B.幫助模型的訓練收斂得更快,C.使模型可以只處理黑白圖像,D.使所有圖像都有相同的尺寸",
+                "anwser": "B",
+                "explain": "因為愛"
+              }
+            }
+          },
+          "error": {
+            "content": "回傳error值"
+          }
+        }
+      }
+    },
+    "api/upload_gpt_response_table": {
+      "post": {
+        "tags": ["question"],
+        "description": "把簡答題的題目和學生的答案存進資料庫",
+        "parameters": {
+          "in": "body"
+        }
+      }
+    },
+    "/api/get_gpt_judge": {
+      "get": {
+        "tags": ["question"],
+        "description": "用來抓取簡答題的答案，目前只有測驗會有簡答題",
+        "parameters": {
+          "in": "query",
+          "properties": {
+            "degree": {"description": "題目難易度", "type": "string", "required": false},
+            "class_option": {"description": "課程名稱", "type": "string", "required": true},
+            "type_option": {"description": "題目章節", "type": "string", "example": "session1"},
+            "student": {"description": "學生的帳號", "type": "string", "required": true}
+          }
+        },
+        "response": {
+          "成功": {
+            "content": {
+              "description": "成功抓取到簡答題答案",
+              "mediaType": "application/json",
+              "example": {
+                "gpt_response_id": 260,
+                "class": "CV",
+                "session_range": "session1",
+                "student": "7113056119",
+                "short_question": "模型在訓練數據上表現很好，但在測試數據上表現差，這是___引起的,___在訓練數據上表現很好，但在測試數據上表現差，這是過擬合引起的",
+                "short_anwser_question": "555,555",
+                "anwser_explain": null,
+                "gpt_response": null
+              }
+            }
+          },
+          "error": {
+            "content": "回傳error值"
+          }
+        }
+      }
+    },
+    "/api//upload_student_table": {
+      "post": {
+        "tags": ["student"],
+        "description": "把學生的答案以及答題記錄和其他相關資訊存進資料庫",
+        "parameters": {
+          "in": "body",
+          "properties": {
+            "class": {"description": "課程名稱", "type": "string", "required": true},
+            "session": {"description": "", "type": "string", "required": true},
+            "degree": {"description": "題目難易度", "type": "string", "required": false},
+            "student": {"description": "學生的帳號", "type": "string", "required": true},
+            "student_answer": {"description": "學生的答案", "type": "string", "required": true},
+            "question_id": {"description": "題目的代號", "type": "string", "required": true},
+            "score": {"description": "選擇題分數", "type": "integer", "required": true},
+            "total_score": {"description": "選擇題加簡答題的分數總合", "type": "integer", "required": true},
+            "date": {"description": "作答的日期", "type": "string", "required": true} 
+          }
+        },
+        "response": {
+          "成功": {
+            "description": "成功把答題記錄存進資料庫所回傳的資訊",
+            "content": {
+              "example": {
+                "affectedRows":1,
+                "insertId":215,
+                "warningStatus":0
+              }
+            }
+          },
+          "error": {
+            "content": "回傳error值"
+          }
+        }
+      }
+    },
+    "/api/check_student_table": {
+      "get": {
+        "tags": ["student"],
+        "description": "在測驗的系統中，去檢查是否有作答過，如果有就回傳作答資訊的物件，否則回傳空值",
+        "parameters": {
+          "in": "query",
+          "properties": {
+            "degree": {"description": "題目難易度", "type": "string", "required": false},
+            "student": {"description": "學生的帳號", "type": "string", "required": true},
+            "class": {"description": "課程名稱", "type": "string", "required": true},
+            "type_option": {"description": "題目章節", "type": "string", "example": "session1"}
+          }
+        },
+        "response": {
+          "成功": {
+            "description": "有作答過會回傳的資訊",
+            "content": {
+              "mediaType": "application/json",
+              "example": {
+                "anwser_id": 215,
+                "class": "CV",
+                "session_range": "session2",
+                "degree": "0",
+                "student": "7113056119",
+                "student_anwser": "To reduce dimensionality",
+                "score": 0,
+                "question_id_csv": "7",
+                "anwser_date": "2024-08-03T14:40:18.000Z",
+                "total_score": 0
+              }
+            }
+          },
+          "error": {
+            "content": "回傳error值"
+          }
+        }
+      }
+    },
+    "/api/catch_student_table": {
+      "get": {
+        "tags": ["student"],
+        "description": "取得學生所有答題記錄，如果沒作答過回傳空值",
+        "parameters": {
+          "in": "query",
+          "properties": {
+            "student": {"description": "學生的帳號", "type": "string", "required": true}
+          }
+        },
+        "response": {
+          "成功": {
+            "description": "回傳所有作答過的資訊",
+            "content": {
+              "mediaType": "application/json",
+              "example": {
+                "anwser_id": 215,
+                "class": "CV",
+                "session_range": "session2",
+                "degree": "0",
+                "student": "7113056119",
+                "student_anwser": "To reduce dimensionality",
+                "score": 0,
+                "question_id_csv": "7",
+                "anwser_date": "2024-08-03T14:40:18.000Z",
+                "total_score": 0
+              }
+            }
+          },
+          "error": {
+            "content": "回傳error值"
+          }
+        }
+      }
+    },
+    "/api/sql": {
+      "get": {
+        "tags": ["database"],
+        "description": "資料庫連線"
+      },
+      "response": {
+        "連線成功": {
+          "content": "連線成功"
+        }
+      }
+    },
+    "/api/loginn": {
+      "post": {
+        "tags": ["login"],
+        "description": "使用者登入系統",
+        "parameters": {
+          "in": "body",
+          "properties": {
+            "username": {"description": "使用者帳號", "type": "string", "required": true},
+            "password": {"description": "使用者密碼", "type": "string", "required": true}
+          },
+          "response": {
+            "登入成功": {
+              "description": "會回傳一個陣列，陣列有四個元素，第一個為成功，第二個是使用者帳號，第三個是session訊息，第四個為sessionid",
+              "content": {
+                "mediaType": "application/json",
+                "example": [
+                  "成功",
+                  "9999999999",
+                  {
+                      "cookie": {
+                          "originalMaxAge": 12000000,
+                          "expires": "2024-08-04T19:26:47.647Z",
+                          "httpOnly": false,
+                          "path": "/",
+                          "sameSite": "lax"
+                      },
+                      "loggedin": true,
+                      "username": "9999999999",
+                      "authInfo": {
+                          "name": "9999999999",
+                          "isboss": false
+                      }
+                  },
+                  "ym4ubHBKmwOxNv6V4uHxWDVE145plusE"
+                ]
+              }
+            },
+            "帳號密碼錯誤": {
+              "content": "帳號密碼輸入錯誤!"
+            },
+            "未輸入帳號密碼": {
+              "content": "請輸入您的帳號密碼!"
+            },
+            "error": {
+              "content": "回傳error值"
+            }
+          }
+        }
+      }
+    },
+    "/api/check_username": {
+      "post": {
+        "tags": ["login"],
+        "description": "檢查要註冊的帳號是否有被使用",
+        "parameters": {
+          "in": "body",
+          "properties": {
+            "username": {"description": "使用者帳號", "type": "string", "required": true}
+          }
+        }
+      },
+      "response": {
+        "description": "",
+        "帳號重複": {
+          "content": "使用者已存在"
+        },
+        "帳號沒重複": {
+          "content": "沒重複!"
+        },
+        "沒輸入帳號": {
+            "content": "請輸入使用者名稱!"
+        },
+        "error": {
+          "content": "回傳error值"
+        }
+      }
+    },
+    "/api/signup": {
+      "post": {
+        "tags" : ["login"],
+        "description": "註冊新帳號並寫進資料庫",
+        "parameters": {
+          "in": "body",
+          "properties": {
+            "username": {"description": "使用者帳號", "type": "string", "required": true},
+            "password": {"description": "使用者密碼", "type": "string", "required": true}
+          }
+        },
+        "response": {
+          "註冊成功": {
+            "content": "用戶新增成功"
+          },
+          "註冊失敗": {
+            "content": "請輸入完整資料!"
+          }
+        }
+      }
+    },
+    "/api/login_check": {
+      "get": {
+        "tags": ["login"],
+        "description": "",
+        "response": {
+          "檢查成功": {
+            "description": "會還傳一個陣列，裡面有五個元素，第一個為資料庫存的sessionId，第二個為發請求的sessionId，第三個為資料庫存的使用者名稱，第四個為使用者權限，第五個為是否已經登入",
+            "content": {
+              "mediaType": "application/json",
+              "example": [
+                "ym4ubHBKmwOxNv6V4uHxWDVE145plusE",
+                "ym4ubHBKmwOxNv6V4uHxWDVE145plusE",
+                "9999999999",
+                "使用者",
+                true
+              ]
+            }
+          },
+          "檢查失敗": {
+            "content": "error"
+          },
+          "500": {
+            "description": "伺服器錯誤",
+            "content": {
+              "data": "Server error"
+            }
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "tags": ["login"],
+        "description": "使用者登出，並消除該使用者的cookie和session",
+        "response": {
+          "500": {
+            "content": "数据库连接失败"
+          },
+          "500": {
+            "content": "登出失敗"
+          },
+          "成功": {
+            "content": "登出成功"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    
+  }
+}

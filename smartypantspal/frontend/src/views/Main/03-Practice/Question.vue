@@ -13,8 +13,8 @@
           />
         </div>
         <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
-          <n-button @click="logUserInputs" :disabled="lock_commit_answer" >作答完畢</n-button>
-          <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1">下一题</n-button>
+          <n-button @click="handleClick" :disabled="lock_commit_answer" >作答完畢</n-button>              
+          <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1">下一題</n-button>
         </div>
         <div style="margin-top: 10vh;">
           <n-progress
@@ -42,7 +42,8 @@ import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
 import {
     UploadGPTresAPI,
-    UploadstdTableAPI
+    UploadstdTableAPI,
+    GetAnswerAPI
   } from'@/config/ApiRoutes';
 const router = useRouter();
 const route = useRoute();
@@ -131,6 +132,39 @@ function transformData(QuestionObj) {
     return newItem;
   });
 }
+
+const handleClick = async () => {
+    console.log(class_option.value);
+    console.log(type_option.value);
+    console.log(question_ID);
+    axios.post()
+    axios.get(GetAnswerAPI, {
+      params: {
+        class_option: class_option.value,
+        range_array: type_option.value
+      },
+    withCredentials: true,
+    })
+    .then(response => {
+        console.log(response.data);
+          //answer_value.value = response.data;
+          //console.log(answer_value);
+          // // 處理student_table_state的狀態
+          // Question.value = response.data; // 使用响应数据更新 Question 对象
+          // console.log(Question.value)
+          // button1Clicked.value = true;
+          // router.push({
+          //   name: 'quiz'
+          // });
+          //logUserInputs();
+      
+    })
+    .catch(error => {
+      console.log(error)
+      message.error("處理過程發生錯誤:答案資訊獲取失敗");
+    });
+};
+
 const logUserInputs = () => {
   lock_commit_answer.value = true
   if (items.value.length === 0) return;
@@ -234,7 +268,9 @@ const correctAnswers = () => {
 
 const uploadstudentanswer = () => {
  try {
-    let user_name = props.NewPermissions.name.value
+    console.log(props);
+    let user_name = props.NewPermissions.name.value;
+    console.log(user_name);
     let total_score = have_text_question ? null : totalScoreForChoiceQuestions;
     axios({
       method: 'post',
