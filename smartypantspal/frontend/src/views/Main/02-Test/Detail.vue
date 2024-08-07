@@ -47,81 +47,78 @@ const props = defineProps({
 });
 const class_option = defineModel("class_options")  
 const type_option = defineModel("type_options")  
-const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
+const validateAccess = async () => {  //驗證當前頁面路由參數與組件內資料是否匹配
 const { id, class: className, sessionRange, score } = route.params;
 let totalScore = inject('totalScore');
 const idMatches = id === props.NewPermissions.name.value.toString();
-    if (!idMatches) {
+if (!idMatches) {
     router.replace('/403');
-  }else{
-    axios.get(CheckStudentTableAPI, {
-      params: {
-        class_option: className,
-        type_option: sessionRange,
-        student: id
-      },
-      withCredentials: true,
-    })
-    .then(response => {
+  } else {
+    try {
+      const response = await axios.get(CheckStudentTableAPI, {
+        params: {
+          class_option: className,
+          type_option: sessionRange,
+          student: id
+        },
+        withCredentials: true,
+      });
+
       if (response.data.length === 0) {
-        // 推回 history 組件
         router.replace({ name: '403' });
       } else {
         StudentAnswer.value = response.data;
-        console.log(score)
-        // 触发其他 API 请求
-        axios.get(GetQuestionAPI, {
-          params: {
-            class_option: className,
-            type_option: sessionRange,
-          },
-          withCredentials: true,
-        })
-        .then(response => {
-          questionObj.value = response.data;      
-          totalScore.value = score
-        })
-        .catch(error => {
-          message.error("處理過程發生錯誤:題目資訊獲取失敗");
-        });
+        console.log(score);
 
-        axios.get(GetAnswerAPI, {
-          params: {
-            class_option: className,
-            type_option: sessionRange,
-          },
-          withCredentials: true,
-        })
-        .then(response => {
-          answer_value.value = response.data;
+        try {
+          // 並行發送其他 API 請求
+          const [questionResponse, answerResponse, gptJudgeResponse] = await Promise.all([
+            axios.get(GetQuestionAPI, {
+              params: {
+                class_option: className,
+                type_option: sessionRange,
+              },
+              withCredentials: true,
+            }),
+            axios.get(GetAnswerAPI, {
+              params: {
+                class_option: className,
+                type_option: sessionRange,
+              },
+              withCredentials: true,
+            }),
+            axios.get(GetGPTjudgeAPI, {
+              params: {
+                class_option: className,
+                type_option: sessionRange,
+                student: id
+              },
+              withCredentials: true,
+            })
+          ]);
+
+          questionObj.value = questionResponse.data;
+          totalScore.value = score;
+
+          answer_value.value = answerResponse.data;
           updateItems();
-        })
-        .catch(error => {
-          message.error("處理過程發生錯誤:選擇題答案資訊獲取失敗");
-        });
 
-        axios.get(GetGPTjudgeAPI, {
-          params: {
-            class_option: className,
-            type_option: sessionRange,
-            student: id
-          },
-          withCredentials: true,
-        })
-        .then(response => {
-          gpt_judge.value = response.data;
-          console.log(gpt_judge.value)
-        })
-        .catch(error => {
-          message.error("處理過程發生錯誤:簡答題答案資訊獲取失敗");
-        });
+          gpt_judge.value = gptJudgeResponse.data;
+          console.log(gpt_judge.value);
+        } catch (innerError) {
+          console.error('Error fetching additional data:', innerError);
+          if (innerError.response && innerError.response.status === 403) {
+            router.replace('/403');
+          } else {
+            message.error("處理過程發生錯誤:額外資料獲取失敗");
+          }
+        }
       }
-    })
-    .catch(error => {
+    } catch (error) {
+      console.error('Error fetching initial data:', error);
       message.error("處理過程發生錯誤:作答記錄獲取失敗");
-      // 若發生錯誤，推回 history 組件
       router.push({ name: 'history' });
-    });
+    }
   }
 };
 
