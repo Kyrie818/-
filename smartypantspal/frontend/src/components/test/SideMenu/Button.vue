@@ -62,7 +62,11 @@ const handleClick1 = async () => {
       ModStatus: ModStatus.value
     })
   }
-  if(flag){
+
+  if((class_option.value == undefined) || (type_option.value == undefined)){
+    message.warning("請選擇課程名稱及範圍")
+  }
+  if(flag&&(class_option.value !== undefined)&& (type_option.value !== undefined)){
     emit('start-countdown');
     axios.get(GetQuestionAPI, {
       params: {
@@ -104,7 +108,7 @@ const handleClick1 = async () => {
     .catch(error => {
       message.error("處理過程發生錯誤:題目資訊獲取失敗");
     });
-  }else{
+  }else if((class_option.value !== undefined)&& (type_option.value !== undefined)){
     message.error("已作答過")
     // message.error("導航守衛已拒絕此操作")
   }

@@ -194,7 +194,7 @@ const handleLogin = async (e) => {
         });
       }
     } else {
-      message.error("WTF");
+      message.error("請輸入帳號和密碼");
     }
   } catch (error) {
     console.log(error)
@@ -237,14 +237,17 @@ const handleSignUp = async () => {
   const password = signupData.value.password;
   const password2 = signupData.value.Rpassword;
   const username = signupData.value.username;
-
-  const checkusername = await check_username(username);
   const valid = await new Promise((resolve) => {
     signupForm.value?.validate((errors) => {
         resolve(!errors);
       });
-    });
+    }); 
+ let checkusername = false;
+  if (valid){
+    checkusername= await check_username(username);
+  }
 
+  
   if (checkusername&&valid) {
     if (password === password2) {
       try {

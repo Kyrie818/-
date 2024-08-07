@@ -2,7 +2,7 @@
   <n-flex class="body" vertical>
     <n-scrollbar style="flex: 1; overflow-y: auto;">
       <div class="fixed-button">
-        <n-button size="tiny" strong secondary circle type="info" @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項，未作答或作答正確只會看見一個綠色框',{ duration: 5e3})">
+        <n-button size="tiny" strong secondary circle type="info" @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項',{ duration: 5e3})">
           <template #icon>
             <n-icon><InfoIcon/></n-icon>
           </template>
