@@ -23,11 +23,15 @@
             <n-form ref="loginForm" :model="loginData" :rules="loginRules">
               <n-grid :cols="8" :x-gap="24">
                 <n-form-item-gi :span="8" label="User name" path="username">
-                  <n-input @keyup.enter="handleLogin" v-model:value="loginData.username" placeholder="學號" />
+                  <n-tooltip trigger="hover"> <template #trigger>
+                    <n-input @keyup.enter="handleLogin" v-model:value="loginData.username" placeholder="學號" />
+                  </template> 請輸入十位數字 </n-tooltip>
                 </n-form-item-gi>
                 <!-- Form item for password -->
                 <n-form-item-gi :span="8" label="Password" path="password">
+                  <n-tooltip trigger="hover"> <template #trigger>
                   <n-input @keyup.enter="handleLogin" v-model:value="loginData.password" type="password" placeholder="密碼" />
+                  </template> 請輸入至少六位數字 </n-tooltip>
                 </n-form-item-gi>
               </n-grid>
               <n-button @click="handleLogin" type="primary" block strong>
@@ -40,10 +44,14 @@
             <n-form ref="signupForm" :model="signupData" :rules="signupRules">
               <n-grid :cols="8" :x-gap="24">
                 <n-form-item-gi :span="8" label="User name" path="username">
+                  <n-tooltip trigger="hover"> <template #trigger>
                   <n-input v-model:value="signupData.username" placeholder="學號" />
+                </template> 請輸入十位數字 </n-tooltip>
                 </n-form-item-gi>
                 <n-form-item-gi :span="8" label="Password" path="password">
+                  <n-tooltip trigger="hover"> <template #trigger>
                   <n-input @input="handlePasswordInput" v-model:value="signupData.password" type="password" placeholder="密碼"/>
+                  </template> 請輸入至少六位數字 </n-tooltip>
                 </n-form-item-gi>
                 <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" label="Repeat Password" path="Rpassword">
                   <n-input @keyup.enter="handleSignUp" :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder="再次輸入密碼"/>
@@ -99,9 +107,10 @@ const loginRules = {
     { required: true,trigger: ["blur"] ,
       validator(rule, value) {
         if (!value) {
-          return new Error("請輸入帳號");
-        } else if (!/^\d{10}$/.test(value)) {
-          return new Error("格式錯誤");
+          return new Error("請輸入帳號"); // If no username is provided
+        } 
+        else if (!/^\d{10}$/.test(value)) {
+          return new Error("格式不符"); // If username is not a 10-digit number
         }
         return true;
       },
@@ -109,7 +118,8 @@ const loginRules = {
     // Add more validation rules as needed
   ],
   password: [
-    { required: true, message: '請輸入密碼', trigger: ["blur"] },
+    { required: true, message: '請輸入密碼', trigger: ["blur"] }, // If no password is provided
+    { min: 6, message: '格式不符', trigger: 'blur' } // If password is not a 6-digit number
     // Add more validation rules as needed
   ],
 };
@@ -119,8 +129,9 @@ const signupRules = {
       validator(rule, value) {
         if (!value) {
           return new Error("請輸入帳號");
-        } else if (!/^\d{10}$/.test(value)) {
-          return new Error("格式錯誤");
+        } 
+        else if (!/^\d{10}$/.test(value)) {
+          return new Error("格式不符");
         }
         return true;
       },
@@ -128,21 +139,21 @@ const signupRules = {
     // Add more validation rules as needed
   ],
   password: [
-    { required: true, message: '請輸入密碼', trigger: 'blur' },
-    { min: 6, message: '格式不符，請至少輸入六個字元', trigger: 'blur' }
+    { required: true, message: '請輸入密碼', trigger: 'blur' }, // If no password is provided
+    { min: 6, message: '格式不符', trigger: 'blur' } // If password is not a 6-digit number
   ],
   Rpassword: [
     {
       required: true,
-      message: "REPEAT Again!!!",
+      message: "REPEAT Again!!!", // If Repeat Password is empty
       trigger: ["blur"]
     },
-    { validator: validatePasswordStartWith,
+    { validator: validatePasswordStartWith, // Check if the password starts correctly
       message: "密碼不一致",
       trigger: "blur"
     },
     {
-      validator: validatePasswordSame,
+      validator: validatePasswordSame, // Check if the passwords match
       message: "密碼不一致",
       trigger: ["blur"]
     }
@@ -307,28 +318,28 @@ onMounted(() => {
   backdrop-filter: blur(10px);
 }
 
-/* 小於1380px寬度的設備適用 */
+/* Applicable to devices with width less than 1380px */
 @media (max-width: 1380px) {
   .card_content {
-    width: 60vw; /* 在小屏幕上更緊湊的顯示 */
+    width: 60vw; /* More compact display on small screens */
   }
   
 }
 
-/* 針對手機及小屏裝置的樣式 */
+/* Styles for mobile phones and small screen devices */
 @media (max-width: 768px) {
   .card_content {
-    width: 95vw; /* 在小屏幕上更緊湊的顯示 */
+    width: 95vw; /* More compact display on small screens */
   }
   .card_head, .card_body, .card_footer {
-    font-size: 0.8rem; /* 縮小字體大小 */
+    font-size: 0.8rem;
   }
 }
 
-/* 針對高解析度螢幕，如Retina顯示屏 */
+/* For high-resolution screens, such as Retina displays */
 @media screen and (min-resolution: 2dppx) {
   .card_content {
-    padding: 1rem; /* 增加內間距以改善觸控操作的空間 */
+    padding: 1rem; /* Increase padding to improve space for touch operations */
   }
 }
 

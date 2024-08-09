@@ -10,6 +10,7 @@
           :value="activeTab"
           @update:value="handleTabChange"
           class="card-tabs"
+          default-value="signin"
           justify-content="space-evenly"
           size="large"
           animated
@@ -26,7 +27,7 @@
                 </n-form-item-gi>
                 <!-- Form item for password -->
                 <n-form-item-gi :span="8" label="Password" path="password">
-                  <n-input @keyup.enter="handleLogin" v-model:value="loginData.password" type="password" placeholder="自訂的密碼，忘了沒救" />
+                  <n-input @keyup.enter="handleLogin" v-model:value="loginData.password" type="password" placeholder="密碼" />
                 </n-form-item-gi>
               </n-grid>
               <n-button @click="handleLogin" type="primary" block strong>
@@ -42,10 +43,10 @@
                   <n-input v-model:value="signupData.username" placeholder="學號" />
                 </n-form-item-gi>
                 <n-form-item-gi :span="8" label="Password" path="password">
-                  <n-input @input="handlePasswordInput" v-model:value="signupData.password" type="password" placeholder="用一個好記的拜託"/>
+                  <n-input @input="handlePasswordInput" v-model:value="signupData.password" type="password" placeholder="密碼"/>
                 </n-form-item-gi>
                 <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" label="Repeat Password" path="Rpassword">
-                  <n-input :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder=""/>
+                  <n-input @keyup.enter="handleSignUp" :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder="再次輸入密碼"/>
                 </n-form-item-gi>
               </n-grid>             
             </n-form>
@@ -98,9 +99,10 @@ const loginRules = {
     { required: true,trigger: ["blur"] ,
       validator(rule, value) {
         if (!value) {
-          return new Error("沒有帳號怎麼登入?");
-        } else if (!/^\d{10}$/.test(value)) {
-          return new Error("我就不信你的學號長這樣");
+          return new Error("請輸入帳號"); // If no username is provided
+        } 
+        else if (!/^\d{10}$/.test(value)) {
+          return new Error("格式錯誤"); // If username is not a 10-digit number
         }
         return true;
       },
@@ -108,7 +110,7 @@ const loginRules = {
     // Add more validation rules as needed
   ],
   password: [
-    { required: true, message: '沒有密碼怎麼登入?', trigger: ["blur"] },
+    { required: true, message: '請輸入密碼', trigger: ["blur"] }, // If no password is provided
     // Add more validation rules as needed
   ],
 };
@@ -117,9 +119,9 @@ const signupRules = {
     { required: true,trigger: ["blur"] ,
       validator(rule, value) {
         if (!value) {
-          return new Error("???");
+          return new Error("請輸入帳號");
         } else if (!/^\d{10}$/.test(value)) {
-          return new Error("我就不信你的學號長這樣");
+          return new Error("格式錯誤");
         }
         return true;
       },
@@ -127,22 +129,22 @@ const signupRules = {
     // Add more validation rules as needed
   ],
   password: [
-    { required: true, message: '你註冊哪個網站不用密碼?', trigger: 'blur' },
-    { min: 6, message: '再多一點', trigger: 'blur' }
+    { required: true, message: '請輸入密碼', trigger: 'blur' }, // If no password is provided
+    { min: 6, message: '格式不符，請至少輸入六個字元', trigger: 'blur' } // If password is not a 6-digit number
   ],
   Rpassword: [
     {
       required: true,
-      message: "REPEAT Again!!!",
+      message: "REPEAT Again!!!", // If Repeat Password is empty
       trigger: ["blur"]
     },
-    { validator: validatePasswordStartWith,
-      message: "手殘?",
+    { validator: validatePasswordStartWith, // Check if the password starts correctly
+      message: "密碼不一致",
       trigger: "blur"
     },
     {
-      validator: validatePasswordSame,
-      message: "手殘?",
+      validator: validatePasswordSame, // Check if the passwords match
+      message: "密碼不一致",
       trigger: ["blur"]
     }
   ],
@@ -181,23 +183,23 @@ const handleLogin = async (e) => {
       }, {
         withCredentials: true,
       });
-      emit('PermissionsUpdate', response.data[2].authInfo);
-      localStorage.setItem('loggedin',response.data[2].loggedin)
-      
-      let sid = response.data[3];
-      let usr = response.data[2].authInfo.name
-      const encodedSid = btoa(sid);
-      const encodedUsr = btoa(usr);
-      localStorage.setItem('sid', encodedSid);
-      localStorage.setItem('usr', encodedUsr);
-      router.replace({ 
-        name: 'Home', 
-      });
+      if(typeof(response.data)== "string"){
+        message.error(response.data)
+      }else{
+        // console.log(response)
+        emit('PermissionsUpdate', response.data[2].authInfo);
+        // console.log(response.data[2].authInfo)
+        // message.info("登入成功，歡迎使用本系統", { duration: 1e3 })
+        router.replace({ 
+          name: 'Home', 
+        });
+      }
     } else {
       message.error("WTF");
     }
   } catch (error) {
-    message.error('帳號或密碼錯誤，請再試一次');
+    console.log(error)
+    message.error('處理過程發生錯誤:登入失敗');
   }
 };
 
@@ -249,11 +251,10 @@ const handleSignUp = async () => {
           username: username,
         });
 
-        message.info("註冊成功，歡迎使用者，請登入頁面!");
+        message.info("註冊成功，請登入頁面");
         loginData.value.username = username;
         loginData.value.password = password;
         activeTab.value = 'signin';  // Switch to login tab
-        
       } catch (error) {
         message.error("處理過程發生錯誤:註冊失敗");
       }
@@ -307,28 +308,28 @@ onMounted(() => {
   backdrop-filter: blur(10px);
 }
 
-/* 小於1380px寬度的設備適用 */
+/* Applicable to devices with width less than 1380px */
 @media (max-width: 1380px) {
   .card_content {
-    width: 60vw; /* 在小屏幕上更緊湊的顯示 */
+    width: 60vw; /* More compact display on small screens */
   }
   
 }
 
-/* 針對手機及小屏裝置的樣式 */
+/* Styles for mobile phones and small screen devices */
 @media (max-width: 768px) {
   .card_content {
-    width: 95vw; /* 在小屏幕上更緊湊的顯示 */
+    width: 95vw; /* More compact display on small screens */
   }
   .card_head, .card_body, .card_footer {
     font-size: 0.8rem; /* 縮小字體大小 */
   }
 }
 
-/* 針對高解析度螢幕，如Retina顯示屏 */
+/* For high-resolution screens, such as Retina displays */
 @media screen and (min-resolution: 2dppx) {
   .card_content {
-    padding: 1rem; /* 增加內間距以改善觸控操作的空間 */
+    padding: 1rem; /* Increase padding to improve space for touch operations */
   }
 }
 

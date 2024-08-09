@@ -38,11 +38,11 @@ const ModStatus = ref("normal");
 const loadingBarTargetRef = ref(void 0)
 
 // Provide these references globally
+provide('theme', newtheme)
 provide('timeData', timeobj);
 provide('placement', placement);
 provide('loadingBarTargetRef', loadingBarTargetRef)
 provide('ModStatus', ModStatus);
-provide('theme', newtheme)
 //Use themeOverrides to perform customized theme
 let themeOverrides = darkthemeOverrides;
 

@@ -1,36 +1,37 @@
 <template>
-   
-      <h1>Score: {{ totalScore }}</h1>
-   
-  </template>
-  
-  <script setup>
-import { ref, onMounted, inject } from 'vue';
+  <!-- Display the total score -->
+  <h1>Score: {{ totalScore }}</h1>
+</template>
+
+<script setup>
+import { ref, onMounted, inject, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
+
+// Inject the 'totalScore' value from parent component or context
 let totalScore = inject('totalScore');
-// �ϥ� useRouter Composition API
+
+// Initialize the Vue Router instance
 const router = useRouter();
 
-// �w?�@???��?�u `score`
-// ��?�z�Q�n�l?���O????���A�ϥ� ref ?�w???������?
+// Define a model for 'totalScoreForChoiceQuestions'
 let score = defineModel("totalScoreForChoiceQuestions");
+
+// Watch effect to observe changes to the score value
 watchEffect(() => {
-  if (score.value!== 0 ) {
+  if (score.value !== 0) {
+    // Optional: log the score value if needed
     // console.log(score.value);
-    }
+  }
 });
-// ��?�w?�ҫ�����N�O�n?�Y?�a��?����l��?
-// �i�H�b?��E?�Z?��
+
+// Lifecycle hook executed when the component is mounted
 onMounted(() => {
-  // ��??�O?����??�Υ���???����l��?
-  // ?���u??��?��?�U����??
-  score.value =score.value; // �ܨҭȡA???���u�ݭn?��
+  // Initialize score value on component mount
+  score.value = score.value; // Ensure the model is correctly set
 });
 
-// �p�G�ݭn�b�ҪO�~���ϥ� score�A���ݭn�S??�X�A�����b�ҪO���ϥΧY�i
-  </script>
-  
-  <style>
+</script>
 
-  </style>
-  
+<style>
+/* Add styles here if needed */
+</style>

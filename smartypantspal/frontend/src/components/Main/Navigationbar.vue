@@ -42,6 +42,7 @@ import {
   LibraryOutline as Library,
   BookOutline as Book,
   Menu as menus,
+  ColorPalette as ThemeIcon
 } from "@vicons/ionicons5";
 import axios from 'axios';
 import { logoutAPI } from '@/config/ApiRoutes';
@@ -75,6 +76,7 @@ const menuOptions = ref([
       { default: () => '測驗系統' }
     ),
     key: 'test',
+    show: false,
     icon: renderIcon(Book)
   },
   {
@@ -156,7 +158,18 @@ const menuOptions = ref([
         ),
         key: "logout",
         icon: renderIcon(LogOutIcon),
-      }
+      },
+      {
+        label: () => h(
+          'div',
+          {
+            onClick: theme,
+          },
+          { default: () => "主題更換" }
+        ),
+        key: "theme",
+        icon: renderIcon(ThemeIcon),
+      },
     ]
   }
 ]);
@@ -211,12 +224,13 @@ onMounted(() => {
     { regex: /^\/main\/userdashbroad/, key: 'UserDashbroad' },
     { regex: /^\/main\/setting/, key: 'setting' },
     { regex: /^\/main\/logout/, key: 'logout' },
+    { regex: /^\/main\/theme/, key: 'theme' },
   ];
 
   watchEffect(() => {
     const fullPath = route.currentRoute.value.fullPath;
 
-    // 使用正則表達式匹配 fullPath
+    // Use regular expression to match fullPath
     const matchedMapping = routeKeyMappings.find(mapping => mapping.regex.test(fullPath));
     if (matchedMapping && matchedMapping.key !== activeKey.value) {
       activeKey.value = matchedMapping.key;

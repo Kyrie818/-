@@ -1,53 +1,69 @@
+// This page is to display (through the QuestionCard component) and process test questions, and allow users to answer questions.
+// Other functions include: collecting answers, grading, uploading data (student records are uploaded to the server for storage), preventing cheating, navigation and feedback.
+
 <template>
   <n-flex style="height: 95vh; display: flex; flex-direction: column;">
+    <!-- Scrollable container for the questions -->
     <n-scrollbar style="flex: 1; overflow-y: auto;">
       <n-flex justify="space-around" size="large">
+        <!-- Container for question cards -->
         <n-flex class="table" vertical justify="space-around" style="margin: 20px;">
-          <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="inputsLocked" v-model:QuestionObj="QuestionObj" v-model:AnswerObj="answer_value"  />
+          <!-- Iterate through items to display QuestionCard components -->
+          <QuestionCard
+            v-for="(item, index) in items"
+            :key="index"
+            :item="item"
+            :locked="inputsLocked"
+            v-model:QuestionObj="QuestionObj"
+            v-model:AnswerObj="answer_value"
+          />
           <div style="text-align: center;">-End of test-</div>
         </n-flex>
       </n-flex>
     </n-scrollbar>
   </n-flex>  
 </template>
+
 <script setup>
-import { ref, computed, onBeforeUnmount } from 'vue'
-import { onMounted } from 'vue';
-import QuestionCard from '@/components/test/QuestionCard.vue'
-import { useMessage } from 'naive-ui'
+import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import QuestionCard from '@/components/test/QuestionCard.vue';
+import { useMessage } from 'naive-ui';
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
 import {
-    UploadGPTresAPI,
-    UploadstdTableAPI
-  } from'@/config/ApiRoutes';
+  UploadGPTresAPI,
+  UploadstdTableAPI
+} from '@/config/ApiRoutes';
+
 const router = useRouter();
 const route = useRoute();
-const inputsLocked = ref(false); // 交卷後鎖定
-const QuestionObj= defineModel("QuestionObj")
+const inputsLocked = ref(false); // Lock inputs after submission
+const QuestionObj = defineModel("QuestionObj");
 const props = defineProps({
-  NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
-  totalScoreForChoiceQuestions: Number // 明确指定为Number类型
+  NewPermissions: Object, // Or other types as needed
+  totalScoreForChoiceQuestions: Number // Explicitly specified as Number type
 });
-const answer_value= defineModel("AnswerObj")
-const class_option = defineModel("class_options")  
-const type_option = defineModel("type_options")  
+const answer_value = defineModel("AnswerObj");
+const class_option = defineModel("class_options");
+const type_option = defineModel("type_options");
 const message = useMessage();
-var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
+var studentShortAnwser = []; // Short answer questions answered by students to send to the backend
 var student_answer = [];
 var question_ID = [];
-let have_text_question = false
-let totalScoreForChoiceQuestions =  defineModel("totalScoreForChoiceQuestions")
-const emit = defineEmits(['update:totalScoreForChoiceQuestions']); // 定义事件以更新父组件的值
-const items = computed(() => transformData(QuestionObj.value)) 
-const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
+let have_text_question = false;
+let totalScoreForChoiceQuestions = defineModel("totalScoreForChoiceQuestions");
+const emit = defineEmits(['update:totalScoreForChoiceQuestions']); // Event to update parent component value
+const items = computed(() => transformData(QuestionObj.value));
+
+// Validate route parameters and component data
+const validateAccess = () => {
   const { id, class: className, sessionRange } = route.params;
   const idMatches = id === props.NewPermissions.name.value.toString();
   const classMatches = className === class_option.value;
   const sessionRangeMatches = sessionRange === type_option.value;
   if (!idMatches || !classMatches || !sessionRangeMatches) {
     router.replace('/403');
-  }else{
+  } else {
     // message.info("作答開始，任何重載入、切分頁皆不允許，試試就逝世(◔౪◔)")
     message.info("作答開始，請勿進行重載入等行為")
   }
@@ -55,20 +71,20 @@ const validateAccess = () => {  //驗證當前頁面路由參數與組件內資�
 validateAccess();
 
 function shuffleArray(array) {
-  const arrayCopy = [...array]; // 创建原数组的副本
+  const arrayCopy = [...array]; // Create a copy of the array
   for (let i = arrayCopy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [arrayCopy[i], arrayCopy[j]] = [arrayCopy[j], arrayCopy[i]]; // 交换副本中的元素
+    [arrayCopy[i], arrayCopy[j]] = [arrayCopy[j], arrayCopy[i]]; // Swap elements in the copy
   }
-  return arrayCopy; // 返回随机化后的副本
+  return arrayCopy; // Return the shuffled copy
 }
 
 function transformData(QuestionObj) {
   if (!Array.isArray(QuestionObj)) {
     return [];
   }
-
-  // 使用shuffleArray的返回值，而不是原地修改QuestionObj数组
+  
+  // Use the return value of shuffleArray instead of modifying the QuestionObj array in place
   const shuffledValue = shuffleArray(QuestionObj);
 
   return shuffledValue.map((item, index) => {
@@ -76,22 +92,21 @@ function transformData(QuestionObj) {
     const typeMap = { "選擇題": "radio", "簡答題": "text" };
     let newItem = {
       original_id: item.question_id,
-      id: index + 1, // ID可能不再反映原始数组的顺序，因为题目已被随机化
+      id: index + 1, // ID may not reflect original order due to shuffling
       question_title: item.content,
       degree: degreeMap[item.degree],
       question_type: typeMap[item.question_type],
-      
     };
-    
+
     if (item.question_type === "選擇題") {
       const parts = item.content.split(',');
-      newItem.question_title = parts[0]; // 只取第一部分作为题目
+      newItem.question_title = parts[0]; // Use only the first part as the question title
       let options = item.content.split(',').slice(1).map((option, idx) => {
-        const [value, label] = option.trim().split('.'); // 使用trim()确保移除任何不必要的空格
-        return { value: label, label }; // value设置为选项的内容本身
+        const [value, label] = option.trim().split('.'); // Trim and split option
+        return { value: label, label }; // Set value to the content itself
       });
 
-      // 在设置选项之前随机化选项的顺序
+      // Shuffle options before setting them
       options = shuffleArray(options);
       newItem.options = options;
     } else if (item.question_type === "簡答題") {
@@ -101,38 +116,34 @@ function transformData(QuestionObj) {
     return newItem;
   });
 }
+
 const logUserInputs = () => {
-  // Sort items based on original_id before processing
+  // Sort items by original_id and process inputs
   items.value.sort((a, b) => a.original_id - b.original_id).forEach((item) => {
-    // Store the original_id in question_ID array
     question_ID.push(item.original_id);
     if (item.question_type === 'radio') {
       const selectedOption = item.options.find(option => option.value === item.selectedOption);
-      // Add the selected option to the student_answer array
       student_answer.push(selectedOption ? selectedOption.value : 'None selected');
     } else if (item.question_type === 'text') {
-      // Add the text input to the student_answer array
-      studentShortAnwser.push(item.value ? item.value : 'Unfilled')
+      studentShortAnwser.push(item.value ? item.value : 'Unfilled');
       student_answer.push(item.value ? item.value : 'Unfilled');
     }
   });
-  // Log the question_ID and student_answer arrays
 };
 
-
 function ExtractAnswer() {
-  
-  // 提取每个问题对象的 question_id 和 answer 属性
+  // Extract question_id and answer for each question
   const answers = answer_value.value.map(question => {
-    return { question_id: question.question_id,question_type:question.question_type, answer: question.anwser }; // 注意這裡是 anwser，和資料庫的名稱相同
+    return { question_id: question.question_id, question_type: question.question_type, answer: question.anwser }; // Note: "anwser" matches database name
   });
 
-  // 在控制台中查看提取的值
-  return answers
+  // View the extracted value in the console
+  return answers;
 }
+
 const uploadshortData = async (short_question_array) => {
   try {
-    let user_name = props.NewPermissions.name.value
+    let user_name = props.NewPermissions.name.value;
     await axios({
       method: 'post',
       url: UploadGPTresAPI,
@@ -143,59 +154,60 @@ const uploadshortData = async (short_question_array) => {
         short_question_arr: short_question_array,
         short_anwser_request_array: studentShortAnwser,
       },
-      withCredentials: true, // 使请求支持跨域 cookies
+      withCredentials: true, // Support cross-origin cookies
     });
-    // 这里处理响应，比如更新UI或状态
-  } catch (error) {
+    // Handle responses here, such as updating UI or status
+  } 
+  catch (error) {
     message.error("處理過程發生錯誤:上傳簡答題回答時失敗");
-    // 处理错误，比如显示错误消息
-    // 注意：axios中捕获的错误对象不同，可能需要根据error.response或error.request等来获取具体信息
+    // Handle errors, such as displaying error messages
+    // Note: The error objects captured in axios are different. You may need to obtain specific information based on error.response or error.request, etc.
   }
-}
+};
+
 const correctAnswers = () => {
   inputsLocked.value = !inputsLocked.value;
-  let correctCount = 0; // 正确选择题答案计数
-  const totalQuestions = items.value.length; // 总题目数量
-  const choiceQuestions = items.value.filter(item => item.question_type === 'radio'); // 过滤出所有的选择题
-  const correctAnswers =  ExtractAnswer(); // 获取正确答案
+  let correctCount = 0; // Count of correct answers
+  const totalQuestions = items.value.length; // Total number of questions
+  const choiceQuestions = items.value.filter(item => item.question_type === 'radio'); // Filter choice questions
+  const correctAnswers = ExtractAnswer(); // Get correct answers
 
-  // 根据选择题在所有题目中的比例来计算其对总分的贡献
-  // 假设总分为100分
+  // Calculate the contribution of choice questions to the total score
+  // Assume the total score is 100 points
   const choiceQuestionsContribution = (choiceQuestions.length / totalQuestions) * 100;
 
   choiceQuestions.forEach((question) => {
-    // 使用原始 ID 查找对应的正确答案
+    // Use the original ID to find the corresponding correct answer
     const correctAnswer = correctAnswers.find(ans => ans.question_id === question.original_id);
-    
-
-    // 假设用户的选择存储在某个属性中，例如 question.selectedOption
+    // Assume the user's choice is stored in some attribute, such as question.selectedOption
     const userAnswerValue = question.options.find(option => option.value === question.selectedOption)?.label || 'None selected';
-    // 检查是否选择了正确的答案
+    // Check if the correct answer is selected
     if (correctAnswer && question.selectedOption && correctAnswer.answer === userAnswerValue) {
-      correctCount++; // 如果用户选择的是正确答案
+      correctCount++; // If the user chooses the correct answer
     }
   });
-    //計算簡答題正確的題數
-  // 將簡答題答案紀錄加入資料庫
-  let short_question_array = [] //簡答題的題目
-  const choiceQuestionsText = items.value.filter(item => item.question_type === 'text'); // 过滤出所有的选择题
-  const shortQuestionLength = choiceQuestionsText.length
+
+  // Calculate the number of correct short answer questions
+  // Add short answer answer records to the database
+  let short_question_array = []; // Short answer questions
+  const choiceQuestionsText = items.value.filter(item => item.question_type === 'text'); // Filter out all choice questions
+  const shortQuestionLength = choiceQuestionsText.length;
   for (let i = 0; i < shortQuestionLength; i++) {
-    short_question_array.push(choiceQuestionsText[i]['question_title'])
+    short_question_array.push(choiceQuestionsText[i]['question_title']);
   }
-  if(have_text_question===true){
-    uploadshortData(short_question_array)
+  if (have_text_question) {
+    uploadshortData(short_question_array);
   }
   router.push({ name: 'history' });
-  //计算选择题的得分
-  totalScoreForChoiceQuestions = (correctCount  / choiceQuestions.length) * choiceQuestionsContribution;
-  totalScoreForChoiceQuestions = totalScoreForChoiceQuestions.toFixed(2)//只顯示小數點後第二位
+  
+  // Calculate and round the total score for choice questions
+  totalScoreForChoiceQuestions = (correctCount / choiceQuestions.length) * choiceQuestionsContribution;
+  totalScoreForChoiceQuestions = totalScoreForChoiceQuestions.toFixed(2); // Round to two decimal places
 };
 
-
 const uploadstudentanswer = () => {
- try {
-    let user_name = props.NewPermissions.name.value
+  try {
+    let user_name = props.NewPermissions.name.value;
     let total_score = have_text_question ? null : totalScoreForChoiceQuestions;
     axios({
       method: 'post',
@@ -203,22 +215,23 @@ const uploadstudentanswer = () => {
       data: {
         class: class_option.value,
         session: type_option.value,
-        degree : 0,
+        degree: 0,
         student: user_name,
         student_anwser: student_answer,
         score: totalScoreForChoiceQuestions,
-        question_id:question_ID,
+        question_id: question_ID,
         date: formatDateTime(new Date()),
         total_score: total_score
       },
-      withCredentials: true, // 使请求支持跨域 cookies
+      withCredentials: true, // Support cross-origin cookies
     });
-    // 这里处理响应，比如更新UI或状态
-  } catch (error) {
+     // Handle responses here, such as updating UI or status
+  } 
+  catch (error) {
     message.error("處理過程發生錯誤:上傳選擇題失敗");
-    console.error(error)
-    // 处理错误，比如显示错误消息
-    // 注意：axios中捕获的错误对象不同，可能需要根据error.response或error.request等来获取具体信息
+    console.error(error);
+    // Handle errors, such as displaying error messages
+    // Note: The error objects captured in axios are different. You may need to obtain specific information based on error.response or error.request, etc.
   }
 };
 
@@ -233,9 +246,9 @@ function formatDateTime(date) {
   return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
 }
 
-
-watch(answer_value, (newValue, oldValue) => {
-  // 检查 newValue 是否非空,得到資料後開始批改  
+// Watch for changes in answer_value and trigger validation and data upload
+watch(answer_value, (newValue) => {
+  // Check whether newValue is not empty, and start correcting after getting the data
   if (newValue && newValue.length > 0) {
     logUserInputs();
     correctAnswers();
@@ -243,35 +256,34 @@ watch(answer_value, (newValue, oldValue) => {
     emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
   }
 }, {
-  immediate: false, // 如果你希望在挂载时即使是空数组也触发，可以设置为 true
-  deep: true // 对于对象或数组内部变化的侦听
+  immediate: false, // If you want to trigger even if the array is empty when mounting, you can set it to true
+  deep: true // Listening for internal changes in objects or arrays
 });
 
-// 禁用复制和粘贴的函数
+// Disable copy and paste actions
 function disableCopyPaste(event) {
   event.preventDefault();
   message.warning("禁止使用複製貼上");
 }
 
 onMounted(() => {
-  // 在组件挂载后添加事件监听器
+  // Add event listeners for copy and paste actions
   document.addEventListener('copy', disableCopyPaste);
   document.addEventListener('paste', disableCopyPaste);
 });
 
 onBeforeUnmount(() => {
-  // 在组件卸载前移除事件监听器
+  // Remove event listeners for copy and paste actions
   document.removeEventListener('copy', disableCopyPaste);
   document.removeEventListener('paste', disableCopyPaste);
 });
 </script>
 
 <style>
-
 @media (max-width: 1380px) {
 
 }
-/* 針對放大的情況 */
+/* Style for high-resolution screens */
 @media screen and (min-resolution: 2dppx) {
 
 }

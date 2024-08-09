@@ -1,48 +1,52 @@
+<!-- 01-Home.vue -->
 <template>
-  <n-scrollbar style="max-height: 95vh;flex: 1; overflow-y: auto;" >
-    <div class="page">
-      <div class="Main">
+  <n-scrollbar style="max-height: 95vh;flex: 1; overflow-y: auto;">
+    <div class="page"  >
+      <div class="Main"  :style="{ fontSize: fontSize + 'px' }">
         <n-grid cols="1 1380:5 1835:5" :x-gap="12" :y-gap="12">
           <n-gi span="1">
             <n-grid cols="1" :x-gap="12" :y-gap="12">
               <n-gi span="1">
                 <n-card tag='div' class="section announce">
-                  <h2>公告</h2> 
-                    <n-infinite-scroll style="height: 250px" :distance="10" @load="handleLoad">
-                      <div v-for="i in count" :key="i" class="item">
-                        公告訊息{{ i }}
-                      </div>
-                    </n-infinite-scroll>
-                  <n-badge :value="2" dot  :offset="[2,10]">
+                  <h2>公告</h2>
+                  <!-- Infinite scroll for announcements -->
+                  <n-infinite-scroll style="height: 250px" :distance="10" @load="handleLoad">
+                    <div v-for="i in count" :key="i" class="item">
+                      公告訊息{{ i }}
+                    </div>
+                  </n-infinite-scroll>
+                  <n-badge :value="2" dot :offset="[2,10]">
                     <n-button type="info" @click="goToRoute('announce')">查看所有公告</n-button>
                   </n-badge>
                 </n-card>
               </n-gi>
               <n-gi span="1">
                 <n-card tag='div' class="section announce">
-                    <h2>成績預警</h2>
-                    <n-infinite-scroll style="height: 130px" :distance="10" @load="handleLoad">
-                      <div v-for="i in count" :key="i" class="item">
-                        您在課目{{ i }}已被列為預警對象
-                      </div>
-                    </n-infinite-scroll>
-                    <n-button type="info" @click="goToRoute('announce')">查看詳情</n-button>
+                  <h2>成績預警</h2>
+                  <!-- Infinite scroll for grade warnings -->
+                  <n-infinite-scroll style="height: 130px" :distance="10" @load="handleLoad">
+                    <div v-for="i in count" :key="i" class="item">
+                      您在課目{{ i }}已被列為預警對象
+                    </div>
+                  </n-infinite-scroll>
+                  <n-button type="info" @click="goToRoute('announce')">查看詳情</n-button>
                 </n-card>
               </n-gi>
-            </n-grid>  
+            </n-grid>
           </n-gi>
           <n-gi span="1 800:3">
             <n-flex justify="space-around" size="large">
               <n-grid cols="1 800:2" :x-gap="12" :y-gap="12">
                 <n-gi>
                   <n-card tag='div' class="section activity">
-                    <h2>最近活動</h2>
+                    <h2>總結報告</h2>
                     <p>查看最近的學習記錄和成果</p>
-                    <n-button type="info" @click="goToRoute('history')">查看詳情</n-button>
+                    <n-progress :percentage="100" />
+                    <n-button type="warning" :disabled="progress < 100" @click="showSummaryReport = true">生成</n-button>
                   </n-card>
                 </n-gi>
                 <n-gi>
-                  <n-card tag='div' class="section exams">
+                  <n-card tag='div' class="section exams" size='huge'>
                     <h2>即將到來的考試</h2>
                     <p>下一次考試：電腦視覺</p>
                     <n-button type="warning" @click="goToRoute('history')">準備考試</n-button>
@@ -60,43 +64,45 @@
             <n-card tag='div' class="section progress">
               <h2>測驗系統行事曆</h2>
               <n-flex>
-                <n-timeline >
+                <!-- <n-timeline>
                   <n-timeline-item
                     type="error"
                     title="已逾期"
                     content="電腦視覺-1"
                     time="2024-07-25 23:59"
                   />
-                  <n-timeline-item 
-                    type="warning" 
+                  <n-timeline-item
+                    type="warning"
                     title="即將截止"
-                    content="電腦視覺-2" 
-                    time="2024-07-27 23:59" 
+                    content="電腦視覺-2"
+                    time="2024-07-27 23:59"
                   />
                   <n-timeline-item
                     type="success"
                     title="已發佈"
-                    content="電腦視覺-HW3" 
-                    time="2024-08-01 23:59" 
+                    content="電腦視覺-HW3"
+                    time="2024-08-01 23:59"
                   />
                   <n-timeline-item
                     type="success"
                     title="已發佈"
-                    content="電腦視覺-HW4" 
-                    time="2024-08-02  23:59" 
-                    />
+                    content="電腦視覺-HW4"
+                    time="2024-08-02 23:59"
+                  />
                   <n-timeline-item
                     type="success"
                     title="已發佈"
-                    content="電腦視覺-HW5" 
-                    time="2024-08-03 23:59" 
+                    content="電腦視覺-HW5"
+                    time="2024-08-03 23:59"
                   />
-                </n-timeline>
+                </n-timeline> -->
               </n-flex>
             </n-card>
           </n-gi>
-        </n-grid>  
+        </n-grid>
       </div>
+      <!-- Summary Report Modal -->
+      <SummaryReport :show="showSummaryReport" />
     </div>
   </n-scrollbar>
 </template>
@@ -105,21 +111,36 @@
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMessage } from 'naive-ui';
+import SummaryReport from '@/components/Home/summary.vue';
+
+// Initialize refs for container and router
 const container = ref(null);
 const router = useRouter();
-const message = useMessage()
-function goToRoute(name) {
-  if(name == 'announce' ){
-    message.warning('頁面建置中')
-  }else{
-    router.push({ name });
-  }
-}
+const message = useMessage();
+const showSummaryReport = ref(false);
+
+const fontSize = inject('fontSize'); 
+
 const count = ref(6);
+// Function to handle infinite scroll loading
 const handleLoad = () => {
   count.value += 1;
 };
+
+// Function to navigate to different routes
+const goToRoute = (name) => {
+  if (name == 'announce') {
+    message.warning('頁面建置中');
+  } else {
+    router.push({ name });
+  }
+};
+watch(fontSize, (newSize) => {
+  document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+});
+// Set up event listeners and DOM manipulations on component mount
 onMounted(() => {
+  document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
   const containerElement = container.value;
   if (containerElement) {
     const cloneContainer = containerElement.cloneNode(true);
@@ -136,21 +157,34 @@ onMounted(() => {
     });
   }
 });
+
 </script>
 
 <style scoped>
+:root {
+  --global-font-size: 16px; /* 初始值，將由 Vue 的 fontSize ref 動態更新 */
+}
+
+.item, .section, h2, p, .n-button, .n-card_content, .n-card{
+  font-size: var(--global-font-size);
+}
+.n-timeline{
+  font-size: var(--global-font-size);
+}
+
 .Main {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   width: 75%;
-  padding:20px;
+  padding: 20px;
+  font-size: var(--button-font-size); 
 }
 .page {
   display: flex;
   flex-direction: column;
-  align-items: center; 
+  align-items: center;
   width: 100%;
   height: 95vh;
 }
@@ -179,9 +213,9 @@ h2 {
   margin-bottom: 0;
 }
 @media (max-width: 1380px) {
-  .page{
+  .page {
     height: 93vh;
-    display: flex; 
+    display: flex;
     flex-direction: column;
   }
 }

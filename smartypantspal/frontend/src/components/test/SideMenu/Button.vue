@@ -1,11 +1,13 @@
 <template>
  <n-button-group size="small">
+ 	  <!-- Button to start the quiz -->
       <n-button :disabled="!canClickButton1" type="default" @click="handleClick1()">
         <template #icon>
           <n-icon><log-in-icon /></n-icon>
         </template>
         出題
       </n-button>
+      <!-- Button to submit the quiz -->
       <n-button :disabled="!canClickButton2" type="default" @click="handleClick2()" >
         <template #icon>
           <n-icon><log-in-icon /></n-icon>
@@ -24,6 +26,7 @@ import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
 import { useMessage, useDialog } from 'naive-ui';
 import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI } from '@/config/ApiRoutes'
+// Initialize message and router utilities
 const message = useMessage();
 const router = useRouter();
 const route = useRoute();
@@ -35,6 +38,8 @@ const type_option = defineModel("type_option")
 const timeData = inject('timeData');
 let Question= defineModel("QuestionObj")
 let answer_value= defineModel("AnswerObj")
+
+// Function to check the student's status for the quiz
 const questionState = async (class_option, type_option, id) => {
   try {
     const response = await axios.get(CheckStudentTableAPI, {
@@ -45,14 +50,14 @@ const questionState = async (class_option, type_option, id) => {
       },
       withCredentials: true,
     });
-    return response.data.length === 0;
+    return response.data.length === 0; // Returns true if no records found
   } catch (error) {
     message.error("處理過程發生錯誤:作答記錄檢查失敗");
-    throw error;  // This will allow the calling function to handle the error.
+    throw error;  // Allow the calling function to handle the error.
   }
 }
 
-
+// Handler for starting the quiz
 const handleClick1 = async () => {
   let flag = await questionState(class_option.value, type_option.value, props.NewPermissions.name.value)
   if(ModStatus.value == "test" ){
@@ -63,7 +68,7 @@ const handleClick1 = async () => {
     })
   }
   if(flag){
-    emit('start-countdown');
+    emit('start-countdown'); // Emit event to start countdown
     axios.get(GetQuestionAPI, {
       params: {
       class_option: class_option.value,
@@ -74,30 +79,31 @@ const handleClick1 = async () => {
     .then(response => {
       Question.value = response.data
       if (response.data.length > 0) {
-        const item = response.data[0]; // 只关注第一个题目
-        const now = new Date(); // 获取当前本地时间
-        // 转换 start_time 和 end_time 为 Date 对象
-        const startTime = new Date(item.start_time);
-        const endTime = new Date(item.end_time);
-        // 检查当前时间是否在第一个题目的 start_time 和 end_time 之间
+        const item = response.data[0]; // Focus on the first question
+        const now = new Date(); // Get current local time
+        const startTime = new Date(item.start_time); // Convert start_time to Date object
+        const endTime = new Date(item.end_time); // Convert end_time to Date object
+        
+        // Check whether the current time is between start_time and end_time of the first question
         if( (now <= startTime) || (now >= endTime) ){
           message.error("非本次測驗時間!!!");       
-        } else if (now >= startTime && now <= endTime){
-          // 處理student_table_state的狀態
-          emit('start-countdown');
-          Question.value = response.data; // 使用响应数据更新 Question 对象
+        } 
+        else if (now >= startTime && now <= endTime){
+          emit('start-countdown'); // Emit event to start countdown          
+          Question.value = response.data; // Update Question object with response data
           button1Clicked.value = true;
           addTimeObject();
           router.push({
             name: 'question',
             params: {
               id: props.NewPermissions.name.value,
-              class: class_option.value, // 科目
-              sessionRange: type_option.value, // 範圍
+              class: class_option.value, // Subject
+              sessionRange: type_option.value, // Session range
             },
           });
         }
-      } else {
+      } 
+      else {
         message.error("没有題目");
       }
     })
@@ -109,6 +115,8 @@ const handleClick1 = async () => {
     // message.error("導航守衛已拒絕此操作")
   }
 };
+
+// Function to submit the answers
 const getAnswer = ()=>{
   axios.get(GetAnswerAPI, {
     params: {
@@ -131,7 +139,7 @@ function addTimeObject() {
   if (!found) {
     timeData.value.push({
       index: newTimeIndex,
-      time: timeData.value[0].time,  // 默认时间值
+      time: timeData.value[0].time,  // Default time value
       class: class_option.value,
       session: type_option.value,
     });
@@ -144,10 +152,11 @@ function killTimeObject() {
   timeData.value[index].time = -1
 }
 const handleClick2 = () => {
-  killTimeObject();
-  emit('stop-countdown');
+  killTimeObject(); // Remove time object
+  emit('stop-countdown'); // Emit event to stop countdown
   button2Clicked.value = true;
   alert("將排入批改排程", getAnswer())
+
   // dialog.info({
   //   title: "通知",
   //   content: "排入批改排程?",
@@ -160,15 +169,15 @@ const handleClick2 = () => {
   // });
 };
 
+// Reactive flags for button clicks
 const button1Clicked = ref(false);
 const button2Clicked = ref(false);
 
 
-// 计算属性，判断按钮1是否可点击
+// Computed properties to determine button clickability
 const canClickButton1 = computed(() => {return route.name !== 'question';});
-
-// 计算属性，判断按钮2是否可点击
 const canClickButton2 = computed(() => {return route.name === 'question';});
 
-defineExpose({ handleClick2 });// 通过 expose 使方法可以被父组件调用,讓倒數計時結束觸發交卷
+// Expose handleClick2 method to parent components
+defineExpose({ handleClick2 }); // Make the method callable by the parent component through expose, and let the countdown end to trigger the handover
 </script>

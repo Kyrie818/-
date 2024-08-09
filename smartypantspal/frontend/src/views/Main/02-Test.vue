@@ -1,3 +1,5 @@
+// This page is the main interface of the test system, including a side menu (used for navigation) and a main content area (displaying content that changes based on routing). 
+// Both the side menu and the main content area support scrolling to reveal more content. Page functions include viewing questions and answers, displaying scores, etc.
 <template >
   <div class="Main" >
     <n-space vertical  >

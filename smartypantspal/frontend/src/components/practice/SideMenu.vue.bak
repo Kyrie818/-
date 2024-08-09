@@ -1,0 +1,84 @@
+<template>
+  <div style="padding:10px; flex-grow: 1;flex-direction: column; display: flex;"> 
+    <n-flex vertical>
+      <n-select class="side_content" v-model:value="class_options" :options="options1"  placeholder="Select Subject" />
+      <n-select class="side_content" v-model:value="type_options" multiple :options="options2"  placeholder="Select Session"/>
+      <Button  ref="countdown_finished" @start-countdown="active = true" @stop-countdown="active = false" class="side_content" :class_option="class_options" :type_option="type_options" v-model:QuestionObj="QuestionObj"  v-model:AnswerObj="AnswerObj" :NewPermissions="props.NewPermissions"></Button>
+      <Timer v-if="showTimer" @countdown-finished="handleCountdownFinished" :active="active" class="side_content" style="justify-content: center;"></Timer>
+      <Score v-if="showScore"  class="side_content" v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions" ></Score>
+    </n-flex>
+  </div>
+  
+</template>
+
+<script setup>
+import Button from '@/components/practice/SideMenu/Button.vue'
+import Timer from '@/components/practice/SideMenu/Timer.vue'
+import Score from '@/components/practice/SideMenu/Score.vue'
+import { h, computed , ref,onBeforeUnmount, onMounted } from "vue";
+import { NIcon } from "naive-ui";
+import { useRoute } from 'vue-router';
+const route = useRoute();
+const QuestionObj= defineModel("QuestionObj")
+const totalScoreForChoiceQuestions = defineModel("totalScoreForChoiceQuestions")
+const AnswerObj= defineModel("AnswerObj")
+const class_options= defineModel("class_options")
+const type_options= defineModel("type_options")
+const active = ref(false);
+const showTimer = computed(() => { return route.name === 'question';});
+const props = defineProps(['NewPermissions']);
+const options1= [
+        {
+          label: "Computer Vision",
+          value: "CV",
+         
+        },
+        {
+          label: "Natural Language Processing",
+          value: "NLP",
+         
+        }
+       
+      ]
+const options2= [
+        {
+          label: "Week1",
+          value: "第一周",
+         
+        },
+        {
+          label: "Week2",
+          value: "第二周",
+         
+        },
+        {
+          label: "Week3",
+          value: "第三周",
+         
+        }
+       
+      ]
+
+const inverted = ref(false);
+
+const countdown_finished = ref(null);
+
+const handleCountdownFinished = () => {
+  if (countdown_finished.value) {
+    countdown_finished.value.handleClick2(); // 调用 AnotherComponent 组件中的方法
+  }
+};
+
+const showScore = computed(() => route.path.includes('/detail'));
+
+</script>
+<style>
+ /* 适用于side_content?的通用居中?式 */
+.side_content {
+  display: flex; /* 使用 Flexbox */
+  justify-content: center; /* 水平居中 */
+  width: 100%; /* ?元素?度充?其容器 */
+  margin-bottom: 2.5rem;
+}
+
+</style>
