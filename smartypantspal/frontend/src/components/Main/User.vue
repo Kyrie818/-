@@ -121,8 +121,6 @@ watchEffect(() => {
   display: flex;
   justify-content: center;
   align-items: center;
-
-  /* �p�G�Ʊ�div�e?��??�f�����סA�i�H?�mheight: 100vh; */
 }
 
 </style>

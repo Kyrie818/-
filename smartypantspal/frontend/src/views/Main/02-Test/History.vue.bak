@@ -1,5 +1,5 @@
 <template>
-  <div class="Main">
+  <div class="Main" style="height: 95vh;">
     <n-flex style="height: 93vh;" justify="space-around" size="large">
       <n-flex vertical justify="space-around">
         <n-table class="table" striped>
@@ -19,9 +19,9 @@
               <td>{{ index + 1 }}</td>
               <td>{{ record.class }}</td>
               <td>{{ record.session_range }}</td>
-              <td>{{ record.score }}</td>
+              <td>{{ record.total_score !== null && record.total_score !== undefined ? record.total_score : '批改中' }}</td>
               <td>{{ new Date(record.anwser_date).toLocaleDateString() }}</td>
-              <td>看</td>
+              <td> <EnterOutlineIcon style="width: 25px; cursor: pointer;" @click="todetail(record)" /></td>
             </tr>
             <!-- 如果没有数据，则显示一行提示信息 -->
             <tr v-else>
@@ -40,27 +40,47 @@
   <script setup>
   import { ref, onMounted } from 'vue';
   import axios from 'axios';
+  import { useRouter } from 'vue-router';
+  import { EnterOutline as EnterOutlineIcon } from '@vicons/ionicons5';
+  import { CatchStudentTableAPI } from'@/config/ApiRoutes';
+  const router = useRouter();
   const props = defineProps(['NewPermissions']);
-  // console.log(props.NewPermissions.name.value)
   let records = ref([])
   onMounted(() => {
       
-      axios.get('http://127.0.0.1/api/catch_student_table', {
+      axios.get(CatchStudentTableAPI, {
         params: {
           student: props.NewPermissions.name.value, // 假设 student 是响应式引用，类似于 class_option 和 type_option
         },
         
       })
       .then(response => {
-        // console.log("!!!!!!!!!!!");
-        // console.log('response ', response.data, response);
         records.value = response.data
-        // console.log(records)
       })
       .catch(error => {
-        // console.error(error);
+        message.error("處理過程發生錯誤:作答紀錄獲取失敗");
       });
 });
+function todetail(record) {
+  // 检查 total_score 是否为 null 或 undefined
+  const score = record.total_score !== null && record.total_score !== undefined ? record.total_score : '批改中';
+  
+
+
+  router.push({
+    name: 'Detail',
+    params: {
+      id: props.NewPermissions.name.value,
+      class: record.class, // 科目
+      sessionRange: record.session_range, // 範圍
+      // score: score,  // 使用处理后的分数
+    },
+  });
+}
+
+
+
+
 
   </script>
   
@@ -78,6 +98,12 @@
   /* 文本大小 */
   font-size: 20px; /* 或根据需要调整 */
 }
- 
-  </style>
+@media (max-width: 1380px) {
+
+}
+/* 針對放大的情況 */
+@media screen and (min-resolution: 2dppx) {
+
+}
+</style>
   

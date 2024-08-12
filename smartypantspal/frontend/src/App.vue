@@ -21,21 +21,21 @@
 import { provide, ref, onMounted, watchEffect } from 'vue';
 import { darkTheme } from 'naive-ui';
 import darkthemeOverrides from './assets/naive-ui-dark-theme-overrides.json';
-import lightthemeOverrides from './assets/naive-ui-light-theme-overrides.json';//currently not using customized light, the one using is default by Naive UI
+import lightthemeOverrides from './assets/naive-ui-light-theme-overrides.json';// Currently not using customized light, the one using is default by Naive UI
 
 // Reactive references for theming and permissions
-const newtheme = ref()
-const theme = ref(darkTheme);
-const PermissionsRef = {isboss: ref(false), name: ref()};
-const placement = ref("top");
+const newtheme = ref(); // Holds the new theme value
+const theme = ref(darkTheme); // Default theme set to dark
+const PermissionsRef = { isboss: ref(false), name: ref() }; // Holds user permissions and name
+const placement = ref("top"); // Position of global message notifications
 const timeobj = ref([{
   index: null,
   time: 60 * 1000,
   class: null,
   session: null,
-}]);
-const ModStatus = ref("normal");
-const loadingBarTargetRef = ref(void 0)
+}]); // Object holding time data
+const ModStatus = ref("normal"); // Status of some modification
+const loadingBarTargetRef = ref(void 0); // Reference for the loading bar
 
 // Provide these references globally
 provide('theme', newtheme)

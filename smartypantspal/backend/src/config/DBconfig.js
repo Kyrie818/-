@@ -2,7 +2,7 @@ var config = {
   //dev version
   host: '127.0.0.1',
   user: "root",
-  password: "",
+  password: "Yuqiao0827",
 
   // //docker version
   // host: 'host.docker.internal',
@@ -14,7 +14,7 @@ var config = {
   // user: "admin",
   // password: "209balsdiA",
 
-  port: "3306", // 連接阜號
+  port: "3307", // 連接阜號
   database: "gpt_database", // 資料庫名稱
   connectionLimit: 80 //連線池限制
 };
