@@ -47,8 +47,11 @@ import QuestionCard from '@/components/test/QuestionCard.vue';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
-import { UploadGPTresAPI, UploadstdTableAPI } from '@/config/ApiRoutes';
-
+import {
+    UploadGPTresAPI,
+    UploadstdTableAPI,
+    GetAnswerAPI
+  } from'@/config/ApiRoutes';
 const router = useRouter();
 const route = useRoute();
 

@@ -16,7 +16,7 @@ var config = {
 
   port: "3307", // 連接阜號
   database: "gpt_database", // 資料庫名稱
-  connectionLimit: 80 //連線池限制
+  connectionLimit: 5 //連線池限制
 };
 
 module.exports = config; //模組匯出

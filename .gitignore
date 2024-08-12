@@ -363,3 +363,4 @@ smartypantspal/node_modules/vue-loading-overlay/src/loaders/dots.vue
 smartypantspal/node_modules/vue-loading-overlay/src/loaders/index.js
 smartypantspal/node_modules/vue-loading-overlay/src/loaders/spinner.vue
 smartypantspal/node_modules/vue-loading-overlay/types/index.d.ts
+.vscode/settings.json

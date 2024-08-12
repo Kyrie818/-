@@ -102,6 +102,19 @@ const upload_student_table = (insertValues) => {
   });
 };
 
+const update_practice_table = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        console.log(insertValues);
+      }
+    })
+  })
+}
+
 
 /*  Article GET 取得  */
 const GetStudentTable = (SearchValues) => {
@@ -205,10 +218,11 @@ const GetAnswer = (SearchValues) => {
           }
           );
           //pred
-        } else if (degree == '容易' || degree == '一般' || degree == '困難') {
-          console.log('#####')
-          let mysqlbody = `SELECT * FROM pred_question where class=? AND question_type=? AND degree=? AND use_type=? AND class_range IN(?)`
-          conn.query(mysqlbody, [SearchValues.class_option, SearchValues.type_option, SearchValues.degree, '練習', SearchValues.range_array], (error, result) => {  // Article撈取所有欄位的值組
+        } else {
+          console.log('#####');
+          console.log(SearchValues.range_array);
+          let mysqlbody = `SELECT question_id,question_type,degree,content,anwser, \`explain\` FROM pred_question where class=? AND question_type=? AND use_type=? AND class_range IN(?)`
+          conn.query(mysqlbody, [SearchValues.class_option, '選擇題', '練習', SearchValues.range_array], (error, result) => {  // Article撈取所有欄位的值組
             console.log(result)
             if (error) {
               console.error('SQL error: ', error);
