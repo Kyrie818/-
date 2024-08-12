@@ -1,6 +1,6 @@
 <template>
-  <!-- Display the total score -->
-  <h1>Score: {{ totalScore }}</h1>
+    <!-- Display the total score -->
+    <h1>Score: {{ totalScore }}</h1>
 </template>
 
 <script setup>
@@ -14,22 +14,21 @@ let totalScore = inject('totalScore');
 const router = useRouter();
 
 // Define a model for 'totalScoreForChoiceQuestions'
-let score = defineModel("totalScoreForChoiceQuestions");
+let score = defineModel('totalScoreForChoiceQuestions');
 
 // Watch effect to observe changes to the score value
 watchEffect(() => {
-  if (score.value !== 0) {
-    // Optional: log the score value if needed
-    // console.log(score.value);
-  }
+    if (score.value !== 0) {
+        // Optional: log the score value if needed
+        // console.log(score.value);
+    }
 });
 
 // Lifecycle hook executed when the component is mounted
 onMounted(() => {
-  // Initialize score value on component mount
-  score.value = score.value; // Ensure the model is correctly set
+    // Initialize score value on component mount
+    score.value = score.value; // Ensure the model is correctly set
 });
-
 </script>
 
 <style>

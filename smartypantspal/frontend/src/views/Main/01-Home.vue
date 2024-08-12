@@ -1,70 +1,66 @@
 <!-- 01-Home.vue -->
 <template>
-  <n-scrollbar style="max-height: 95vh;flex: 1; overflow-y: auto;">
-    <div class="page"  >
-      <div class="Main"  :style="{ fontSize: fontSize + 'px' }">
-        <n-grid cols="1 1380:5 1835:5" :x-gap="12" :y-gap="12">
-          <n-gi span="1">
-            <n-grid cols="1" :x-gap="12" :y-gap="12">
-              <n-gi span="1">
-                <n-card tag='div' class="section announce">
-                  <h2>公告</h2>
-                  <!-- Infinite scroll for announcements -->
-                  <n-infinite-scroll style="height: 250px" :distance="10" @load="handleLoad">
-                    <div v-for="i in count" :key="i" class="item">
-                      公告訊息{{ i }}
-                    </div>
-                  </n-infinite-scroll>
-                  <n-badge :value="2" dot :offset="[2,10]">
-                    <n-button type="info" @click="goToRoute('announce')">查看所有公告</n-button>
-                  </n-badge>
-                </n-card>
-              </n-gi>
-              <n-gi span="1">
-                <n-card tag='div' class="section announce">
-                  <h2>成績預警</h2>
-                  <!-- Infinite scroll for grade warnings -->
-                  <n-infinite-scroll style="height: 130px" :distance="10" @load="handleLoad">
-                    <div v-for="i in count" :key="i" class="item">
-                      您在課目{{ i }}已被列為預警對象
-                    </div>
-                  </n-infinite-scroll>
-                  <n-button type="info" @click="goToRoute('announce')">查看詳情</n-button>
-                </n-card>
-              </n-gi>
-            </n-grid>
-          </n-gi>
-          <n-gi span="1 800:3">
-            <n-flex justify="space-around" size="large">
-              <n-grid cols="1 800:2" :x-gap="12" :y-gap="12">
-                <n-gi>
-                  <n-card tag='div' class="section activity">
-                    <h2>總結報告</h2>
-                    <p>查看最近的學習記錄和成果</p>
-                    <n-progress :percentage="100" />
-                    <n-button type="warning" :disabled="progress < 100" @click="showSummaryReport = true">生成</n-button>
-                  </n-card>
-                </n-gi>
-                <n-gi>
-                  <n-card tag='div' class="section exams" size='huge'>
-                    <h2>即將到來的考試</h2>
-                    <p>下一次考試：電腦視覺</p>
-                    <n-button type="warning" @click="goToRoute('history')">準備考試</n-button>
-                  </n-card>
-                </n-gi>
-              </n-grid>
-              <n-card tag='div' class="section progress">
-                <h2>課程進度</h2>
-                <n-progress :percentage="75"></n-progress>
-                <p>完成了 75% 的課程內容。</p>
-              </n-card>
-            </n-flex>
-          </n-gi>
-          <n-gi span="1 400:1 600:1 800:1">
-            <n-card tag='div' class="section progress">
-              <h2>測驗系統行事曆</h2>
-              <n-flex>
-                <!-- <n-timeline>
+    <n-scrollbar style="max-height: 95vh; flex: 1; overflow-y: auto">
+        <div class="page">
+            <div class="Main" :style="{ fontSize: fontSize + 'px' }">
+                <n-grid cols="1 1380:5 1835:5" :x-gap="12" :y-gap="12">
+                    <n-gi span="1">
+                        <n-grid cols="1" :x-gap="12" :y-gap="12">
+                            <n-gi span="1">
+                                <n-card tag="div" class="section announce">
+                                    <h2>公告</h2>
+                                    <!-- Infinite scroll for announcements -->
+                                    <n-infinite-scroll style="height: 250px" :distance="10" @load="handleLoad">
+                                        <div v-for="i in count" :key="i" class="item">公告訊息{{ i }}</div>
+                                    </n-infinite-scroll>
+                                    <n-badge :value="2" dot :offset="[2, 10]">
+                                        <n-button type="info" @click="goToRoute('announce')">查看所有公告</n-button>
+                                    </n-badge>
+                                </n-card>
+                            </n-gi>
+                            <n-gi span="1">
+                                <n-card tag="div" class="section announce">
+                                    <h2>成績預警</h2>
+                                    <!-- Infinite scroll for grade warnings -->
+                                    <n-infinite-scroll style="height: 130px" :distance="10" @load="handleLoad">
+                                        <div v-for="i in count" :key="i" class="item">您在課目{{ i }}已被列為預警對象</div>
+                                    </n-infinite-scroll>
+                                    <n-button type="info" @click="goToRoute('announce')">查看詳情</n-button>
+                                </n-card>
+                            </n-gi>
+                        </n-grid>
+                    </n-gi>
+                    <n-gi span="1 800:3">
+                        <n-flex justify="space-around" size="large">
+                            <n-grid cols="1 800:2" :x-gap="12" :y-gap="12">
+                                <n-gi>
+                                    <n-card tag="div" class="section activity">
+                                        <h2>總結報告</h2>
+                                        <p>查看最近的學習記錄和成果</p>
+                                        <n-progress :percentage="100" />
+                                        <n-button type="warning" :disabled="progress < 100" @click="showSummaryReport = true">生成</n-button>
+                                    </n-card>
+                                </n-gi>
+                                <n-gi>
+                                    <n-card tag="div" class="section exams" size="huge">
+                                        <h2>即將到來的考試</h2>
+                                        <p>下一次考試：電腦視覺</p>
+                                        <n-button type="warning" @click="goToRoute('history')">準備考試</n-button>
+                                    </n-card>
+                                </n-gi>
+                            </n-grid>
+                            <n-card tag="div" class="section progress">
+                                <h2>課程進度</h2>
+                                <n-progress :percentage="75"></n-progress>
+                                <p>完成了 75% 的課程內容。</p>
+                            </n-card>
+                        </n-flex>
+                    </n-gi>
+                    <n-gi span="1 400:1 600:1 800:1">
+                        <n-card tag="div" class="section progress">
+                            <h2>測驗系統行事曆</h2>
+                            <n-flex>
+                                <!-- <n-timeline>
                   <n-timeline-item
                     type="error"
                     title="已逾期"
@@ -96,15 +92,15 @@
                     time="2024-08-03 23:59"
                   />
                 </n-timeline> -->
-              </n-flex>
-            </n-card>
-          </n-gi>
-        </n-grid>
-      </div>
-      <!-- Summary Report Modal -->
-      <SummaryReport :show="showSummaryReport" />
-    </div>
-  </n-scrollbar>
+                            </n-flex>
+                        </n-card>
+                    </n-gi>
+                </n-grid>
+            </div>
+            <!-- Summary Report Modal -->
+            <SummaryReport :show="showSummaryReport" />
+        </div>
+    </n-scrollbar>
 </template>
 
 <script setup>
@@ -119,104 +115,109 @@ const router = useRouter();
 const message = useMessage();
 const showSummaryReport = ref(false);
 
-const fontSize = inject('fontSize'); 
+const fontSize = inject('fontSize');
 
 const count = ref(6);
 // Function to handle infinite scroll loading
 const handleLoad = () => {
-  count.value += 1;
+    count.value += 1;
 };
 
 // Function to navigate to different routes
 const goToRoute = (name) => {
-  if (name == 'announce') {
-    message.warning('頁面建置中');
-  } else {
-    router.push({ name });
-  }
+    if (name == 'announce') {
+        message.warning('頁面建置中');
+    } else {
+        router.push({ name });
+    }
 };
 watch(fontSize, (newSize) => {
-  document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+    document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
 });
 // Set up event listeners and DOM manipulations on component mount
 onMounted(() => {
-  document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
-  const containerElement = container.value;
-  if (containerElement) {
-    const cloneContainer = containerElement.cloneNode(true);
-    cloneContainer.classList.add('duplicate');
-    containerElement.append(cloneContainer);
+    document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
+    const containerElement = container.value;
+    if (containerElement) {
+        const cloneContainer = containerElement.cloneNode(true);
+        cloneContainer.classList.add('duplicate');
+        containerElement.append(cloneContainer);
 
-    containerElement.addEventListener('click', () => {
-      containerElement.classList.add('slide', 'no-load');
-      const rows = containerElement.querySelectorAll('.row');
-      const lastRow = rows[rows.length - 1];
-      lastRow.addEventListener('animationend', () => {
-        containerElement.classList.remove('slide');
-      });
-    });
-  }
+        containerElement.addEventListener('click', () => {
+            containerElement.classList.add('slide', 'no-load');
+            const rows = containerElement.querySelectorAll('.row');
+            const lastRow = rows[rows.length - 1];
+            lastRow.addEventListener('animationend', () => {
+                containerElement.classList.remove('slide');
+            });
+        });
+    }
 });
-
 </script>
 
 <style scoped>
 :root {
-  --global-font-size: 16px; /* 初始值，將由 Vue 的 fontSize ref 動態更新 */
+    --global-font-size: 16px; /* 初始值，將由 Vue 的 fontSize ref 動態更新 */
 }
 
-.item, .section, h2, p, .n-button, .n-card_content, .n-card{
-  font-size: var(--global-font-size);
+.item,
+.section,
+h2,
+p,
+.n-button,
+.n-card_content,
+.n-card {
+    font-size: var(--global-font-size);
 }
-.n-timeline{
-  font-size: var(--global-font-size);
+.n-timeline {
+    font-size: var(--global-font-size);
 }
 
 .Main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 75%;
-  padding: 20px;
-  font-size: var(--button-font-size); 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 75%;
+    padding: 20px;
+    font-size: var(--button-font-size);
 }
 .page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  height: 95vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 95vh;
 }
 .section {
-  padding: 20px;
-  border-radius: 10px;
+    padding: 20px;
+    border-radius: 10px;
 }
 
 h2 {
-  margin-top: 0;
+    margin-top: 0;
 }
 
 .section .n-button {
-  margin-top: 10px;
+    margin-top: 10px;
 }
 .item {
-  display: flex;
-  align-items: center;
-  height: 46px;
-  justify-content: center;
-  margin-bottom: 10px;
-  background-color: rgba(2, 172, 223, 0.045);
+    display: flex;
+    align-items: center;
+    height: 46px;
+    justify-content: center;
+    margin-bottom: 10px;
+    background-color: rgba(2, 172, 223, 0.045);
 }
 
 .item:last-child {
-  margin-bottom: 0;
+    margin-bottom: 0;
 }
 @media (max-width: 1380px) {
-  .page {
-    height: 93vh;
-    display: flex;
-    flex-direction: column;
-  }
+    .page {
+        height: 93vh;
+        display: flex;
+        flex-direction: column;
+    }
 }
 </style>
