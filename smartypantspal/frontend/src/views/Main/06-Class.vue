@@ -1,12 +1,62 @@
 <template>
     <div class="Main">
-        <h1>教師系統</h1>
+        
+        <n-tabs type="line" class="tab_style">
+
+            <n-tab-pane name="student_management" tab="學生管理" class="tabPane_style">
+                <student_management />
+            </n-tab-pane>
+
+            <n-tab-pane name="concept_management" tab="概念管理" class="tabPane_style">
+                <concept_management />
+            </n-tab-pane>
+
+            <n-tab-pane name="ques_management" tab="題目管理" class="tabPane_style">
+                <ques_management />
+            </n-tab-pane>
+
+            <n-tab-pane name="test_management" tab="測驗管理" class="tabPane_style ">
+                <test_management />
+            </n-tab-pane>
+
+            <n-tab-pane name="materials_upload" tab="教材上傳" class="tabPane_style">
+                <materials_upload />
+            </n-tab-pane>
+
+            <n-tab-pane name="records" tab="使用紀錄" class="tabPane_style">
+                <records />
+            </n-tab-pane>
+
+        </n-tabs>
+
     </div>  
 </template>
 
 <script setup>
+
+    import records from './06-Class/records.vue'
+    import student_management from './06-Class/student_management.vue'
+    import ques_management from './06-Class/ques_management.vue'
+    import materials_upload from './06-Class/materials_upload.vue'
+    import test_management from './06-Class/test_management.vue'
+    import concept_management from './06-Class/concept_management.vue'
+
 </script>
 
 <style scoped>
- 
+
+    .tab_style {
+        align-items: center;
+    }
+    .tabPane_style {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 95%;
+    }
+    .test {
+        border: 5px solid blue;
+        
+    }
+
 </style>

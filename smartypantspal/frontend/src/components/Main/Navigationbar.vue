@@ -117,7 +117,7 @@ const menuOptions = ref([
     ),
     key: 'class',
     // show: props.NewPermissions.isboss.value,
-    show: false, 
+    show: true, 
     icon: renderIcon(Podium)
   },
   {
