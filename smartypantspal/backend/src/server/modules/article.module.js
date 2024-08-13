@@ -310,23 +310,27 @@ const GetGptJudge = (SearchValues) => {
     pool.getConnection((connectionError, conn) => { // 資料庫連線
       if (connectionError) {
         reject(connectionError); // 若連線有問題回傳錯誤
-      } else {
+      }
+      else {
         let degree = SearchValues.degree
         console.log(SearchValues, degree)
         //test
 
         let mysqlbody = `SELECT * FROM gpt_judge where class=? AND session_range=? AND student=?`
-        conn.query(mysqlbody, [SearchValues.class_option, SearchValues.type_option, SearchValues.student], (error, result) => {  // Article撈取所有欄位的值組
-          console.log(result)
-          if (error) {
-            console.error('SQL error: ', error);
-            reject(error); // 寫入資料庫有問題時回傳錯誤
-          } else {
-            resolve(result); // 撈取成功回傳 JSON 資料
-            console.log("搜尋")
+        conn.query(
+          mysqlbody,
+          [SearchValues.class_option, SearchValues.type_option, SearchValues.student],
+          (error, result) => {  // Article撈取所有欄位的值組
+            console.log(result)
+            if (error) {
+              console.error('SQL error: ', error);
+              reject(error); // 寫入資料庫有問題時回傳錯誤
+            } else {
+              resolve(result); // 撈取成功回傳 JSON 資料
+              console.log("搜尋")
+            }
+            conn.release();
           }
-          conn.release();
-        }
         );
 
 
@@ -339,6 +343,238 @@ const GetGptJudge = (SearchValues) => {
 
 
 
+// 辰翰 8/4 獲取question_lib所有資料
+const GetAllQuestion = () => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connectionError, conn) => {
+          if(connectionError) {
+            reject(connectionError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                question_lib.question_id,
+                class_lib.class_name,
+                question_lib.question_type, 
+                concept_lib.concept_name,
+                question_lib.degree,
+                question_lib.content,
+                choiceQuestion_ops.option1,
+                choiceQuestion_ops.option2,
+                choiceQuestion_ops.option3,
+                choiceQuestion_ops.option4,
+                question_lib.answer,
+                choiceQuestion_ops.answer_explain
+              FROM 
+                  question_lib
+              JOIN 
+                  class_lib ON question_lib.class_id = class_lib.class_id
+              JOIN 
+                  concept_lib ON question_lib.concept_id = concept_lib.concept_id
+              JOIN 
+                  choicequestion_ops ON question_lib.question_id= choicequestion_ops.question_id;`
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log('SQL成功!!!!!!!!!!!!');
+
+                  result = result.map(
+                    ( { option1, option2, option3, option4, ...rest } ) => (
+                      {
+                        ...rest,
+                        options: `A. ${option1}\nB. ${option2}\nC. ${option3}\nD. ${option4}`
+                      }
+                    )
+                  );
+
+
+
+
+
+
+
+
+
+                  resolve(result);
+                }
+                conn.release();
+              }
+            );
+
+          }
+        }
+      );
+    }
+  );
+}
+
+// 辰翰 8/11 獲取concept_lib所有資料
+const GetAllConcept = () => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+            let mysqlbody = `SELECT * FROM concept_lib`
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log('SQL成功!!!!!!!!!!!!');
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+}
+
+// 辰翰 8/13 新增概念
+const addConcept = (inputValues) => {
+
+  const concept_name = inputValues.concept_name;
+  console.log(concept_name);
+  console.log("OH MY PCCCCC!!!!");
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+            let mysqlbody = `INSERT INTO concept_lib (concept_name) VALUES ('${concept_name}');`
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log('SQL成功喔!!!!!!!!!!!!');
+                  console.log('結果為:' + result);
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 8/13 刪除概念
+const removeConcept = (inputValues) => {
+
+  const concept_id = inputValues.concept_id;
+  console.log('刪除: ' + concept_id);
+  console.log("OH MY CONCEPT!!!!");
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `DELETE FROM concept_lib WHERE concept_id = ${concept_id};`
+            console.log(mysqlbody);
+
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log('SQL成功嗎!!!!!!!!!!!!');
+                  console.log('結果為:' + result);
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 8/13 修改概念
+const modifyConcept = (inputValues) => {
+
+  console.log(inputValues);
+
+  const concept_id = inputValues.concept_id;
+  const concept_name = inputValues.concept_name;
+
+  console.log('修改: ' + concept_id);
+  console.log("OH MY CONCEPT!?");
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `UPDATE concept_lib SET concept_name = '${concept_name}' WHERE concept_id = ${concept_id};`
+            console.log(mysqlbody);
+
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log('SQL成功嗎!!!!!!!!!!!!');
+                  console.log('結果為:' + result);
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
 
 
 module.exports.GetQuestion = GetQuestion;
@@ -348,3 +584,16 @@ module.exports.CatchStudentTable = CatchStudentTable;
 module.exports.GetAnswer = GetAnswer;
 module.exports.gpt_table = gpt_table;
 module.exports.GetGptJudge = GetGptJudge;
+
+
+
+// 辰翰 8/4
+module.exports.GetAllQuestion = GetAllQuestion;
+// 辰翰 8/11
+module.exports.GetAllConcept = GetAllConcept;
+// 辰翰 8/13
+module.exports.addConcept = addConcept;
+// 辰翰 8/13
+module.exports.removeConcept = removeConcept;
+// 辰翰 8/13
+module.exports.modifyConcept = modifyConcept;

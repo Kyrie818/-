@@ -20,9 +20,17 @@ const articleGetStudentTable = (req, res) => {
 const articleCatchStudentTable = (req, res) => {
   const SearchValues = req.query;
   // console.log(SearchValues,'@@@')
-  articleModule.CatchStudentTable(SearchValues).then((result) => {
-    res.send(result); // 成功回傳result結果
-  }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
+  articleModule.CatchStudentTable(SearchValues)
+  .then(
+    (result) => {
+      res.send(result); // 成功回傳result結果
+    }
+  )
+  .catch(
+    (err) => {
+      return res.send(err);
+    }
+  ); // 失敗回傳錯誤訊息
 };
 /*改變狀態 POST */
 const articleupload_student_table = (req, res) => {
@@ -60,6 +68,92 @@ const articlGetGptJudge = (req, res) => {
 
 
 
+// 辰翰 8/4 獲取question_lib所有資料
+const articlGetAllQuestion = (req, res) => {
+  articleModule.GetAllQuestion()
+    .then(
+      (result) => {
+        res.send(result);
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+}
+
+// 辰翰 8/11 獲取concept_lib所有資料
+const articlGetAllConcept = (req, res) => {
+  articleModule.GetAllConcept()
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+}
+
+// 辰翰 8/13 新增概念
+const articlAddConcept = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.addConcept(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
+
+// 辰翰 8/13 刪除概念
+const articlRemoveConcept = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.removeConcept(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
+
+// 辰翰 8/13 修改概念
+const articlModifyConcept = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.modifyConcept(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
 
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
@@ -68,3 +162,16 @@ module.exports.articleCatchStudentTable = articleCatchStudentTable;
 module.exports.articlGetAnswer = articlGetAnswer;
 module.exports.gpt_response_table = gpt_response_table;
 module.exports.articlGetGptJudge = articlGetGptJudge;
+
+
+
+// 辰翰 8/4 獲取pred_question所有資料
+module.exports.articlGetAllQuestion = articlGetAllQuestion;
+// 辰翰 8/11 獲取concept_lib所有資料
+module.exports.articlGetAllConcept = articlGetAllConcept;
+// 辰翰 8/13 新增概念
+module.exports.articlAddConcept = articlAddConcept;
+// 辰翰 8/13 刪除概念
+module.exports.articlRemoveConcept = articlRemoveConcept;
+// 辰翰 8/13 修改概念
+module.exports.articlModifyConcept = articlModifyConcept;

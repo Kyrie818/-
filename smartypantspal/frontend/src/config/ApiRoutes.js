@@ -14,6 +14,19 @@ var UploadGPTresAPI = BaseRoute + "/api/upload_gpt_response_table"
 var UploadstdTableAPI = BaseRoute + "/api/upload_student_table"
 var sql = `${BaseRoute}/api/sql`
 
+
+
+// 辰翰 8/4 獲取question_lib所有資料
+var GetAllQuestionAPI = BaseRoute + "/api/get_allQuestion"
+// 辰翰 8/11 獲取concept_lib所有資料
+var GetAllConceptAPI = BaseRoute + "/api/get_allConcept"
+// 辰翰 8/13 新增概念
+var addConceptAPI = BaseRoute + "/api/add_concept"
+// 辰翰 8/13 刪除概念
+var removeConceptAPI = BaseRoute + "/api/remove_concept"
+// 辰翰 8/13 修改概念
+var modifyConceptAPI = BaseRoute + "/api/modify_concept"
+
 export{
     BaseRoute,
     loginAPI,
@@ -28,5 +41,10 @@ export{
     CatchStudentTableAPI,
     UploadGPTresAPI,
     UploadstdTableAPI,
-    sql
+    sql,
+    GetAllQuestionAPI, // 辰翰 8/4
+    GetAllConceptAPI, // 辰翰 8/11
+    addConceptAPI, // 辰翰 8/13
+    removeConceptAPI, // 辰翰 8/13
+    modifyConceptAPI // 辰翰 8/13
  }
