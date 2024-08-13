@@ -1,84 +1,559 @@
 <template>
-  <!-- Naive UI Layout Component -->
-  <!-- <n-message-provider> -->
-    <!-- <n-dialog-provider> -->
-      <n-layout class="body">
-        <!-- Naive UI Layout Header Component with navigation bar and theme switch -->
-        <n-layout-header bordered>
-          <!-- Naive UI Flex Component for flexible layout in the header -->
-          <n-flex class="nav_bar" justify="space-around" size="large">
-            <!-- Title -->
-            <div class="title">ITS</div>
-            <!-- Navigation Bar Component with prop -->
-            <navigationbar :NewPermissions="props.NewPermissions"/>
-            <!-- Theme Switch Component with event listener for theme change -->
-            <!-- <div> <ThemeSwitch @themeChange="handleChange" /> </div>  -->
-            <User :NewPermissions="props.NewPermissions"/><!--方案三: 做成額外的下拉式選單取代主題切換按鈕  -->
-          </n-flex>
-        </n-layout-header>
-        <!-- Nested Naive UI Layout Component -->
-        <n-layout>
-          <!-- Naive UI Message and Dialog Providers for global message and dialog handling -->
-              <!-- Container for router-view inside a scrollbar -->
-              <div class="router">
-                  <!-- Router View for displaying components based on routes -->
-                  <router-view  v-model="theme"/>
+  <n-layout class="body">
+    <n-layout-header bordered>
+      <n-flex class="nav_bar" justify="space-around" size="large">
+        <div class="title">SmartyPantsPal</div>
+        <n-flex vertical justify="center">
+          <navigationbar :NewPermissions="props.NewPermissions"/>
+        </n-flex>
+        <User :NewPermissions="props.NewPermissions"/>
+      </n-flex>
+    </n-layout-header>
+
+    <n-layout-content>
+      <div>
+        <loading v-if="theme" v-model:active="isLoading"
+          :can-cancel="false"
+          :is-full-page="false"
+          background-color="rgba(255, 255, 255, 1)"
+          :opacity="1"
+          transition="none"
+        >
+          <div class="loadingio-spinner-spinner-2by998twmg8">
+            <div class="ldio-yzaezf3dcmj">
+              <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            </div>
+          </div>
+          <div class="loading-text">Loading</div>
+        </loading>
+        
+        <loading v-else-if="!theme" v-model:active="isLoading"
+          :can-cancel="false"
+          :is-full-page="false"
+          background-color="rgba(26, 43, 52, 1)"
+          :opacity="1"
+          transition="none"
+        >
+          <div class="loadingio-spinner-spinner-2by998twmg8">
+            <div class="ldio-yzaezf3dcmj">
+              <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            </div>
+          </div>
+          <div class="loading-text">Loading</div>
+        </loading>
+
+        <router-view v-slot="{ Component }" :NewPermissions="props.NewPermissions" v-model="theme">
+          <component :is="Component" />
+        </router-view>
+
+        <div class="floatingButtonWrapper">
+          <n-float-button type="primary" @click="showModal = true" width="70px" height="70px">
+            <n-icon size="30px">
+              <Icon />
+            </n-icon>
+          </n-float-button>
+        </div>
+
+        <n-card v-if="showModal" title="小幫手" closable @close="handleClose" :class="{'lightheme': theme, 'darktheme': !theme}" hoverable="true" style="width: 300px; height: 500px; position: fixed; bottom: 150px; right: 30px; z-index: 1000; ">
+          <template #header>
+            <div class="header">
+              <n-icon @click="showModal = false" size="20px" class="close-icon">
+                <Icon name="close"/>
+              </n-icon>
+              <span>小幫手</span>
+            </div>
+          </template>
+            <div class="chat-container">
+              <div class="chat">
+                <n-scrollbar style="max-height: 330px">
+                <div class="messages">
+                  <div v-for="msg in messages" :key="msg.id" class="message">
+                    <div class="message-content">{{ msg.text }}</div>
+                  </div>
+                </div>
+              </n-scrollbar>
+                <div class="input-wrapper">
+                  <input v-model="newMessage" @keydown.enter="sendMessage" placeholder="Type a message..." />
+                </div>
               </div>
-          
-        </n-layout>
-      </n-layout>
-    <!-- </n-dialog-provider>   -->
-  <!-- </n-message-provider> -->
+            </div>
+        </n-card>
+        
+      </div>
+    </n-layout-content>
+  </n-layout>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { inject, onMounted, onUnmounted, provide, ref } from 'vue';
 import navigationbar from '@/components/Main/Navigationbar.vue';
 import User from '@/components/Main/User.vue';
-import ThemeSwitch from '@/components/Main/ThemeSwitch.vue';
-import { 
-  NMessageProvider,
-  NDialogProvider,
-  NScrollbar, 
-  NLayout, 
-  NLayoutHeader,
-  NFlex,
-} from 'naive-ui';
-// Reactive variable for student number
-const theme = defineModel()
+import { useRouter } from 'vue-router';
+import axios from 'axios';
+import { useTerminal } from '@/utils/terminal';
+import { useMessage, useDialog, NScrollbar } from 'naive-ui';
+import { logoutAPI } from '@/config/ApiRoutes';
+import Loading from 'vue-loading-overlay';
+import 'vue-loading-overlay/dist/css/index.css';
+import { ChatbubbleEllipsesSharp as Icon } from '@vicons/ionicons5';
+
+// Hook initialization for dialog, message, and router functionalities
+const dialog = useDialog();
+const message = useMessage();
+const router = useRouter();
+
+// Dynamic theming support
+const theme = inject('theme');
 const props = defineProps(['NewPermissions']);
-// console.log('props.NewPermissions.isboss:', props.NewPermissions.isboss.value)
-// console.log('props.NewPermissions.name:', props.NewPermissions.name.value)
+const placement = inject('placement');
+const ModStatus = inject('ModStatus');
+const isMenuDisable = ref(false);
+provide('isMenuDisable', isMenuDisable);
 
-// Event emitter for emitting 'logout' and 'themeChange' events
-const emit = defineEmits(['themeChange']);
+const isLoading = ref(false);
 
-// Event handler for theme change
-const handleChange = (value) => {
-  emit('themeChange', value);
+// Route guards for loading state
+router.beforeEach((to, from, next) => {
+  isLoading.value = true; // Start loading
+  isMenuDisable.value = true;
+  next();
+});
+router.afterEach(() => {
+  setTimeout(() => { // Optionally add a timeout for better UX
+    isLoading.value = false; // Stop loading
+    isMenuDisable.value = false;
+  }, 500); // Adjust time based on your needs
+});
+
+const placementArray = [
+  { placement: "top"},
+  { placement: "bottom"},
+  { placement: "top-left"},
+  { placement: "top-right"},
+  { placement: "bottom-left"},
+  { placement: "bottom-right"}
+];
+const placementMap = {
+  '-t': 'top',
+  '-b': 'bottom',
+  '-tl': 'top-left',
+  '-tr': 'top-right',
+  '-bl': 'bottom-left',
+  '-br': 'bottom-right'
 };
 
-// Set initial theme on component mount
+// Function to change message placement
+const changeMsgPlacement = (newPlacement) => {
+  if (!newPlacement) {
+    message.info(`Current message placement is ${placement.value}`);
+    return;
+  }
+  const isValidPlacement = placementArray.some(p => p.placement === newPlacement);
+  if (isValidPlacement) {
+    placement.value = newPlacement;
+    message.info(`Message placement changed to ${newPlacement}`);
+    message.info("This change won't save.");
+  } else {
+    message.error('Invalid placement specified');
+    const availablePlacements = placementArray.map(p => p.placement).join(', ');
+    message.info(`Available placements: ${availablePlacements}`, { duration: 10e3, showIcon: false });
+  }
+};
+
+const ModArray = [
+  { Mod: "test"},
+  { Mod: "normal"},
+];
+const ModMap = {
+  '-t': 'test',
+  '-n': 'normal',
+};
+
+// Function to change mod status
+const changeMod = (newMod) => {
+  if (props.NewPermissions.isboss.value) {
+    if (!newMod) {
+      message.info(`Current mod is ${ModStatus.value}`);
+      return;
+    }
+    const isValidMod = ModArray.some(p => p.Mod === newMod);
+    if (isValidMod) {
+      try {
+        ModStatus.value = newMod;
+        message.info(`Access mod changed to ${newMod}`);
+      } catch (error) {
+        message.error('An error occurred when changing mod.');
+        console.log(error);
+      }
+    } else {
+      message.error('Invalid mod specified');
+      const availableMod = ModArray.map(p => p.Mod).join(', ');
+      message.info(`Available mods: ${availableMod}`, { duration: 5e3, showIcon: false });
+    }
+  } else {
+    message.error('Access Denied');
+  }
+};
+
+// Function to toggle the theme
+const changetheme = () => {
+  theme.value = !theme.value;
+  message.info("Theme Changed");
+  message.info("This change won't save.");
+};
+
+// Command pattern for handling special keyboard inputs
+const customCommands  = {
+  '/logout': () => logout(),
+  '/changetheme': () => changetheme(),
+  '/theme': () => changetheme(),
+  '/msg': (val) => {
+    const fullPlacement = placementMap[val] || val;
+    changeMsgPlacement(fullPlacement);
+  },
+  '/mod': (val) => {
+    const fullMod = ModMap[val] || val;
+    changeMod(fullMod);
+  },
+};
+
+const { handleKeydown } = useTerminal(customCommands);
+
+// Function to handle user logout
+const logout = async () => {
+  try {
+    const response = await axios.post(logoutAPI, {}, { withCredentials: true });
+    router.push({ name: "Login" });
+  } catch (error) {
+    message.error('Something went wrong during logout');
+  }
+};
+
+// Event listeners for component lifecycle
 onMounted(() => {
-  // emit('themeChange', false);
-  watchEffect(() => {
-    // console.log(theme.value) 
-  });
+  window.addEventListener('keydown', handleKeydown);
 });
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown);
+});
+
+const totalScore = ref("");
+provide('totalScore', totalScore);
+
+// Modal state
+const showModal = ref(false);
+
+// Handle close method
+const handleClose = () => {
+  showModal.value = false;
+};
+
+// Chat state
+const messages = ref([]);
+const newMessage = ref("");
+
+// Send message function
+const sendMessage = () => {
+  if (newMessage.value.trim()) {
+    messages.value.push({ id: Date.now(), text: newMessage.value });
+    setTimeout(() => {
+      messages.value.push({ id: Date.now() + 1, text: "₍₍ (ง ˘ω˘ )ว ⁾⁾ " });
+    }, 1000);
+    newMessage.value = "";
+  }
+};
 </script>
 
-<style scoped> 
+<style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@100;200;300;400;500;600;700;800;900&display=swap');
 .title{
   align-self: center;
+  font-weight: bold;
+  font-size: 30px;
+  font-family: "Saira Condensed", sans-serif;
+  font-weight: 700;
+  font-style: normal;  
 }
 .container {
   display: flex;
   flex-direction: column;
-  height: 100vh; /* 設置為視窗的高度 */
+  height: 100vh;
 }
 .router{
   flex-direction: column;
   flex-grow: 1;
   display: flex;
 }
+.n-layout .n-layout-scroll-container {
+  overflow-x: unset;  
+}
+.nav_bar{
+  height: 5vh;
+}
+
+@media (max-width: 1380px) {
+  .body {
+    font-size: 12px;
+  }
+  .nav_bar{
+    height: 7vh;
+  }
+  .title{
+    font-size: 25px;
+  }
+  .floatingButtonWrapper {
+    right: 10px;
+    bottom: 10px;
+    width: 50px;
+    height: 50px;
+  }
+}
+/* 針對放大的情況 */
+@media screen and (min-resolution: 2dppx) {
+  .body {
+    font-size: 18px; /* Increase font size for high-resolution screens */
+  }
+}
+@media screen and (min-resolution: 2dppx) {
+  .floatingButtonWrapper {
+    right: 15px; 
+    bottom: 15px; 
+    width: 60px;
+    height: 60px;
+  }
+  .n-card {
+    width: auto;
+    height: auto;
+    position: fixed;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    right: calc(10px + env(safe-area-inset-right));
+  }
+}
+.slide-right-enter-from,
+.slide-left-leave-to {
+  opacity: 0;
+  transform: translateX(-100%);
+}
+.slide-left-enter-from,
+.slide-right-leave-to {
+  opacity: 0;
+  transform: translateX(100%);
+}
+
+.slide-right-leave-from,
+.slide-right-enter-to,
+.slide-left-leave-from,
+.slide-left-enter-to {
+  opacity: 1;
+}
+
+.slide-right-leave-active,
+.slide-right-enter-active,
+.slide-left-leave-active,
+.slide-left-enter-active {
+  transition: all 0.5s;
+}
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+@keyframes ldio-yzaezf3dcmj {
+  0% { opacity: 1 }
+  100% { opacity: 0 }
+}
+.ldio-yzaezf3dcmj div {
+  left: 94px;
+  top: 48px;
+  position: absolute;
+  animation: ldio-yzaezf3dcmj linear 1s infinite;
+  background: #ffda78;
+  width: 12px;
+  height: 24px;
+  border-radius: 6px / 12px;
+  transform-origin: 6px 52px;
+}
+.ldio-yzaezf3dcmj div:nth-child(1) {
+  transform: rotate(0deg);
+  animation-delay: -0.9166666666666666s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(2) {
+  transform: rotate(30deg);
+  animation-delay: -0.8333333333333334s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(3) {
+  transform: rotate(60deg);
+  animation-delay: -0.75s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(4) {
+  transform: rotate(90deg);
+  animation-delay: -0.6666666666666666s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(5) {
+  transform: rotate(120deg);
+  animation-delay: -0.5833333333333334s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(6) {
+  transform: rotate(150deg);
+  animation-delay: -0.5s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(7) {
+  transform: rotate(180deg);
+  animation-delay: -0.4166666666666667s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(8) {
+  transform: rotate(210deg);
+  animation-delay: -0.3333333333333333s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(9) {
+  transform: rotate(240deg);
+  animation-delay: -0.25s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(10) {
+  transform: rotate(270deg);
+  animation-delay: -0.16666666666666666s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(11) {
+  transform: rotate(300deg);
+  animation-delay: -0.08333333333333333s;
+  background: #ffda78;
+}.ldio-yzaezf3dcmj div:nth-child(12) {
+  transform: rotate(330deg);
+  animation-delay: 0s;
+  background: #ffda78;
+}
+.loadingio-spinner-spinner-2by998twmg8 {
+  width: 200px;
+  height: 200px;
+  display: inline-block;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0);
+}
+.ldio-yzaezf3dcmj {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform: translateZ(0) scale(1);
+  backface-visibility: hidden;
+  transform-origin: 0 0; /* see note above */
+}
+.ldio-yzaezf3dcmj div { box-sizing: content-box; }
+.loading-text {
+  font-size: 25px;
+  text-align: center;
+  font-family: "Saira Condensed", sans-serif;
+  font-weight: 700;
+  font-style: normal;  
+}
+
+.floatingButtonWrapper {
+  position: fixed;
+  z-index: 1000;
+  right: 20px;
+  bottom: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid #e0e0e0;
+  background-color: #f5f5f5;
+}
+
+.close-icon {
+  cursor: pointer;
+  color: #000;
+}
+
+.lightheme {
+  border: 2px solid hwb(118 53% 19% / 0.548);
+}
+
+.darktheme {
+  border: 2px solid hwb(192 67% 0% / 0.521);
+}
+
+@media (min-width: 1200px) {
+  .floatingButtonWrapper {
+    right: 50px;
+    bottom: 40px;
+    width: 70px;
+    height: 70px;
+  }
+} 
+
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative; /* Ensure that input-wrapper is positioned relative to this container */
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.message {
+  margin-bottom: 10px;
+}
+
+.message-content {
+  background-color: #f1f1f1;
+  padding: 10px;
+  border-radius: 15px;
+  border: 1px solid #ddd;
+  position: relative;
+  max-width: 80%;
+  margin: 10px 0;
+}
+.message-content:before {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 10px;
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 10px solid #f1f1f1;
+}
+
+.input-wrapper {
+  border-top: 1px solid #ddd;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  position: absolute; /* Fixed at the bottom of chat-container */
+  bottom: 0;
+  width: 100%; /* Ensure it spans the entire width of chat-container */
+  background-color: #fff; /* Match the card background */
+}
+
+input {
+  flex: 1;
+  border: none;
+  padding: 10px;
+  border-radius: 5px;
+}
+
+.darktheme .message-content {
+  color: #000; /* White text for dark theme */
+}
+
+.floatingButtonWrapper {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 1000;
+}
+
 </style>

@@ -1,109 +1,112 @@
 <template>
-  <div class="app">
-    <!-- Configuration provider for theming and other global settings -->
-    <n-config-provider :theme="theme" :theme-overrides="themeOverrides">
-      <!-- Loading bar at the top of the page -->
-      <n-loading-bar-provider :to="loadingBarTargetRef" container-style="position: absolute;">
-        <!-- Global message notification container -->
-        <n-message-provider :placement="placement">
-          <!-- Dialog provider for modal windows -->
-          <n-dialog-provider>
-            <!-- Main view container, using RouterView allows for modular interface management, facilitating the reuse of components and simplifying navigation complexity.-->
-            <RouterView style="height: 100vh;" v-model="newtheme" @PermissionsUpdate="UpdatePermissions" :NewPermissions="PermissionsRef"></RouterView>
-          </n-dialog-provider>
-        </n-message-provider>
-      </n-loading-bar-provider>
-    </n-config-provider>
-  </div>
+    <div class="app">
+        <!-- Configuration provider for theming and other global settings -->
+        <n-config-provider :theme="theme" :theme-overrides="themeOverrides">
+            <!-- Loading bar at the top of the page -->
+            <n-loading-bar-provider :to="loadingBarTargetRef" container-style="position: absolute;">
+                <!-- Global message notification container -->
+                <n-message-provider :placement="placement">
+                    <!-- Dialog provider for modal windows -->
+                    <n-dialog-provider>
+                        <!-- Main view container, using RouterView allows for modular interface management, facilitating the reuse of components and simplifying navigation complexity.-->
+                        <RouterView style="height: 100vh" v-model="newtheme" @PermissionsUpdate="UpdatePermissions" :NewPermissions="PermissionsRef"></RouterView>
+                    </n-dialog-provider>
+                </n-message-provider>
+            </n-loading-bar-provider>
+        </n-config-provider>
+    </div>
 </template>
 
 <script setup>
 import { provide, ref, onMounted, watchEffect } from 'vue';
 import { darkTheme } from 'naive-ui';
 import darkthemeOverrides from './assets/naive-ui-dark-theme-overrides.json';
-import lightthemeOverrides from './assets/naive-ui-light-theme-overrides.json';//currently not using customized light, the one using is default by Naive UI
+import lightthemeOverrides from './assets/naive-ui-light-theme-overrides.json'; // Currently not using customized light, the one using is default by Naive UI
 
 // Reactive references for theming and permissions
-const newtheme = ref()
-const theme = ref(darkTheme);
-const PermissionsRef = {isboss: ref(false), name: ref()};
-const placement = ref("top");
-const timeobj = ref([{
-  index: null,
-  time: 60 * 1000,
-  class: null,
-  session: null,
-}]);
-const ModStatus = ref("normal");
-const loadingBarTargetRef = ref(void 0)
+const newtheme = ref(); // Holds the new theme value
+const theme = ref(darkTheme); // Default theme set to dark
+const PermissionsRef = { isboss: ref(false), name: ref() }; // Holds user permissions and name
+const placement = ref('top'); // Position of global message notifications
+const timeobj = ref([
+    {
+        index: null,
+        time: 60 * 1000,
+        class: null,
+        session: null,
+    },
+]); // Object holding time data
+const ModStatus = ref('normal'); // Status of some modification
+const loadingBarTargetRef = ref(void 0); // Reference for the loading bar
 
 // Provide these references globally
+provide('theme', newtheme);
 provide('timeData', timeobj);
 provide('placement', placement);
-provide('loadingBarTargetRef', loadingBarTargetRef)
+provide('loadingBarTargetRef', loadingBarTargetRef);
 provide('ModStatus', ModStatus);
 //Use themeOverrides to perform customized theme
 let themeOverrides = darkthemeOverrides;
 
 // Function to update permissions based on new values, all user informatin is saved to local here.
 const UpdatePermissions = (value) => {
-  localStorage.setItem('permissions', value.isboss)
-  localStorage.setItem('UseraName', value.name)
-  PermissionsRef.isboss.value = value.isboss
-  PermissionsRef.name.value = value.name
-}
+    localStorage.setItem('permissions', value.isboss);
+    localStorage.setItem('UseraName', value.name);
+    PermissionsRef.isboss.value = value.isboss;
+    PermissionsRef.name.value = value.name;
+};
 
 // Function to switch the theme dynamically, since we have provide them gobly, we can access in ANY other components
 const switchTheme = (value) => {
-  if (value) {
-    theme.value = null;
-    themeOverrides = null;
-    localStorage.setItem('theme', value)
-    document.body.classList.remove('dark-theme');
-    document.body.classList.add('light-theme');
-  } else {
-    theme.value = darkTheme;
-    localStorage.setItem('theme', value)
-    themeOverrides = darkthemeOverrides;
-    document.body.classList.remove('light-theme');
-    document.body.classList.add('dark-theme');
-  }
+    if (value) {
+        theme.value = null;
+        themeOverrides = null;
+        localStorage.setItem('theme', value);
+        document.body.classList.remove('dark-theme');
+        document.body.classList.add('light-theme');
+    } else {
+        theme.value = darkTheme;
+        localStorage.setItem('theme', value);
+        themeOverrides = darkthemeOverrides;
+        document.body.classList.remove('light-theme');
+        document.body.classList.add('dark-theme');
+    }
 };
 
 // Lifecycle hook for actions on component mount
-onMounted(() => { 
-  // Retrieve saved permissions and theme from local storage
-  const savedPermissions = localStorage.getItem('permissions')
-  const savedName = localStorage.getItem('UseraName')
-  if (savedPermissions !== null && savedName !== null ) {
-    PermissionsRef.isboss.value = JSON.parse(savedPermissions)
-    PermissionsRef.name.value = JSON.parse(savedName)
-  } 
-  const savedTheme = localStorage.getItem('theme')
-  if (savedTheme !== undefined && savedTheme !== null ) {
-    newtheme.value = JSON.parse(savedTheme)
-  } 
-  const savedTime = localStorage.getItem('savedTime')
-  if (savedTime !== undefined && savedTime !== null ) {
-    timeobj.value = JSON.parse(savedTime)
-  } 
-  watchEffect(() => {
-    // Watch for theme changes updates
-    if(newtheme.value != undefined){
-      switchTheme(newtheme.value)
+onMounted(() => {
+    // Retrieve saved permissions and theme from local storage
+    const savedPermissions = localStorage.getItem('permissions');
+    const savedName = localStorage.getItem('UseraName');
+    if (savedPermissions !== null && savedName !== null) {
+        PermissionsRef.isboss.value = JSON.parse(savedPermissions);
+        PermissionsRef.name.value = JSON.parse(savedName);
     }
-    //Watch for time changes update and save to local.
-    if(timeobj.value != undefined && timeobj.value !== null){
-      localStorage.setItem('savedTime', JSON.stringify(timeobj.value))
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme !== undefined && savedTheme !== null) {
+        newtheme.value = JSON.parse(savedTheme);
     }
-  });
-})
+    const savedTime = localStorage.getItem('savedTime');
+    if (savedTime !== undefined && savedTime !== null) {
+        timeobj.value = JSON.parse(savedTime);
+    }
+    watchEffect(() => {
+        // Watch for theme changes updates
+        if (newtheme.value != undefined) {
+            switchTheme(newtheme.value);
+        }
+        //Watch for time changes update and save to local.
+        if (timeobj.value != undefined && timeobj.value !== null) {
+            localStorage.setItem('savedTime', JSON.stringify(timeobj.value));
+        }
+    });
+});
 </script>
 
-<style >
-.app{
-  height: 100vh; 
-  flex-direction: column;
-  display: flex;
+<style>
+.app {
+    height: 100vh;
+    flex-direction: column;
+    display: flex;
 }
 </style>

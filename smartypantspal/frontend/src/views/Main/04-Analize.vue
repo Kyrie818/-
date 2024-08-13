@@ -1,12 +1,9 @@
 <template>
     <div class="Main">
         <h1>數據分析</h1>
-    </div>  
+    </div>
 </template>
 
-<script setup>
-</script>
+<script setup></script>
 
-<style scoped>
- 
-</style>
+<style scoped></style>

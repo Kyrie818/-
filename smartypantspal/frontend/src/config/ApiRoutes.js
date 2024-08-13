@@ -27,7 +27,7 @@ var removeConceptAPI = BaseRoute + "/api/remove_concept"
 // 辰翰 8/13 修改概念
 var modifyConceptAPI = BaseRoute + "/api/modify_concept"
 
-export{
+export {
     BaseRoute,
     loginAPI,
     loggedinAPI,

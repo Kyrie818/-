@@ -5,24 +5,18 @@
             <template #trigger>
                 <n-switch :round="false" v-model:value="active" size="large">
                     <!-- Template for checked state -->
-                    <template #checked>
-                        TOO&nbsp;shine&nbsp;huh&quest;
-                    </template>
+                    <template #checked> TOO&nbsp;shine&nbsp;huh&quest; </template>
                     <!-- Template for unchecked state -->
-                    <template #unchecked>
-                        &nbsp;&nbsp;&nbsp;&nbsp;Blind&nbsp;switch
-                    </template>
+                    <template #unchecked> &nbsp;&nbsp;&nbsp;&nbsp;Blind&nbsp;switch </template>
                 </n-switch>
             </template>
-            <p v-if="!active" >Dont't click if you hate light.</p>  
-            <p v-else-if="active">Just told you</p>  
+            <p v-if="!active">Dont't click if you hate light.</p>
+            <p v-else-if="active">Just told you</p>
         </n-popover>
     </div>
-  </template>
-  
-  <script setup>
-  import { NSwitch } from 'naive-ui';
-  // Import necessary functions from Vue
- 
-  </script>
-  
+</template>
+
+<script setup>
+import { NSwitch } from 'naive-ui';
+// Import necessary functions from Vue
+</script>
