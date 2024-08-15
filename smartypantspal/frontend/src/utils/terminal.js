@@ -52,6 +52,9 @@ export function useTerminal(customCommands = {}) {
                 showIcon: false,
             });
         }
+        else if(event.key === 'Escape') {
+            dialog.destroyAll();
+        }
     };
     // onMounted(() => {
     //   window.addEventListener('keydown', handleKeydown);

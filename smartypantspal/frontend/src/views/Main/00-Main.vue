@@ -265,11 +265,16 @@ const changetheme = () => {
     message.info("This change won't save.");
 };
 
+const clearConsole = () => {
+    console.clear();
+}
+
 // Command pattern for handling special keyboard inputs
 const customCommands = {
     '/logout': () => logout(),
     '/changetheme': () => changetheme(),
     '/theme': () => changetheme(),
+    '/clear': () => clearConsole(),
     '/msg': (val) => {
         const fullPlacement = placementMap[val] || val;
         changeMsgPlacement(fullPlacement);
