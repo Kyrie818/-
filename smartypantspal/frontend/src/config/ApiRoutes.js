@@ -1,5 +1,5 @@
 // var BaseRoute   = "//smartypantspal.com" //for product version
-var BaseRoute   = "//127.0.0.1:8888" //for dev and docker version
+var BaseRoute   = "//127.0.0.1:8000" //for dev and docker version
 var loginAPI    = `${BaseRoute}/api/loginn`
 var loggedinAPI = `${BaseRoute}/api/login_check`
 var CheckNameAPI = `${BaseRoute}/api/check_username`
@@ -26,6 +26,8 @@ var addConceptAPI = BaseRoute + "/api/add_concept"
 var removeConceptAPI = BaseRoute + "/api/remove_concept"
 // 辰翰 8/13 修改概念
 var modifyConceptAPI = BaseRoute + "/api/modify_concept"
+// 辰翰 8/16 修改概念
+var addQuestionAPI = BaseRoute + "/api/add_question"
 
 export {
     BaseRoute,
@@ -46,5 +48,6 @@ export {
     GetAllConceptAPI, // 辰翰 8/11
     addConceptAPI, // 辰翰 8/13
     removeConceptAPI, // 辰翰 8/13
-    modifyConceptAPI // 辰翰 8/13
+    modifyConceptAPI, // 辰翰 8/13
+    addQuestionAPI // 辰翰 8/16
  }
