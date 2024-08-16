@@ -155,6 +155,25 @@ const articlModifyConcept = (req, res) => {
 
 }
 
+// 辰翰 8/16 新增題目
+const articlAddQuestion = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.addQuestion(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
 module.exports.articleGetStudentTable = articleGetStudentTable;
@@ -175,3 +194,5 @@ module.exports.articlAddConcept = articlAddConcept;
 module.exports.articlRemoveConcept = articlRemoveConcept;
 // 辰翰 8/13 修改概念
 module.exports.articlModifyConcept = articlModifyConcept;
+// 辰翰 8/16 新增題目
+module.exports.articlAddQuestion = articlAddQuestion;

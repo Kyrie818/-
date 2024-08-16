@@ -1,46 +1,226 @@
 <template>
-    <div class="actionContainer_style">
+
+    <n-modal v-model:show="show_quesForm">
+        <n-card style="width: 400px;">
+
+            <h2 style="text-align: center; margin-top: 0px">{{ quesForm_eventType }}題目</h2>
+
+            <n-form
+                ref="quesForm_ref"
+                label-placement="left"
+                :label-width="80"
+                :model="quesForm_value"
+
+                class="form_style"
+            >
+                <n-scrollbar style="max-height: 80vh;" >
+                    <n-form-item label="題目類型" path="question_type">
+                        <n-select
+                            :options="questionType_options"
+                            v-model:value="quesForm_value.question_type"
+                            @update:value="questionType_updateAction"
+                            class="selectStyle"
+                            placeholder="請選擇題目類型"
+                        />
+                    </n-form-item>
+
+                    <n-form-item label="測驗類型" path="exam_type">
+                        <n-select
+                            :options="examType_options"
+                            v-model:value="quesForm_value.exam_type"
+                            class="selectStyle"
+                            placeholder="請選擇測驗類型"
+                        />
+                    </n-form-item>
+
+                    <n-form-item label="難易度" path="degree">
+                        <n-select
+                            :options="degree_options"
+                            v-model:value="quesForm_value.degree"
+                            class="selectStyle"
+                            placeholder="請選擇難易度"
+                        />
+                    </n-form-item>
+
+                    <n-form-item label="概念" path="concept_name">
+                        <n-select
+                            :options="concept_options"
+                            v-model:value="quesForm_value.concept_id"
+                            class="selectStyle"
+                            placeholder="請選擇概念"
+                        />
+                    </n-form-item>
+
+                    <n-form-item label="題目內容" path="content">
+                        <n-input
+                            v-model:value="quesForm_value.content"
+                            type="textarea"
+                            placeholder="請輸入題目內容"
+                            :autosize="{minRows: 2}"
+                            style="width: calc(100% - 30px);"
+                        />
+                    </n-form-item>
+                    
+                    <n-form-item label="選項A" path="option1" v-if="show_quesFormOptions">
+                        <n-input
+                            v-model:value="quesForm_value.option1"
+                            type="textarea"
+                            placeholder="請輸入選項內容"
+                            :autosize="{minRows: 1}"
+                            style="width: calc(100% - 30px);"
+                        />
+                    </n-form-item>
+
+                    <n-form-item label="選項B" path="option2" v-if="show_quesFormOptions">
+                        <n-input
+                            v-model:value="quesForm_value.option2"
+                            type="textarea"
+                            placeholder="請輸入選項內容"
+                            :autosize="{minRows: 1}"
+                            style="width: calc(100% - 30px);"
+                        />
+                    </n-form-item>
+
+                    <n-form-item label="選項C" path="option3" v-if="show_quesFormOptions">
+                        <n-input
+                            v-model:value="quesForm_value.option3"
+                            type="textarea"
+                            placeholder="請輸入選項內容"
+                            :autosize="{minRows: 1}"
+                            style="width: calc(100% - 30px);"
+                        />
+                    </n-form-item>
+
+                    <n-form-item label="選項D" path="option4" v-if="show_quesFormOptions">
+                        <n-input
+                            v-model:value="quesForm_value.option4"
+                            type="textarea"
+                            placeholder="請輸入選項內容"
+                            :autosize="{minRows: 1}"
+                            style="width: calc(100% - 30px);"
+                        />
+                    </n-form-item>
+
+                    <n-form-item label="答案" path="answer" v-if="show_quesFormAns">
+                        <n-select
+                            :options="option_options"
+                            v-model:value="quesForm_value.answer"
+                            class="selectStyle"
+                            placeholder="請選擇答案"
+                        />
+                    </n-form-item>
+
+                    <n-form-item label="解釋" path="explain" v-if="show_quesFormExplain">
+                        <n-input
+                            v-model:value="quesForm_value.explain"
+                            type="textarea"
+                            placeholder="請輸入選項內容"
+                            :autosize="{minRows: 2 }"
+                            style="width: calc(100% - 30px);"
+                        />
+                    </n-form-item>
+
+                    <n-form-item style="justify-items: center; align-content: center; height: 40px;">
+                        <n-button @click="button_submitQuesForm">
+                            {{ quesForm_eventType }}
+                        </n-button>
+                    </n-form-item>
+
+                </n-scrollbar>
+
+                <!-- <n-form-item label="內容" path="content">
+                    <n-input v-model:value="quesForm_value.content" placeholder="請輸入題目內容" />
+                </n-form-item>
+
+                <n-form-item label="內容" path="content">
+                    <n-input v-model:value="quesForm_value.content" placeholder="請輸入題目內容" />
+                </n-form-item>
+
+                <n-form-item style="justify-items: center; align-content: center; height: 40px;">
+                    <n-button @click="submit_quesForm">
+                        {{ quesForm_eventType }}
+                    </n-button>
+                </n-form-item> -->
+
+            </n-form>
+
+        </n-card>
+    </n-modal>
+
+    <!-- <div class="actionContainer_style">
         <n-select @update:value="ques_changeCourse" :options="course_options" class="selectStyle"/>
         <n-button type="primary" animated @click="addQues">
             新增題目
         </n-button>
+    </div> -->
+
+
+
+
+
+
+
+    <div class="actionContainer_style">
+
+        <n-button-group style="margin-right: 20px;">
+            <n-button round @click="button_showChoiceQuesTable">
+                顯示選擇題
+            </n-button>
+            <n-button round @click="button_showShortAnsQuesTable">
+                顯示簡答題
+            </n-button>
+        </n-button-group>
+
+        <n-button type="primary" animated @click="button_addQues">
+            新增題目
+        </n-button>
+
     </div>
-    <n-data-table
-        :columns="quesTable_columns"
-        :data="filtered_quesTable_data"
-        :pagination="{ pageSize: 3 }"
-        :bordered="false"
-        :rowKey="row => row.question_id"
-        @update:checked-row-keys="ques_checkHandler"
-        class="table_style"
-    />
+
+
+
+    <n-scrollbar style="max-height: 80vh;" >
+        <n-data-table
+            :columns="choiceQuesTable_columns"
+            :data="choiceQuesTable_data"
+            :pagination="{ pageSize: 10 }"
+            :bordered="false"
+            :rowKey="row => row.question_id"
+            @update:checked-row-keys="choiceQues_checkHandler"
+            v-if="show_choiceQuesTable"
+            class="table_style"
+        />
+
+        <n-data-table
+            :columns="shortAnsQuesTable_columns"
+            :data="shortAnsQuesTable_data"
+            :pagination="{ pageSize: 10 }"
+            :bordered="false"
+            :rowKey="row => row.question_id"
+            @update:checked-row-keys="shortAnsQues_checkHandler"
+            v-if="show_shortAnsQuesTable"
+            class="table_style"
+        />
+
+    </n-scrollbar>
+
 </template>
 
 <script setup>
 
     
     import { NButton, useMessage } from "naive-ui";
+    import { onMounted } from 'vue';
+    import axios from 'axios';
+    import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI } from'@/config/ApiRoutes';
 
     const message = useMessage();
 
-    const course_options = [
-        {
-            label: "電腦視覺",
-            value: "1",
-            disabled: false
-        },
-        {
-            label: "自然語言處理",
-            value: "2",
-            disabled: false
-        }
-    ];
-
-    function create_quesTable_columns( {modify, remove} ) {
+    function create_choiceQuesTable_columns( {modify, remove} ) {
         return [
             { type: 'selection'},
             { title: "題目ID", key: "question_id"},
-            { title: "課程", key: "class_name"},
+            { title: "測驗類型", key: "exam_type"},
             { title: "概念", key: "concept_name"},
             { title: "難易度", key: "degree"},
             { title: "內容", key: "content"}, 
@@ -76,34 +256,66 @@
         ]
     }
 
-    const quesTable_columns = create_quesTable_columns({
-        modify(row) {
-            message.info('修改 ' + row.question_id);
-        },
-        remove(row) {
-            message.info('刪除 ' + row.question_id);
+    function create_shortAnsQuesTable_columns( {modify, remove} ) {
+        return [
+            { type: 'selection'},
+            { title: "題目ID", key: "question_id"},
+            { title: "測驗類型", key: "exam_type"},
+            { title: "概念", key: "concept_name"},
+            { title: "難易度", key: "degree"},
+            { title: "內容", key: "content"}, 
+            {
+                title: "功能",
+                key: "actions",
+                render(row) {
+                    return h(
+                        'div', [
+                            h(
+                                NButton, {
+                                    style: { margin: '5px' },
+                                    tertiary: true,
+                                    onClick: () => modify(row)
+                                },
+                                { default: () => "修改" }
+                            ),
+                            h(
+                                NButton, {
+                                    style: { margin: '5px' },
+                                    tertiary: true,
+                                    onClick: () => remove(row)
+                                },
+                                { default: () => "刪除" }
+                            )
+                        ]
+                    );
+                }
+            }
+        ]
+    }
+
+    const choiceQuesTable_columns = create_choiceQuesTable_columns(
+        {
+            modify(row) {
+                message.info('修改 ' + row.question_id);
+            },
+            remove(row) {
+                message.info('刪除 ' + row.question_id);
+            }
         }
-    });
+    );
 
-    const quesTable_data = ref([]);
+    const shortAnsQuesTable_columns = create_shortAnsQuesTable_columns(
+        {
+            modify(row) {
+                message.info('修改 ' + row.question_id);
+            },
+            remove(row) {
+                message.info('刪除 ' + row.question_id);
+            }
+        }
+    );
 
-    const filtered_quesTable_data = ref([]);
-
-    function quesFilter(course_label) {
-        filtered_quesTable_data.value = quesTable_data.value.filter(question => question.class_name == course_label);
-        console.log("filtered!!!!!!!!!!!!!");
-        console.log(filtered_quesTable_data.value);
-    }
-
-    function ques_changeCourse(course, option) {
-        quesFilter(option.label);
-    }
-
-    const addQues = () => {
-        message.info('新增題目!!!!!!');
-    };
-
-    const ques_checkHandler = (rowKeys) => {
+    const choiceQues_checkHandler = (rowKeys) => {
         console.log(rowKeys);
         if(rowKeys.length != 0) {
             const keyArray_to_string = rowKeys.join(", ");
@@ -111,20 +323,60 @@
         }
     };
 
+    const shortAnsQues_checkHandler = (rowKeys) => {
+        console.log(rowKeys);
+        if(rowKeys.length != 0) {
+            const keyArray_to_string = rowKeys.join(", ");
+            message.info(keyArray_to_string);
+        }
+    };
 
+    const choiceQuesTable_data = ref([]);
 
-    import { onMounted } from 'vue';
-    import axios from 'axios';
-    import { GetAllQuestionAPI } from'@/config/ApiRoutes';
+    const shortAnsQuesTable_data = ref([]);
 
-    
-    onMounted( () => {
+    const show_choiceQuesTable = ref(true); // 預設顯示選擇題
+
+    const show_shortAnsQuesTable = ref(false);
+
+    const button_showChoiceQuesTable = () => {
+
+        show_shortAnsQuesTable.value = false;
+        show_choiceQuesTable.value = true;
+
+        // 按'顯示選擇題'時把表單類型改成選擇題
+        quesForm_value.value.question_type = '選擇題'; 
+        show_quesFormOptions.value = true;
+        show_quesFormAns.value = true;
+        show_quesFormExplain.value = true;
+
+    };
+
+    const button_showShortAnsQuesTable = () => {
+
+        show_choiceQuesTable.value = false;
+        show_shortAnsQuesTable.value = true;
+        
+        // 按'顯示簡答題'時把表單類型改成簡答題
+        quesForm_value.value.question_type = '簡答題'; 
+        show_quesFormOptions.value = false;
+        show_quesFormAns.value = false;
+        show_quesFormExplain.value = false;
+        quesForm_value.value.option1 = null;
+        quesForm_value.value.option2 = null;
+        quesForm_value.value.option3 = null;
+        quesForm_value.value.option4 = null;
+        quesForm_value.value.answer = null;
+        quesForm_value.value.explain = null;
+    };
+
+    const get_allQuestion = () => {
         axios.get(GetAllQuestionAPI)
             .then(
                 response => {
                     console.log("題目獲取成功!!!!!!");
-                    quesTable_data.value = response.data;
-
+                    choiceQuesTable_data.value = response.data.choiceQues_array;
+                    shortAnsQuesTable_data.value = response.data.shortAnsQues_array;
 
                     // 捨棄end_time, start_time等欄位
                     // quesTable_data.value = quesTable_data.value.map(item => {
@@ -134,9 +386,8 @@
 
                     
 
-
-
-                    console.log(quesTable_data.value);
+                    console.log(choiceQuesTable_data.value);
+                    console.log(shortAnsQuesTable_data.value);
 
 
 
@@ -147,14 +398,220 @@
                     message.error("錯誤!!!!!，題目獲取失敗");
                 }
             );
+    }
+
+    const get_allConcept = () => {
+        axios.get(GetAllConceptAPI)
+            .then(
+                response => {
+                    // 過濾掉'default'概念
+                    concept_options.value = response.data
+                        .filter(concept => concept.concept_name !== 'default')
+                            .map(
+                                concept => (
+                                    {
+                                        value: concept.concept_id,
+                                        label: concept.concept_name
+                                    }
+                                )
+                            );
+
+                }
+            )
+            .catch(
+                error => {
+                    message.error("錯誤!!!!!，概念獲取失敗");
+                }
+            )
+    }
+
+    onMounted( () => {
+        get_allQuestion()
+        get_allConcept()
     });
+
+    // const filtered_quesTable_data = ref([]);
+
+    // function quesFilter(course_label) {
+    //     filtered_quesTable_data.value = quesTable_data.value.filter(question => question.class_name == course_label);
+    //     console.log("filtered!!!!!!!!!!!!!");
+    //     console.log(filtered_quesTable_data.value);
+    // }
+
+    // function ques_changeCourse(course, option) {
+    //     quesFilter(option.label);
+    // }
+
+    const button_addQues = () => {
+
+        message.info('新增題目!!!!!!');
+
+        show_quesForm.value = true;
+        quesForm_eventType.value = '新增';
+
+    };
+
+    const show_quesForm = ref(false);
+
+    const quesForm_eventType = ref('');
+
+    const quesForm_ref = ref(null);
+
+    const quesForm_value = ref(
+        {
+            concept_id: null,
+            degree: null,
+            question_type: '選擇題', // 表單預設類型為選擇題
+            content: null,
+            option1: null,
+            option2: null,
+            option3: null,
+            option4: null,
+            answer: null,
+            explain: null
+        }
+    );
+
+    const questionType_options = [
+        {
+            label: '選擇題',
+            value: '選擇題'
+        },
+        {
+            label: '簡答題',
+            value: '簡答題'
+        }
+    ];
+
+    const examType_options = [
+    {
+            label: '測驗',
+            value: '測驗'
+        },
+        {
+            label: '練習',
+            value: '練習'
+        }
+    ]
+
+    const degree_options = [
+        {
+            label: '簡單',
+            value: '簡單'
+        },
+        {
+            label: '普通',
+            value: '普通'
+        },
+        {
+            label: '困難',
+            value: '困難'
+        }
+    ];
+
+    const option_options = [
+        {
+            label: 'A',
+            value: 'A'
+        },
+        {
+            label: 'B',
+            value: 'B'
+        },
+        {
+            label: 'C',
+            value: 'C'
+        },
+        {
+            label: 'D',
+            value: 'D'
+        }
+    ]
+
+    const concept_options = ref([]);
+
+    // 預設為選擇題，所以表單中這三個欄位是開啟(顯示)的
+    const show_quesFormOptions = ref(true); // A, B, C, D選項
+    const show_quesFormAns = ref(true); // 答案
+    const show_quesFormExplain = ref(true); // 解釋
+
+    function questionType_updateAction(type) {
+
+        if(type == "選擇題") {
+            button_showChoiceQuesTable();
+        }
+        else if(type == "簡答題") {
+            button_showShortAnsQuesTable();
+        }
+        console.log("類型: " + type);
+        
+    }
+
+    function button_submitQuesForm(event) {
+        event.preventDefault();
+        quesForm_ref.value.validate(
+            (error) => {
+                if(error) {
+                    message.error("錯誤! 請確認輸入正確的格式");
+                }
+                else {
+                    if(quesForm_eventType.value == '新增') {
+                        
+                        show_quesForm.value = false;
+                        
+                        axios.get(
+                            addQuestionAPI, {
+                                params: {
+                                    question_type: quesForm_value.value.question_type,
+                                    degree: quesForm_value.value.degree,
+                                    concept_id: quesForm_value.value.concept_id,
+                                    exam_type: quesForm_value.value.exam_type,
+                                    content: quesForm_value.value.content,
+                                    option1: quesForm_value.value.option1,
+                                    option2: quesForm_value.value.option2,
+                                    option3: quesForm_value.value.option3,
+                                    option4: quesForm_value.value.option4,
+                                    answer: quesForm_value.value.answer,
+                                    explain: quesForm_value.value.explain
+                                },
+                                withCredentials: true,
+                            }
+                        )
+                        .then(
+                            response => {
+                                get_allQuestion();   // 成功新增後重新獲取question_lib內容
+                                message.success("題目新增成功！")
+                            }
+                        )
+                        .catch(
+                            error => {
+                                message.error("錯誤！概念新增失敗");
+                            }
+                        )
+
+                    }
+                    else if(quesForm_eventType.value == '修改') {
+
+                    }
+                }
+            }
+        )
+    }
+
+
+
+
+
+    
+
+    
     
 
 </script>
 
 <style scoped>
     .actionContainer_style {
-        border: 2px solid yellow;
+        /* border: 2px solid yellow; */
         padding: 5px;
         display: flex;
         flex-direction: row;
@@ -163,8 +620,7 @@
     }
     .selectStyle {
         margin-right: 5px; 
-        width: 200px;   
-        max-width: 90%;
+        width: calc(100% - 30px);
     }
     .table_style {
         align-items: center;

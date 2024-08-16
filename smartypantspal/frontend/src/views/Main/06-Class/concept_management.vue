@@ -28,9 +28,6 @@
         </n-card>
     </n-modal>
 
-
-
-
     <n-scrollbar style="max-height: 80vh;" >
         <div>
             
@@ -100,6 +97,8 @@
     import { onMounted, ref, triggerRef } from 'vue';
     import axios, { Axios } from 'axios';
     import { GetAllConceptAPI, addConceptAPI, removeConceptAPI, modifyConceptAPI } from'@/config/ApiRoutes';
+    import { ElMessage, ElMessageBox } from 'element-plus'
+    import { nextTick } from 'vue';
 
     const message = useMessage();
 
@@ -188,25 +187,103 @@
                 modifyConcept();
             },
             remove(row) {
-                axios.get(
-                        removeConceptAPI, {
-                            params: {
-                                concept_id: row.concept_id
-                            },
-                            withCredentials: true,
+
+                ElMessageBox(
+                    {
+                        title: '確定要刪除嗎',
+                        message: '刪除概念會連帶影響使用此概念的所有題目',
+                        showCancelButton: true,
+                        confirmButtonText: '一併刪除',
+                        cancelButtonText: '只刪除概念', // cancel按鈕另作用途(純刪除概念)
+                        type: 'warning',
+                        center: true,
+                        showClose: true, // 右上角的叉叉
+                        distinguishCancelAndClose: true,
+                        cancelButtonClass: 'popConfirm_cancelButton_style',
+                        confirmButtonClass: 'popConfirm_confirmButtonstyle'
+                    }
+                )
+                .then(
+                    () => {
+
+                        axios.get(
+                            removeConceptAPI, {
+                                params: {
+                                    concept_id: row.concept_id
+                                },
+                                withCredentials: true,
+                            }
+                        )
+                        .then(
+                            response => {
+
+                                console.log(response);
+                                get_allConcept(); // 刪除成功後重新獲取概念
+
+                                ElMessage(
+                                    {
+                                        type: 'success',
+                                        message: '一併刪除成功'
+                                    }
+                                );
+
+                            }
+                        )
+                        .catch(
+                            error => {
+                                ElMessage(
+                                    {
+                                        type: 'error',
+                                        message: '錯誤！概念刪除失敗',
+                                    }
+                                )
+                            }
+                        )
+
+                    }
+                )
+                .catch(
+                    (action) => {
+                        if (action === 'cancel') { // cancel按鈕用於純刪除概念
+                            ElMessage(
+                                {
+                                    type: 'success',
+                                    message: '概念刪除成功'
+                                }
+                            );
                         }
-                    )
-                    .then(
-                        response => {
-                            get_allConcept();
-                            message.success("概念刪除成功！");
+                        else {
+                            ElMessage(
+                                {
+                                    type: 'info',
+                                    message: '取消刪除'
+                                }
+                            );
                         }
-                    )
-                    .catch(
-                        error => {
-                            message.error("錯誤！概念刪除失敗");
-                        }
-                    )
+                    }
+                );
+
+
+                
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
             }
         }
     );
@@ -223,7 +300,9 @@
         axios.get(GetAllConceptAPI)
             .then(
                 response => {
-                    conceptTable_data.value = response.data;
+                    // 過濾掉'default'概念
+                    conceptTable_data.value = response.data.filter(concept => concept.concept_name !== 'default');
+                    console.log(conceptTable_data.value);
                 }
             )
             .catch(
@@ -236,6 +315,16 @@
     onMounted(
         () => {
             get_allConcept();
+
+            
+
+
+
+
+
+
+
+
         }
     );
     
@@ -356,24 +445,7 @@
                         )
                         
                     }
-
-
-
-
-
-
                     
-
-
-
-
-
-
-
-
-
-                    
-
                 }
             }
         );
@@ -383,7 +455,7 @@
 
 </script>
 
-<style scoped>
+<style >
     .table_style {
         align-items: center;
         width: 100%;
@@ -417,4 +489,29 @@
         
         
     }
+
+
+    
+
+     
+    .popConfirm_cancelButton_style {
+        background-color: rgb(0, 255, 119);
+        color: rgb(255, 255, 255);
+        border-color: rgb(0, 255, 119);
+    }
+
+    .popConfirm_confirmButtonstyle {
+        background-color: rgb(255, 98, 0);
+        color: rgb(255, 255, 255);
+        border-color: rgb(255, 98, 0)
+    }
+
+
+
+
+
+
+
+
+
 </style>

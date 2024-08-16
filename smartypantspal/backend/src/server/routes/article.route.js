@@ -12,6 +12,8 @@ router.get('/get_gpt_judge',articleCtrl.articlGetGptJudge);//抓題目的答案
 
 
 
+
+
 // 辰翰 8/4 獲取pred_question所有資料
 router.get('/get_allQuestion', articleCtrl.articlGetAllQuestion);
 // 辰翰 8/11 獲取concept_lib所有資料
@@ -22,5 +24,7 @@ router.get('/add_concept', articleCtrl.articlAddConcept);
 router.get('/remove_concept', articleCtrl.articlRemoveConcept);
 // 辰翰 8/13 修改概念
 router.get('/modify_concept', articleCtrl.articlModifyConcept);
+// 辰翰 8/16 新增題目
+router.get('/add_question', articleCtrl.articlAddQuestion);
 
 module.exports = router;

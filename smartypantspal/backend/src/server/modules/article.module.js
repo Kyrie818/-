@@ -368,43 +368,69 @@ const GetAllQuestion = () => {
       pool.getConnection(
         (connectionError, conn) => {
           if(connectionError) {
+            console.log("資料庫錯誤了!\n錯誤內容: ");
+            console.log(connectionError);
             reject(connectionError);
           }
           else {
 
-            let mysqlbody = `
-              SELECT
-                question_lib.question_id,
-                class_lib.class_name,
-                question_lib.question_type, 
-                concept_lib.concept_name,
-                question_lib.degree,
-                question_lib.content,
-                choiceQuestion_ops.option1,
-                choiceQuestion_ops.option2,
-                choiceQuestion_ops.option3,
-                choiceQuestion_ops.option4,
-                question_lib.answer,
-                choiceQuestion_ops.answer_explain
-              FROM 
-                  question_lib
-              JOIN 
-                  class_lib ON question_lib.class_id = class_lib.class_id
-              JOIN 
-                  concept_lib ON question_lib.concept_id = concept_lib.concept_id
-              JOIN 
-                  choicequestion_ops ON question_lib.question_id= choicequestion_ops.question_id;`
+            let result_array = {
+              choiceQues_array: [],
+              shortAnsQues_array: []
+            }
 
+            let remainingQueries = 2;
+
+            const check_queryFinished = () => {
+
+              remainingQueries--;
+
+              // 兩個SQL請求做完後才能呼叫resolve
+              if(remainingQueries == 0) {
+                // console.log(result_array);
+                resolve(result_array);
+                conn.release();
+              }
+
+            }
+            
+            // 獲取所有選擇題內容
+            let mysqlbody = 
+              `
+                SELECT
+                  question_lib.question_id,
+                  question_lib.exam_type,
+                  question_lib.question_type, 
+                  concept_lib.concept_name,
+                  question_lib.degree,
+                  question_lib.content,
+                  choiceQuestion_detail.option1,
+                  choiceQuestion_detail.option2,
+                  choiceQuestion_detail.option3,
+                  choiceQuestion_detail.option4,
+                  question_lib.answer,
+                  choiceQuestion_detail.answer_explain
+                FROM 
+                  question_lib
+                JOIN 
+                  concept_lib ON question_lib.concept_id = concept_lib.concept_id
+                JOIN 
+                  choicequestion_detail ON question_lib.question_id= choicequestion_detail.question_id
+                WHERE
+                  question_lib.question_type = '選擇題';
+              `
+            
             conn.query(
               mysqlbody,
               (error, result) => {
                 if(error) {
-                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  console.log('幹SQL錯誤!!!!!!!!!!!\n錯誤內容: ', error);
                   reject(error);
+                  conn.release();
                 }
                 else {
-                  console.log('SQL成功!!!!!!!!!!!!');
-
+                  
+                  // 把4個option合成一個字串(options)
                   result = result.map(
                     ( { option1, option2, option3, option4, ...rest } ) => (
                       {
@@ -414,19 +440,50 @@ const GetAllQuestion = () => {
                     )
                   );
 
+                  result_array.choiceQues_array = result;
+                  check_queryFinished();
 
-
-
-
-
-
-
-
-                  resolve(result);
                 }
-                conn.release();
               }
             );
+
+            // 獲取所有簡答題內容
+            mysqlbody = 
+              `
+                SELECT
+                  question_lib.question_id,
+                  question_lib.exam_type,
+                  question_lib.question_type, 
+                  concept_lib.concept_name,
+                  question_lib.degree,
+                  question_lib.content
+                FROM 
+                  question_lib
+                JOIN 
+                  concept_lib ON question_lib.concept_id = concept_lib.concept_id
+                WHERE
+                  question_lib.question_type = '簡答題';
+              `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                  conn.release();
+                }
+                else {
+                  result_array.shortAnsQues_array = result;
+                  check_queryFinished();
+                }
+              }
+            );
+
+            
+            
+            
+            
 
           }
         }
@@ -594,6 +651,176 @@ const modifyConcept = (inputValues) => {
 
 }
 
+// 辰翰 8/16 新增題目
+const addQuestion = (inputValues) => {
+
+  const question_type = inputValues.question_type;
+  const exam_type = inputValues.exam_type;
+  const degree = inputValues.degree;
+  const concept_id = inputValues.concept_id;
+  const content = inputValues.content;
+  const option1 = inputValues.option1;
+  const option2 = inputValues.option2;
+  const option3 = inputValues.option3;
+  const option4 = inputValues.option4;
+  const answer = inputValues.answer;
+  const explain = inputValues.explain;
+
+  console.log("OH MY PHONE!!!!");
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            console.log("選擇題有嬤??");
+            
+            if(question_type == '選擇題') {
+
+              conn.beginTransaction(
+                err => {
+                  if(err) {
+                    reject(err);
+                  }
+                  else {
+
+                    let mysqlbody = 
+                      `
+                        INSERT INTO question_lib (question_type, exam_type, degree, concept_id, content, answer)
+                        VALUES ('${question_type}', '${exam_type}', '${degree}', '${concept_id}', '${content}', '${answer}');
+                      `
+                    conn.query (
+                      mysqlbody,
+                      (error, result) => {
+                        if(error) {
+                          console.log('幹SQL錯誤！', error);
+                          reject(error);
+                        }
+                        else {
+
+                          const lastQuestionId = result.insertId;
+
+                          mysqlbody = 
+                          `
+                            INSERT INTO choicequestion_detail (option1, option2, option3, option4, answer_explain, question_id)
+                            VALUES ('${option1}', '${option2}', '${option3}', '${option4}', '${explain}', '${lastQuestionId}');
+                          `
+
+                          conn.query(
+                            mysqlbody, 
+                            (error, result) => {
+
+                              if (error) {
+                                conn.rollback( // 如果這裡出錯就撤回前一個SQL請求
+                                  () => {
+                                    reject(error);
+                                  }
+                                )
+                              }
+
+                              else {
+                                conn.commit(
+                                    (err) => {
+                                      if (err) {
+                                        conn.rollback(() => {
+                                          reject(err);
+                                        });
+                                      }
+                                      else {
+                                        console.log('SQL終於成功了喔！');
+                                        console.log('結果為:' + result);
+                                        resolve(result);
+                                      }
+                                      conn.release();
+                                  }
+                                );
+                              }
+
+                            }
+                          )
+
+
+                          
+                          
+                        }
+                        
+                      }
+                    )
+
+
+
+
+
+
+                  }
+                }
+              )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+              
+
+              
+
+              
+            }
+            else if(question_type == '簡答題') {
+
+              console.log('幹簡答題');
+
+              let mysqlbody = 
+                `
+                  INSERT INTO question_lib (question_type, exam_type, degree, concept_id, content, answer)
+                  VALUES ('${question_type}', '${exam_type}', '${degree}', '${concept_id}', '${content}', '${answer}');
+                `
+
+              conn.query (
+                mysqlbody,
+                (error, result) => {
+                  if(error) {
+                    console.log('幹SQL錯誤！', error);
+                    reject(error);
+                  }
+                  else {
+                    console.log('SQL成功喔！');
+                    console.log('結果為:' + result);
+                    resolve(result);
+                  }
+                  conn.release();
+                }
+              )
+              
+            }
+            
+
+          }
+        }
+      )
+    }
+  )
+
+}
+
 
 module.exports.GetQuestion = GetQuestion;
 module.exports.upload_student_table = upload_student_table;
@@ -615,3 +842,5 @@ module.exports.addConcept = addConcept;
 module.exports.removeConcept = removeConcept;
 // 辰翰 8/13
 module.exports.modifyConcept = modifyConcept;
+// 辰翰 8/16
+module.exports.addQuestion = addQuestion;
