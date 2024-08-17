@@ -117,7 +117,7 @@ const articlAddConcept = (req, res) => {
 
 }
 
-// 辰翰 8/13 刪除概念
+// 辰翰 8/13 刪除概念(連帶相關的題目一起刪除)
 const articlRemoveConcept = (req, res) => {
 
   const inputValues = req.query;
@@ -174,6 +174,63 @@ const articlAddQuestion = (req, res) => {
   
 }
 
+// 辰翰 8/17 刪除概念(純刪除概念)
+const articlRemoveConceptOnly = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.removeConceptOnly(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+// 辰翰 8/17 刪除題目
+const articlRemoveQuestion = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.removeQuestion(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+// 辰翰 8/17 修改題目
+const articlModifyQuestion = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.modifyQuestion(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
 module.exports.articleGetStudentTable = articleGetStudentTable;
@@ -190,9 +247,15 @@ module.exports.articlGetAllQuestion = articlGetAllQuestion;
 module.exports.articlGetAllConcept = articlGetAllConcept;
 // 辰翰 8/13 新增概念
 module.exports.articlAddConcept = articlAddConcept;
-// 辰翰 8/13 刪除概念
+// 辰翰 8/13 刪除概念(連帶相關的題目一起刪除)
 module.exports.articlRemoveConcept = articlRemoveConcept;
 // 辰翰 8/13 修改概念
 module.exports.articlModifyConcept = articlModifyConcept;
 // 辰翰 8/16 新增題目
 module.exports.articlAddQuestion = articlAddQuestion;
+// 辰翰 8/17 刪除概念(純刪除概念)
+module.exports.articlRemoveConceptOnly = articlRemoveConceptOnly;
+// 辰翰 8/17 刪除題目
+module.exports.articlRemoveQuestion = articlRemoveQuestion;
+// 辰翰 8/17 修改題目
+module.exports.articlModifyQuestion = articlModifyQuestion;

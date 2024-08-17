@@ -22,12 +22,18 @@ var GetAllQuestionAPI = BaseRoute + "/api/get_allQuestion"
 var GetAllConceptAPI = BaseRoute + "/api/get_allConcept"
 // 辰翰 8/13 新增概念
 var addConceptAPI = BaseRoute + "/api/add_concept"
-// 辰翰 8/13 刪除概念
+// 辰翰 8/13 刪除概念(連帶相關的題目一起刪除)
 var removeConceptAPI = BaseRoute + "/api/remove_concept"
 // 辰翰 8/13 修改概念
 var modifyConceptAPI = BaseRoute + "/api/modify_concept"
-// 辰翰 8/16 修改概念
+// 辰翰 8/16 新增題目
 var addQuestionAPI = BaseRoute + "/api/add_question"
+// 辰翰 8/17 刪除概念(純刪除概念)
+var removeConceptOnlyAPI = BaseRoute + "/api/remove_conceptOnly"
+// 辰翰 8/17 刪除題目
+var removeQuesAPI = BaseRoute + "/api/remove_question"
+// 辰翰 8/17 修改題目
+var modifyQuesAPI = BaseRoute + "/api/modify_question"
 
 export {
     BaseRoute,
@@ -49,5 +55,8 @@ export {
     addConceptAPI, // 辰翰 8/13
     removeConceptAPI, // 辰翰 8/13
     modifyConceptAPI, // 辰翰 8/13
-    addQuestionAPI // 辰翰 8/16
+    addQuestionAPI, // 辰翰 8/16
+    removeConceptOnlyAPI, // 辰翰 8/17
+    removeQuesAPI, // 辰翰 8/17
+    modifyQuesAPI // 辰翰 8/17
  }

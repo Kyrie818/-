@@ -10,11 +10,11 @@
                 label-placement="left"
                 :label-width="80"
                 :model="quesForm_value"
-
+                :rules="quesForm_rules"
                 class="form_style"
             >
                 <n-scrollbar style="max-height: 80vh;" >
-                    <n-form-item label="題目類型" path="question_type">
+                    <n-form-item label="題目類型" path="question_type" v-if="show_quesFormQuesType">
                         <n-select
                             :options="questionType_options"
                             v-model:value="quesForm_value.question_type"
@@ -120,7 +120,7 @@
                         />
                     </n-form-item>
 
-                    <n-form-item style="justify-items: center; align-content: center; height: 40px;">
+                    <n-form-item style="justify-items: center; align-items: center; margin-top: 10px; height: 40px;">
                         <n-button @click="button_submitQuesForm">
                             {{ quesForm_eventType }}
                         </n-button>
@@ -147,12 +147,6 @@
         </n-card>
     </n-modal>
 
-    <!-- <div class="actionContainer_style">
-        <n-select @update:value="ques_changeCourse" :options="course_options" class="selectStyle"/>
-        <n-button type="primary" animated @click="addQues">
-            新增題目
-        </n-button>
-    </div> -->
 
 
 
@@ -212,7 +206,9 @@
     import { NButton, useMessage } from "naive-ui";
     import { onMounted } from 'vue';
     import axios from 'axios';
-    import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI } from'@/config/ApiRoutes';
+    import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI } from'@/config/ApiRoutes';
+    import { ElMessage, ElMessageBox } from 'element-plus'
+    
 
     const message = useMessage();
 
@@ -296,10 +292,10 @@
     const choiceQuesTable_columns = create_choiceQuesTable_columns(
         {
             modify(row) {
-                message.info('修改 ' + row.question_id);
+                button_modifyQues(row);
             },
             remove(row) {
-                message.info('刪除 ' + row.question_id);
+                button_removeQues(row);
             }
         }
     );
@@ -307,10 +303,10 @@
     const shortAnsQuesTable_columns = create_shortAnsQuesTable_columns(
         {
             modify(row) {
-                message.info('修改 ' + row.question_id);
+                button_modifyQues(row);
             },
             remove(row) {
-                message.info('刪除 ' + row.question_id);
+                button_removeQues(row);
             }
         }
     );
@@ -349,6 +345,12 @@
         show_quesFormOptions.value = true;
         show_quesFormAns.value = true;
         show_quesFormExplain.value = true;
+        quesForm_value.value.option1 = null;
+        quesForm_value.value.option2 = null;
+        quesForm_value.value.option3 = null;
+        quesForm_value.value.option4 = null;
+        quesForm_value.value.answer = null;
+        quesForm_value.value.explain = null;
 
     };
 
@@ -368,6 +370,7 @@
         quesForm_value.value.option4 = null;
         quesForm_value.value.answer = null;
         quesForm_value.value.explain = null;
+
     };
 
     const get_allQuestion = () => {
@@ -444,12 +447,124 @@
 
     const button_addQues = () => {
 
-        message.info('新增題目!!!!!!');
-
-        show_quesForm.value = true;
         quesForm_eventType.value = '新增';
+        show_quesForm.value = true;
+        show_quesFormQuesType.value = true;
+        
+        // 按新增按紐時清空新增表單的全部欄位(除了題目類型)
+        quesForm_value.value.degree = null
+        quesForm_value.value.concept_id = null
+        quesForm_value.value.exam_type = null
+        quesForm_value.value.content = null
+        quesForm_value.value.option1 = null
+        quesForm_value.value.option2 = null
+        quesForm_value.value.option3 = null
+        quesForm_value.value.option4 = null
+        quesForm_value.value.answer = null
+        quesForm_value.value.explain = null
 
     };
+
+    const button_removeQues = (row) => {
+        ElMessageBox.confirm(
+            '刪除後無法復原，確定要繼續嗎？',
+            '確定要刪除題目嗎？',
+            {
+                confirmButtonText: '刪除',
+                cancelButtonText: '取消',
+                type: 'warning',
+                center: true,
+            }
+        )
+        .then(
+            () => {
+
+                axios.get(
+                    removeQuesAPI, {
+                        params: {
+                            question_id: row.question_id
+                        },
+                        withCredentials: true,
+                    }
+                )
+                .then(
+                    response => {
+
+                        console.log(response);
+                        get_allQuestion(); // 刪除成功後重新獲取題目
+
+                        message.success("題目刪除成功！")
+
+                    }
+                )
+                .catch(
+                    error => {
+                        message.success("錯誤！題目刪除失敗")
+                    }
+                )
+
+                
+
+            }
+        )
+        .catch(
+            () => {
+
+                // ElMessage(
+                //     {
+                //         type: 'info',
+                //         message: '取消刪除',
+                //     }
+                // )
+
+            }
+        )
+    }
+
+    const button_modifyQues = (row) => {
+
+        quesForm_eventType.value = '修改';
+        show_quesForm.value = true;
+        show_quesFormQuesType.value = false; // 修改時關閉題目類型選擇
+        
+        quesForm_value.value.question_id = row.question_id;
+        quesForm_value.value.degree = row.degree;
+        quesForm_value.value.exam_type = row.exam_type
+        quesForm_value.value.content = row.content
+        
+        
+        // 根據row中的concept_name找concept_options中對應的concept
+        let concept = concept_options.value.find(concept => concept.label == row.concept_name)
+
+        if(concept) {
+            quesForm_value.value.concept_id = concept.value;
+        }
+        else { // 找不到就填null(因為有可能是default)
+            quesForm_value.value.concept_id = null;
+        }
+
+        
+
+        console.log(quesForm_value.value);
+        
+
+        
+        if(row.question_type == '選擇題') {
+
+            quesForm_value.value.answer = row.answer
+            quesForm_value.value.explain = row.answer_explain
+
+            // 分割options
+            let optionsArray = row.options.split('\n');
+            quesForm_value.value.option1 = optionsArray[0].slice(3).trim();
+            quesForm_value.value.option2 = optionsArray[1].slice(3).trim();
+            quesForm_value.value.option3 = optionsArray[2].slice(3).trim();
+            quesForm_value.value.option4 = optionsArray[3].slice(3).trim();
+        }
+
+
+    }
+
 
     const show_quesForm = ref(false);
 
@@ -457,11 +572,66 @@
 
     const quesForm_ref = ref(null);
 
+    const quesForm_rules = {
+        question_type: {
+                required: true,
+                message: "請輸入題目類型！",
+                trigger: "blur"
+        },
+        exam_type: {
+                required: true,
+                message: "請輸入測驗類型！",
+                trigger: "blur"
+        },
+        degree: {
+                required: true,
+                message: "請輸入難易度！",
+                trigger: "blur"
+        },
+        content: {
+                required: true,
+                message: "請輸入題目內容！",
+                trigger: "blur"
+        },
+        option1: {
+                required: true,
+                message: "請輸入選項內容！",
+                trigger: "blur"
+        },
+        option2: {
+                required: true,
+                message: "請輸入選項內容！",
+                trigger: "blur"
+        },
+        option3: {
+                required: true,
+                message: "請輸入選項內容！",
+                trigger: "blur"
+        },
+        option4: {
+                required: true,
+                message: "請輸入選項內容！",
+                trigger: "blur"
+        },
+        answer: {
+                required: true,
+                message: "請輸入答案！",
+                trigger: "blur"
+        },
+        explain: {
+                required: true,
+                message: "請輸入解釋！",
+                trigger: "blur"
+        } 
+    }
+
     const quesForm_value = ref(
         {
+            question_id: null,
             concept_id: null,
             degree: null,
             question_type: '選擇題', // 表單預設類型為選擇題
+            exam_type: null,
             content: null,
             option1: null,
             option2: null,
@@ -535,16 +705,15 @@
     const show_quesFormAns = ref(true); // 答案
     const show_quesFormExplain = ref(true); // 解釋
 
-    function questionType_updateAction(type) {
+    const show_quesFormQuesType = ref(true); // 新增時開啟/修改時關閉 題目類型選擇
 
+    function questionType_updateAction(type) {
         if(type == "選擇題") {
             button_showChoiceQuesTable();
         }
         else if(type == "簡答題") {
             button_showShortAnsQuesTable();
         }
-        console.log("類型: " + type);
-        
     }
 
     function button_submitQuesForm(event) {
@@ -592,6 +761,41 @@
                     }
                     else if(quesForm_eventType.value == '修改') {
 
+                        show_quesForm.value = false;
+
+                        axios.get(
+                            modifyQuesAPI, {
+                                params: {
+
+                                    question_id: quesForm_value.value.question_id,
+                                    concept_id: quesForm_value.value.concept_id,
+                                    degree: quesForm_value.value.degree,
+                                    question_type: quesForm_value.value.question_type,
+                                    exam_type: quesForm_value.value.exam_type,
+                                    content: quesForm_value.value.content,
+                                    option1: quesForm_value.value.option1,
+                                    option2: quesForm_value.value.option2,
+                                    option3: quesForm_value.value.option3,
+                                    option4: quesForm_value.value.option4,
+                                    answer: quesForm_value.value.answer,
+                                    explain: quesForm_value.value.explain
+                                    
+                                },
+                                withCredentials: true,
+                            }
+                        )
+                        .then(
+                            response => {
+                                get_allQuestion();   // 成功修改後重新獲取question_lib內容
+                                message.success("題目修改成功！")
+                            }
+                        )
+                        .catch(
+                            error => {
+                                message.error("錯誤!題目修改失敗");
+                            }
+                        )
+                        
                     }
                 }
             }

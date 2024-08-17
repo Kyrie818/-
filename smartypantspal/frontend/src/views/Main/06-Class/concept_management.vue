@@ -96,9 +96,8 @@
     import { NButton, useMessage } from "naive-ui";
     import { onMounted, ref, triggerRef } from 'vue';
     import axios, { Axios } from 'axios';
-    import { GetAllConceptAPI, addConceptAPI, removeConceptAPI, modifyConceptAPI } from'@/config/ApiRoutes';
+    import { GetAllConceptAPI, addConceptAPI, removeConceptAPI, modifyConceptAPI, removeConceptOnlyAPI } from'@/config/ApiRoutes';
     import { ElMessage, ElMessageBox } from 'element-plus'
-    import { nextTick } from 'vue';
 
     const message = useMessage();
 
@@ -216,27 +215,13 @@
                         )
                         .then(
                             response => {
-
-                                console.log(response);
                                 get_allConcept(); // 刪除成功後重新獲取概念
-
-                                ElMessage(
-                                    {
-                                        type: 'success',
-                                        message: '一併刪除成功'
-                                    }
-                                );
-
+                                message.success("一併刪除成功！")
                             }
                         )
                         .catch(
                             error => {
-                                ElMessage(
-                                    {
-                                        type: 'error',
-                                        message: '錯誤！概念刪除失敗',
-                                    }
-                                )
+                                message.success("錯誤！概念刪除失敗")
                             }
                         )
 
@@ -245,20 +230,35 @@
                 .catch(
                     (action) => {
                         if (action === 'cancel') { // cancel按鈕用於純刪除概念
-                            ElMessage(
-                                {
-                                    type: 'success',
-                                    message: '概念刪除成功'
+
+                            axios.get(
+                                removeConceptOnlyAPI, {
+                                    params: {
+                                        concept_id: row.concept_id
+                                    },
+                                    withCredentials: true,
                                 }
-                            );
+                            )
+                            .then(
+                                response => {
+                                    get_allConcept(); // 刪除成功後重新獲取概念
+                                    message.success("概念刪除成功")
+                                }
+                            )
+                            .catch(
+                                error => {
+                                    message.error('錯誤！概念刪除失敗')
+                                }
+                            )
+
                         }
                         else {
-                            ElMessage(
-                                {
-                                    type: 'info',
-                                    message: '取消刪除'
-                                }
-                            );
+                            // ElMessage(
+                            //     {
+                            //         type: 'info',
+                            //         message: '取消刪除'
+                            //     }
+                            // );
                         }
                     }
                 );

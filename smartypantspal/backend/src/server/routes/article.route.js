@@ -20,11 +20,17 @@ router.get('/get_allQuestion', articleCtrl.articlGetAllQuestion);
 router.get('/get_allConcept', articleCtrl.articlGetAllConcept);
 // 辰翰 8/13 新增概念
 router.get('/add_concept', articleCtrl.articlAddConcept);
-// 辰翰 8/13 刪除概念
+// 辰翰 8/13 刪除概念(連帶相關的題目一起刪除)
 router.get('/remove_concept', articleCtrl.articlRemoveConcept);
 // 辰翰 8/13 修改概念
 router.get('/modify_concept', articleCtrl.articlModifyConcept);
 // 辰翰 8/16 新增題目
 router.get('/add_question', articleCtrl.articlAddQuestion);
+// 辰翰 8/17 刪除概念(純刪除概念)
+router.get('/remove_conceptOnly', articleCtrl.articlRemoveConceptOnly);
+// 辰翰 8/17 刪除題目
+router.get('/remove_question', articleCtrl.articlRemoveQuestion);
+// 辰翰 8/17 修改題目
+router.get('/modify_question', articleCtrl.articlModifyQuestion);
 
 module.exports = router;

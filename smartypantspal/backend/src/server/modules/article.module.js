@@ -563,7 +563,7 @@ const addConcept = (inputValues) => {
 
 }
 
-// 辰翰 8/13 刪除概念
+// 辰翰 8/13 刪除概念(連帶相關的題目一起刪除)
 const removeConcept = (inputValues) => {
 
   const concept_id = inputValues.concept_id;
@@ -657,7 +657,6 @@ const addQuestion = (inputValues) => {
   const question_type = inputValues.question_type;
   const exam_type = inputValues.exam_type;
   const degree = inputValues.degree;
-  const concept_id = inputValues.concept_id;
   const content = inputValues.content;
   const option1 = inputValues.option1;
   const option2 = inputValues.option2;
@@ -666,7 +665,14 @@ const addQuestion = (inputValues) => {
   const answer = inputValues.answer;
   const explain = inputValues.explain;
 
-  console.log("OH MY PHONE!!!!");
+  let concept_id;
+
+  if(inputValues.concept_id) {
+    concept_id = inputValues.concept_id;
+  }
+  else {
+    concept_id = 1; // default
+  }
 
   return new Promise(
     (resolve, reject) => {
@@ -760,29 +766,6 @@ const addQuestion = (inputValues) => {
                 }
               )
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-              
-
-              
-
-              
             }
             else if(question_type == '簡答題') {
 
@@ -821,6 +804,318 @@ const addQuestion = (inputValues) => {
 
 }
 
+// 辰翰 8/17 刪除概念(純刪除概念)
+const removeConceptOnly = (inputValues) => {
+
+  const concept_id = inputValues.concept_id;
+  console.log('純刪除: ' + concept_id);
+  console.log("OH MY CONCEPTonly!!!!");
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            conn.beginTransaction(
+              err => {
+                if(err) {
+                  reject(err);
+                }
+                else {
+
+                  let mysqlbody = 
+                    `
+                      UPDATE question_lib
+                      SET concept_id = 1
+                      WHERE concept_id = ${concept_id};
+                    `
+                  
+                  conn.query (
+                    mysqlbody,
+                    (error, result) => {
+                      if(error) {
+                        console.log('幹SQL錯誤！', error);
+                        reject(error);
+                      }
+                      else {
+
+                        mysqlbody = `DELETE FROM concept_lib WHERE concept_id = ${concept_id};`
+
+                        conn.query(
+                          mysqlbody, 
+                          (error, result) => {
+
+                            if (error) {
+                              conn.rollback( // 如果這裡出錯就撤回前一個SQL請求
+                                () => {
+                                  reject(error);
+                                }
+                              )
+                            }
+
+                            else {
+                              conn.commit(
+                                  (err) => {
+                                    if (err) {
+                                      conn.rollback(() => {
+                                        reject(err);
+                                      });
+                                    }
+                                    else {
+                                      console.log('SQL終於成功了喔！');
+                                      console.log('結果為:' + result);
+                                      resolve(result);
+                                    }
+                                    conn.release();
+                                }
+                              );
+                            }
+
+                          }
+                        )
+
+
+                        
+                        
+                      }
+                      
+                    }
+                  )
+
+
+
+
+
+
+                }
+              }
+            )
+
+
+
+            
+            
+
+            
+            
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 8/17 刪除題目
+const removeQuestion = (inputValues) => {
+
+  const question_id = inputValues.question_id;
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `DELETE FROM question_lib WHERE question_id = ${question_id};`
+            console.log(mysqlbody);
+
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log('SQL成功嗎!!!!!!!!!!!!');
+                  console.log('結果為:' + result);
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 8/17 修改題目
+const modifyQuestion = (inputValues) => {
+
+  const question_id = inputValues.question_id;
+  const question_type = inputValues.question_type;
+  const exam_type = inputValues.exam_type;
+  const degree = inputValues.degree;
+  const content = inputValues.content;
+  const option1 = inputValues.option1;
+  const option2 = inputValues.option2;
+  const option3 = inputValues.option3;
+  const option4 = inputValues.option4;
+  const answer = inputValues.answer;
+  const explain = inputValues.explain;
+
+  let concept_id;
+
+  if(inputValues.concept_id) {
+    concept_id = inputValues.concept_id;
+  }
+  else {
+    concept_id = 1; // 未輸入的話就設定為default
+  }
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+            
+            if(question_type == '選擇題') {
+
+              conn.beginTransaction(
+                err => {
+                  if(err) {
+                    reject(err);
+                  }
+                  else {
+
+                    let mysqlbody = 
+                      `
+                        UPDATE
+                          question_lib
+                        SET 
+                          exam_type = '${exam_type}',
+                          degree = '${degree}',
+                          concept_id = ${concept_id},
+                          content = '${content}',
+                          answer = '${answer}'
+                        WHERE
+                          question_id = ${question_id};
+                      `
+
+                    conn.query (
+                      mysqlbody,
+                      (error, result) => {
+                        if(error) {
+                          console.log('幹SQL錯誤！', error);
+                          reject(error);
+                        }
+                        else {
+
+                          mysqlbody = 
+                          `
+                            UPDATE
+                              choicequestion_detail
+                            SET
+                              option1 = '${option1}',
+                              option2 = '${option2}',
+                              option3 = '${option3}',
+                              option4 = '${option4}',
+                              answer_explain = '${explain}'
+                            WHERE
+                              question_id = 10;
+                          `
+
+                          conn.query(
+                            mysqlbody, 
+                            (error, result) => {
+
+                              if (error) {
+                                conn.rollback( // 如果這裡出錯就撤回前一個SQL請求
+                                  () => {
+                                    reject(error);
+                                  }
+                                )
+                              }
+
+                              else {
+                                conn.commit(
+                                    (err) => {
+                                      if (err) {
+                                        conn.rollback(() => {
+                                          reject(err);
+                                        });
+                                      }
+                                      else {
+                                        console.log('SQL終於成功了喔！');
+                                        console.log('結果為:' + result);
+                                        resolve(result);
+                                      }
+                                      conn.release();
+                                  }
+                                );
+                              }
+
+                            }
+                          )
+
+                        }
+                        
+                      }
+                    )
+
+                  }
+                }
+              )
+
+            }
+            else if(question_type == '簡答題') {
+
+              console.log('幹簡答題');
+
+              let mysqlbody = 
+                `
+                  UPDATE
+                    question_lib
+                  SET 
+                    exam_type = '${exam_type}',
+                    degree = '${degree}',
+                    concept_id = ${concept_id},
+                    content = '${content}',
+                    answer = '${answer}'
+                  WHERE
+                    question_id = ${question_id};
+                `
+
+              conn.query (
+                mysqlbody,
+                (error, result) => {
+                  if(error) {
+                    console.log('幹SQL錯誤！', error);
+                    reject(error);
+                  }
+                  else {
+                    console.log('SQL成功喔！');
+                    console.log('結果為:' + result);
+                    resolve(result);
+                  }
+                  conn.release();
+                }
+              )
+              
+            }
+            
+
+          }
+        }
+      )
+    }
+  )
+
+}
 
 module.exports.GetQuestion = GetQuestion;
 module.exports.upload_student_table = upload_student_table;
@@ -844,3 +1139,9 @@ module.exports.removeConcept = removeConcept;
 module.exports.modifyConcept = modifyConcept;
 // 辰翰 8/16
 module.exports.addQuestion = addQuestion;
+// 辰翰 8/17
+module.exports.removeConceptOnly = removeConceptOnly;
+// 辰翰 8/17
+module.exports.removeQuestion = removeQuestion;
+// 辰翰 8/17
+module.exports.modifyQuestion = modifyQuestion;
