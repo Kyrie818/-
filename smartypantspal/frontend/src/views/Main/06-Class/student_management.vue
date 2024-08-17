@@ -86,12 +86,12 @@
     const course_options = [
         {
             label: "電腦視覺",
-            value: "computerVision",
+            value: "1",
             disabled: false
         },
         {
             label: "自然語言處理",
-            value: "NLP",
+            value: "2",
             disabled: false
         }
     ];

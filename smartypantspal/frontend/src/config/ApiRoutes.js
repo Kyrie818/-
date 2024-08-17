@@ -34,6 +34,10 @@ var removeConceptOnlyAPI = BaseRoute + "/api/remove_conceptOnly"
 var removeQuesAPI = BaseRoute + "/api/remove_question"
 // 辰翰 8/17 修改題目
 var modifyQuesAPI = BaseRoute + "/api/modify_question"
+// 辰翰 8/18 獲取所有課程
+var GetAllClassAPI = BaseRoute + "/api/get_allClass"
+// 辰翰 8/18 獲取所有週次概念
+var GetAllWeekConceptAPI = BaseRoute + "/api/get_allWeekConcept"
 
 export {
     BaseRoute,
@@ -58,5 +62,7 @@ export {
     addQuestionAPI, // 辰翰 8/16
     removeConceptOnlyAPI, // 辰翰 8/17
     removeQuesAPI, // 辰翰 8/17
-    modifyQuesAPI // 辰翰 8/17
+    modifyQuesAPI, // 辰翰 8/17
+    GetAllClassAPI, // 辰翰 8/18
+    GetAllWeekConceptAPI // 辰翰 8/18
  }

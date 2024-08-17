@@ -312,7 +312,6 @@
     );
 
     const choiceQues_checkHandler = (rowKeys) => {
-        console.log(rowKeys);
         if(rowKeys.length != 0) {
             const keyArray_to_string = rowKeys.join(", ");
             message.info(keyArray_to_string);
@@ -320,7 +319,6 @@
     };
 
     const shortAnsQues_checkHandler = (rowKeys) => {
-        console.log(rowKeys);
         if(rowKeys.length != 0) {
             const keyArray_to_string = rowKeys.join(", ");
             message.info(keyArray_to_string);
@@ -377,7 +375,6 @@
         axios.get(GetAllQuestionAPI)
             .then(
                 response => {
-                    console.log("題目獲取成功!!!!!!");
                     choiceQuesTable_data.value = response.data.choiceQues_array;
                     shortAnsQuesTable_data.value = response.data.shortAnsQues_array;
 
@@ -386,13 +383,6 @@
                     //     const { end_time, start_time, use_type, ...rest } = item;
                     //         return rest;
                     // });
-
-                    
-
-                    console.log(choiceQuesTable_data.value);
-                    console.log(shortAnsQuesTable_data.value);
-
-
 
                 }
             )
@@ -432,18 +422,6 @@
         get_allQuestion()
         get_allConcept()
     });
-
-    // const filtered_quesTable_data = ref([]);
-
-    // function quesFilter(course_label) {
-    //     filtered_quesTable_data.value = quesTable_data.value.filter(question => question.class_name == course_label);
-    //     console.log("filtered!!!!!!!!!!!!!");
-    //     console.log(filtered_quesTable_data.value);
-    // }
-
-    // function ques_changeCourse(course, option) {
-    //     quesFilter(option.label);
-    // }
 
     const button_addQues = () => {
 
@@ -489,12 +467,8 @@
                 )
                 .then(
                     response => {
-
-                        console.log(response);
                         get_allQuestion(); // 刪除成功後重新獲取題目
-
                         message.success("題目刪除成功！")
-
                     }
                 )
                 .catch(
@@ -543,12 +517,6 @@
             quesForm_value.value.concept_id = null;
         }
 
-        
-
-        console.log(quesForm_value.value);
-        
-
-        
         if(row.question_type == '選擇題') {
 
             quesForm_value.value.answer = row.answer

@@ -34,14 +34,25 @@
             <n-grid cols="1 600:3" :x-gap="10" :y-gap="10">
 
                 <n-gi span="2">
+
                     <n-card>
+
+                        <div class="actionContainer_style">
+                            <n-select
+                                :options="class_options"
+                                @update:value="classType_updateAction"
+                                style="width: 200px;"
+                            />
+                        </div>
+
                         <n-data-table
                             :data="weekTable_data"
-                            :pagination="{ pageSize: 10 }"
+                            :pagination="{ pageSize: 20 }"
                             :bordered="true"
                             :columns="weekTable_columns"
                             class="table_style"
                         />
+
                     </n-card>
                 </n-gi>
 
@@ -56,7 +67,7 @@
 
                         <n-data-table
                             :data="conceptTable_data"
-                            :pagination="{ pageSize: 10 }"
+                            :pagination="{ pageSize: 20 }"
                             :bordered="true"
                             :columns="conceptTable_columns"
                             class="table_style"
@@ -93,18 +104,43 @@
 
 <script setup>
 
-    import { NButton, useMessage } from "naive-ui";
+    import { logDark, NButton, useMessage } from "naive-ui";
     import { onMounted, ref, triggerRef } from 'vue';
     import axios, { Axios } from 'axios';
-    import { GetAllConceptAPI, addConceptAPI, removeConceptAPI, modifyConceptAPI, removeConceptOnlyAPI } from'@/config/ApiRoutes';
+    import { GetAllConceptAPI, addConceptAPI, removeConceptAPI, modifyConceptAPI, removeConceptOnlyAPI, GetAllClassAPI, GetAllWeekConceptAPI } from'@/config/ApiRoutes';
     import { ElMessage, ElMessageBox } from 'element-plus'
+    import { NTag } from 'naive-ui';
 
     const message = useMessage();
 
     function create_weekTable_columns( {modify, clearAll} ) {
         return [
             { title: "周次", key: "week"},
-            { title: "概念", key: "concepts" },
+            { 
+                title: "概念",
+                key: "concepts",
+
+                render(row) {
+                    const concepts = row.concepts.map(
+                        concept => {
+                            return h(
+                                NTag,
+                                {
+                                    style: { marginRight: "6px" },
+                                    type: "info",
+                                    bordered: false
+                                },
+                                {
+                                    default: () => concept
+                                }
+                            );
+                        }
+                    );
+                    return concepts;
+                }
+
+
+            },
             {
                 title: "功能",
                 key: "actions",
@@ -288,11 +324,7 @@
         }
     );
 
-    const weekTable_data = ref([
-        {week: "1", concepts: "ddd, ddd"}
-
-
-    ]);
+    const weekTable_data = ref([]);
 
     const conceptTable_data = ref([]);
     
@@ -302,7 +334,47 @@
                 response => {
                     // 過濾掉'default'概念
                     conceptTable_data.value = response.data.filter(concept => concept.concept_name !== 'default');
-                    console.log(conceptTable_data.value);
+                }
+            )
+            .catch(
+                error => {
+                    message.error("錯誤!!!!!，概念獲取失敗");
+                }
+            )
+    }
+
+    function get_allClass() {
+
+        axios.get(GetAllClassAPI)
+            .then(
+                response => {
+                    class_options.value = response.data
+                        .map(
+                            course => (
+                                {
+                                    value: course.class_id,
+                                    label: course.class_name
+                                }
+                            )
+                        );  
+                }
+            )
+            .catch(
+                error => {
+                    message.error("錯誤!!!!!，概念獲取失敗");
+                }
+            )
+
+    }
+
+    function get_allWeekConcept() {
+        axios.get(GetAllWeekConceptAPI)
+            .then(
+                response => {
+                    
+                    allWeekConcept.value = response.data
+                    console.log(allWeekConcept.value);
+                    
                 }
             )
             .catch(
@@ -314,9 +386,34 @@
 
     onMounted(
         () => {
+
             get_allConcept();
+            get_allClass();
+            get_allWeekConcept();
+            
+            // weekTable_data.value = [
+            //     {
+            //         week: 1,
+            //         concepts: ['概念1', '概念2']
+            //     },
+            //     {
+            //         week: 2,
+            //         concepts: []
+            //     },
+            //     {
+            //         week: 3,
+            //         concepts: ['概念1']
+            //     }
+            // ]
+            
 
             
+
+
+
+
+
+
 
 
 
@@ -450,6 +547,21 @@
             }
         );
     }
+
+    const class_options = ref([]);
+
+    const allWeekConcept = ref(null);
+
+    function classType_updateAction(class_id) {
+        weekTable_data.value = allWeekConcept.value.find(item => item.class_id == class_id).weekTable_data;
+        
+    }
+
+
+
+
+
+
 
 
 

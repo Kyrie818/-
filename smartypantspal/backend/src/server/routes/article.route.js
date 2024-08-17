@@ -32,5 +32,9 @@ router.get('/remove_conceptOnly', articleCtrl.articlRemoveConceptOnly);
 router.get('/remove_question', articleCtrl.articlRemoveQuestion);
 // 辰翰 8/17 修改題目
 router.get('/modify_question', articleCtrl.articlModifyQuestion);
+// 辰翰 8/18 獲取所有課程
+router.get('/get_allClass', articleCtrl.articlGetAllClass);
+// 辰翰 8/18 獲取所有週次概念
+router.get('/get_allWeekConcept', articleCtrl.articlGetAllWeekConcept);
 
 module.exports = router;

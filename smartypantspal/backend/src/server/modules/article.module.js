@@ -1117,6 +1117,174 @@ const modifyQuestion = (inputValues) => {
 
 }
 
+// 辰翰 8/18 獲取所有課程
+const getAllClass = () => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+            let mysqlbody = `SELECT * FROM class_lib`
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log('SQL成功!!!!!!!!!!!!');
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+}
+
+// 辰翰 8/18 獲取所有週次概念
+const getAllWeekConcept = () => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connectionError, conn) => {
+          if(connectionError) {
+            console.log("資料庫錯誤了!\n錯誤內容: ");
+            console.log(connectionError);
+            reject(connectionError);
+          }
+          else {
+
+            let result_class;
+            let result_weekConcept;
+
+            let result_array = {result_class, result_weekConcept}
+
+            let remainingQueries = 2;
+
+            const check_queryFinished = () => {
+
+              remainingQueries--;
+
+              // 兩個SQL請求做完後才能呼叫resolve
+              if(remainingQueries == 0) {
+
+
+
+
+
+                let result_final = result_array.result_class.map(
+                  (classItem) => {
+                    // 對每個課程建立一個18週資料的陣列
+                    let weekTable_data = Array.from(
+                      { length: 18 },
+                      (_, weekIndex) => {
+                        return {
+                          week: weekIndex + 1,
+                          concepts: []
+                        };
+                      }
+                    );
+                    
+                    // 填入week_concept中的資料
+                    result_array.result_weekConcept.forEach(
+                      (conceptItem) => {
+                        if(conceptItem.class_id === classItem.class_id) {
+                          let weekData = weekTable_data[conceptItem.week - 1]; // 找到正確的週次
+                          weekData.concepts.push(conceptItem.concept_name);
+                        }
+                      }
+                    );
+                  
+                    return {
+                      class_id: classItem.class_id,
+                      class_name: classItem.class_name,
+                      weekTable_data: weekTable_data
+                    };
+                  }
+                );
+                
+                console.log(result_final);
+
+
+                resolve(result_final);
+                conn.release();
+              }
+
+            }
+            
+            // 獲取class_lib所有內容
+            let mysqlbody = `SELECT * FROM class_lib`
+            
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!\n錯誤內容: ', error);
+                  reject(error);
+                  conn.release();
+                }
+                else {
+                  
+                  result_array.result_class = result;
+                  check_queryFinished();
+
+                }
+              }
+            );
+
+            // 獲取week_concept所有內容
+            mysqlbody = `
+              SELECT
+                week_concept.week,
+                class_lib.class_name,
+                class_lib.class_id,
+                concept_lib.concept_name
+              FROM
+                week_concept
+              JOIN
+                class_lib ON week_concept.class_id = class_lib.class_id
+              JOIN
+                concept_lib ON week_concept.concept_id = concept_lib.concept_id;`
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                  conn.release();
+                }
+                else {
+                  result_array.result_weekConcept = result;
+                  check_queryFinished();
+                }
+              }
+            );
+
+            
+            
+            
+            
+
+          }
+        }
+      );
+    }
+  );
+}
+
+
+
+
+
 module.exports.GetQuestion = GetQuestion;
 module.exports.upload_student_table = upload_student_table;
 module.exports.GetStudentTable = GetStudentTable;
@@ -1145,3 +1313,7 @@ module.exports.removeConceptOnly = removeConceptOnly;
 module.exports.removeQuestion = removeQuestion;
 // 辰翰 8/17
 module.exports.modifyQuestion = modifyQuestion;
+// 辰翰 8/18
+module.exports.getAllClass = getAllClass;
+// 辰翰 8/18
+module.exports.getAllWeekConcept = getAllWeekConcept;

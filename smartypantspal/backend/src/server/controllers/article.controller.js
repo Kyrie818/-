@@ -231,6 +231,52 @@ const articlModifyQuestion = (req, res) => {
   
 }
 
+// 辰翰 8/18 獲取所有課程
+const articlGetAllClass = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.getAllClass(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+// 辰翰 8/18 獲取所有週次概念
+const articlGetAllWeekConcept = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.getAllWeekConcept(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+
+
+
+
+
+
+
+
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
 module.exports.articleGetStudentTable = articleGetStudentTable;
@@ -259,3 +305,7 @@ module.exports.articlRemoveConceptOnly = articlRemoveConceptOnly;
 module.exports.articlRemoveQuestion = articlRemoveQuestion;
 // 辰翰 8/17 修改題目
 module.exports.articlModifyQuestion = articlModifyQuestion;
+// 辰翰 8/18 獲取所有課程
+module.exports.articlGetAllClass = articlGetAllClass;
+// 辰翰 8/18 獲取所有週次概念
+module.exports.articlGetAllWeekConcept = articlGetAllWeekConcept;
