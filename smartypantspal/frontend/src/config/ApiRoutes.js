@@ -12,6 +12,7 @@ var GetGPTjudgeAPI = BaseRoute + "/api/get_gpt_judge"
 var CatchStudentTableAPI = BaseRoute + "/api/catch_student_table"
 var UploadGPTresAPI = BaseRoute + "/api/upload_gpt_response_table"
 var UploadstdTableAPI = BaseRoute + "/api/upload_student_table"
+var UploadPracticeTable = BaseRoute + "/api//upload_practice_table";
 var sql = `${BaseRoute}/api/sql`
 
 
@@ -55,6 +56,7 @@ export {
     CatchStudentTableAPI,
     UploadGPTresAPI,
     UploadstdTableAPI,
+    UploadPracticeTable,    
     sql,
     GetAllQuestionAPI, // 辰翰 8/4
     GetAllConceptAPI, // 辰翰 8/11

@@ -2,37 +2,38 @@
 (student records are uploaded to the server for storage), preventing cheating, navigation and feedback.
 
 <template>
-    <n-flex style="height: 95vh; display: flex; flex-direction: column; align-items: center; justify-content: center">
-        <!-- Container for the entire test view -->
-        <n-flex style="width: 100%; height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center">
-            <n-flex style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center">
-                <!-- Container for the QuestionCard and buttons -->
-                <div style="padding: 20px">
-                    <QuestionCard
-                        v-if="currentIndex < items.length"
-                        :item="items[currentIndex]"
-                        :locked="inputsLocked"
-                        v-model:QuestionObj="QuestionObj"
-                        v-model:AnswerObj="answer_value"
-                        :key="currentIndex"
-                    />
-                </div>
-                <!-- Buttons for submitting answers and moving to the next question -->
-                <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px">
-                    <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一题</n-button>
-                    <n-button @click="logUserInputs" :disabled="lock_commit_answer">作答完畢</n-button>
-                    <n-button @click="nextQuestion" :disabled="currentIndex >= items.length - 1">下一題</n-button>
-                </div>
-                <!-- Progress bar showing current question index and progress percentage -->
-                <div style="margin-top: 10vh">
-                    <n-progress type="line" :percentage="progressPercentage" :show-indicator="false" processing style="width: 50vh" />
-                    <div style="text-align: center; margin-top: 10px">
-                        {{ displayProgress }}
-                    </div>
-                </div>
-            </n-flex>
-        </n-flex>
+  <n-flex style="height: 95vh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+    <n-flex style="width: 100%; height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+      <n-flex style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <div style="padding: 20px;">
+          <QuestionCard
+            v-if="currentIndex < items.length"
+            :item="items[currentIndex]"
+            :locked="inputsLocked"
+            v-model:QuestionObj="QuestionObj"
+            v-model:AnswerObj="answer_value"
+            :key="currentIndex"
+          />
+        </div>
+        <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
+          <n-button @click="handleClick" :disabled="lock_commit_answer" >作答完畢</n-button>              
+          <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1 || nextLocked">下一題</n-button>
+        </div>
+        <div style="margin-top: 10vh;">
+          <n-progress
+            type="line"
+            :percentage="progressPercentage"
+            :show-indicator="false"
+            processing
+            style="width: 50vh;"
+          />
+          <div style="text-align: center; margin-top: 10px;">
+            {{ displayProgress }}
+          </div>
+        </div>
+      </n-flex>
     </n-flex>
+  </n-flex>
 </template>
 
 <script setup>
@@ -41,12 +42,17 @@ import QuestionCard from '@/components/test/QuestionCard.vue';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
-import { UploadGPTresAPI, UploadstdTableAPI, GetAnswerAPI } from '@/config/ApiRoutes';
+import {
+    UploadGPTresAPI,
+    UploadstdTableAPI,
+    GetAnswerAPI,
+    UploadPracticeTable
+  } from'@/config/ApiRoutes';
 const router = useRouter();
 const route = useRoute();
-
-const inputsLocked = ref(false); // Lock inputs after submission
-const QuestionObj = defineModel('QuestionObj');
+const inputsLocked = ref(false); // 交卷後鎖定
+const nextLocked = ref(true)
+const QuestionObj= defineModel("QuestionObj")
 const props = defineProps({
     NewPermissions: Object,
     totalScoreForChoiceQuestions: Number, // Total score for choice questions
@@ -55,9 +61,10 @@ const answer_value = defineModel('AnswerObj');
 const class_option = defineModel('class_options');
 const type_option = defineModel('type_options');
 const message = useMessage();
-const lock_commit_answer = ref(false);
-var studentShortAnwser = []; // Short answer questions by students used to send to the backend
-var student_answer = []; // Answers to student choice questions
+const lock_commit_answer = ref(false)
+const endLock = ref(true);
+var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
+var student_answer = [];
 var question_ID = [];
 const currentIndex = ref(0); // Index of the currently displayed question
 const progressPercentage = computed(() => {
@@ -133,7 +140,50 @@ function transformData(QuestionObj) {
     });
 }
 
-// Log user inputs
+let startTime = new Date();
+const handleClick = async () => {
+  let practiceDate = new Date();
+  let endTime = new Date();
+  let practiceTime = parseInt(endTime - startTime) / 1000; 
+  let questionId = logUserInputs();
+  axios.get(GetAnswerAPI, {
+    params: {
+      class_option: class_option.value,
+      range_array: type_option.value,
+      questionId : questionId 
+    },
+    withCredentials: true,
+  }).then(response => {
+    nextLocked.value = !nextLocked.value;
+    let studentId = props.NewPermissions.name.value;
+    console.log(response.data[0]);
+    let value = response.data[0];
+    console.log()
+    axios.post(UploadPracticeTable, {
+      params: {
+        class_option: class_option.value,
+        session_range: value.value,
+        question_id: questionId, 
+        studentId: studentId,
+        student_answer: student_answer[currentIndex.value],
+        answer_time: practiceTime,
+        answer_date: formatDateTime(practiceDate)
+      },
+      withCredentials: true
+    }).then((response) => {
+      if(currentIndex == items.length-1){
+        endLock.value = false;
+      }
+      console.log(response);
+    }).catch(error => {
+      console.log(error);
+    })
+  }).catch(error => {
+    console.log(error)
+    message.error("處理過程發生錯誤:答案資訊獲取失敗");
+  });
+};
+
 const logUserInputs = () => {
     lock_commit_answer.value = true;
     if (items.value.length === 0) return;
@@ -153,7 +203,9 @@ const logUserInputs = () => {
         console.log(student_answer);
     }
 
-    console.log(question_ID, student_answer);
+  // 输出 question_ID 和 student_answer 数组
+  console.log(question_ID, student_answer);
+  return currentItem.original_id;
 };
 
 // Extract the correct answer for each question
@@ -305,10 +357,12 @@ const prevQuestion = () => {
 
 // Move to the next question
 const nextQuestion = () => {
-    if (currentIndex.value < items.value.length) {
-        currentIndex.value += 1;
-        lock_commit_answer.value = false;
-    }
+  startTime = new Date();
+  if (currentIndex.value < items.value.length) {
+    currentIndex.value += 1;
+    lock_commit_answer.value = false;
+    nextLocked.value = true;
+  }
 };
 </script>
 

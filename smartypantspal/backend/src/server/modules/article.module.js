@@ -2,6 +2,8 @@ var mariadb = require('mariadb/callback');
 var con = require('../../config/DBconfig');
 // const { exec } = require('child_process');
 const { spawn } = require('child_process');
+const { readlink } = require('fs');
+const { resolve } = require('path');
 const pool = mariadb.createPool({
   port: con.port, // 連接阜號
   host: con.host, // 主機名稱 
@@ -11,7 +13,7 @@ const pool = mariadb.createPool({
   connectionLimit: con.connectionLimit //連線池限制
 });
 
-/*  Article GET 取得  */
+/*  8/17   */
 const GetQuestion = (SearchValues) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => { // 資料庫連線
@@ -65,54 +67,83 @@ const GetQuestion = (SearchValues) => {
               console.log("搜尋")
             }
             conn.release();
-          }
-          );
-        }
-
-
-
-      }
-    });
-  });
-};
-/* POST 關鍵字 */
-const upload_student_table = (insertValues) => {
-  return new Promise((resolve, reject) => {
-    pool.getConnection((connectionError, conn) => { // 資料庫連線
-      if (connectionError) {
-        reject(connectionError); // 若連線有問題回傳錯誤
-      } else {
-        // 將陣列轉換為字串
-        const studentAnswersString = insertValues.student_anwser.join(', ');
-        const questionIdsString = insertValues.question_id.join(', ');
-
-        console.log(insertValues);
-        conn.query('INSERT INTO student_anwser(class, session_range, degree, student, student_anwser, score, question_id_csv, anwser_date,total_score) values(?,?,?,?,?,?,?,?,?)',
-          [insertValues.class, insertValues.session, insertValues.degree, insertValues.student, studentAnswersString, insertValues.score, questionIdsString, insertValues.date, insertValues.total_score,], (error, result) => {
-            if (error) {
-              console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
-              reject(error);
-            } else {
-              resolve(result);
-            }
-            conn.release();
           });
       }
     });
   });
 };
 
-const update_practice_table = (insertValues) => {
+/* POST 關鍵字 */
+const upload_student_table = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => { // 資料庫連線
+      if (connectionError) {
+        reject(connectionError); // 若連線有問題回傳錯誤
+      } 
+      else {
+        // 將陣列轉換為字串
+        console.log(insertValues);
+        const studentAnswersString = insertValues.student_anwser.join(', ');
+        const questionIdsString = insertValues.question_id.join(', ');
+        let week = parseInt(insertValues.session.substring(7));
+        console.log(insertValues);
+        let sql = 'INSERT INTO test_anwser(class, week, degree, student, student_anwser, question_id_csv, anwser_date, score, total_score) values(?,?,?,?,?,?,?,?,?)';
+        conn.query(sql,[insertValues.class, week, insertValues.degree, insertValues.student, studentAnswersString, questionIdsString, insertValues.date, insertValues.score, insertValues.total_score], (error, result) => {
+            if (error) {
+              console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
+              reject(error);
+            } 
+            else {
+              resolve(result);
+            }
+            conn.release();
+        });
+      }
+    });
+  });
+};
+
+const upload_practice_table = (insertValues) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
       if(connectionError){
         reject(connectionError);
       }
       else{
+        console.log("????????");
         console.log(insertValues);
+        insertValues = insertValues.params;
+        let class_option = insertValues.class_option;
+        let studentId = insertValues.studentId;
+        console.log(class_option);
+        let question_id = insertValues.question_id;
+        let week ;
+        let student_anwser = insertValues.student_answer;
+        console.log(student_anwser);
+        let answer_time = insertValues.answer_time;
+        let answer_date = insertValues.answer_date;
+        let sql = 'SELECT week FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE question_id = ?';
+        conn.query(sql, question_id, (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            week = result[0].week;
+            sql = "insert into practice_answer(student, class, week, question_id, student_answer, answer_time, answer_date) values(?, ?, ?, ?, ?, ?, ?)";
+            conn.query(sql, [studentId, class_option, week, question_id, student_anwser, answer_time, answer_date], (error, result) => {
+              if(error){
+                reject(error);
+              }
+              else{
+                resolve(result);
+              }
+              conn.release();
+            });
+          } 
+        });
       }
-    })
-  })
+    });
+  });
 }
 
 
@@ -122,13 +153,22 @@ const GetStudentTable = (SearchValues) => {
     pool.getConnection((connectionError, conn) => { // 資料庫連線
       if (connectionError) {
         reject(connectionError); // 若連線有問題回傳錯誤
-      } else {
-        let degree = SearchValues.degree
+      } 
+      else {
+        console.log(typeof SearchValues.type_option);
+        let degree = SearchValues.degree;
+        let week;
+        if(SearchValues.type_option.length > 1){
+          week = parseInt(SearchValues.type_option.substring(7));
+        }
+        else{
+          week = parseInt(SearchValues.type_option);
+        }
         console.log(SearchValues, degree)
         //test
 
-        let mysqlbody = `SELECT * FROM student_anwser where class=? AND session_range=? AND student=?`
-        conn.query(mysqlbody, [SearchValues.class_option, SearchValues.type_option, SearchValues.student], (error, result) => {  // Article撈取所有欄位的值組
+        let mysqlbody = `SELECT * FROM test_anwser where class=? AND week=? AND student=?`
+        conn.query(mysqlbody, [SearchValues.class_option, week, SearchValues.student], (error, result) => {  // Article撈取所有欄位的值組
           console.log(result)
           if (error) {
             console.error('SQL error: ', error);
@@ -140,10 +180,6 @@ const GetStudentTable = (SearchValues) => {
           conn.release();
         }
         );
-
-
-
-
       }
     });
   });
@@ -159,23 +195,22 @@ const CatchStudentTable = (SearchValues) => {//history顯示的
         // console.log(SearchValues,degree)
         //test
 
-        let mysqlbody = `SELECT * FROM student_anwser WHERE student=?`
+        let mysqlbody = `SELECT * FROM test_anwser WHERE student=?`
         conn.query(mysqlbody, [SearchValues.student], (error, result) => {  // Article撈取所有欄位的值組
           console.log(result)
           if (error) {
             console.error('SQL error: ', error);
             reject(error); // 寫入資料庫有問題時回傳錯誤
-          } else {
+          } 
+          else {
+            console.log(result[0]);
+            //result[0].week = "session" + result[0].week;
             resolve(result); // 撈取成功回傳 JSON 資料
             console.log("搜尋")
           }
           conn.release();
         }
         );
-
-
-
-
       }
     });
   });
@@ -185,60 +220,169 @@ const GetAnswer = (SearchValues) => {
     pool.getConnection((connectionError, conn) => { // 資料庫連線
       if (connectionError) {
         reject(connectionError); // 若連線有問題回傳錯誤
-      } else {
-        let degree = SearchValues.degree
+      } 
+      else {
+        //let degree = SearchValues.degree
         let class_option = SearchValues.class_option
-        let type_option = SearchValues.type_option
+        let test_range = SearchValues.type_option;
+        let practice_range = SearchValues.range_array;
+        let questionId = parseInt(SearchValues.questionId); 
+        //let week = parseInt(SearchValues.week);
+        //let exam_type = SearchValues.exam_type;
+        console.log(questionId);
 
-        //test
-        if (degree == undefined) {
-          console.log('!!!!!!!')
-          // 動態調整內容(等教師系統開發完成)
-          console.log("@@@@@@@!!",class_option,typeof(class_option))
-          
-
-          if (type_option == 'week1') {
-            type_option = 'session1'
-          } else if(type_option == 'week2'){
-            SearchValues.type_option = 'session2'
+        class answer_info{
+          constructor(question_id, question_type, degree, content, answer, explain){
+            this.question_id = question_id;
+            this.question_type = question_type;
+            this.degree = degree;
+            this.content = content;
+            this.answer = answer,
+            this.explain = explain;
           }
-          console.log("@@@@@@@@@%%",class_option)
-          let mysqlbody = `SELECT question_id,question_type,degree,content,anwser, \`explain\` FROM pred_question where class=? AND use_type=?`
-          conn.query(mysqlbody, [class_option, type_option], (error, result) => {  // Article撈取所有欄位的值組
-            console.log(result)
-            if (error) {
-              console.error('SQL error: ', error);
-              reject(error); // 寫入資料庫有問題時回傳錯誤
-            } else {
-              console.log(result,typeof(result))
-              resolve(result); // 撈取成功回傳 JSON 資料
-              console.log("搜尋")
+        }
+
+        let sql;
+        let week = [];
+        let exam_type = "";
+        if(practice_range == undefined){
+        //if(exam_type === '測驗'){
+          //test
+          exam_type = "測驗";
+          sql = 'SELECT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ?';
+          if(test_range.length > 1){
+            week[0] = parseInt(test_range.substring(7));
+          }
+          else{
+            week[0] = parseInt(test_range);
+          }
+          //sql = 'SELECT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ?';
+          conn.query(sql, [week, exam_type], async (error, result) => {
+            if(error){
+              reject(error);
+            }
+            else{
+              console.log(result);
+              let allAanswer = [];
+              for (let i = 0; i < result.length; ++i){
+                let info = new answer_info();
+                info.question_id = result[i].question_id;
+                info.question_type = result[i].question_type;
+                info.answer = result[i].answer;
+                info.degree = result[i].degree;
+                let explain = "";
+                let question_content = result[i].content;
+                if(result[i].question_type == "選擇題"){
+                  //let content = result[i].content;
+                  let options = await new Promise((resolve, reject) => {
+                    sql = 'SELECT option1, option2, option3, option4, answer_explain FROM choicequestion_ops where question_id = ?';
+                    conn.query(sql, result[i].question_id, (error, result) => {
+                      if(error){
+                        reject(error);
+                      }
+                      else{
+                        resolve(result);
+                      }
+                      conn.release();
+                    });
+                  });
+                  console.log(options);
+                  question_content = question_content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
+                  console.log(question_content);
+                  //info.content = question_content;
+                  explain = options[0].answer_explain;
+                  //allAanswer[i] = info;
+                    
+                }
+                info.explain = explain;
+                info.content = question_content;
+                allAanswer[i] = info;
+              }
+              console.log("allAnswer: " + allAanswer);
+              resolve(allAanswer);
             }
             conn.release();
+          });
+        }
+        else{
+          //practice
+          exam_type = "練習";
+          sql = 'SELECT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ? AND question_id = ${question_id}';
+          for(let i = 0; i < practice_range.length; i++){
+            console.log(i);
+            week_range = practice_range[i].substring(1,2);
+            switch(week_range){
+              case "一":
+                week[i] = 1;
+                break;
+              
+              case "二":
+                week[i] = 2;
+                break;
+              
+              case "三":
+                week[i] = 3;
+                break;
+  
+              case "四":{
+                week[i] = 4;
+                break;
+              }
+  
+              default:
+                week[i] = parseInt(class_range);
+                break;
+            }
           }
-          );
-          //pred
-        } else {
-          console.log('#####');
-          console.log(SearchValues.range_array);
-          let mysqlbody = `SELECT question_id,question_type,degree,content,anwser, \`explain\` FROM pred_question where class=? AND question_type=? AND use_type=? AND class_range IN(?)`
-          conn.query(mysqlbody, [SearchValues.class_option, '選擇題', '練習', SearchValues.range_array], (error, result) => {  // Article撈取所有欄位的值組
-            console.log(result)
-            if (error) {
-              console.error('SQL error: ', error);
-              reject(error); // 寫入資料庫有問題時回傳錯誤
-            } else {
-              resolve(result); // 撈取成功回傳 JSON 資料
-              console.log("搜尋")
+          sql = 'SELECT DISTINCT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ? AND question_id = ?';
+          conn.query(sql, [week, exam_type, questionId], async (error, result) => {
+            if(error){
+              reject(error);
+            }
+            else{
+              console.log(result);
+              let allAanswer = [];
+              for (let i = 0; i < result.length; ++i){
+                let info = new answer_info();
+                info.question_id = result[i].question_id;
+                info.question_type = result[i].question_type;
+                info.answer = result[i].answer;
+                info.degree = result[i].degree;
+                let question_content = "";
+                if(result[i].question_type == "選擇題"){
+                  let content = result[i].content;
+                  let options = await new Promise((resolve, reject) => {
+                    sql = 'SELECT option1, option2, option3, option4, answer_explain FROM choicequestion_ops where question_id = ?';
+                    conn.query(sql, result[i].question_id, (error, result) => {
+                      if(error){
+                        reject(error);
+                      }
+                      else{
+                        resolve(result);
+                      }
+                      conn.release();
+                    });
+                  });
+                  console.log(options);
+                  question_content = content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
+                  console.log(question_content);
+                  info.content = question_content;
+                  info.explain = options[0].answer_explain;
+                  allAanswer[i] = info;
+                    
+                }
+              }
+              console.log("allAnswer: " + allAanswer);
+              resolve(allAanswer);
             }
             conn.release();
-          }
-          );
+          });
         }
       }
     });
   });
 };
+
 /* POST 簡答題 */
 const gpt_table = (insertValues) => {
   return new Promise((resolve, reject) => {
@@ -275,8 +419,15 @@ const gpt_table = (insertValues) => {
             //   }
             //   console.log(`Python output: ${stdout}`);
             // }); // 替换 'your_script.py', 'arg1', 'arg2' 为实际的 Python 脚本路径和参数
+            // SQL 插入成功，现在执行 Python 脚本
+            // const pythonProcess = exec('/usr/src/app/venv/bin/python gpt.py', (error, stdout, stderr) => {
+            //   if (error) {
+            //     console.error(`exec error: ${error}`);
+            //     return;
+            //   }
+            //   console.log(`Python output: ${stdout}`);
+            // }); // 替换 'your_script.py', 'arg1', 'arg2' 为实际的 Python 脚本路径和参数
 
-            ////pythonProcess dev version
             const pythonProcess = spawn('python', ['gpt.py']);
 
             // let gpt_id 
@@ -334,6 +485,7 @@ const GetGptJudge = (SearchValues) => {
         console.log(SearchValues, degree)
         //test
 
+        let week = "session" + SearchValues.type_option;
         let mysqlbody = `SELECT * FROM gpt_judge where class=? AND session_range=? AND student=?`
         conn.query(
           mysqlbody,
@@ -350,10 +502,6 @@ const GetGptJudge = (SearchValues) => {
             conn.release();
           }
         );
-
-
-
-
       }
     });
   });
@@ -1410,6 +1558,7 @@ module.exports.CatchStudentTable = CatchStudentTable;
 module.exports.GetAnswer = GetAnswer;
 module.exports.gpt_table = gpt_table;
 module.exports.GetGptJudge = GetGptJudge;
+module.exports.upload_practice_table = upload_practice_table;
 
 // 辰翰 8/4
 module.exports.GetAllQuestion = GetAllQuestion;
