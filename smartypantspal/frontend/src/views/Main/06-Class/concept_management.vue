@@ -224,7 +224,7 @@
                 button_modifyWeekConcept(row);
             },
             clearAll(row) {
-                message.info('清除!!! ');
+                button_clearAllWeekConcept(row);
             }
         }
     );
@@ -565,6 +565,68 @@
         // 顯示表單
         show_modifyWeekConceptForm.value = true;
         // console.log(modifyWeekConceptForm_value.value);
+
+    }
+
+    function button_clearAllWeekConcept(row) {
+        
+        ElMessageBox.confirm(
+            '清除後無法復原，確定要繼續嗎？',
+            '確定要清空概念嗎？',
+            {
+                confirmButtonText: '刪除',
+                cancelButtonText: '取消',
+                type: 'warning',
+                center: true,
+            }
+        )
+        .then(
+            () => {
+
+                axios.get(
+                    modifyWeekConceptAPI, {
+                        params: {
+
+                            class_id: modifyWeekConceptForm_value.value.class_id,
+                            week: modifyWeekConceptForm_value.value.week,
+                            concepts: []
+
+                        },
+                        withCredentials: true,
+                    }
+                )
+                .then(
+                    response => {
+                        get_allWeekConcept(); // 刪除成功後重新獲取題目
+                        message.success("全部清空成功！")
+                    }
+                )
+                .catch(
+                    error => {
+                        message.success("錯誤！清空失敗")
+                    }
+                )
+                
+            }
+        )
+        .catch(
+            () => {
+
+                // ElMessage(
+                //     {
+                //         type: 'info',
+                //         message: '取消刪除',
+                //     }
+                // )
+
+            }
+        )
+
+
+
+
+
+
 
     }
 
