@@ -94,6 +94,22 @@ CREATE TABLE IF NOT EXISTS `practice_answer` (
   PRIMARY KEY (`practice_id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=160 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
+
+-- 傾印  資料表 gpt_database.test_anwser 結構
+CREATE TABLE IF NOT EXISTS `test_anwser` (
+  `anwser_id` int(11) NOT NULL AUTO_INCREMENT,
+  `class` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `week` int(11) DEFAULT NULL,
+  `degree` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `student` text CHARACTER SET utf8mb3 COLLATE utf8mb3_german2_ci DEFAULT NULL,
+  `student_anwser` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `score` int(11) DEFAULT NULL,
+  `question_id_csv` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `anwser_date` datetime DEFAULT NULL,
+  `total_score` int(11) DEFAULT NULL,
+  PRIMARY KEY (`anwser_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=215 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
 -- 練習WU(8/19) END--
 
 
@@ -160,46 +176,7 @@ REPLACE INTO `login` (`login_id`, `email`, `password`, `username`, `isboss`, `se
 	(29, NULL, '123456', '7112054090', '使用者', 'NOT Login'),
 	(30, NULL, '123456', '7112054091', '使用者', 'hsvgo5Vr0BtAPfI-hjFladk_JVrLa_YN');
 
--- 傾印  資料表 gpt_database.pred_question 結構
-CREATE TABLE IF NOT EXISTS `pred_question` (
-  `question_id` int(11) NOT NULL AUTO_INCREMENT,
-  `class` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `question_type` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `class_range` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `degree` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `anwser` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `use_type` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `start_time` datetime DEFAULT NULL,
-  `explain` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `end_time` datetime DEFAULT NULL,
-  PRIMARY KEY (`question_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
--- 正在傾印表格  gpt_database.pred_question 的資料：~7 rows (近似值)
-REPLACE INTO `pred_question` (`question_id`, `class`, `question_type`, `class_range`, `degree`, `content`, `anwser`, `use_type`, `start_time`, `explain`, `end_time`) VALUES
-	(1, 'CV', '選擇題', '第一周', '容易', '下列哪一個符合梯度下降的意義,A.使所有圖像都有相同的解析度,B.幫助模型的訓練收斂得更快,C.使模型可以只處理黑白圖像,D.使所有圖像都有相同的尺寸', 'B', '練習', '2024-01-09 00:00:00', '因為愛', '2024-08-30 14:25:00'),
-	(2, 'CV', '選擇題', '第一周', '容易', '下列哪一個符合卷積的意義,A.提取特徵,B.減少參數量,C.幫助模型收斂,D.固定學習率', '提取特徵', 'session1', '2024-01-09 00:00:00', '所以愛', '2024-08-30 14:25:00'),
-	(3, 'CV', '選擇題', '第二周', '容易', '下列哪一個符合池化的意義,A.使所有圖像都有相同的解析度,B.幫助模型的訓練收斂得更快,C.使模型可以只處理黑白圖像,D.使所有圖像都有相同的尺寸', 'C', '練習', '2024-01-10 00:00:00', '放開手', '2024-08-30 14:25:00'),
-	(4, 'CV', '簡答題', '第一周', '容易', '模型在訓練數據上表現很好，但在測試數據上表現差，這是___引起的', 'Overfitting,overfitting,過擬合', 'session1', '2024-01-09 00:00:00', '', '2024-08-30 14:25:00'),
-	(5, 'CV', '選擇題', '第一周', '容易', '在電腦視覺中為甚麼做資料正規化,A.使所有圖像都有相同的解析度,B.幫助模型的訓練收斂得更快,C.使模型可以只處理黑白圖像,D.使所有圖像都有相同的尺寸', '幫助模型的訓練收斂得更快', 'session1', '2024-01-11 00:00:00', '直到夢想到手', '2024-08-30 14:25:00'),
-	(6, 'CV', '簡答題', '第一周', '容易', '___在訓練數據上表現很好，但在測試數據上表現差，這是過擬合引起的', '模型,Model,model', 'session1', '2024-01-09 00:00:00', '', '2024-08-30 14:25:00'),
-	(7, 'CV', '選擇題', '第一周', '容易', 'What is the main purpose of removing stopwords during text preprocessing?,A.To reduce dimensionality,B.To improve model performance,C.To enhance interpretability,D.All of the above ', 'All of the above', 'session2', '2024-01-09 00:00:00', 'Removing stopwords helps in reducing noise, improving model performance, and enhancing interpretability.', '2024-08-30 14:25:00');
-
--- 傾印  資料表 gpt_database.test_anwser 結構
-CREATE TABLE IF NOT EXISTS `test_anwser` (
-  `anwser_id` int(11) NOT NULL AUTO_INCREMENT,
-  `class` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `session_range` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `degree` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `student` text CHARACTER SET utf8mb3 COLLATE utf8mb3_german2_ci DEFAULT NULL,
-  `student_anwser` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `score` int(11) DEFAULT NULL,
-  `question_id_csv` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `anwser_date` datetime DEFAULT NULL,
-  `total_score` int(11) DEFAULT NULL,
-  PRIMARY KEY (`anwser_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=215 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 
 -- 傾印  資料表 gpt_database.teach_upload 結構
