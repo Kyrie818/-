@@ -1,5 +1,6 @@
 <template>
 
+    <!-- 新增/修改概念表單 -->
     <n-modal v-model:show="show_conceptForm">
         <n-card style="width: 300px;">
 
@@ -28,6 +29,39 @@
         </n-card>
     </n-modal>
 
+    <!-- 修改週次概念表單 -->
+    <n-modal v-model:show="show_modifyWeekConceptForm">
+        <n-card style="width: 300px;">
+
+            <h2 style="text-align: center; margin-top: 0px">修改第 {{ modifyWeekConceptForm_value.week }} 週概念</h2>
+
+            <n-form
+                ref="modifyWeekConceptForm_ref"
+                inline
+                :label-width="80"
+                :model="modifyWeekConceptForm_value"
+                class="form_style"
+            >
+            
+                <n-form-item label="概念" path="concepts">
+                    <n-select
+                        v-model:value="modifyWeekConceptForm_value.concepts"
+                        multiple :options="modifyWeekConceptForm_options"
+                        style="width: 200px;"
+                        placeholder="請選擇概念"
+                    />
+                </n-form-item>
+
+                <n-form-item>
+                    <n-button @click="submit_modifyWeekConceptForm_value">
+                        修改
+                    </n-button>
+                </n-form-item>
+
+            </n-form>
+        </n-card>
+    </n-modal>
+
     <n-scrollbar style="max-height: 80vh;" >
         <div>
             
@@ -39,6 +73,7 @@
 
                         <div class="actionContainer_style">
                             <n-select
+                                v-model:value="modifyWeekConceptForm_value.class_id"
                                 :options="class_options"
                                 @update:value="classType_updateAction"
                                 style="width: 200px;"
@@ -80,34 +115,14 @@
         </div>
     </n-scrollbar>
 
-        
-        
-
-
-
-        
-
-        
-        
-
-
-
-
-        
-
-
-
-
-
-
 </template>
 
 <script setup>
 
-    import { logDark, NButton, useMessage } from "naive-ui";
-    import { onMounted, ref, triggerRef } from 'vue';
-    import axios, { Axios } from 'axios';
-    import { GetAllConceptAPI, addConceptAPI, removeConceptAPI, modifyConceptAPI, removeConceptOnlyAPI, GetAllClassAPI, GetAllWeekConceptAPI } from'@/config/ApiRoutes';
+    import { NButton, useMessage } from "naive-ui";
+    import { onMounted, ref } from 'vue';
+    import axios from 'axios';
+    import { GetAllConceptAPI, addConceptAPI, removeConceptAPI, modifyConceptAPI, removeConceptOnlyAPI, GetAllClassAPI, GetAllWeekConceptAPI, modifyWeekConceptAPI } from'@/config/ApiRoutes';
     import { ElMessage, ElMessageBox } from 'element-plus'
     import { NTag } from 'naive-ui';
 
@@ -206,7 +221,7 @@
     const weekTable_columns = create_weekTable_columns(
         {
             modify(row) {
-                message.info('修改 ' + row.week);
+                button_modifyWeekConcept(row);
             },
             clearAll(row) {
                 message.info('清除!!! ');
@@ -252,6 +267,7 @@
                         .then(
                             response => {
                                 get_allConcept(); // 刪除成功後重新獲取概念
+                                get_allWeekConcept(); // 刪除成功後重新獲取週次概念
                                 message.success("一併刪除成功！")
                             }
                         )
@@ -278,6 +294,7 @@
                             .then(
                                 response => {
                                     get_allConcept(); // 刪除成功後重新獲取概念
+                                    get_allWeekConcept(); // 刪除成功後重新獲取週次概念
                                     message.success("概念刪除成功")
                                 }
                             )
@@ -299,27 +316,6 @@
                     }
                 );
 
-
-                
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                
             }
         }
     );
@@ -332,8 +328,21 @@
         axios.get(GetAllConceptAPI)
             .then(
                 response => {
+
                     // 過濾掉'default'概念
                     conceptTable_data.value = response.data.filter(concept => concept.concept_name !== 'default');
+
+                    // 將conceptTable_data中的資料轉成select所需的格式
+                    modifyWeekConceptForm_options.value = conceptTable_data.value
+                        .map(
+                            concept => (
+                                {
+                                    value: concept.concept_id,
+                                    label: concept.concept_name
+                                }
+                            )
+                        )
+                    
                 }
             )
             .catch(
@@ -356,7 +365,7 @@
                                     label: course.class_name
                                 }
                             )
-                        );  
+                        );          
                 }
             )
             .catch(
@@ -373,7 +382,7 @@
                 response => {
                     
                     allWeekConcept.value = response.data
-                    console.log(allWeekConcept.value);
+                    classType_updateAction(modifyWeekConceptForm_value.value.class_id);
                     
                 }
             )
@@ -391,20 +400,7 @@
             get_allClass();
             get_allWeekConcept();
             
-            // weekTable_data.value = [
-            //     {
-            //         week: 1,
-            //         concepts: ['概念1', '概念2']
-            //     },
-            //     {
-            //         week: 2,
-            //         concepts: []
-            //     },
-            //     {
-            //         week: 3,
-            //         concepts: ['概念1']
-            //     }
-            // ]
+            
             
 
             
@@ -472,15 +468,6 @@
     }
 
     const conceptForm_eventType = ref('');
-
-
-
-
-
-
-
-
-
 
     function submit_conceptForm(event) {
         event.preventDefault();
@@ -562,6 +549,86 @@
 
 
 
+    function button_modifyWeekConcept(row) {
+
+        // 將該row之週次寫入表單
+        modifyWeekConceptForm_value.value.week = row.week;
+        
+        // 將該row的所有概念(string)轉成concept_id後寫入表單
+        modifyWeekConceptForm_value.value.concepts = row.concepts.map(
+            row_conceptName => {
+                const concept = conceptTable_data.value.find(item => item.concept_name == row_conceptName);
+                return concept.concept_id;
+            }
+        );
+
+        // 顯示表單
+        show_modifyWeekConceptForm.value = true;
+        // console.log(modifyWeekConceptForm_value.value);
+
+    }
+
+    const show_modifyWeekConceptForm = ref(false);
+
+    const modifyWeekConceptForm_ref = ref(null);
+
+    const modifyWeekConceptForm_value = ref(
+        {
+            class_id: 1, // 週次概念表預設顯示class_id = 1的資料
+            week: null,
+            concepts: null
+        }
+    );
+
+    function submit_modifyWeekConceptForm_value(event) {
+
+        axios.get(
+            modifyWeekConceptAPI, {
+                params: {
+
+                    class_id: modifyWeekConceptForm_value.value.class_id,
+                    week: modifyWeekConceptForm_value.value.week,
+                    concepts: modifyWeekConceptForm_value.value.concepts
+
+                },
+                withCredentials: true,
+            }
+        )
+        .then(
+            response => {
+                
+                
+                get_allWeekConcept(); // 修改成功後重新獲取週次概念
+                show_modifyWeekConceptForm.value = false;
+                
+                message.success("週次概念修改成功！")
+            }
+        )
+        .catch(
+            error => {
+                message.error("錯誤！修改失敗dd")
+                console.log(error);
+                
+            }
+        )
+
+
+
+
+
+
+
+
+
+
+
+
+
+        console.log("還沒喔");
+        
+    }
+
+    const modifyWeekConceptForm_options = ref([]);
 
 
 
@@ -585,6 +652,7 @@
         align-items: center; /* 垂直置中 */
         justify-content: center; /* 水平置中 */
     }
+    
 
 
 

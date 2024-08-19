@@ -269,7 +269,24 @@ const articlGetAllWeekConcept = (req, res) => {
   
 }
 
+// 辰翰 8/18 修改週次概念
+const articlModifyWeekConcept = (req, res) => {
 
+  const inputValues = req.query;
+
+  articleModule.modifyWeekConcept(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
 
 
 
@@ -309,3 +326,5 @@ module.exports.articlModifyQuestion = articlModifyQuestion;
 module.exports.articlGetAllClass = articlGetAllClass;
 // 辰翰 8/18 獲取所有週次概念
 module.exports.articlGetAllWeekConcept = articlGetAllWeekConcept;
+// 辰翰 8/18 修改週次概念
+module.exports.articlModifyWeekConcept = articlModifyWeekConcept;

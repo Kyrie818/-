@@ -36,5 +36,7 @@ router.get('/modify_question', articleCtrl.articlModifyQuestion);
 router.get('/get_allClass', articleCtrl.articlGetAllClass);
 // 辰翰 8/18 獲取所有週次概念
 router.get('/get_allWeekConcept', articleCtrl.articlGetAllWeekConcept);
+// 辰翰 8/18 修改週次概念
+router.get('/modify_weekConcept', articleCtrl.articlModifyWeekConcept);
 
 module.exports = router;

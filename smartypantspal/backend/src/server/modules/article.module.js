@@ -1211,11 +1211,9 @@ const getAllWeekConcept = () => {
                   }
                 );
                 
-                console.log(result_final);
-
-
                 resolve(result_final);
                 conn.release();
+
               }
 
             }
@@ -1281,9 +1279,129 @@ const getAllWeekConcept = () => {
   );
 }
 
+// 辰翰 8/18 修改週次概念
+const modifyWeekConcept = (inputValues) => {
 
+  const class_id = inputValues.class_id;
+  const week = inputValues.week;
+  const concepts = inputValues.concepts;
 
+  console.log(inputValues);
+  
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
 
+            const handleError = (err) => {
+              conn.rollback(
+                () => {
+                  conn.release();
+                  reject(err);
+                }
+              );
+            };
+
+            conn.beginTransaction(
+              err => {
+                if (err) {
+                  handleError(err);
+                }
+                else {
+
+                  let deleteQuery = `DELETE FROM week_concept WHERE week = ${week} AND class_id = ${class_id}`;
+
+                  conn.query(deleteQuery,
+                    (error) => {
+
+                      if (error) {
+                        handleError(error);
+                      }
+
+                      // 若輸入概念非空
+                      else if (concepts && concepts.length > 0) {
+
+                        const insertPromises = concepts.map(
+
+                          concept_id => {
+
+                            return new Promise(
+
+                              (insertResolve, insertReject) => {
+
+                                let insertQuery = `INSERT INTO week_concept (week, class_id, concept_id) VALUES (${week}, ${class_id}, ${concept_id})`;
+
+                                conn.query(insertQuery, (insertError) => {
+                                    if (insertError) {
+                                      insertReject(insertError);
+                                    }
+                                    else {
+                                      insertResolve();
+                                    }
+                                  }
+                                );
+
+                              }
+
+                            );
+
+                          }
+                        );
+
+                        Promise.all(insertPromises)
+                          .then(
+                            () => {
+                              conn.commit(
+                                commitError => {
+                                  if (commitError) {
+                                    handleError(commitError);
+                                  }
+                                  else {
+                                    console.log('SQL成功執行！');
+                                    conn.release();
+                                    resolve();
+                                  }
+                                }
+                              );
+                            }
+                          )
+                          .catch(handleError);
+                        
+                      }
+
+                      // 若輸入概念為空，則不做新增，並且commit deleteQuery
+                      else {
+                        conn.commit(
+                          commitError => {
+                            if (commitError) {
+                              handleError(commitError);
+                            }
+                            else {
+                              console.log('SQL成功執行！');
+                              conn.release();
+                              resolve();
+                            }
+                          }
+                        );
+                      }
+
+                    }
+                  );
+
+                }
+              }
+            );
+          }
+        }
+      );
+    }
+  );
+
+}
 
 module.exports.GetQuestion = GetQuestion;
 module.exports.upload_student_table = upload_student_table;
@@ -1292,8 +1410,6 @@ module.exports.CatchStudentTable = CatchStudentTable;
 module.exports.GetAnswer = GetAnswer;
 module.exports.gpt_table = gpt_table;
 module.exports.GetGptJudge = GetGptJudge;
-
-
 
 // 辰翰 8/4
 module.exports.GetAllQuestion = GetAllQuestion;
@@ -1317,3 +1433,5 @@ module.exports.modifyQuestion = modifyQuestion;
 module.exports.getAllClass = getAllClass;
 // 辰翰 8/18
 module.exports.getAllWeekConcept = getAllWeekConcept;
+// 辰翰 8/18
+module.exports.modifyWeekConcept = modifyWeekConcept;

@@ -38,6 +38,8 @@ var modifyQuesAPI = BaseRoute + "/api/modify_question"
 var GetAllClassAPI = BaseRoute + "/api/get_allClass"
 // 辰翰 8/18 獲取所有週次概念
 var GetAllWeekConceptAPI = BaseRoute + "/api/get_allWeekConcept"
+// 辰翰 8/18 修改週次概念
+var modifyWeekConceptAPI = BaseRoute + "/api/modify_weekConcept"
 
 export {
     BaseRoute,
@@ -64,5 +66,6 @@ export {
     removeQuesAPI, // 辰翰 8/17
     modifyQuesAPI, // 辰翰 8/17
     GetAllClassAPI, // 辰翰 8/18
-    GetAllWeekConceptAPI // 辰翰 8/18
+    GetAllWeekConceptAPI, // 辰翰 8/18
+    modifyWeekConceptAPI // 辰翰 8/18
  }
