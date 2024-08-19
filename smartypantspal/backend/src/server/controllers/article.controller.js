@@ -58,6 +58,15 @@ const articlGetGptJudge = (req, res) => {
   }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
 };
 
+const articlUploadPracticeTable = (req, res) => {
+  const insertValues = req.body;
+  articleModule.upload_practice_table(insertValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
 
 
 
@@ -68,3 +77,4 @@ module.exports.articleCatchStudentTable = articleCatchStudentTable;
 module.exports.articlGetAnswer = articlGetAnswer;
 module.exports.gpt_response_table = gpt_response_table;
 module.exports.articlGetGptJudge = articlGetGptJudge;
+module.exports.articlUploadPracticeTable = articlUploadPracticeTable;

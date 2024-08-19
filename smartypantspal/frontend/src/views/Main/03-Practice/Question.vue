@@ -14,7 +14,7 @@
         </div>
         <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
           <n-button @click="handleClick" :disabled="lock_commit_answer" >作答完畢</n-button>              
-          <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1">下一題</n-button>
+          <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1 || nextLocked">下一題</n-button>
         </div>
         <div style="margin-top: 10vh;">
           <n-progress
@@ -43,11 +43,13 @@ import { useRouter, useRoute } from 'vue-router';
 import {
     UploadGPTresAPI,
     UploadstdTableAPI,
-    GetAnswerAPI
+    GetAnswerAPI,
+    UploadPracticeTable
   } from'@/config/ApiRoutes';
 const router = useRouter();
 const route = useRoute();
 const inputsLocked = ref(false); // 交卷後鎖定
+const nextLocked = ref(true)
 const QuestionObj= defineModel("QuestionObj")
 const props = defineProps({
   NewPermissions: Object, // 或者 Object, String, Number等，根据实际情况决定
@@ -58,6 +60,7 @@ const class_option = defineModel("class_options")
 const type_option = defineModel("type_options")  
 const message = useMessage();
 const lock_commit_answer = ref(false)
+const endLock = ref(true);
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
 var question_ID = [];
@@ -133,36 +136,48 @@ function transformData(QuestionObj) {
   });
 }
 
+let startTime = new Date();
 const handleClick = async () => {
-    console.log(class_option.value);
-    console.log(type_option.value);
-    console.log(question_ID);
-    axios.post()
-    axios.get(GetAnswerAPI, {
+  let practiceDate = new Date();
+  let endTime = new Date();
+  let practiceTime = parseInt(endTime - startTime) / 1000; 
+  let questionId = logUserInputs();
+  axios.get(GetAnswerAPI, {
+    params: {
+      class_option: class_option.value,
+      range_array: type_option.value,
+      questionId : questionId 
+    },
+    withCredentials: true,
+  }).then(response => {
+    nextLocked.value = !nextLocked.value;
+    let studentId = props.NewPermissions.name.value;
+    console.log(response.data[0]);
+    let value = response.data[0];
+    console.log()
+    axios.post(UploadPracticeTable, {
       params: {
         class_option: class_option.value,
-        range_array: type_option.value
+        session_range: value.value,
+        question_id: questionId, 
+        studentId: studentId,
+        student_answer: student_answer[currentIndex.value],
+        answer_time: practiceTime,
+        answer_date: formatDateTime(practiceDate)
       },
-    withCredentials: true,
+      withCredentials: true
+    }).then((response) => {
+      if(currentIndex == items.length-1){
+        endLock.value = false;
+      }
+      console.log(response);
+    }).catch(error => {
+      console.log(error);
     })
-    .then(response => {
-        console.log(response.data);
-          //answer_value.value = response.data;
-          //console.log(answer_value);
-          // // 處理student_table_state的狀態
-          // Question.value = response.data; // 使用响应数据更新 Question 对象
-          // console.log(Question.value)
-          // button1Clicked.value = true;
-          // router.push({
-          //   name: 'quiz'
-          // });
-          //logUserInputs();
-      
-    })
-    .catch(error => {
-      console.log(error)
-      message.error("處理過程發生錯誤:答案資訊獲取失敗");
-    });
+  }).catch(error => {
+    console.log(error)
+    message.error("處理過程發生錯誤:答案資訊獲取失敗");
+  });
 };
 
 const logUserInputs = () => {
@@ -189,6 +204,7 @@ const logUserInputs = () => {
 
   // 输出 question_ID 和 student_answer 数组
   console.log(question_ID, student_answer);
+  return currentItem.original_id;
 };
 
 
@@ -341,9 +357,11 @@ onBeforeUnmount(() => {
 });
 
 const nextQuestion = () => {
+  startTime = new Date();
   if (currentIndex.value < items.value.length) {
     currentIndex.value += 1;
-    lock_commit_answer.value = false
+    lock_commit_answer.value = false;
+    nextLocked.value = true;
   }
 };
 

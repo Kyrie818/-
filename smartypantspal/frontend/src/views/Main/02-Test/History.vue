@@ -72,7 +72,7 @@ function todetail(record) {
     params: {
       id: props.NewPermissions.name.value,
       class: record.class, // 科目
-      sessionRange: record.session_range, // 範圍
+      sessionRange: record.week, // 範圍
       // score: score,  // 使用处理后的分数
     },
   });
