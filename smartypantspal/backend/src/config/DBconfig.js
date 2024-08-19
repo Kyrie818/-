@@ -15,7 +15,7 @@ var config = {
   // password: "209balsdiA",
 
   port: "3306", // 連接阜號
-  database: "test", // 資料庫名稱
+  database: "gpt_database", // 資料庫名稱
   connectionLimit: 5 //連線池限制
 };
 
