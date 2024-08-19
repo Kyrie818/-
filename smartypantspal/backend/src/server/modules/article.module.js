@@ -19,52 +19,122 @@ const GetQuestion = (SearchValues) => {
     pool.getConnection((connectionError, conn) => { // 資料庫連線
       if (connectionError) {
         reject(connectionError); // 若連線有問題回傳錯誤
-      } else {
-        let class_range = SearchValues.class_range
-        let class_option = SearchValues.class_option
-        let type_option = SearchValues.type_option
+      } 
+      else {
+        let class_range = SearchValues.class_range;
+        let class_option = SearchValues.class_option;
+        let type_option = SearchValues.type_option;
+        // let exam_type = SearchValues.exam_type;
+        // let week = SearchValues.week;
 
-        //test
-        if (class_range == undefined) {
-          console.log('!!!!!!!')
-          // 動態調整內容(等教師系統開發完成)
-          console.log("@@@@@@@!!",class_option,typeof(class_option))
-          
-
-          if (type_option == 'week1') {
-            type_option = 'session1'
-          } else if(type_option == 'week2'){
-            SearchValues.type_option = 'session2'
+        class question_info{
+          constructor(question_id, question_type, degree, content, start_time, end_time){
+            this.question_id = question_id;
+            this.question_type = question_type;
+            this.degree = degree;
+            this.content = content;
+            this.start_time = start_time;
+            this.end_time = end_time;
           }
-          console.log("@@@@@@@@@%%",class_option)
-          let mysqlbody = `SELECT question_id,question_type,degree,content,start_time,end_time FROM pred_question where class=? AND use_type=?`
-          conn.query(mysqlbody, [class_option, type_option], (error, result) => {  // Article撈取所有欄位的值組
-            console.log(result)
-            if (error) {
-              console.error('SQL error: ', error);
-              reject(error); // 寫入資料庫有問題時回傳錯誤
-            } else {
-              console.log(result,typeof(result))
-              resolve(result); // 撈取成功回傳 JSON 資料
-              console.log("搜尋")
+        }
+
+        let week = [];
+        let exam_type = "";
+        if(class_range == undefined){
+          //test
+          exam_type = "測驗";
+          if(type_option.length > 1){
+            week[0] = parseInt(type_option.substring(7));
+          }
+          else{
+            week[0] = parseInt(type_option);
+          }
+        }
+        else{
+          //practice
+          exam_type = "練習";
+          for(let i = 0; i < class_range.length; i++){
+            console.log(i);
+            week_range = class_range[i].substring(1,2);
+            switch(week_range){
+              case "一":
+                week[i] = 1;
+                break;
+              
+              case "二":
+                week[i] = 2;
+                break;
+              
+              case "三":
+                week[i] = 3;
+                break;
+  
+              case "四":{
+                week[i] = 4;
+                break;
+              }
+  
+              default:
+                week[i] = parseInt(class_range);
+                break;
+  
+            }
+          }
+        }
+        let sql = 'SELECT start_time, end_time FROM exam_lib JOIN class_lib on exam_lib.class_id = class_lib.class_id WHERE class_name = ? AND week in (?) AND exam_type = ?';
+          conn.query(sql, [class_option, week, exam_type], (error, result) => {
+            if(error){
+              reject(error);
+            }
+            else{
+              console.log(result);
+              start_time = new Date(result[0].start_time);
+              end_time = new Date(result[0].end_time);
             }
             conn.release();
-          }
-          );
-          //pred
-        } else {
-          console.log('#####')
-          console.log(class_range)
-          // let mysqlbody = `SELECT * FROM pred_question where class=? AND question_type=? AND degree=? AND use_type=? AND class_range IN(?)`
-          let mysqlbody = `SELECT question_id,question_type,degree,content,start_time,end_time FROM pred_question where class=? AND use_type=?  AND class_range IN (?)`
-          conn.query(mysqlbody, [SearchValues.class_option, SearchValues.type_option, SearchValues.class_range, '練習', SearchValues.range_array], (error, result) => {  // Article撈取所有欄位的值組
-            console.log(result)
-            if (error) {
-              console.error('SQL error: ', error);
-              reject(error); // 寫入資料庫有問題時回傳錯誤
-            } else {
-              resolve(result); // 撈取成功回傳 JSON 資料
-              console.log("搜尋")
+          });
+          sql = 'SELECT question_id, content, question_type, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ?';
+          conn.query(sql, [week, exam_type], async (error, result) => {
+            if(error){
+              reject(error);
+            }
+            else{
+              console.log(result);
+              let allQuestion = [];
+              for (let i = 0; i < result.length; ++i){
+                let info = new question_info();
+                info.question_id = result[i].question_id;
+                info.question_type = result[i].question_type;
+                info.degree = result[i].degree;
+                info.start_time = start_time;
+                info.end_time = end_time;
+                let question_content = result[i].content;
+                if(result[i].question_type == "選擇題"){
+                  //let content = result[i].content;
+                  let options = await new Promise((resolve, reject) => {
+                    sql = 'SELECT option1, option2, option3, option4 FROM choicequestion_ops where question_id = ?';
+                    conn.query(sql, result[i].question_id, (error, result) => {
+                      if(error){
+                        reject(error);
+                      }
+                      else{
+                        resolve(result);
+                      }
+                      conn.release();
+                    });
+                  });
+                  console.log(options);
+                  question_content = question_content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
+                  console.log(question_content);
+                  // info.content = question_content;
+                  // allQuestion[i] = info;
+                  
+                }
+                info.content = question_content;
+                allQuestion[i] = info;
+              }
+              console.log("allQuestion: " + allQuestion);
+              resolve(allQuestion);
             }
             conn.release();
           });
