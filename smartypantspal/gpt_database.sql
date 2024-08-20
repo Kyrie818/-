@@ -32,8 +32,8 @@ CREATE TABLE exam_lib
 (
   exam_id INT NOT NULL AUTO_INCREMENT,
   exam_type text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  start_time DATE ,
-  end_time DATE ,
+  start_time datetime ,
+  end_time datetime ,
   week INT ,
   class_id INT NOT NULL,
   PRIMARY KEY (exam_id),
