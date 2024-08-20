@@ -1,7 +1,7 @@
 <template>
 
     <n-modal v-model:show="show_quesForm">
-        <n-card style="width: 400px;">
+        <n-card style="width: 400px;" :style="{ fontSize: fontSize + 'px' }">
 
             <h2 style="text-align: center; margin-top: 0px">{{ quesForm_eventType }}題目</h2>
 
@@ -127,7 +127,6 @@
                     </n-form-item>
 
                 </n-scrollbar>
-
                 <!-- <n-form-item label="內容" path="content">
                     <n-input v-model:value="quesForm_value.content" placeholder="請輸入題目內容" />
                 </n-form-item>
@@ -141,20 +140,11 @@
                         {{ quesForm_eventType }}
                     </n-button>
                 </n-form-item> -->
-
             </n-form>
-
         </n-card>
     </n-modal>
 
-
-
-
-
-
-
-
-    <div class="actionContainer_style">
+    <div class="actionContainer_style" :style="{ fontSize: fontSize + 'px' }">
 
         <n-button-group style="margin-right: 20px;">
             <n-button round @click="button_showChoiceQuesTable">
@@ -170,8 +160,6 @@
         </n-button>
 
     </div>
-
-
 
     <n-scrollbar style="max-height: 80vh;" >
         <n-data-table
@@ -326,18 +314,14 @@
     };
 
     const choiceQuesTable_data = ref([]);
-
     const shortAnsQuesTable_data = ref([]);
-
     const show_choiceQuesTable = ref(true); // 預設顯示選擇題
-
     const show_shortAnsQuesTable = ref(false);
 
     const button_showChoiceQuesTable = () => {
 
         show_shortAnsQuesTable.value = false;
         show_choiceQuesTable.value = true;
-
         // 按'顯示選擇題'時把表單類型改成選擇題
         quesForm_value.value.question_type = '選擇題'; 
         show_quesFormOptions.value = true;
@@ -356,7 +340,6 @@
 
         show_choiceQuesTable.value = false;
         show_shortAnsQuesTable.value = true;
-        
         // 按'顯示簡答題'時把表單類型改成簡答題
         quesForm_value.value.question_type = '簡答題'; 
         show_quesFormOptions.value = false;
@@ -428,7 +411,6 @@
         quesForm_eventType.value = '新增';
         show_quesForm.value = true;
         show_quesFormQuesType.value = true;
-        
         // 按新增按紐時清空新增表單的全部欄位(除了題目類型)
         quesForm_value.value.degree = null
         quesForm_value.value.concept_id = null
@@ -476,9 +458,6 @@
                         message.success("錯誤！題目刪除失敗")
                     }
                 )
-
-                
-
             }
         )
         .catch(
@@ -535,9 +514,7 @@
 
 
     const show_quesForm = ref(false);
-
     const quesForm_eventType = ref('');
-
     const quesForm_ref = ref(null);
 
     const quesForm_rules = {
@@ -770,14 +747,14 @@
         )
     }
 
-
-
-
-
-    
-
-    
-    
+    const fontSize = inject('fontSize');
+    watch(fontSize, (newSize) => {
+        document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+    });
+    // Set up event listeners and DOM manipulations on component mount
+    onMounted(() => {
+        document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
+    });
 
 </script>
 
@@ -798,5 +775,11 @@
         align-items: center;
         width: 10000px;
         max-width: 95%;
+    }
+    :root {
+        --global-font-size: 16px;
+    }
+    .n-button, .n-data-table, .n-card, .n-form-item {
+        font-size: var(--global-font-size);
     }
 </style>

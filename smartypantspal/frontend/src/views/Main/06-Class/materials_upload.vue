@@ -1,5 +1,5 @@
 <template>
-    <div class="actionContainer_style">
+    <div class="actionContainer_style" :style="{ fontSize: fontSize + 'px' }">
         <n-select :options="course_options" class="selectStyle"/>
         <n-button type="primary" animated @click="addFile">
             新增學生
@@ -10,6 +10,7 @@
         :columns="materialTable_columns"
         :data="materialTable_data"
         :pagination="{ pageSize: 10 }"
+        :style="{ fontSize: fontSize + 'px' }"
         :bordered="false"
         class="table_style"
         @update:checked-row-keys="material_checkHandler"
@@ -124,6 +125,14 @@
         }
     };
 
+    const fontSize = inject('fontSize');
+    watch(fontSize, (newSize) => {
+        document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+    });
+    // Set up event listeners and DOM manipulations on component mount
+    onMounted(() => {
+        document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
+    });
 
 </script>
 
@@ -145,5 +154,11 @@
         align-items: center;
         width: 1000px;
         max-width: 90%;
+    }
+    :root {
+        --global-font-size: 16px;
+    }
+    .n-button, .n-data-table, .n-select {
+        font-size: var(--global-font-size);
     }
 </style>

@@ -1,7 +1,7 @@
 <template>
 
     <!-- 新增/修改概念表單 -->
-    <n-modal v-model:show="show_conceptForm">
+    <n-modal v-model:show="show_conceptForm" :style="{ fontSize: fontSize + 'px' }">
         <n-card style="width: 300px;">
 
             <h2 style="text-align: center; margin-top: 0px">{{ conceptForm_eventType }}概念</h2>
@@ -30,7 +30,7 @@
     </n-modal>
 
     <!-- 修改週次概念表單 -->
-    <n-modal v-model:show="show_modifyWeekConceptForm">
+    <n-modal v-model:show="show_modifyWeekConceptForm" :style="{ fontSize: fontSize + 'px' }">
         <n-card style="width: 300px;">
 
             <h2 style="text-align: center; margin-top: 0px">修改第 {{ modifyWeekConceptForm_value.week }} 週概念</h2>
@@ -62,7 +62,7 @@
         </n-card>
     </n-modal>
 
-    <n-scrollbar style="max-height: 80vh;" >
+    <n-scrollbar style="max-height: 80vh;"  :style="{ fontSize: fontSize + 'px' }">
         <div>
             
             <n-grid cols="1 600:3" :x-gap="10" :y-gap="10">
@@ -400,24 +400,6 @@
             get_allClass();
             get_allWeekConcept();
             
-            
-            
-
-            
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         }
     );
     
@@ -481,7 +463,6 @@
                     if(conceptForm_eventType.value == '新增') {
                         
                         show_conceptForm.value = false;
-
                         axios.get(
                             addConceptAPI, {
                                 params: {
@@ -504,9 +485,7 @@
                         
                     }
                     else if(conceptForm_eventType.value == '修改') {
-
                         show_conceptForm.value = false;
-
                         axios.get(
                             modifyConceptAPI, {
                                 params: {
@@ -536,18 +515,21 @@
     }
 
     const class_options = ref([]);
-
     const allWeekConcept = ref(null);
+
+    const fontSize = inject('fontSize');
+    watch(fontSize, (newSize) => {
+        document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+    });
+    // Set up event listeners and DOM manipulations on component mount
+    onMounted(() => {
+        document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
+    });
 
     function classType_updateAction(class_id) {
         weekTable_data.value = allWeekConcept.value.find(item => item.class_id == class_id).weekTable_data;
         
     }
-
-
-
-
-
 
     function button_modifyWeekConcept(row) {
 
@@ -611,7 +593,6 @@
         )
         .catch(
             () => {
-
                 // ElMessage(
                 //     {
                 //         type: 'info',
@@ -622,16 +603,9 @@
             }
         )
 
-
-
-
-
-
-
     }
 
     const show_modifyWeekConceptForm = ref(false);
-
     const modifyWeekConceptForm_ref = ref(null);
 
     const modifyWeekConceptForm_value = ref(
@@ -643,7 +617,6 @@
     );
 
     function submit_modifyWeekConceptForm_value(event) {
-
         axios.get(
             modifyWeekConceptAPI, {
                 params: {
@@ -673,30 +646,13 @@
                 
             }
         )
-
-
-
-
-
-
-
-
-
-
-
-
-
         console.log("還沒喔");
         
     }
-
     const modifyWeekConceptForm_options = ref([]);
-
-
-
 </script>
 
-<style >
+<style scoped>
     .table_style {
         align-items: center;
         width: 100%;
@@ -714,10 +670,6 @@
         align-items: center; /* 垂直置中 */
         justify-content: center; /* 水平置中 */
     }
-    
-
-
-
     .test1 {
         width: 90%;
         /* display: flex;
@@ -731,11 +683,6 @@
         
         
     }
-
-
-    
-
-     
     .popConfirm_cancelButton_style {
         background-color: rgb(0, 255, 119);
         color: rgb(255, 255, 255);
@@ -747,13 +694,11 @@
         color: rgb(255, 255, 255);
         border-color: rgb(255, 98, 0)
     }
-
-
-
-
-
-
-
-
+    :root {
+        --global-font-size: 16px;
+    }
+    .n-button,.n-base-selection, .n-data-table, .n-tag {
+        font-size: var(--global-font-size);
+    }
 
 </style>

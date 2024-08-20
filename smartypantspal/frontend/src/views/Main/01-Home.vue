@@ -57,41 +57,41 @@
                         </n-flex>
                     </n-gi>
                     <n-gi span="1 400:1 600:1 800:1">
-                        <n-card tag="div" class="section progress">
+                        <n-card tag="div" class="section progress" >
                             <h2>測驗系統行事曆</h2>
                             <n-flex>
-                                <!-- <n-timeline>
-                  <n-timeline-item
-                    type="error"
-                    title="已逾期"
-                    content="電腦視覺-1"
-                    time="2024-07-25 23:59"
-                  />
-                  <n-timeline-item
-                    type="warning"
-                    title="即將截止"
-                    content="電腦視覺-2"
-                    time="2024-07-27 23:59"
-                  />
-                  <n-timeline-item
-                    type="success"
-                    title="已發佈"
-                    content="電腦視覺-HW3"
-                    time="2024-08-01 23:59"
-                  />
-                  <n-timeline-item
-                    type="success"
-                    title="已發佈"
-                    content="電腦視覺-HW4"
-                    time="2024-08-02 23:59"
-                  />
-                  <n-timeline-item
-                    type="success"
-                    title="已發佈"
-                    content="電腦視覺-HW5"
-                    time="2024-08-03 23:59"
-                  />
-                </n-timeline> -->
+                                <n-timeline>
+                                    <n-timeline-item
+                                        type="error"
+                                        title="已逾期"
+                                        content="電腦視覺-1"
+                                        time="2024-07-25 23:59"
+                                    />
+                                    <n-timeline-item
+                                        type="warning"
+                                        title="即將截止"
+                                        content="電腦視覺-2"
+                                        time="2024-07-27 23:59"
+                                    />
+                                    <n-timeline-item
+                                        type="success"
+                                        title="已發佈"
+                                        content="電腦視覺-HW3"
+                                        time="2024-08-01 23:59"
+                                    />
+                                    <n-timeline-item
+                                        type="success"
+                                        title="已發佈"
+                                        content="電腦視覺-HW4"
+                                        time="2024-08-02 23:59"
+                                    />
+                                    <n-timeline-item
+                                        type="success"
+                                        title="已發佈"
+                                        content="電腦視覺-HW5"
+                                        time="2024-08-03 23:59"
+                                    />
+                                </n-timeline>
                             </n-flex>
                         </n-card>
                     </n-gi>
@@ -160,16 +160,7 @@ onMounted(() => {
     --global-font-size: 16px; /* 初始值，將由 Vue 的 fontSize ref 動態更新 */
 }
 
-.item,
-.section,
-h2,
-p,
-.n-button,
-.n-card_content,
-.n-card {
-    font-size: var(--global-font-size);
-}
-.n-timeline {
+.item, .section, h2, p, .n-button, .n-card_content, .n-card, .n-timeline {
     font-size: var(--global-font-size);
 }
 

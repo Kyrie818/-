@@ -1,5 +1,5 @@
 <template>
-    <div class="Main" :style="{ fontSize: fontSize + 'px' }">
+    <div class="Main">
         <div style="padding: 10px; flex-grow: 1; flex-direction: column; display: flex">
             <n-flex vertical>
                 <!-- Select component for choosing the subject -->
@@ -35,7 +35,7 @@
 import Button from '@/components/practice/SideMenu/Button.vue';
 import Timer from '@/components/practice/SideMenu/Timer.vue';
 import Score from '@/components/practice/SideMenu/Score.vue';
-import { h, computed, ref, onBeforeUnmount, onMounted } from 'vue';
+import { h, computed, ref, onBeforeUnmount, onMounted, inject } from 'vue';
 import { NIcon } from 'naive-ui';
 import { useRoute } from 'vue-router';
 
@@ -48,7 +48,6 @@ const totalScoreForChoiceQuestions = defineModel('totalScoreForChoiceQuestions')
 const AnswerObj = defineModel('AnswerObj');
 const class_options = defineModel('class_options');
 const type_options = defineModel('type_options');
-const fontSize = inject('fontSize');
 
 // Reactive state for managing timer and active status
 const active = ref(false);
@@ -105,16 +104,9 @@ const handleCountdownFinished = () => {
 // Computed property to show score based on route path
 const showScore = computed(() => route.path.includes('/detail'));
 
-watch(fontSize, (newSize) => {
-    document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
-});
-// Set up event listeners and DOM manipulations on component mount
-onMounted(() => {
-    document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
-});
 </script>
 
-<style>
+<style scoped>
 /* General styling for side_content class */
 .side_content {
     display: flex; /* Use Flexbox for layout */
@@ -123,24 +115,4 @@ onMounted(() => {
     margin-bottom: 2.5rem; /* Bottom margin for spacing */
 }
 
-:root {
-    --global-font-size: 16px; /* 初始值，將由 Vue 的 fontSize ref 動態更新 */
-}
-
-.item,
-.section,
-h2,
-p,
-th,
-svg,
-.n-button,
-.n-card_content,
-.side_content,
-.n-base-selection {
-    font-size: var(--global-font-size);
-}
-
-.Main {
-    font-size: var(--button-font-size);
-}
 </style>

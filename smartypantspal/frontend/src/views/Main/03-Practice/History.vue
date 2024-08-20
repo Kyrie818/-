@@ -1,7 +1,7 @@
 // This page is used to display students' answer records. When the page is loaded, the student's answer record data is obtained by calling the API.
 
 <template>
-    <div class="Main" style="height: 95vh">
+    <div class="Main" style="height: 95vh" :style="{ fontSize: fontSize + 'px' }">
         <n-flex style="height: 93vh" justify="space-around" size="large">
             <n-flex vertical justify="space-around">
                 <!-- Table to display records -->
@@ -44,12 +44,20 @@ import axios from 'axios';
 import { useRouter } from 'vue-router';
 import { EnterOutline as EnterOutlineIcon } from '@vicons/ionicons5';
 import { CatchStudentTableAPI } from '@/config/ApiRoutes';
+
 const router = useRouter();
 const props = defineProps(['NewPermissions']);
 let records = ref([]);
 
+const fontSize = inject('fontSize');
+
+watch(fontSize, (newSize) => {
+    document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+});
+
 // Fetch records when the component is mounted
 onMounted(() => {
+    document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
     axios
         .get(CatchStudentTableAPI, {
             params: {
@@ -91,6 +99,12 @@ function todetail(record) {
     /* vertical center */
     vertical-align: middle;
     font-size: 20px;
+}
+:root {
+    --global-font-size: 16px;
+}
+.n-button,.n-flex, .n-table, .n-tag {
+    font-size: var(--global-font-size);
 }
 @media (max-width: 1380px) {
 }
