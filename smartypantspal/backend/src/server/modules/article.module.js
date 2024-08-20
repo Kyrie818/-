@@ -54,90 +54,86 @@ const GetQuestion = (SearchValues) => {
           //practice
           exam_type = "練習";
           for(let i = 0; i < class_range.length; i++){
-            console.log(i);
-            week_range = class_range[i].substring(1,2);
-            switch(week_range){
-              case "一":
-                week[i] = 1;
-                break;
-              
-              case "二":
-                week[i] = 2;
-                break;
-              
-              case "三":
-                week[i] = 3;
-                break;
-  
-              case "四":{
-                week[i] = 4;
-                break;
-              }
-  
-              default:
-                week[i] = parseInt(class_range);
-                break;
-  
+            function convertInt(chineseWeek){
+              const weekMap = {
+                "第一周": 1, "第二周": 2, "第三周": 3, "第四周": 4,
+                "第五周": 5, "第六周": 6, "第七周": 7, "第八周": 8,
+                "第九周": 9, "第十周": 10, "第十一周": 11, "第十二周": 12,
+                "第十三周": 13, "第十四周": 14, "第十五周": 15, "第十六周": 16,
+                "第十七周": 17, "第十八周": 18
+              };
+              return weekMap[chineseWeek] || null;
             }
+            console.log(class_range[i]);
+            week[i] = convertInt(class_range[i]);
+            console.log(week[i]);
           }
         }
         let sql = 'SELECT start_time, end_time FROM exam_lib JOIN class_lib on exam_lib.class_id = class_lib.class_id WHERE class_name = ? AND week in (?) AND exam_type = ?';
-          conn.query(sql, [class_option, week, exam_type], (error, result) => {
-            if(error){
-              reject(error);
-            }
-            else{
-              console.log(result);
-              start_time = new Date(result[0].start_time);
-              end_time = new Date(result[0].end_time);
-            }
-            conn.release();
-          });
-          sql = 'SELECT question_id, content, question_type, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ?';
-          conn.query(sql, [week, exam_type], async (error, result) => {
-            if(error){
-              reject(error);
-            }
-            else{
-              console.log(result);
-              let allQuestion = [];
-              for (let i = 0; i < result.length; ++i){
-                let info = new question_info();
-                info.question_id = result[i].question_id;
-                info.question_type = result[i].question_type;
-                info.degree = result[i].degree;
-                info.start_time = start_time;
-                info.end_time = end_time;
-                let question_content = result[i].content;
-                if(result[i].question_type == "選擇題"){
-                  //let content = result[i].content;
-                  let options = await new Promise((resolve, reject) => {
-                    sql = 'SELECT option1, option2, option3, option4 FROM choicequestion_ops where question_id = ?';
-                    conn.query(sql, result[i].question_id, (error, result) => {
-                      if(error){
-                        reject(error);
-                      }
-                      else{
-                        resolve(result);
-                      }
-                      conn.release();
-                    });
-                  });
-                  console.log(options);
-                  question_content = question_content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
-                  console.log(question_content);
-                  // info.content = question_content;
-                  // allQuestion[i] = info;
-                  
+        conn.query(sql, [class_option, week, exam_type], (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            console.log(result);
+            let allQuestion = [];
+            if(result.length > 0 && result.length == week.length){
+              let start_time = new Date(result[0].start_time);
+              let end_time = new Date(result[0].end_time);
+              sql = 'SELECT question_id, content, question_type, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ?';
+              conn.query(sql, [week, exam_type], async (error, result) => {
+                if(error){
+                  reject(error);
                 }
-                info.content = question_content;
-                allQuestion[i] = info;
-              }
-              console.log("allQuestion: " + allQuestion);
+                else{
+                  console.log(result);
+                  console.log(result.length);
+                  // let allQuestion = [];
+                  if(result.length > 0){
+                    for (let i = 0; i < result.length; i++){
+                      let info = new question_info();
+                      info.question_id = result[i].question_id;
+                      info.question_type = result[i].question_type;
+                      info.degree = result[i].degree;
+                      info.start_time = start_time;
+                      info.end_time = end_time;
+                      let question_content = result[i].content;
+                      console.log(question_content);
+                      if(result[i].question_type == "選擇題"){
+                        //let content = result[i].content;
+                        let options = await new Promise((resolve, reject) => {
+                          sql = 'SELECT option1, option2, option3, option4 FROM choicequestion_detail where question_id = ?';
+                          conn.query(sql, result[i].question_id, (error, result) => {
+                            if(error){
+                              reject(error);
+                            }
+                            else{
+                              resolve(result);
+                            }
+                            conn.release();
+                          });
+                        });
+                        console.log(options);
+                        question_content = question_content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
+                        console.log(question_content);
+                      }
+                      info.content = question_content;
+                      allQuestion[i] = info;
+                    }
+                  }
+                  console.log("allQuestion: " + allQuestion);
+                  resolve(allQuestion);
+                }
+                conn.release();
+              });
+            }
+            else{
               resolve(allQuestion);
             }
             conn.release();
-          });
+          }
+          conn.release();
+        });
       }
     });
   });
@@ -316,8 +312,7 @@ const GetAnswer = (SearchValues) => {
         let week = [];
         let exam_type = "";
         if(practice_range == undefined){
-        //if(exam_type === '測驗'){
-          //test
+          console.log("test");
           exam_type = "測驗";
           sql = 'SELECT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ?';
           if(test_range.length > 1){
@@ -326,45 +321,64 @@ const GetAnswer = (SearchValues) => {
           else{
             week[0] = parseInt(test_range);
           }
-          //sql = 'SELECT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ?';
-          conn.query(sql, [week, exam_type], async (error, result) => {
-            if(error){
-              reject(error);
+        }
+        else{
+          //practice
+          exam_type = "練習";
+          console.log("enter");
+          sql = `SELECT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ? AND question_id = ${questionId}`;
+          console.log("week:", week);
+          for(let i = 0; i < practice_range.length; i++){
+            function convertInt(chineseWeek){
+              const weekMap = {
+                "第一周": 1, "第二周": 2, "第三周": 3, "第四周": 4,
+                "第五周": 5, "第六周": 6, "第七周": 7, "第八周": 8,
+                "第九周": 9, "第十周": 10, "第十一周": 11, "第十二周": 12,
+                "第十三周": 13, "第十四周": 14, "第十五周": 15, "第十六周": 16,
+                "第十七周": 17, "第十八周": 18
+              };
+              return weekMap[chineseWeek] || null;
             }
-            else{
-              console.log(result);
-              let allAanswer = [];
+            console.log(practice_range[i]);
+            week[i] = convertInt(practice_range[i]);
+          }
+        }
+        console.log("week:", week);
+        conn.query(sql, [week, exam_type], async (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            console.log('result.length:', result.length);
+            let allAanswer = [];
+            if(result.length > 0){
               for (let i = 0; i < result.length; ++i){
                 let info = new answer_info();
                 info.question_id = result[i].question_id;
                 info.question_type = result[i].question_type;
                 info.answer = result[i].answer;
                 info.degree = result[i].degree;
-                let explain = "";
                 let question_content = result[i].content;
-                if(result[i].question_type == "選擇題"){
-                  //let content = result[i].content;
-                  let options = await new Promise((resolve, reject) => {
-                    sql = 'SELECT option1, option2, option3, option4, answer_explain FROM choicequestion_ops where question_id = ?';
-                    conn.query(sql, result[i].question_id, (error, result) => {
-                      if(error){
-                        reject(error);
-                      }
-                      else{
-                        resolve(result);
-                      }
-                      conn.release();
-                    });
+                let answer_explain = '';
+                let options = await new Promise((resolve, reject) => {
+                  sql = 'SELECT option1, option2, option3, option4, answer_explain FROM choicequestion_detail where question_id = ?';
+                  conn.query(sql, result[i].question_id, (error, result) => {
+                    if(error){
+                      reject(error);
+                    }
+                    else{
+                      resolve(result);
+                    }
+                    conn.release();
                   });
-                  console.log(options);
+                });
+                console.log(options);
+                if(result[i].question_type == "選擇題"){
                   question_content = question_content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
                   console.log(question_content);
-                  //info.content = question_content;
-                  explain = options[0].answer_explain;
-                  //allAanswer[i] = info;
-                    
+                  answer_explain = options[0].answer_explain;
                 }
-                info.explain = explain;
+                info.explain = answer_explain;
                 info.content = question_content;
                 allAanswer[i] = info;
               }
@@ -372,82 +386,9 @@ const GetAnswer = (SearchValues) => {
               resolve(allAanswer);
             }
             conn.release();
-          });
-        }
-        else{
-          //practice
-          exam_type = "練習";
-          sql = 'SELECT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ? AND question_id = ${question_id}';
-          for(let i = 0; i < practice_range.length; i++){
-            console.log(i);
-            week_range = practice_range[i].substring(1,2);
-            switch(week_range){
-              case "一":
-                week[i] = 1;
-                break;
-              
-              case "二":
-                week[i] = 2;
-                break;
-              
-              case "三":
-                week[i] = 3;
-                break;
-  
-              case "四":{
-                week[i] = 4;
-                break;
-              }
-  
-              default:
-                week[i] = parseInt(class_range);
-                break;
-            }
           }
-          sql = 'SELECT DISTINCT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ? AND question_id = ?';
-          conn.query(sql, [week, exam_type, questionId], async (error, result) => {
-            if(error){
-              reject(error);
-            }
-            else{
-              console.log(result);
-              let allAanswer = [];
-              for (let i = 0; i < result.length; ++i){
-                let info = new answer_info();
-                info.question_id = result[i].question_id;
-                info.question_type = result[i].question_type;
-                info.answer = result[i].answer;
-                info.degree = result[i].degree;
-                let question_content = "";
-                if(result[i].question_type == "選擇題"){
-                  let content = result[i].content;
-                  let options = await new Promise((resolve, reject) => {
-                    sql = 'SELECT option1, option2, option3, option4, answer_explain FROM choicequestion_ops where question_id = ?';
-                    conn.query(sql, result[i].question_id, (error, result) => {
-                      if(error){
-                        reject(error);
-                      }
-                      else{
-                        resolve(result);
-                      }
-                      conn.release();
-                    });
-                  });
-                  console.log(options);
-                  question_content = content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
-                  console.log(question_content);
-                  info.content = question_content;
-                  info.explain = options[0].answer_explain;
-                  allAanswer[i] = info;
-                    
-                }
-              }
-              console.log("allAnswer: " + allAanswer);
-              resolve(allAanswer);
-            }
-            conn.release();
-          });
-        }
+          conn.release();
+        });
       }
     });
   });
