@@ -696,7 +696,7 @@
 
 </script>
 
-<style >
+<style>
     .table_style {
         align-items: center;
         width: 100%;

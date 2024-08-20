@@ -150,11 +150,13 @@
 
 
 
+    
 
-
-
+    <n-slider v-model:value="pageSize" :step="1" :min="1" :max="20" show-tooltip style="width: 300px;" /> 
 
     <div class="actionContainer_style">
+
+        
 
         <n-button-group style="margin-right: 20px;">
             <n-button round @click="button_showChoiceQuesTable">
@@ -171,13 +173,11 @@
 
     </div>
 
-
-
     <n-scrollbar style="max-height: 80vh;" >
         <n-data-table
             :columns="choiceQuesTable_columns"
             :data="choiceQuesTable_data"
-            :pagination="{ pageSize: 10 }"
+            :pagination="{ pageSize: pageSize }"
             :bordered="false"
             :rowKey="row => row.question_id"
             @update:checked-row-keys="choiceQues_checkHandler"
@@ -188,7 +188,7 @@
         <n-data-table
             :columns="shortAnsQuesTable_columns"
             :data="shortAnsQuesTable_data"
-            :pagination="{ pageSize: 10 }"
+            :pagination="{ pageSize: pageSize }"
             :bordered="false"
             :rowKey="row => row.question_id"
             @update:checked-row-keys="shortAnsQues_checkHandler"
@@ -204,7 +204,7 @@
 
     
     import { NButton, useMessage } from "naive-ui";
-    import { onMounted } from 'vue';
+    import { onMounted, ref } from 'vue';
     import axios from 'axios';
     import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI } from'@/config/ApiRoutes';
     import { ElMessage, ElMessageBox } from 'element-plus'
@@ -770,7 +770,7 @@
         )
     }
 
-
+    const pageSize = ref(10);
 
 
 
