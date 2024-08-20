@@ -2,7 +2,7 @@
 (student records are uploaded to the server for storage), preventing cheating, navigation and feedback.
 
 <template>
-  <n-flex style="height: 95vh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+  <n-flex style="height: 95vh; display: flex; flex-direction: column; align-items: center; justify-content: center;" :style="{ fontSize: fontSize + 'px' }">
     <n-flex style="width: 100%; height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center;">
       <n-flex style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
         <div style="padding: 20px;">
@@ -49,6 +49,7 @@ import {
     GetAnswerAPI,
     UploadPracticeTable
   } from'@/config/ApiRoutes';
+
 const router = useRouter();
 const route = useRoute();
 const inputsLocked = ref(false); // 交卷後鎖定
@@ -64,9 +65,12 @@ const type_option = defineModel('type_options');
 const message = useMessage();
 const lock_commit_answer = ref(false)
 const endLock = ref(true);
+const fontSize = inject('fontSize');
+
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
 var question_ID = [];
+
 const currentIndex = ref(0); // Index of the currently displayed question
 const progressPercentage = computed(() => {
     return ((currentIndex.value + 1) / items.value.length) * 100; // Calculate progress percentage
@@ -365,9 +369,25 @@ const nextQuestion = () => {
     nextLocked.value = true;
   }
 };
+
+watch(fontSize, (newSize) => {
+    document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+});
+// Set up event listeners and DOM manipulations on component mount
+onMounted(() => {
+    document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
+});
+
 </script>
 
 <style>
+:root {
+  --global-font-size: 16px;
+}
+.n-button,.n-flex {
+  font-size: var(--global-font-size);
+}
+
 @media (max-width: 1380px) {
     /* Add specific styles for small screens if needed */
 }

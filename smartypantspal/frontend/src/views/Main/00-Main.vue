@@ -322,7 +322,6 @@ const handleClose = () => {
 };
 
 const fontSize = ref(16);
-const fontIncreased = ref(false);
 
 const largeFont = () => {
     fontSize.value += 4;
@@ -330,7 +329,7 @@ const largeFont = () => {
 const smallFont = () => {
     fontSize.value -= 4;
 };
-provide('fontSize', fontSize); // 提供字体大小
+provide('fontSize', fontSize);
 
 // Chat state
 const messages = ref([]);
@@ -342,26 +341,10 @@ const sendMessage = () => {
         messages.value.push({ id: Date.now(), text: newMessage.value, arrowDirection: 'right-arrow' });
         newMessage.value = '';
 
-        // 確保滾動到最新訊息
-        nextTick(() => {
-            if (scrolldown.value) {
-                const scrollView = scrolldown.value.$el;
-                scrollView.scrollTop = scrollView.scrollHeight;
-            }
-        });
-
         // 模擬回應訊息
         setTimeout(() => {
             messages.value.push({ id: Date.now() + 1, text: '₍₍ (ง ˘ω˘ )ว ⁾⁾ ', arrowDirection: 'left-arrow' });
-
-            // 確保滾動到最新訊息
-            nextTick(() => {
-                if (scrolldown.value) {
-                    const scrollView = scrolldown.value.$el;
-                    scrollView.scrollTop = scrollView.scrollHeight;
-                }
-            });
-        }, 500);
+        }, 380);
     }
 };
 

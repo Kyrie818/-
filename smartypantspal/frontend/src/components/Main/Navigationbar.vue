@@ -74,6 +74,7 @@ const menuOptions = ref([
       { default: () => '測驗系統' }
     ),
     key: 'test',
+    show: false, 
     icon: renderIcon(Book)
   },
   {
@@ -112,7 +113,7 @@ const menuOptions = ref([
     label: () => h(
       RouterLink,
       { to: { name: "class" } },
-      { default: () => 'Teacher System' }
+      { default: () => '教師系統' }
     ),
     key: 'class',
     // show: props.NewPermissions.isboss.value,

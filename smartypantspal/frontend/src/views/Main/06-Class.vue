@@ -1,6 +1,5 @@
 <template>
     <div class="Main">
-        
         <n-tabs type="line" class="tab_style">
 
             <n-tab-pane name="student_management" tab="學生管理" class="tabPane_style">
@@ -33,7 +32,7 @@
 </template>
 
 <script setup>
-
+    import { inject, watch, onMounted, ref } from 'vue';
     import records from './06-Class/records.vue'
     import student_management from './06-Class/student_management.vue'
     import ques_management from './06-Class/ques_management.vue'
@@ -44,7 +43,6 @@
 </script>
 
 <style scoped>
-
     .tab_style {
         align-items: center;
     }
@@ -58,5 +56,5 @@
         border: 5px solid blue;
         
     }
-
+    
 </style>
