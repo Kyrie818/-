@@ -42,6 +42,7 @@ import {
     BookOutline as Book,
     Menu as menus,
     ColorPalette as ThemeIcon,
+    ColorWandOutline as FontIcon,
 } from '@vicons/ionicons5';
 import axios from 'axios';
 import { logoutAPI } from '@/config/ApiRoutes';
@@ -55,6 +56,7 @@ const props = defineProps(['NewPermissions']);
 // Define function to render icons
 const renderIcon = (icon) => () => h(NIcon, null, { default: () => h(icon) });
 const isMenuDisable = inject('isMenuDisable');
+
 
 // Define menu options with links and icons
 const menuOptions = ref([
@@ -156,7 +158,22 @@ const menuOptions = ref([
         ),
         key: "logout",
         icon: renderIcon(LogOutIcon),
-      }
+      },
+      {
+        label: '字體縮放',
+        key: 'font',
+        icon: renderIcon(FontIcon),
+        children: [
+        {
+            label: '放大',
+            key: 'largefont',
+        },
+        {
+            label: '縮小',
+            key: 'smallfont',
+        },
+        ]
+    },
     ]
   }
 ]);
@@ -243,5 +260,9 @@ onMounted(() => {
         window.removeEventListener('resize', handleResize);
     });
 });
+
 </script>
-<style></style>
+
+<style scoped>
+
+</style>

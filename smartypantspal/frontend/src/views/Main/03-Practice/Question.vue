@@ -16,9 +16,9 @@
           />
         </div>
         <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
-          <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一题</n-button>
-          <n-button @click="logUserInputs" :disabled="lock_commit_answer" >作答完畢</n-button>              
-          <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1 || nextLocked">下一題</n-button>
+          <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一题</n-button>             
+          <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1">下一題</n-button>
+          <n-button @click="handleClick" :disabled="lock_commit_answer">作答完畢</n-button> 
         </div>
         <div style="margin-top: 10vh;">
           <n-progress
@@ -53,13 +53,13 @@ import {
 const router = useRouter();
 const route = useRoute();
 const inputsLocked = ref(false); // 交卷後鎖定
-const nextLocked = ref(true)
+// const nextLocked = ref(true)
 const QuestionObj= defineModel("QuestionObj")
 const props = defineProps({
     NewPermissions: Object,
     totalScoreForChoiceQuestions: Number, // Total score for choice questions
 });
-const answer_value = defineModel('AnswerObj');
+let answer_value = defineModel('AnswerObj');
 const class_option = defineModel('class_options');
 const type_option = defineModel('type_options');
 const message = useMessage();
@@ -82,18 +82,24 @@ const displayProgress = computed(() => {
 let have_text_question = false; // Check if there are short answer questions
 
 const items = computed(() => transformData(QuestionObj.value));
+
 // const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
 //   const { id, class: className, sessionRange } = route.params;
+//   console.log('Route Params:', route.params);
+//     console.log('NewPermissions:', props.NewPermissions);
+//     console.log('Class Option:', class_option.value);
+//     console.log('Session Range Option:', type_option.value);
 //   const idMatches = id === props.NewPermissions.name.value.toString();
 //   const classMatches = className === class_option.value;
 //   const sessionRangeMatches = sessionRange === type_option.value;
 //   if (!idMatches || !classMatches || !sessionRangeMatches) {
-//     router.replace('/403');
+//     router.replace('/record');
 //   }else{
 //     // message.info("作答開始，任何重載入、切分頁皆不允許，試試就逝世(◔౪◔)")
 //   }
 // };
 // validateAccess();
+
 
 // Shuffle array function
 function shuffleArray(array) {
@@ -146,11 +152,13 @@ function transformData(QuestionObj) {
 }
 
 let startTime = new Date();
+
 const handleClick = async () => {
   let practiceDate = new Date();
   let endTime = new Date();
   let practiceTime = parseInt(endTime - startTime) / 1000; 
   let questionId = logUserInputs();
+
   axios.get(GetAnswerAPI, {
     params: {
       class_option: class_option.value,
@@ -159,30 +167,34 @@ const handleClick = async () => {
     },
     withCredentials: true,
   }).then(response => {
-    nextLocked.value = !nextLocked.value;
+    // nextLocked.value = !nextLocked.value;
     let studentId = props.NewPermissions.name.value;
     console.log(response.data[0]);
     let value = response.data[0];
-    console.log()
-    axios.post(UploadPracticeTable, {
-      params: {
-        class_option: class_option.value,
-        session_range: value.value,
-        question_id: questionId, 
-        studentId: studentId,
-        student_answer: student_answer[currentIndex.value],
-        answer_time: practiceTime,
-        answer_date: formatDateTime(practiceDate)
-      },
-      withCredentials: true
-    }).then((response) => {
-      if(currentIndex == items.length-1){
-        endLock.value = false;
-      }
-      console.log(response);
-    }).catch(error => {
-      console.log(error);
-    })
+    // router.push({
+    //     name: 'quiz', // Navigate to the 'quiz' route
+    // });
+    // axios.post(UploadPracticeTable, {
+    //   params: {
+    //     class_option: class_option.value,
+    //     session_range: value.value,
+    //     question_id: questionId, 
+    //     studentId: studentId,
+    //     student_answer: student_answer[currentIndex.value],
+    //     answer_time: practiceTime,
+    //     answer_date: formatDateTime(practiceDate)
+    //   },
+    //   withCredentials: true
+    // }).then((response) => {
+    //   console.log(currentIndex._value)
+    //   console.log(items._value.length)
+    //   if(currentIndex._value == items._value.length-1){
+    //     endLock.value = false;
+    //   }
+    //   console.log(response);
+    // }).catch(error => {
+    //   console.log(error);
+    // })
   }).catch(error => {
     console.log(error)
     message.error("處理過程發生錯誤:答案資訊獲取失敗");
@@ -366,7 +378,7 @@ const nextQuestion = () => {
   if (currentIndex.value < items.value.length) {
     currentIndex.value += 1;
     lock_commit_answer.value = false;
-    nextLocked.value = true;
+    // nextLocked.value = true;
   }
 };
 

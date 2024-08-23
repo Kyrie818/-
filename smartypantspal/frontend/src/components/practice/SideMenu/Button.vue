@@ -7,11 +7,17 @@
             </template>
             出題
         </n-button>
+        <n-button type="default" @click="handleClick2()">
+            <template #icon>
+                <n-icon><log-in-icon /></n-icon>
+            </template>
+            離開
+        </n-button>
     </n-button-group>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { LogInOutline as LogInIcon } from '@vicons/ionicons5';
 import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
@@ -51,10 +57,25 @@ const handleClick1 = async () => {
         })
         .catch((error) => {
             console.log(error); // Log error to the console
-            message.error('An error occurred: Failed to retrieve question information');
+            message.error('處理過程發生錯誤:題目資訊獲取失敗');
         });
 };
+const handleClick2 = () => {
+    button2Clicked.value = false;
+    alert('即將離開此頁面');
+    router.push({ name: 'record' });
 
+};
 // Reactive flag for button click
 const button1Clicked = ref(false);
+const button2Clicked = ref(false);
+defineExpose({ handleClick2 });
+
+onMounted(() => {
+    if (route.path === '/main/practice/question') {
+        router.push('/main/practice/record');
+    }
+});
 </script>
+
+<style scoped></style>

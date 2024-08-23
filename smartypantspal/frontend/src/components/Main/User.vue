@@ -12,7 +12,7 @@
 import { h, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { NIcon } from 'naive-ui';
-import { Build as BuildIcon, PersonCircleOutline as personIcon, LogOutOutline as LogOutIcon, PeopleOutline as PeopleIcon } from '@vicons/ionicons5';
+import { Build as BuildIcon, PersonCircleOutline as personIcon, LogOutOutline as LogOutIcon, PeopleOutline as PeopleIcon, ColorWandOutline as FontIcon } from '@vicons/ionicons5';
 import axios from 'axios';
 import { logoutAPI } from '@/config/ApiRoutes';
 // Set up router

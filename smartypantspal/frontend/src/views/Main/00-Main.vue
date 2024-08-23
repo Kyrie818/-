@@ -6,16 +6,17 @@
             <n-flex class="nav_bar" justify="space-around" size="large">
                 <!-- Application title -->
                 <div class="title">SmartyPantsPal</div>
-                <n-flex class="font-adjust-buttons" align="center">
-                    <n-button @click="smallFont" :disabled="fontSize <= 12">小</n-button>
-                    <!-- <n-button @click="mediumFont">中</n-button> -->
-                    <n-button @click="largeFont" :disabled="fontSize >= 20">大</n-button>
-                </n-flex>
                 <!-- Custom navigation bar component -->
                 <n-flex vertical justify="center">
                     <navigationbar :NewPermissions="props.NewPermissions" />
                 </n-flex>
                 <!-- User component to handle user related functionalities -->
+                <n-flex class="font-adjust-buttons" align="center">
+                    <n-button-group>
+                        <n-button @click="smallFont" :disabled="fontSize <= 12">小</n-button>
+                        <n-button @click="largeFont" :disabled="fontSize >= 20">大</n-button>
+                    </n-button-group>
+                </n-flex>
                 <User :NewPermissions="props.NewPermissions" />
             </n-flex>
         </n-layout-header>
@@ -106,7 +107,7 @@
                     </template>
                     <div class="chat-container">
                         <div class="chat">
-                            <n-scrollbar ref="scrolldown" style="max-height: 345px" trigger="none">
+                            <n-scrollbar  ref="scrolldown" style="max-height: 345px" trigger="none">
                                 <div class="messages">
                                     <div v-for="msg in messages" :key="msg.id" class="message" :class="msg.arrowDirection">
                                         <div class="message-content">{{ msg.text }}</div>
@@ -387,6 +388,9 @@ watch(messages, () => {
     display: flex;
     align-items: center;
 }
+.font-adjust-buttons{
+    margin-left: -200px; 
+}
 
 .slide-right-enter-from,
 .slide-left-leave-to {
@@ -601,13 +605,15 @@ watch(messages, () => {
     flex-direction: column;
     height: 100%;
     position: relative; /* Ensure that input-wrapper is positioned relative to this container */
+    width: 105%;
 }
 
 .messages {
     flex: 1;
     overflow-y: auto;
     padding: 10px;
-    padding-right: 15px;
+    padding-right: 25px;
+    padding-left: 0px;
 }
 .message {
     margin-bottom: 10px;
@@ -648,7 +654,7 @@ watch(messages, () => {
     align-items: center;
     position: absolute; /* Fixed at the bottom of chat-container */
     bottom: 0;
-    width: 100%; /* Ensure it spans the entire width of chat-container */
+    width: 95%; /* Ensure it spans the entire width of chat-container */
 }
 
 input {
