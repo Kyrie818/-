@@ -39,5 +39,13 @@ router.get('/get_allClass', articleCtrl.articlGetAllClass);
 router.get('/get_allWeekConcept', articleCtrl.articlGetAllWeekConcept);
 // 辰翰 8/18 修改週次概念
 router.get('/modify_weekConcept', articleCtrl.articlModifyWeekConcept);
+// 辰翰 8/21 獲取所有學生
+router.get('/get_allStudent', articleCtrl.articlGetAllStudent);
+// 辰翰 8/22 獲取所有課程學生
+router.get('/get_allClassStudent', articleCtrl.articlGetAllClassStudent);
+// 辰翰 8/23 修改課程學生
+router.get('/modify_classStudent', articleCtrl.articlModifyClassStudent);
+// 辰翰 8/23 透過login_id刪除課程學生
+router.get('/remove_studentByIdFromClassStudent', articleCtrl.articlRemoveStudentByIdFromClassStudent);
 
 module.exports = router;

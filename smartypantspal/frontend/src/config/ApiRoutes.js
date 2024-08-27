@@ -41,6 +41,14 @@ var GetAllClassAPI = BaseRoute + "/api/get_allClass"
 var GetAllWeekConceptAPI = BaseRoute + "/api/get_allWeekConcept"
 // 辰翰 8/18 修改週次概念
 var modifyWeekConceptAPI = BaseRoute + "/api/modify_weekConcept"
+// 辰翰 8/21 獲取所有學生
+var GetAllStudentAPI = BaseRoute + "/api/get_allStudent"
+// 辰翰 8/22 獲取所有課程學生
+var GetAllClassStudentAPI = BaseRoute + "/api/get_allClassStudent"
+// 辰翰 8/23 修改課程學生
+var modifyClassStudentAPI = BaseRoute + "/api/modify_classStudent"
+// 辰翰 8/23 透過login_id刪除課程學生
+var removeStudentByIdFromClassStudentAPI = BaseRoute + "/api/remove_studentByIdFromClassStudent"
 
 export {
     BaseRoute,
@@ -69,5 +77,9 @@ export {
     modifyQuesAPI, // 辰翰 8/17
     GetAllClassAPI, // 辰翰 8/18
     GetAllWeekConceptAPI, // 辰翰 8/18
-    modifyWeekConceptAPI // 辰翰 8/18
+    modifyWeekConceptAPI, // 辰翰 8/18
+    GetAllStudentAPI, // 辰翰 8/21
+    GetAllClassStudentAPI, // 辰翰 8/22
+    modifyClassStudentAPI, // 辰翰 8/23
+    removeStudentByIdFromClassStudentAPI // 辰翰 8/23
  }

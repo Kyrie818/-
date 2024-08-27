@@ -62,58 +62,58 @@
         </n-card>
     </n-modal>
 
-    <n-scrollbar style="max-height: 80vh;"  :style="{ fontSize: fontSize + 'px' }">
-        <div>
-            
-            <n-grid cols="1 600:3" :x-gap="10" :y-gap="10">
 
-                <n-gi span="2">
 
-                    <n-card>
+    <n-grid cols="1 600:3" :x-gap="10" :y-gap="10">
 
-                        <div class="actionContainer_style">
-                            <n-select
-                                v-model:value="modifyWeekConceptForm_value.class_id"
-                                :options="class_options"
-                                @update:value="classType_updateAction"
-                                style="width: 200px;"
-                            />
-                        </div>
+        <n-gi span="2">
 
-                        <n-data-table
-                            :data="weekTable_data"
-                            :pagination="{ pageSize: 20 }"
-                            :bordered="true"
-                            :columns="weekTable_columns"
-                            class="table_style"
-                        />
+            <n-card>
 
-                    </n-card>
-                </n-gi>
+                <div class="actionContainer_style">
+                    <n-select
+                        v-model:value="modifyWeekConceptForm_value.class_id"
+                        :options="class_options"
+                        @update:value="classType_updateAction"
+                        style="width: 200px;"
+                    />
+                </div>
 
-                <n-gi span="1">
-                    <n-card>
+                <n-data-table
+                    :data="weekTable_data"
+                    :bordered="true"
+                    :columns="weekTable_columns"
+                    class="table_style"
+                    :min-height="350"
+                    :max-height="350"
+                />
 
-                        <div class="actionContainer_style">
-                            <n-button type="primary" animated @click="addConcept">
-                                新增概念
-                            </n-button>
-                        </div>
+            </n-card>
+        </n-gi>
 
-                        <n-data-table
-                            :data="conceptTable_data"
-                            :pagination="{ pageSize: 20 }"
-                            :bordered="true"
-                            :columns="conceptTable_columns"
-                            class="table_style"
-                        />
-                    </n-card>
-                </n-gi>
+        <n-gi span="1">
+            <n-card>
 
-            </n-grid>
+                <div class="actionContainer_style">
+                    <n-button type="primary" animated @click="addConcept">
+                        新增概念
+                    </n-button>
+                </div>
 
-        </div>
-    </n-scrollbar>
+                <n-data-table
+                    :data="conceptTable_data"
+                    :bordered="true"
+                    :columns="conceptTable_columns"
+                    class="table_style"
+                    :min-height="350"
+                    :max-height="350"
+                />
+            </n-card>
+        </n-gi>
+
+    </n-grid>
+
+
 
 </template>
 
@@ -646,8 +646,6 @@
                 
             }
         )
-        console.log("還沒喔");
-        
     }
     const modifyWeekConceptForm_options = ref([]);
 </script>

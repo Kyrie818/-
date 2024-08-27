@@ -297,11 +297,81 @@ const articlModifyWeekConcept = (req, res) => {
   
 }
 
+// 辰翰 8/21 獲取所有學生
+const articlGetAllStudent = (req, res) => {
 
+  const inputValues = req.query;
 
+  articleModule.getAllStudent(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
 
+// 辰翰 8/22 獲取所有課程學生
+const articlGetAllClassStudent = (req, res) => {
 
+  const inputValues = req.query;
 
+  articleModule.getAllClassStudent(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+// 辰翰 8/23 修改課程學生
+const articlModifyClassStudent = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.modifyClassStudent(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+// 辰翰 8/23 透過login_id刪除課程學生
+const articlRemoveStudentByIdFromClassStudent = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.removeStudentByIdFromClassStudent(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
 
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
@@ -311,8 +381,6 @@ module.exports.articlGetAnswer = articlGetAnswer;
 module.exports.gpt_response_table = gpt_response_table;
 module.exports.articlGetGptJudge = articlGetGptJudge;
 module.exports.articlUploadPracticeTable = articlUploadPracticeTable;
-
-
 
 // 辰翰 8/4 獲取pred_question所有資料
 module.exports.articlGetAllQuestion = articlGetAllQuestion;
@@ -338,3 +406,11 @@ module.exports.articlGetAllClass = articlGetAllClass;
 module.exports.articlGetAllWeekConcept = articlGetAllWeekConcept;
 // 辰翰 8/18 修改週次概念
 module.exports.articlModifyWeekConcept = articlModifyWeekConcept;
+// 辰翰 8/21 獲取所有學生
+module.exports.articlGetAllStudent = articlGetAllStudent;
+// 辰翰 8/22 獲取所有課程學生
+module.exports.articlGetAllClassStudent = articlGetAllClassStudent
+// 辰翰 8/23 修改課程學生
+module.exports.articlModifyClassStudent = articlModifyClassStudent
+// 辰翰 8/23 透過login_id刪除課程學生
+module.exports.articlRemoveStudentByIdFromClassStudent = articlRemoveStudentByIdFromClassStudent
