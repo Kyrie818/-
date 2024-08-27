@@ -11,7 +11,7 @@
                     <navigationbar :NewPermissions="props.NewPermissions" />
                 </n-flex>
                 <!-- User component to handle user related functionalities -->
-                <n-flex class="font-adjust-buttons" align="center">
+                <n-flex class="font-adjust-buttons" align="center" v-if="isMenuVisible">
                     <n-button-group>
                         <n-button @click="smallFont" :disabled="fontSize <= 12">小</n-button>
                         <n-button @click="largeFont" :disabled="fontSize >= 20">大</n-button>
@@ -88,38 +88,47 @@
                     </n-float-button>
                 </div>
 
-                <n-card
-                    v-if="showModal"
-                    title="小幫手"
-                    closable
-                    @close="handleClose"
-                    :class="{ lightheme: theme, darktheme: !theme }"
-                    hoverable="true"
-                    style="width: 300px; height: 500px; position: fixed; bottom: 150px; right: 30px; z-index: 1000"
-                >
-                    <template #header>
-                        <div class="header">
-                            <n-icon @click="showModal = false" size="20px" class="close-icon">
-                                <Icon name="close" />
-                            </n-icon>
-                            <span>小幫手</span>
-                        </div>
-                    </template>
-                    <div class="chat-container">
-                        <div class="chat">
-                            <n-scrollbar  ref="scrolldown" style="max-height: 345px" trigger="none">
-                                <div class="messages">
-                                    <div v-for="msg in messages" :key="msg.id" class="message" :class="msg.arrowDirection">
-                                        <div class="message-content">{{ msg.text }}</div>
+                <transition name="fade">
+                    <n-card
+                        v-if="showModal"
+                        title="小幫手"
+                        closable
+                        @close="handleClose"
+                        :class="{ lightheme: theme, darktheme: !theme }"
+                        style="width: 300px; height: 500px; position: fixed; bottom: 150px; right: 30px;"
+                    >
+                        <template #header>
+                            <div class="header">
+                                <n-icon @click="showModal = false" size="20px" class="close-icon">
+                                    <Icon name="close" />
+                                </n-icon>
+                                <span>小幫手</span>
+                            </div>
+                        </template>
+                        <div class="chat-container">
+                            <div class="chat">
+                                <n-scrollbar  ref="scrolldown" style="max-height: 345px" trigger="none">
+                                    <div class="messages">
+
+                                        <div
+                                            v-for="(msg, index) in messages"
+                                            :key="msg.id"
+                                            class="message"
+                                            :class="msg.arrowDirection"
+                                            :ref="index === messages.length - 1 ? 'lastMessage' : null"
+                                        >
+                                        <!-- <div v-for="msg in messages" :key="msg.id" ref="messageRefs" :ref="index === messages.length - 1 ? 'lastMessage' : null" class="message" :class="msg.arrowDirection"> -->
+                                            <div class="message-content">{{ msg.text }}</div>
+                                        </div>
                                     </div>
+                                </n-scrollbar>
+                                <div class="input-wrapper">
+                                    <input v-model="newMessage" @keydown.enter="sendMessage" placeholder="Type a message..." />
                                 </div>
-                            </n-scrollbar>
-                            <div class="input-wrapper">
-                                <input v-model="newMessage" @keydown.enter="sendMessage" placeholder="Type a message..." />
                             </div>
                         </div>
-                    </div>
-                </n-card>
+                    </n-card>
+            </transition>
             </div>
         </n-layout-content>
     </n-layout>
@@ -152,8 +161,32 @@ const theme = inject('theme');
 const props = defineProps(['NewPermissions']);
 const placement = inject('placement');
 const ModStatus = inject('ModStatus');
+const windowWidth = ref(window.innerWidth);
+const isMenuVisible = ref(window.innerWidth >= 1380);
 const isMenuDisable = ref(false);
 provide('isMenuDisable', isMenuDisable);
+
+onMounted(() => {
+    const handleResize = () => {
+        windowWidth.value = window.innerWidth;
+    };
+    window.addEventListener('resize', handleResize);
+    watch(windowWidth, (newWidth) => {
+        if (newWidth >= 1380) {
+            isMenuVisible.value = true;
+        } else {
+            isMenuVisible.value = false;
+        }
+
+        handleResize();
+    });
+
+    onUnmounted(() => {
+        window.removeEventListener('resize', handleResize);
+    });
+});
+provide('windowWidth', windowWidth);
+provide('isMenuVisible', isMenuVisible);
 
 const isLoading = ref(false);
 // const pageOrder = [
@@ -306,6 +339,7 @@ const logout = async () => {
 // Event listeners for component lifecycle
 onMounted(() => {
     window.addEventListener('keydown', handleKeydown);
+    
 });
 onUnmounted(() => {
     window.removeEventListener('keydown', handleKeydown);
@@ -336,6 +370,7 @@ provide('fontSize', fontSize);
 const messages = ref([]);
 const newMessage = ref('');
 const scrolldown = ref(null);
+const messageRefs = ref([]);
 
 const sendMessage = () => {
     if (newMessage.value.trim()) {
@@ -350,13 +385,22 @@ const sendMessage = () => {
 };
 
 // 監聽 messages 的變化，確保每次更新後滾動到底部
-watch(messages, () => {
-    nextTick(() => {
-        if (scrolldown.value) {
-            const scrollView = scrolldown.value.$el;
-            scrollView.scrollTop = scrollView.scrollHeight;
-        }
-    });
+// watch(messages, () => {
+    // nextTick(() => {
+        // if (scrolldown.value) {
+        //     const scrollView = scrolldown.value.$el;
+        //     console.log(scrolldown.value)
+        //     console.log(scrollView)
+        //     scrollView.scrollTop = scrollView.scrollHeight;
+        // }
+    // });
+// });
+watch(messages, async () => {
+    await nextTick();
+    const lastMessage = document.querySelector('.messages .message:last-child');
+    if (lastMessage) {
+        lastMessage.scrollIntoView({ behavior: 'smooth' }); // Scroll to the bottom
+    }
 });
 </script>
 
@@ -416,7 +460,7 @@ watch(messages, () => {
 }
 .fade-enter-active,
 .fade-leave-active {
-    transition: opacity 0.3s ease;
+    transition: opacity 0.25s ease;
 }
 .fade-enter-from,
 .fade-leave-to {
@@ -584,13 +628,6 @@ watch(messages, () => {
         width: 60px;
         height: 60px;
     }
-    .n-card {
-        width: auto;
-        height: auto;
-        position: fixed;
-        bottom: calc(10px + env(safe-area-inset-bottom));
-        right: calc(10px + env(safe-area-inset-right));
-    }
 }
 @media (min-width: 1200px) {
     .floatingButtonWrapper {
@@ -632,6 +669,7 @@ watch(messages, () => {
     margin-left: auto;
     text-align: right;
     overflow-y: auto;
+    color: #000;
 }
 
 .message.left-arrow .message-content {
@@ -644,6 +682,7 @@ watch(messages, () => {
     margin-right: auto;
     text-align: left;
     overflow-y: auto;
+    color: #000;
 }
 
 .input-wrapper {
@@ -663,10 +702,8 @@ input {
     padding: 10px;
     border-radius: 5px;
     outline: none;
-}
-
-.darktheme .message-content {
-    color: #000; /* White text for dark theme */
+    background-color: #f1f1f1;
+    color: #000;
 }
 
 .floatingButtonWrapper {

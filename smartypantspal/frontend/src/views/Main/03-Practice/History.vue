@@ -106,9 +106,20 @@ function todetail(record) {
 .n-button,.n-flex, .n-table, .n-tag {
     font-size: var(--global-font-size);
 }
-@media (max-width: 1380px) {
+@media (max-width: 1180px) {
+    .table {
+        width: 200%;
+        overflow-x: auto;
+    }
+    .n-flex {
+        flex-direction: column;
+        align-items: center;
+    }
 }
-/* For the case of amplification */
 @media screen and (min-resolution: 2dppx) {
+    .table {
+        width: 80%;
+        font-size: 1.2rem; /* 提升字体大小，以适应高分辨率显示 */
+    }
 }
 </style>

@@ -48,14 +48,15 @@ import axios from 'axios';
 import { logoutAPI } from '@/config/ApiRoutes';
 // Set up router
 const route = useRouter();
-const windowWidth = ref(window.innerWidth);
-const isMenuVisible = ref(window.innerWidth >= 1380);
+const windowWidth = inject('windowWidth');
+const isMenuVisible = inject('isMenuVisible');
 // Define reactive variables and props
 const activeKey = ref('');
 const props = defineProps(['NewPermissions']);
 // Define function to render icons
 const renderIcon = (icon) => () => h(NIcon, null, { default: () => h(icon) });
 const isMenuDisable = inject('isMenuDisable');
+const fontSize = inject('fontSize')
 
 
 // Define menu options with links and icons
@@ -165,12 +166,22 @@ const menuOptions = ref([
         icon: renderIcon(FontIcon),
         children: [
         {
-            label: '放大',
-            key: 'largefont',
+          label: () => h(
+            'div',
+            {
+              onClick: large,
+            },
+            { default: () => "放大" }
+          ),
         },
         {
-            label: '縮小',
-            key: 'smallfont',
+          label: () => h(
+            'div',
+            {
+              onClick: small,
+            },
+            { default: () => "縮小" }
+          ),
         },
         ]
     },
@@ -197,6 +208,17 @@ const logout = async () => {
         message.error('處理過程發生錯誤:登出失敗');
     }
 };
+const large = async () => {
+  if(fontSize.value < 20){
+    fontSize.value += 4;
+  }
+}
+const small = async () => {
+  if(fontSize.value >12 ){
+    fontSize.value -= 4;
+  }
+}
+
 onBeforeMount(() => {
     // Get the current route name and assign it to activeKey
     activeKey.value = route.currentRoute.value.name;

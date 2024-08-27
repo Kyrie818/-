@@ -1,5 +1,5 @@
 <template>
-    <div class="Main">
+    <div class="Main" :style="{ fontSize: fontSize + 'px' }">
         <n-tabs type="line" class="tab_style">
 
             <n-tab-pane name="student_management" tab="學生管理" class="tabPane_style">
@@ -40,6 +40,15 @@
     import test_management from './06-Class/test_management.vue'
     import concept_management from './06-Class/concept_management.vue'
 
+    const fontSize = inject('fontSize');
+    watch(fontSize, (newSize) => {
+        document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+    });
+    // Set up event listeners and DOM manipulations on component mount
+    onMounted(() => {
+        document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
+    });
+
 </script>
 
 <style scoped>
@@ -55,6 +64,12 @@
     .test {
         border: 5px solid blue;
         
+    }
+    :root {
+        --global-font-size: 16px;
+    }
+    .n-button, .n-tabs, .n-tab-pane {
+        font-size: var(--global-font-size);
     }
     
 </style>

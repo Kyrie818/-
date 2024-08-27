@@ -283,10 +283,7 @@ const updateRadioExplanations = () => {
     background-color: hsla(194, 100%, 75%, 0.1);
 }
 
-.card_head {
-    font-size: 1.2rem;
-}
-.card_body {
+.card_head, .card_body {
     font-size: 1.2rem;
 }
 .card_footer {
@@ -295,24 +292,14 @@ const updateRadioExplanations = () => {
 .n-radio :deep() .n-radio__label {
     font-size: 1.2rem;
 }
+
 @media (max-width: 1380px) {
     .cards {
-        width: 90dvw;
+        width: 90%;
+        margin: auto;
     }
-    .card_head {
-        font-size: 0.9rem;
+    .card_head, .card_body {
+        font-size: 1rem;
     }
-    .card_body {
-        font-size: 0.9rem;
-    }
-    .n-radio :deep() .n-radio__label {
-        font-size: 0.7rem;
-    }
-    .card_footer {
-        font-size: 0.7rem;
-    }
-}
-/* For the case of amplification */
-@media screen and (min-resolution: 2dppx) {
 }
 </style>
