@@ -113,9 +113,9 @@
                                         <div
                                             v-for="(msg, index) in messages"
                                             :key="msg.id"
+                                            :ref="el => setMessageRef(el, index)"
                                             class="message"
                                             :class="msg.arrowDirection"
-                                            :ref="index === messages.length - 1 ? 'lastMessage' : null"
                                         >
                                         <!-- <div v-for="msg in messages" :key="msg.id" ref="messageRefs" :ref="index === messages.length - 1 ? 'lastMessage' : null" class="message" :class="msg.arrowDirection"> -->
                                             <div class="message-content">{{ msg.text }}</div>
@@ -384,24 +384,19 @@ const sendMessage = () => {
     }
 };
 
-// 監聽 messages 的變化，確保每次更新後滾動到底部
-// watch(messages, () => {
-    // nextTick(() => {
-        // if (scrolldown.value) {
-        //     const scrollView = scrolldown.value.$el;
-        //     console.log(scrolldown.value)
-        //     console.log(scrollView)
-        //     scrollView.scrollTop = scrollView.scrollHeight;
-        // }
-    // });
-// });
+// 監聽 messages 的變化
 watch(messages, async () => {
-    await nextTick();
-    const lastMessage = document.querySelector('.messages .message:last-child');
-    if (lastMessage) {
-        lastMessage.scrollIntoView({ behavior: 'smooth' }); // Scroll to the bottom
+    await nextTick(); // 等待 DOM 更新
+    const lastMessageElement = messageRefs.value[messageRefs.value.length - 1];
+    if (lastMessageElement) {
+        lastMessageElement.scrollIntoView({ behavior: 'smooth' }); // 平滑捲動到最後一個訊息
     }
-});
+}, { deep: true });
+
+// 將訊息元素綁定到 messageRefs
+const setMessageRef = (el, index) => {
+    messageRefs.value[index] = el;
+};
 </script>
 
 <style scoped>
