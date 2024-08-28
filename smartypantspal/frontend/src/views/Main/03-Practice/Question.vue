@@ -17,8 +17,8 @@
         </div>
         <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
           <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一题</n-button>
-          <n-button @click="logUserInputs" :disabled="lock_commit_answer" >作答完畢</n-button>              
-          <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1 || nextLocked">下一題</n-button>
+          <n-button @click="endPractice" :disabled="lock_commit_answer" >作答完畢</n-button>              
+          <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1">下一題</n-button>
         </div>
         <div style="margin-top: 10vh;">
           <n-progress
@@ -39,7 +39,7 @@
 
 <script setup>
 import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue';
-import QuestionCard from '@/components/test/QuestionCard.vue';
+import QuestionCard from '@/components/practice/QuestionCard.vue';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
@@ -53,7 +53,6 @@ import {
 const router = useRouter();
 const route = useRoute();
 const inputsLocked = ref(false); // 交卷後鎖定
-const nextLocked = ref(true)
 const QuestionObj= defineModel("QuestionObj")
 const props = defineProps({
     NewPermissions: Object,
@@ -146,7 +145,8 @@ function transformData(QuestionObj) {
 }
 
 let startTime = new Date();
-const handleClick = async () => {
+let index = 0;    //紀錄現在答題順序
+const endPractice = async () => {
   let practiceDate = new Date();
   let endTime = new Date();
   let practiceTime = parseInt(endTime - startTime) / 1000; 
@@ -159,18 +159,15 @@ const handleClick = async () => {
     },
     withCredentials: true,
   }).then(response => {
-    nextLocked.value = !nextLocked.value;
     let studentId = props.NewPermissions.name.value;
-    console.log(response.data[0]);
-    let value = response.data[0];
-    console.log()
+    console.log(response.data);
+    answer_value.value = response.data;
     axios.post(UploadPracticeTable, {
       params: {
         class_option: class_option.value,
-        session_range: value.value,
         question_id: questionId, 
         studentId: studentId,
-        student_answer: student_answer[currentIndex.value],
+        student_answer: student_answer[index],
         answer_time: practiceTime,
         answer_date: formatDateTime(practiceDate)
       },
@@ -180,8 +177,10 @@ const handleClick = async () => {
         endLock.value = false;
       }
       console.log(response);
+      index++;
     }).catch(error => {
       console.log(error);
+      message.error("儲存作答紀錄失敗");
     })
   }).catch(error => {
     console.log(error)
@@ -216,7 +215,7 @@ const logUserInputs = () => {
 // Extract the correct answer for each question
 function ExtractAnswer() {
     const answers = answer_value.value.map((question) => {
-        return { question_id: question.question_id, question_type: question.question_type, answer: question.anwser }; // Note: "anwser" matches database name
+        return { question_id: question.question_id, question_type: question.question_type, answer: question.answer }; // Note: "anwser" matches database name
     });
     // View the extracted values ​​in the console
     return answers;
@@ -322,10 +321,10 @@ watch(
     (newValue) => {
         // Check whether newValue is not empty, and start correcting after getting the data
         if (newValue && newValue.length > 0) {
-            logUserInputs();
-            correctAnswers();
-            uploadstudentanswer();
-            emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
+            // logUserInputs();
+            // correctAnswers();
+            // uploadstudentanswer();
+            // emit('update:totalScoreForChoiceQuestions', totalScoreForChoiceQuestions);
         }
     },
     {
@@ -354,10 +353,11 @@ onBeforeUnmount(() => {
 
 // Move to the previous question
 const prevQuestion = () => {
-    if (currentIndex.value > 0) {
-        currentIndex.value -= 1;
-        lock_commit_answer.value = false;
-    }
+  startTime = new Date();
+  if (currentIndex.value > 0) {
+    currentIndex.value -= 1;
+    lock_commit_answer.value = false;
+  }
 };
 
 // Move to the next question
@@ -366,7 +366,6 @@ const nextQuestion = () => {
   if (currentIndex.value < items.value.length) {
     currentIndex.value += 1;
     lock_commit_answer.value = false;
-    nextLocked.value = true;
   }
 };
 
