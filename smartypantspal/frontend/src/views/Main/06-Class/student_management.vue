@@ -63,7 +63,7 @@
         :rowKey="row => row.login_id"
         :bordered="false"
         :style="{ fontSize: fontSize + 'px', width: '40%' }"
-        :max-height="400"
+        :max-height="450"
         virtual-scroll
         class="table_style"
         @update:checked-row-keys="student_checkHandler"
@@ -283,19 +283,6 @@
                 
             }
         )
-
-
-
-
-
-
-
-
-
-
-
-
-
         
     }
 
@@ -413,29 +400,19 @@
 
 <style scoped>
     .actionContainer_style {
-        /* border: 2px solid yellow; */
         padding: 5px;
         display: flex;
-        /* flex-direction: row; */
         margin: 5px;
-        /* align-content: center;
-        justify-content: center; */
         width: 40%;
-        /* align-items: center; */
         justify-content: space-between;
-        align-items: center;
-
     }
     .selectStyle {
         margin-right: 5px; 
-        /* margin-right: auto;
-        margin-left: auto; */
         width: 200px;   
         max-width: 90%;
     }
     .table_style {
         align-items: center;
-
     }
 
     

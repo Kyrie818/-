@@ -84,8 +84,8 @@
                     :bordered="true"
                     :columns="weekTable_columns"
                     class="table_style"
-                    :min-height="350"
-                    :max-height="350"
+                    :min-height="400"
+                    :max-height="400"
                 />
 
             </n-card>
@@ -105,8 +105,8 @@
                     :bordered="true"
                     :columns="conceptTable_columns"
                     class="table_style"
-                    :min-height="350"
-                    :max-height="350"
+                    :min-height="400"
+                    :max-height="400"
                 />
             </n-card>
         </n-gi>

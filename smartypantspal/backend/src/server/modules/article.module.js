@@ -1072,35 +1072,65 @@ const removeConceptOnly = (inputValues) => {
 // 辰翰 8/17 刪除題目
 const removeQuestion = (inputValues) => {
 
-  const question_id = inputValues.question_id;
+  const selected_ques = inputValues.selected_ques;
 
   return new Promise(
     (resolve, reject) => {
       pool.getConnection(
         (connError, conn) => {
+
           if(connError) {
             reject(connError);
           }
           else {
 
-            let mysqlbody = `DELETE FROM question_lib WHERE question_id = ${question_id};`
-            console.log(mysqlbody);
+            const removePromises = selected_ques.map(
 
-            conn.query (
-              mysqlbody,
-              (error, result) => {
-                if(error) {
-                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+              question_id => {
+
+                return new Promise(
+                  (removeResolve, removeReject) => {
+
+                    let mysqlbody = `
+                      DELETE FROM
+                        question_lib
+                      WHERE
+                        question_id = ${question_id};`
+
+                    conn.query(
+                      mysqlbody,
+                      (removeError) => {
+                        if(removeError) {
+                          removeReject(removeError);
+                        }
+                        else {
+                          removeResolve();
+                        }
+                      }
+                    )
+
+                  }
+                )
+
+              }
+
+            )
+            
+            Promise.all(removePromises)
+              .then(
+                () => {
+                  console.log('所選題目刪除成功！')
+                  conn.release();
+                  resolve();
+                }
+              )
+              .catch(
+                (error) => {
+                  console.log('錯誤!!!!!!!!!!!!!題目刪除失敗');
                   reject(error);
                 }
-                else {
-                  console.log('SQL成功嗎!!!!!!!!!!!!');
-                  console.log('結果為:' + result);
-                  resolve(result);
-                }
-                conn.release();
-              }
-            )
+              )
+
           }
         }
       )
@@ -1123,6 +1153,12 @@ const modifyQuestion = (inputValues) => {
   const option4 = inputValues.option4;
   const answer = inputValues.answer;
   const explain = inputValues.explain;
+
+  
+
+
+
+
 
   let concept_id;
 
@@ -1185,7 +1221,7 @@ const modifyQuestion = (inputValues) => {
                               option4 = '${option4}',
                               answer_explain = '${explain}'
                             WHERE
-                              question_id = 10;
+                              question_id = ${question_id};
                           `
 
                           conn.query(
@@ -1906,23 +1942,7 @@ const removeStudentByIdFromClassStudent = (inputValues) => {
       )
     }
   )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+  
 }
 
 
