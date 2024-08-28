@@ -77,7 +77,7 @@ const GetQuestion = (SearchValues) => {
           else{
             console.log(result);
             let allQuestion = [];
-            if(result.length > 0 && result.length == week.length){
+            if(result && result.length > 0 && result.length == week.length){
               let start_time = new Date(result[0].start_time);
               let end_time = new Date(result[0].end_time);
               sql = 'SELECT question_id, content, question_type, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ?';
@@ -88,37 +88,59 @@ const GetQuestion = (SearchValues) => {
                 else{
                   console.log(result);
                   console.log(result.length);
-                  // let allQuestion = [];
-                  if(result.length > 0){
-                    for (let i = 0; i < result.length; i++){
-                      let info = new question_info();
-                      info.question_id = result[i].question_id;
-                      info.question_type = result[i].question_type;
-                      info.degree = result[i].degree;
-                      info.start_time = start_time;
-                      info.end_time = end_time;
-                      let question_content = result[i].content;
-                      console.log(question_content);
-                      if(result[i].question_type == "選擇題"){
-                        //let content = result[i].content;
-                        let options = await new Promise((resolve, reject) => {
-                          sql = 'SELECT option1, option2, option3, option4 FROM choicequestion_detail where question_id = ?';
-                          conn.query(sql, result[i].question_id, (error, result) => {
-                            if(error){
-                              reject(error);
-                            }
-                            else{
-                              resolve(result);
-                            }
-                            conn.release();
-                          });
-                        });
-                        console.log(options);
-                        question_content = question_content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
-                        console.log(question_content);
+                  function getRandom(numberRange){
+                    const randomNumberArray = [];
+                    let selectNum = numberRange;
+                    if(numberRange > 5){
+                      selectNum = 5;
+                    }
+                    for(let i = 0; i < selectNum; i++){
+                      let randomNumber = Math.floor(Math.random() * (numberRange - 1)) + 1;
+                      while(randomNumberArray.includes(randomNumber)){
+                        randomNumber = Math.floor(Math.random() * numberRange - 1) + 1;
                       }
-                      info.content = question_content;
-                      allQuestion[i] = info;
+                      randomNumberArray.push(randomNumber);
+                    }
+                    return randomNumberArray;
+                  }
+                  questionIdArray = getRandom(result.length);
+                  console.log(questionIdArray);
+                  let currentIndex = 0;
+                  if(result && result.length > 0){
+                    console.log(result.length);
+                    for (let i = 0; i < result.length; i++){
+                      if(questionIdArray.includes(i)){
+                        let info = new question_info();
+                        info.question_id = result[i].question_id;
+                        info.question_type = result[i].question_type;
+                        info.degree = result[i].degree;
+                        info.start_time = start_time;
+                        info.end_time = end_time;
+                        let question_content = result[i].content;
+                        console.log(question_content);
+                        if(result[i].question_type == "選擇題"){
+                          let options = await new Promise((resolve, reject) => {
+                            sql = 'SELECT option1, option2, option3, option4 FROM choicequestion_detail where question_id = ?';
+                            conn.query(sql, result[i].question_id, (error, result) => {
+                              if(error){
+                                reject(error);
+                              }
+                              else{
+                                resolve(result);
+                              }
+                              conn.release();
+                            });
+                          });
+                          //console.log(options);
+                          question_content = question_content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
+                          //console.log(question_content);
+                        }
+                        info.content = question_content;
+                        allQuestion[currentIndex] = info;
+                        currentIndex++;
+                        console.log(i);
+                        //console.log(currentIndex);
+                      }
                     }
                   }
                   console.log("allQuestion: " + allQuestion);
@@ -153,7 +175,7 @@ const upload_student_table = (insertValues) => {
         const questionIdsString = insertValues.question_id.join(', ');
         let week = parseInt(insertValues.session.substring(7));
         console.log(insertValues);
-        let sql = 'INSERT INTO test_anwser(class, week, degree, student, student_anwser, question_id_csv, anwser_date, score, total_score) values(?,?,?,?,?,?,?,?,?)';
+        let sql = 'INSERT INTO test_answer(class, week, degree, student, student_anwser, question_id_csv, anwser_date, score, total_score) values(?,?,?,?,?,?,?,?,?)';
         conn.query(sql,[insertValues.class, week, insertValues.degree, insertValues.student, studentAnswersString, questionIdsString, insertValues.date, insertValues.score, insertValues.total_score], (error, result) => {
             if (error) {
               console.error('SQL error: ', error); // 寫入資料庫有問題時回傳錯誤
@@ -179,22 +201,22 @@ const upload_practice_table = (insertValues) => {
         console.log("????????");
         console.log(insertValues);
         insertValues = insertValues.params;
-        let class_option = insertValues.class_option;
+        let class_option;
         let studentId = insertValues.studentId;
-        console.log(class_option);
         let question_id = insertValues.question_id;
         let week ;
         let student_anwser = insertValues.student_answer;
         console.log(student_anwser);
         let answer_time = insertValues.answer_time;
         let answer_date = insertValues.answer_date;
-        let sql = 'SELECT week FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE question_id = ?';
+        let sql = 'SELECT week, class_id FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE question_id = ?';
         conn.query(sql, question_id, (error, result) => {
           if(error){
             reject(error);
           }
           else{
             week = result[0].week;
+            class_option = result[0].class_id;
             sql = "insert into practice_answer(student, class, week, question_id, student_answer, answer_time, answer_date) values(?, ?, ?, ?, ?, ?, ?)";
             conn.query(sql, [studentId, class_option, week, question_id, student_anwser, answer_time, answer_date], (error, result) => {
               if(error){
@@ -233,7 +255,7 @@ const GetStudentTable = (SearchValues) => {
         console.log(SearchValues, degree)
         //test
 
-        let mysqlbody = `SELECT * FROM test_anwser where class=? AND week=? AND student=?`
+        let mysqlbody = `SELECT * FROM test_answer where class=? AND week=? AND student=?`
         conn.query(mysqlbody, [SearchValues.class_option, week, SearchValues.student], (error, result) => {  // Article撈取所有欄位的值組
           console.log(result)
           if (error) {
@@ -261,7 +283,7 @@ const CatchStudentTable = (SearchValues) => {//history顯示的
         // console.log(SearchValues,degree)
         //test
 
-        let mysqlbody = `SELECT * FROM test_anwser WHERE student=?`
+        let mysqlbody = `SELECT * FROM test_answer WHERE student=?`
         conn.query(mysqlbody, [SearchValues.student], (error, result) => {  // Article撈取所有欄位的值組
           console.log(result)
           if (error) {
@@ -351,7 +373,7 @@ const GetAnswer = (SearchValues) => {
           else{
             console.log('result.length:', result.length);
             let allAanswer = [];
-            if(result.length > 0){
+            if(result && result.length > 0){
               for (let i = 0; i < result.length; ++i){
                 let info = new answer_info();
                 info.question_id = result[i].question_id;

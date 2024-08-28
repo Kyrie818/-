@@ -28,26 +28,27 @@
     "/api/get_question": {
       "get": {
         "tags": ["question"],
-        "description": "去資料庫抓取題目",
+        "description": "去資料庫抓取題目，會根據class_range及type_option去看要抓練習還是測驗",
         "parameters": [
           {
             "name": "class_range",
             "in": "query",
-            "description": "第幾周的題目",
+            "description": "第幾周練習(如果是測驗就不用傳這個參數)",
             "type": "string",
             "example": "第一周"
           },
           {
             "name": "class_option",
             "in": "query",
-            "description": "課堂名稱",
+            "description": "課程名稱",
             "type": "string",
-            "example": "cv"
+            "example": "CV",
+            "required": true
           },
           {
             "name": "type_option",
             "in": "query",
-            "description": "題目章節",
+            "description": "第幾周測驗(如果是練習就不用傳這個參數)",
             "type": "string",
             "example": "session1"
           }
@@ -82,14 +83,8 @@
     "/api/get_answer": {
       "get": {
         "tags": ["question"],
-        "description": "去資料庫抓選擇題的答案，會根據type_option去判斷要抓取的答案是測驗還是練習",
+        "description": "去資料庫抓答案，會根據class_range及type_option去看要抓練習還是測驗",
         "parameters": [
-          {
-            "name": "degree",
-            "in": "query",
-            "description": "題目難易度",
-            "type": "string"
-          },
           {
             "name": "class_option",
             "in": "query",
@@ -98,18 +93,25 @@
             "required": true
           },
           {
-            "name": "type_option",
+            "name": "range_array",
             "in": "query",
-            "description": "題目章節",
+            "description": "第幾周練習(如果是測驗就不用傳這個參數)",
             "type": "string",
-            "example": "session1"
+            "example": "第一周"
           },
           {
             "name": "class_range",
             "in": "query",
-            "description": "第幾周的內容",
+            "description": "第幾周測驗(如果是練習就不用傳這個參數)",
             "type": "string",
-            "example": "第一周"
+            "example": "session1"
+          },
+          {
+            "name": "questionId",
+            "in": "query",
+            "description": "要查詢哪一題的答案(如果是測驗就不用傳這個參數)",
+            "type": "integer",
+            "example": 1
           }
         ],
         "responses": {
@@ -124,6 +126,68 @@
                   "content": "下列哪一個符合梯度下降的意義,A.使所有圖像都有相同的解析度,B.幫助模型的訓練收斂得更快,C.使模型可以只處理黑白圖像,D.使所有圖像都有相同的尺寸",
                   "anwser": "B",
                   "explain": "因為愛"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "回傳error值"
+          }
+        }
+      }
+    },
+    "/api//upload_practice_table": {
+      "post": {
+        "tags": ["question"],
+        "description": "把學生練習的作答紀錄存進資料庫",
+        "parameters": [
+          {
+            "name": "class_option",
+            "in": "body",
+            "description": "課程名稱",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "studentId",
+            "in": "body",
+            "description": "使用者名稱",
+            "required": true
+          },
+          {
+            "name": "question_id",
+            "in": "body",
+            "description": "題目id",
+            "required": true
+          },
+          {
+            "name": "student_answer",
+            "in": "body",
+            "description": "學生作答的答案",
+            "required": true
+          },
+          {
+            "name": "answer_time",
+            "in": "body",
+            "description": "每題練習所花的時間",
+            "required": true
+          },
+          {
+            "name": "answer_date",
+            "in": "body",
+            "description": "做該次練習的日期",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功取得答案，所回傳的資訊",
+            "content": {
+              "application/json": {
+                "example": {
+                  "affectedRows":1,
+                  "insertId":247,
+                  "warningStatus":0
                 }
               }
             }

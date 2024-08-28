@@ -83,14 +83,32 @@ watch(
 
 const getButtonStyle = (optionValue, questionId, selectedOption, choice_question_answer, value) => {
     //用來判斷正確答案顯示綠框,學生選錯的顯示紅框
-
+    console.log(item);
+    console.log(optionValue);
+    console.log(selectedOption);
+    console.log(choice_question_answer);
     console.log(gpt_results.value);
     let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
     const answer = answer_value.value.find((answer) => answer.question_id === questionId);
-
-    if (answer && route.path.includes('/detail')) {
+    console.log(answer);
+    let questionAnswer;
+    if(answer){
+        const regex = `${answer.answer}\\.(.*?)(?=,[A-Z]\\.|\s*$)`;
+        const match = answer.content.match(regex);
+        if (match) {
+            questionAnswer = match[1].trim();
+            console.log("选项内容:", questionAnswer);
+        } else {
+            console.log("未找到选项");
+        }
+    }
+    console.log(route.path);
+    
+    //&& route.path.includes('/detail')
+    if (answer) {
+        console.log("enter");
         // If the current option is the correct answer
-        if (answer.anwser === optionValue) {
+        if (questionAnswer === optionValue) {
             return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #90ee90; border-width: 2px;'; // Green border
         }
         // If the current option is the one selected by the user, but not the correct answer
