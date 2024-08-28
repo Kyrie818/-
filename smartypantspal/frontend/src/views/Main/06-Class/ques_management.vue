@@ -144,17 +144,18 @@
         </n-card>
     </n-modal>
 
-
-
-
-    
-
-    <n-slider v-model:value="pageSize" :step="1" :min="1" :max="20" show-tooltip style="width: 300px;" /> 
-
         
     <div class="actionContainer_style" :style="{ fontSize: fontSize + 'px' }">
 
-        <n-button-group style="margin-right: 20px;">
+        <!-- 批次刪除按鈕 -->
+        <n-button type="error" animated @click="button_batchRemoveStudent" v-if="show_batchRemoveButton">
+            <n-icon>
+                <Trash />
+            </n-icon>
+            &nbsp;一鍵刪除
+        </n-button>
+
+        <n-button-group style="margin-right: 20px;" v-if="show_quesTypeButtonGroup">
             <n-button round @click="button_showChoiceQuesTable">
                 顯示選擇題
             </n-button>
@@ -163,50 +164,51 @@
             </n-button>
         </n-button-group>
 
-        <n-button type="primary" animated @click="button_addQues">
+        <n-button type="primary" animated @click="button_addQues" v-if="show_buttonAddQues">
             新增題目
         </n-button>
 
     </div>
 
-    <n-scrollbar style="max-height: 80vh;" >
-        <n-data-table
-            :columns="choiceQuesTable_columns"
-            :data="choiceQuesTable_data"
-            :pagination="{ pageSize: pageSize }"
-            :bordered="false"
-            :rowKey="row => row.question_id"
-            @update:checked-row-keys="choiceQues_checkHandler"
-            v-if="show_choiceQuesTable"
-            class="table_style"
-        />
 
-        <n-data-table
-            :columns="shortAnsQuesTable_columns"
-            :data="shortAnsQuesTable_data"
-            :pagination="{ pageSize: pageSize }"
-            :bordered="false"
-            :rowKey="row => row.question_id"
-            @update:checked-row-keys="shortAnsQues_checkHandler"
-            v-if="show_shortAnsQuesTable"
-            class="table_style"
-        />
+    <n-data-table
+        :columns="choiceQuesTable_columns"
+        :data="choiceQuesTable_data"
+        :bordered="false"
+        :rowKey="row => row.question_id"
+        @update:checked-row-keys="choiceQues_checkHandler"
+        v-if="show_choiceQuesTable"
+        class="table_style"
+        :max-height="450"
+    />
 
-    </n-scrollbar>
+    <n-data-table
+        :columns="shortAnsQuesTable_columns"
+        :data="shortAnsQuesTable_data"
+        :bordered="false"
+        :rowKey="row => row.question_id"
+        @update:checked-row-keys="shortAnsQues_checkHandler"
+        v-if="show_shortAnsQuesTable"
+        class="table_style"
+        :max-height="450"
+    />
+
 
 </template>
 
 <script setup>
 
     
-    import { NButton, useMessage } from "naive-ui";
+    import { NButton, useMessage, useDialog } from "naive-ui";
     import { onMounted, ref } from 'vue';
     import axios from 'axios';
     import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI } from'@/config/ApiRoutes';
     import { ElMessage, ElMessageBox } from 'element-plus'
+    import { Trash } from '@vicons/ionicons5'
     
 
     const message = useMessage();
+    const dialog = useDialog();
 
     function create_choiceQuesTable_columns( {modify, remove} ) {
         return [
@@ -229,6 +231,7 @@
                                 NButton, {
                                     style: { margin: '5px' },
                                     tertiary: true,
+                                    disabled: modifyButton_isDisable.value,
                                     onClick: () => modify(row)
                                 },
                                 { default: () => "修改" }
@@ -237,6 +240,7 @@
                                 NButton, {
                                     style: { margin: '5px' },
                                     tertiary: true,
+                                    disabled: removeButton_isDisable.value,
                                     onClick: () => remove(row)
                                 },
                                 { default: () => "刪除" }
@@ -306,20 +310,6 @@
             }
         }
     );
-
-    const choiceQues_checkHandler = (rowKeys) => {
-        if(rowKeys.length != 0) {
-            const keyArray_to_string = rowKeys.join(", ");
-            message.info(keyArray_to_string);
-        }
-    };
-
-    const shortAnsQues_checkHandler = (rowKeys) => {
-        if(rowKeys.length != 0) {
-            const keyArray_to_string = rowKeys.join(", ");
-            message.info(keyArray_to_string);
-        }
-    };
 
     const choiceQuesTable_data = ref([]);
     const shortAnsQuesTable_data = ref([]);
@@ -434,52 +424,24 @@
     };
 
     const button_removeQues = (row) => {
-        ElMessageBox.confirm(
-            '刪除後無法復原，確定要繼續嗎？',
-            '確定要刪除題目嗎？',
+
+        dialog.warning(
             {
-                confirmButtonText: '刪除',
-                cancelButtonText: '取消',
-                type: 'warning',
-                center: true,
+                title: "確定要刪除題目嗎？",
+                content: "此操作無法返回，確定要繼續嗎？",
+                positiveText: "確認",
+                negativeText: "取消",
+                
+                onPositiveClick: () => {
+                    const selected_ques = ref([]);
+                    selected_ques.value.push(row.question_id);
+                    remove_ques(selected_ques.value);
+                },
+                onNegativeClick: () => {
+                    // message.info("取消刪除");
+                }
             }
-        )
-        .then(
-            () => {
-
-                axios.get(
-                    removeQuesAPI, {
-                        params: {
-                            question_id: row.question_id
-                        },
-                        withCredentials: true,
-                    }
-                )
-                .then(
-                    response => {
-                        get_allQuestion(); // 刪除成功後重新獲取題目
-                        message.success("題目刪除成功！")
-                    }
-                )
-                .catch(
-                    error => {
-                        message.success("錯誤！題目刪除失敗")
-                    }
-                )
-            }
-        )
-        .catch(
-            () => {
-
-                // ElMessage(
-                //     {
-                //         type: 'info',
-                //         message: '取消刪除',
-                //     }
-                // )
-
-            }
-        )
+        );
     }
 
     const button_modifyQues = (row) => {
@@ -754,8 +716,127 @@
             }
         )
     }
+    
+    const show_batchRemoveButton = ref(false);
+    const show_quesTypeButtonGroup = ref(true);
+    const show_buttonAddQues = ref(true);
 
-    const pageSize = ref(10);
+    const modifyButton_isDisable = ref(false);
+    const removeButton_isDisable = ref(false);
+
+    function switch_normalOrBatch(mode) {
+        if(mode == 'normal') {
+            
+            show_batchRemoveButton.value = false;
+
+            // 開啟table上方功能按鈕
+            show_quesTypeButtonGroup.value = true;
+            show_buttonAddQues.value = true;
+            // 開啟table中修改、刪除按鈕
+            modifyButton_isDisable.value = false;
+            removeButton_isDisable.value = false;
+
+        }
+        else if(mode == 'batch') {
+            
+            show_batchRemoveButton.value = true;
+
+            // 關閉table上方功能按鈕
+            show_quesTypeButtonGroup.value = false;
+            show_buttonAddQues.value = false;
+            // 關閉table中修改、刪除按鈕
+            modifyButton_isDisable.value = true;
+            removeButton_isDisable.value = true;
+
+        }
+    }
+
+    const quesTable_value = ref(
+        {
+            selectedQues: []
+        }
+    )
+
+    const choiceQues_checkHandler = (rowKeys) => {
+
+        quesTable_value.value.selectedQues = rowKeys;
+
+        if(rowKeys.length != 0) {
+            switch_normalOrBatch('batch');
+        }
+        else {
+            switch_normalOrBatch('normal');
+        }
+
+    };
+
+    const shortAnsQues_checkHandler = (rowKeys) => {
+
+        quesTable_value.value.selectedQues = rowKeys;
+
+        if(rowKeys.length != 0) {
+            switch_normalOrBatch('batch');
+        }
+        else {
+            switch_normalOrBatch('normal');
+        }
+
+    };
+
+    function button_batchRemoveStudent() {
+        dialog.warning(
+            {
+                title: "確定要刪除所選題目嗎？",
+                content: "此操作無法返回，確定要繼續嗎？",
+                positiveText: "確認",
+                negativeText: "取消",
+                
+                onPositiveClick: () => {
+                    remove_ques(quesTable_value.value.selectedQues);
+                },
+                onNegativeClick: () => {
+                    // message.info("取消刪除");
+                }
+            }
+        );
+    }
+
+    function remove_ques(selected_ques) {
+        axios.get(
+            removeQuesAPI, {
+                params: {
+                    selected_ques: selected_ques
+                },
+                withCredentials: true,
+            }
+        )
+        .then(
+            response => {
+                quesTable_value.value.selectedQues = [];
+                switch_normalOrBatch('normal');
+                get_allQuestion(); // 刪除成功後重新獲取題目
+                message.success("題目刪除成功！")
+            }
+        )
+        .catch(
+            error => {
+                message.success("錯誤！題目刪除失敗")
+            }
+        )
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
     
     const fontSize = inject('fontSize');
     watch(fontSize, (newSize) => {
@@ -773,19 +854,27 @@
         /* border: 2px solid yellow; */
         padding: 5px;
         display: flex;
-        flex-direction: row;
         margin: 5px;
-        align-items: center;
+        width: 80%;
+        justify-content: space-between;
     }
     .selectStyle {
         margin-right: 5px; 
-        width: calc(100% - 30px);
+        width: 200px;   
+        max-width: 90%;
     }
     .table_style {
         align-items: center;
-        width: 10000px;
-        max-width: 95%;
+        min-width: 80%;
+        max-width: 80%;
     }
+
+
+
+
+
+
+
     :root {
         --global-font-size: 16px;
     }

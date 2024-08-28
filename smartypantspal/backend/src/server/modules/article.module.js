@@ -1094,35 +1094,65 @@ const removeConceptOnly = (inputValues) => {
 // 辰翰 8/17 刪除題目
 const removeQuestion = (inputValues) => {
 
-  const question_id = inputValues.question_id;
+  const selected_ques = inputValues.selected_ques;
 
   return new Promise(
     (resolve, reject) => {
       pool.getConnection(
         (connError, conn) => {
+
           if(connError) {
             reject(connError);
           }
           else {
 
-            let mysqlbody = `DELETE FROM question_lib WHERE question_id = ${question_id};`
-            console.log(mysqlbody);
+            const removePromises = selected_ques.map(
 
-            conn.query (
-              mysqlbody,
-              (error, result) => {
-                if(error) {
-                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+              question_id => {
+
+                return new Promise(
+                  (removeResolve, removeReject) => {
+
+                    let mysqlbody = `
+                      DELETE FROM
+                        question_lib
+                      WHERE
+                        question_id = ${question_id};`
+
+                    conn.query(
+                      mysqlbody,
+                      (removeError) => {
+                        if(removeError) {
+                          removeReject(removeError);
+                        }
+                        else {
+                          removeResolve();
+                        }
+                      }
+                    )
+
+                  }
+                )
+
+              }
+
+            )
+            
+            Promise.all(removePromises)
+              .then(
+                () => {
+                  console.log('所選題目刪除成功！')
+                  conn.release();
+                  resolve();
+                }
+              )
+              .catch(
+                (error) => {
+                  console.log('錯誤!!!!!!!!!!!!!題目刪除失敗');
                   reject(error);
                 }
-                else {
-                  console.log('SQL成功嗎!!!!!!!!!!!!');
-                  console.log('結果為:' + result);
-                  resolve(result);
-                }
-                conn.release();
-              }
-            )
+              )
+
           }
         }
       )
@@ -1145,6 +1175,12 @@ const modifyQuestion = (inputValues) => {
   const option4 = inputValues.option4;
   const answer = inputValues.answer;
   const explain = inputValues.explain;
+
+  
+
+
+
+
 
   let concept_id;
 
@@ -1207,7 +1243,7 @@ const modifyQuestion = (inputValues) => {
                               option4 = '${option4}',
                               answer_explain = '${explain}'
                             WHERE
-                              question_id = 10;
+                              question_id = ${question_id};
                           `
 
                           conn.query(
@@ -1344,9 +1380,9 @@ const getAllWeekConcept = () => {
           else {
 
             let result_class;
-            let result_weekConcept;
+            let result_classStudent;
 
-            let result_array = {result_class, result_weekConcept}
+            let result_array = {result_class, result_classStudent}
 
             let remainingQueries = 2;
 
@@ -1375,7 +1411,7 @@ const getAllWeekConcept = () => {
                     );
                     
                     // 填入week_concept中的資料
-                    result_array.result_weekConcept.forEach(
+                    result_array.result_classStudent.forEach(
                       (conceptItem) => {
                         if(conceptItem.class_id === classItem.class_id) {
                           let weekData = weekTable_data[conceptItem.week - 1]; // 找到正確的週次
@@ -1442,7 +1478,7 @@ const getAllWeekConcept = () => {
                   conn.release();
                 }
                 else {
-                  result_array.result_weekConcept = result;
+                  result_array.result_classStudent = result;
                   check_queryFinished();
                 }
               }
@@ -1584,6 +1620,354 @@ const modifyWeekConcept = (inputValues) => {
 
 }
 
+// 辰翰 8/21 獲取所有學生
+const getAllStudent = () => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT 
+                login_id,
+                username
+              FROM login`
+
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log('SQL成功!!!!!!!!!!!!');
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+}
+
+// 辰翰 8/22 獲取所有課程學生
+const getAllClassStudent = (inputValues) => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connectionError, conn) => {
+          if(connectionError) {
+            console.log("資料庫錯誤了!\n錯誤內容: ");
+            console.log(connectionError);
+            reject(connectionError);
+          }
+          else {
+
+            let result_class;
+            let result_classStudent;
+
+            let result_array = {result_class, result_classStudent}
+
+            let remainingQueries = 2;
+
+            const check_queryFinished = () => {
+
+              remainingQueries--;
+            
+              if (remainingQueries == 0) {
+
+                const { result_class, result_classStudent } = result_array;
+            
+                const result_final = result_class.map(classItem => {
+                  // 找到該課程的所有學生 login_id 和 username
+                  const students = result_classStudent
+                    .filter(student => student.class_id === classItem.class_id)
+                    .map(student => ({
+                      login_id: student.login_id,
+                      username: student.username
+                    }));
+            
+                  // 組裝結果格式
+                  return {
+                    class_id: classItem.class_id,
+                    class_name: classItem.class_name,
+                    studentTable_data: students
+                  };
+                });
+            
+                console.log(result_final);
+            
+                resolve(result_final);
+                conn.release();
+
+              }
+            }
+            
+            // 獲取class_lib所有內容
+            let mysqlbody = `SELECT * FROM class_lib`
+            
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!\n錯誤內容: ', error);
+                  reject(error);
+                  conn.release();
+                }
+                else {
+                  
+                  result_array.result_class = result;
+                  check_queryFinished();
+
+                }
+              }
+            );
+
+            // 獲取class_student所有內容
+            mysqlbody = `
+              SELECT
+                  class_student.class_id,
+                  class_student.login_id,
+                  login.username
+                FROM 
+                  class_student
+                JOIN 
+                  login ON class_student.login_id = login.login_id;`
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                  conn.release();
+                }
+                else {
+                  result_array.result_classStudent = result;
+                  check_queryFinished();
+                }
+              }
+            );
+
+            
+            
+            
+            
+
+          }
+        }
+      );
+    }
+  );
+
+}
+
+// 辰翰 8/23 修改課程學生
+const modifyClassStudent = (inputValues) => {
+
+  const class_id = inputValues.class_id;
+  const selected_student = inputValues.selected_student;
+
+  console.log(inputValues);
+  
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            const handleError = (err) => {
+              conn.rollback(
+                () => {
+                  conn.release();
+                  reject(err);
+                }
+              );
+            };
+
+            conn.beginTransaction(
+              err => {
+                if (err) {
+                  handleError(err);
+                }
+                else {
+
+                  let deleteQuery = `DELETE FROM class_student WHERE class_id = ${class_id}`;
+
+                  conn.query(deleteQuery,
+                    (error) => {
+
+                      if (error) {
+                        handleError(error);
+                      }
+
+                      // 若輸入概念非空
+                      else if (selected_student && selected_student.length > 0) {
+
+                        const insertPromises = selected_student.map(
+
+                          login_id => {
+
+                            return new Promise(
+
+                              (insertResolve, insertReject) => {
+
+                                let insertQuery = `INSERT INTO class_student (class_id, login_id) VALUES (${class_id}, ${login_id})`;
+
+                                conn.query(insertQuery, (insertError) => {
+                                    if (insertError) {
+                                      insertReject(insertError);
+                                    }
+                                    else {
+                                      insertResolve();
+                                    }
+                                  }
+                                );
+
+                              }
+
+                            );
+
+                          }
+                        );
+
+                        Promise.all(insertPromises)
+                          .then(
+                            () => {
+                              conn.commit(
+                                commitError => {
+                                  if (commitError) {
+                                    handleError(commitError);
+                                  }
+                                  else {
+                                    console.log('SQL成功執行！');
+                                    conn.release();
+                                    resolve();
+                                  }
+                                }
+                              );
+                            }
+                          )
+                          .catch(handleError);
+                        
+                      }
+
+                      // 若輸入概念為空，則不做新增，並且commit deleteQuery
+                      else {
+                        conn.commit(
+                          commitError => {
+                            if (commitError) {
+                              handleError(commitError);
+                            }
+                            else {
+                              console.log('SQL成功執行！');
+                              conn.release();
+                              resolve();
+                            }
+                          }
+                        );
+                      }
+
+                    }
+                  );
+
+                }
+              }
+            );
+          }
+        }
+      );
+    }
+  );
+
+}
+
+// 辰翰 8/23 透過login_id刪除課程學生
+const removeStudentByIdFromClassStudent = (inputValues) => {
+
+  const selected_students = inputValues.selected_students;
+  const class_id = inputValues.class_id;
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            const removePromises = selected_students.map(
+
+              login_id => {
+
+                return new Promise(
+                  (removeResolve, removeReject) => {
+
+                    let mysqlbody = `
+                      DELETE FROM
+                        class_student
+                      WHERE
+                        class_id = ${class_id} AND
+                        login_id = ${login_id};`
+
+                    conn.query(
+                      mysqlbody,
+                      (removeError) => {
+                        if(removeError) {
+                          removeReject(removeError);
+                        }
+                        else {
+                          removeResolve();
+                        }
+                      }
+                    )
+
+                  }
+                )
+
+              }
+
+            )
+            
+            Promise.all(removePromises)
+              .then(
+                () => {
+                  console.log('課程學生刪除成功！')
+                  conn.release();
+                  resolve();
+                }
+              )
+              .catch(
+                (error) => {
+                  console.log('錯誤!!!!!!!!!!!!!學生刪除失敗');
+                  
+                  reject(error);
+                }
+              )
+
+          }
+        }
+      )
+    }
+  )
+  
+}
+
+
 module.exports.GetQuestion = GetQuestion;
 module.exports.upload_student_table = upload_student_table;
 module.exports.GetStudentTable = GetStudentTable;
@@ -1617,3 +2001,11 @@ module.exports.getAllClass = getAllClass;
 module.exports.getAllWeekConcept = getAllWeekConcept;
 // 辰翰 8/18
 module.exports.modifyWeekConcept = modifyWeekConcept;
+// 辰翰 8/21
+module.exports.getAllStudent = getAllStudent;
+// 辰翰 8/22
+module.exports.getAllClassStudent = getAllClassStudent;
+// 辰翰 8/23
+module.exports.modifyClassStudent = modifyClassStudent;
+// 辰翰 8/23
+module.exports.removeStudentByIdFromClassStudent = removeStudentByIdFromClassStudent;
