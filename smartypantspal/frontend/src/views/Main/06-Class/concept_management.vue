@@ -119,14 +119,14 @@
 
 <script setup>
 
-    import { NButton, useMessage } from "naive-ui";
+    import { NButton, useMessage, useDialog } from "naive-ui";
     import { onMounted, ref } from 'vue';
     import axios from 'axios';
     import { GetAllConceptAPI, addConceptAPI, removeConceptAPI, modifyConceptAPI, removeConceptOnlyAPI, GetAllClassAPI, GetAllWeekConceptAPI, modifyWeekConceptAPI } from'@/config/ApiRoutes';
-    import { ElMessage, ElMessageBox } from 'element-plus'
     import { NTag } from 'naive-ui';
 
     const message = useMessage();
+    const dialog = useDialog();
 
     function create_weekTable_columns( {modify, clearAll} ) {
         return [
@@ -238,50 +238,38 @@
             },
             remove(row) {
 
-                ElMessageBox(
+                dialog.warning(
                     {
-                        title: '確定要刪除嗎',
-                        message: '刪除概念會連帶影響使用此概念的所有題目',
-                        showCancelButton: true,
-                        confirmButtonText: '一併刪除',
-                        cancelButtonText: '只刪除概念', // cancel按鈕另作用途(純刪除概念)
-                        type: 'warning',
-                        center: true,
-                        showClose: true, // 右上角的叉叉
-                        distinguishCancelAndClose: true,
-                        cancelButtonClass: 'popConfirm_cancelButton_style',
-                        confirmButtonClass: 'popConfirm_confirmButtonstyle'
-                    }
-                )
-                .then(
-                    () => {
+                        title: "確定要刪除嗎？",
+                        content: "刪除概念會連帶影響使用此概念的所有題目",
+                        positiveText: "一併刪除",
+                        negativeText: "只刪除概念",
+                        
+                        onPositiveClick: () => {
+                            
+                            axios.get(
+                                removeConceptAPI, {
+                                    params: {
+                                        concept_id: row.concept_id
+                                    },
+                                    withCredentials: true,
+                                }
+                            )
+                            .then(
+                                response => {
+                                    get_allConcept(); // 刪除成功後重新獲取概念
+                                    get_allWeekConcept(); // 刪除成功後重新獲取週次概念
+                                    message.success("一併刪除成功！")
+                                }
+                            )
+                            .catch(
+                                error => {
+                                    message.success("錯誤！概念刪除失敗")
+                                }
+                            )
 
-                        axios.get(
-                            removeConceptAPI, {
-                                params: {
-                                    concept_id: row.concept_id
-                                },
-                                withCredentials: true,
-                            }
-                        )
-                        .then(
-                            response => {
-                                get_allConcept(); // 刪除成功後重新獲取概念
-                                get_allWeekConcept(); // 刪除成功後重新獲取週次概念
-                                message.success("一併刪除成功！")
-                            }
-                        )
-                        .catch(
-                            error => {
-                                message.success("錯誤！概念刪除失敗")
-                            }
-                        )
-
-                    }
-                )
-                .catch(
-                    (action) => {
-                        if (action === 'cancel') { // cancel按鈕用於純刪除概念
+                        },
+                        onNegativeClick: () => {
 
                             axios.get(
                                 removeConceptOnlyAPI, {
@@ -305,17 +293,9 @@
                             )
 
                         }
-                        else {
-                            // ElMessage(
-                            //     {
-                            //         type: 'info',
-                            //         message: '取消刪除'
-                            //     }
-                            // );
-                        }
                     }
                 );
-
+                
             }
         }
     );
@@ -552,57 +532,46 @@
 
     function button_clearAllWeekConcept(row) {
         
-        ElMessageBox.confirm(
-            '清除後無法復原，確定要繼續嗎？',
-            '確定要清空概念嗎？',
+        dialog.warning(
             {
-                confirmButtonText: '刪除',
-                cancelButtonText: '取消',
-                type: 'warning',
-                center: true,
-            }
-        )
-        .then(
-            () => {
-
-                axios.get(
-                    modifyWeekConceptAPI, {
-                        params: {
-
-                            class_id: modifyWeekConceptForm_value.value.class_id,
-                            week: modifyWeekConceptForm_value.value.week,
-                            concepts: []
-
-                        },
-                        withCredentials: true,
-                    }
-                )
-                .then(
-                    response => {
-                        get_allWeekConcept(); // 刪除成功後重新獲取題目
-                        message.success("全部清空成功！")
-                    }
-                )
-                .catch(
-                    error => {
-                        message.success("錯誤！清空失敗")
-                    }
-                )
+                title: "確定要清空概念嗎？",
+                content: "清除後無法復原，確定要繼續嗎？",
+                positiveText: "確認",
+                negativeText: "取消",
                 
-            }
-        )
-        .catch(
-            () => {
-                // ElMessage(
-                //     {
-                //         type: 'info',
-                //         message: '取消刪除',
-                //     }
-                // )
+                onPositiveClick: () => {
+                    
+                    axios.get(
+                        modifyWeekConceptAPI, {
+                            params: {
 
-            }
-        )
+                                class_id: modifyWeekConceptForm_value.value.class_id,
+                                week: modifyWeekConceptForm_value.value.week,
+                                concepts: []
 
+                            },
+                            withCredentials: true,
+                        }
+                    )
+                    .then(
+                        response => {
+                            get_allWeekConcept(); // 刪除成功後重新獲取題目
+                            message.success("全部清空成功！")
+                        }
+                    )
+                    .catch(
+                        error => {
+                            message.success("錯誤！清空失敗")
+                        }
+                    )
+
+                },
+                onNegativeClick: () => {
+                    // message.info("取消刪除");
+                }
+            }
+        );
+        
     }
 
     const show_modifyWeekConceptForm = ref(false);

@@ -203,10 +203,8 @@
     import { onMounted, ref } from 'vue';
     import axios from 'axios';
     import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI } from'@/config/ApiRoutes';
-    import { ElMessage, ElMessageBox } from 'element-plus'
     import { Trash } from '@vicons/ionicons5'
     
-
     const message = useMessage();
     const dialog = useDialog();
 
@@ -716,7 +714,7 @@
             }
         )
     }
-    
+
     const show_batchRemoveButton = ref(false);
     const show_quesTypeButtonGroup = ref(true);
     const show_buttonAddQues = ref(true);
