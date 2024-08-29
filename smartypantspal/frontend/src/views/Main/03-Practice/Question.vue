@@ -12,11 +12,11 @@
             :locked="inputsLocked"
             v-model:QuestionObj="QuestionObj"
             v-model:AnswerObj="answer_value"
-            :key="currentIndex"
+            :key="currentIndex" 
           />
         </div>
         <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
-          <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一题</n-button>
+          <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一題</n-button>
           <n-button @click="endPractice" :disabled="lock_commit_answer" >作答完畢</n-button>              
           <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1">下一題</n-button>
         </div>
@@ -38,7 +38,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import { ref, computed, onBeforeUnmount, onMounted, watch, provide } from 'vue';
 import QuestionCard from '@/components/practice/QuestionCard.vue';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
@@ -70,7 +70,8 @@ var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
 var question_ID = [];
 
-const currentIndex = ref(0); // Index of the currently displayed question
+// const currentIndex = ref(0); // Index of the currently displayed question
+const currentIndex = inject('currentIndex');
 const progressPercentage = computed(() => {
     return ((currentIndex.value + 1) / items.value.length) * 100; // Calculate progress percentage
 });
@@ -119,7 +120,7 @@ function transformData(QuestionObj) {
     const shuffledValue = shuffleArray(QuestionObj);
 
     return shuffledValue.map((item, index) => {
-        const degreeMap = { 容易: 'easy', 中等: 'median', 困難: 'hard' };
+        const degreeMap = { 簡單: 'easy', 普通: 'median', 困難: 'hard' };
         const typeMap = { 選擇題: 'radio', 簡答題: 'text' };
         let newItem = {
             original_id: item.question_id,
@@ -375,6 +376,7 @@ const nextQuestion = () => {
     lock_commit_answer.value = false;
   }
 };
+// provide('currentIndex', currentIndex);
 
 watch(fontSize, (newSize) => {
     document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);

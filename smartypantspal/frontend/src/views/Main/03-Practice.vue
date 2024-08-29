@@ -44,6 +44,8 @@ const QuestionObj = ref([]);
 const AnswerObj = ref([]);
 const class_options = ref();
 const type_options = ref();
+const currentIndex = ref(0); // Index of the currently displayed question
+provide('currentIndex', currentIndex);
 let totalScoreForChoiceQuestions = ref('');
 
 // Function to handle score updates from child components
