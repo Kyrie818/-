@@ -147,10 +147,6 @@ import Loading from 'vue-loading-overlay';
 import 'vue-loading-overlay/dist/css/index.css';
 import { ChatbubbleEllipsesSharp as Icon } from '@vicons/ionicons5';
 
-import { useDark, useToggle } from '@vueuse/core'
-const isDark = useDark()
-const toggleDark = useToggle(isDark)
-
 // Hook initialization for dialog, message, and router functionalities
 const dialog = useDialog();
 const message = useMessage();
@@ -301,7 +297,6 @@ const changetheme = () => {
     theme.value = !theme.value;
     message.info('Theme Changed');
     message.info("This change won't save.");
-    toggleDark(); // element plus 切換主題
 };
 
 const clearConsole = () => {

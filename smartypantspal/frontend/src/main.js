@@ -16,8 +16,3 @@ app.use(router);
 app.use(naive);
 app.use(LoadingPlugin);
 app.mount('#app');
-
-import ElementPlus from 'element-plus'
-import "element-plus/dist/index.css";
-import 'element-plus/theme-chalk/dark/css-vars.css'
-app.use(ElementPlus);
