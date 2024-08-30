@@ -36,6 +36,8 @@ const class_option = defineModel('class_option');
 const type_option = defineModel('type_option');
 let Question = defineModel('QuestionObj');
 const currentIndex = inject('currentIndex');
+const answeredQuestions = inject('answeredQuestions');
+
 // Handler for starting the quiz
 const handleClick1 = async () => {
     axios
@@ -52,6 +54,7 @@ const handleClick1 = async () => {
             if (currentIndex) {
                 console.log('currentIndex:', currentIndex);
                 currentIndex.value = 0; // Set currentIndex to 0
+                answeredQuestions.value.clear();
             }
             button1Clicked.value = true;
             router.push({

@@ -9,7 +9,7 @@
           <QuestionCard
             v-if="currentIndex < items.length"
             :item="items[currentIndex]"
-            :locked="inputsLocked"
+            :locked="inputsLocked || answeredQuestions.has(items[currentIndex].original_id)"
             v-model:QuestionObj="QuestionObj"
             v-model:AnswerObj="answer_value"
             :key="currentIndex" 
@@ -153,11 +153,14 @@ function transformData(QuestionObj) {
 
 let startTime = new Date();
 let index = 0;    //紀錄現在答題順序
+const answeredQuestions = inject('answeredQuestions');
+
 const endPractice = async () => {
   let practiceDate = new Date();
   let endTime = new Date();
   let practiceTime = parseInt(endTime - startTime) / 1000; 
   let questionId = logUserInputs();
+  answeredQuestions.value.add(items.value[currentIndex.value].original_id);
 
   axios.get(GetAnswerAPI, {
     params: {

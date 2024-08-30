@@ -304,6 +304,7 @@ watch(fontSize, (newSize) => {
 onMounted(() => {
     document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
 });
+
 </script>
 
 <style scoped>
