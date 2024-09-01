@@ -7,7 +7,7 @@
         <n-radio-group v-if="item.question_type === 'radio'" v-model:value="item.selectedOption" :name="`radiobuttongroup${item.id}`" :disabled="locked">
             <n-grid :cols="2" style="gap: 10px">
                 <n-grid-item v-for="(option, i) in item.options" :key="i">
-                    <n-card class="card_body" :bordered="true" :style="getButtonStyle(option.value, item.original_id, item.selectedOption, choice_question_answer)">
+                    <n-card class="card_body" :bordered="true" :style="getButtonStyle(option.value, item.original_id, item.selectedOption, item.answer)">
                         <n-radio :value="option.value" :disabled="option.disabled" :label="option.label" />
                     </n-card>
                 </n-grid-item>
@@ -18,12 +18,12 @@
         <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
         <template #footer>
             <div>
-                <span class="card_footer">degree: {{ item.degree }}</span>
-                <div v-if="isDetailRoute">
-                    <div v-if="item.question_type === 'radio'">
+                <!-- <span class="card_footer">degree: {{ item.degree }}</span> -->
+                <div>
+                    <div v-if="item.question_type === 'radio' && item.explain">
                         <span>explain: {{ item.explain }}</span>
                     </div>
-                    <div v-if="item.question_type === 'text'">
+                    <div v-if="item.question_type === 'text' && item.explain">
                         <span>{{ item.explain }}</span>
                     </div>
                 </div>
@@ -81,44 +81,29 @@ watch(
     },
 );
 
-const getButtonStyle = (optionValue, questionId, selectedOption, choice_question_answer, value) => {
+const getButtonStyle = (optionValue, questionId, selectedOption, correctAnswer) => {
     //用來判斷正確答案顯示綠框,學生選錯的顯示紅框
-    console.log(item);
-    console.log(optionValue);
-    console.log(selectedOption);
-    console.log(choice_question_answer);
+
+    console.log(correctAnswer);          //該題的正確答案
+    console.log(optionValue);            //該次輪到哪個選項
+    console.log(selectedOption);         //該次選到的選項
     console.log(gpt_results.value);
     let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
-    const answer = answer_value.value.find((answer) => answer.question_id === questionId);
-    console.log(answer);
-    let questionAnswer;
-    if(answer){
-        const regex = `${answer.answer}\\.(.*?)(?=,[A-Z]\\.|\s*$)`;
-        const match = answer.content.match(regex);
-        if (match) {
-            questionAnswer = match[1].trim();
-            console.log("选项内容:", questionAnswer);
-        } else {
-            console.log("未找到选项");
-        }
-    }
+    
     console.log(route.path);
     
     //&& route.path.includes('/detail')
-    if (answer) {
+    if (correctAnswer) {
         console.log("enter");
         // If the current option is the correct answer
-        if (questionAnswer === optionValue) {
+        if (correctAnswer === optionValue) {
             return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #90ee90; border-width: 2px;'; // Green border
         }
         // If the current option is the one selected by the user, but not the correct answer
-        else if (selectedOption === optionValue && answer.anwser !== selectedOption) {
+        else if (selectedOption === optionValue && correctAnswer !== selectedOption) {
             return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // Red border
         }
         // Check whether contains the current optionValue and is not the correct answer
-        else if (choice_question_answer.includes(optionValue) && answer.anwser !== optionValue) {
-            return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // Red border
-        }
     }
 
     // If there is no match or no selection, no special styles are applied

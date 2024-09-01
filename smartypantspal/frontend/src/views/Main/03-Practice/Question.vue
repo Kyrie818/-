@@ -12,6 +12,7 @@
             :locked="inputsLocked"
             v-model:QuestionObj="QuestionObj"
             v-model:AnswerObj="answer_value"
+            :showExplain="showExplain"
             :key="currentIndex"
           />
         </div>
@@ -81,6 +82,7 @@ const displayProgress = computed(() => {
 let have_text_question = false; // Check if there are short answer questions
 
 const items = computed(() => transformData(QuestionObj.value));
+const showExplain = ref(false);
 
 // const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
 //   const { id, class: className, sessionRange } = route.params;
@@ -125,7 +127,9 @@ function transformData(QuestionObj) {
             original_id: item.question_id,
             id: index + 1, // ID may not reflect original order due to shuffling
             question_title: item.content,
-            degree: degreeMap[item.degree],
+            //degree: degreeMap[item.degree],
+            explain: "",
+            answer: "",
             question_type: typeMap[item.question_type],
         };
 
@@ -168,6 +172,24 @@ const endPractice = async () => {
   }).then(response => {
     let studentId = props.NewPermissions.name.value;
     console.log(response.data);
+    showExplain.value = true;
+    let id = items.value.findIndex(function(item) {
+      return item.original_id === questionId;
+    });
+    items.value[id].explain = response.data[0].explain;
+    let questionAnswer;
+    if(response.data[0].answer){
+        const regex = `${response.data[0].answer}\\.(.*?)(?=,[A-Z]\\.|\s*$)`;
+        const match = response.data[0].content.match(regex);
+        if (match) {
+            questionAnswer = match[1].trim();
+            console.log("选项内容:", questionAnswer);
+        } else {
+            console.log("未找到选项");
+        }
+    }
+    console.log(questionAnswer);
+    items.value[id].answer = questionAnswer;
     answer_value.value = response.data;
     axios.post(UploadPracticeTable, {
       params: {
@@ -360,6 +382,7 @@ onBeforeUnmount(() => {
 
 // Move to the previous question
 const prevQuestion = () => {
+  showExplain.value = false;
   startTime = new Date();
   if (currentIndex.value > 0) {
     currentIndex.value -= 1;
@@ -369,6 +392,7 @@ const prevQuestion = () => {
 
 // Move to the next question
 const nextQuestion = () => {
+  showExplain.value = false;
   startTime = new Date();
   if (currentIndex.value < items.value.length) {
     currentIndex.value += 1;

@@ -95,9 +95,9 @@ const GetQuestion = (SearchValues) => {
                       selectNum = 5;
                     }
                     for(let i = 0; i < selectNum; i++){
-                      let randomNumber = Math.floor(Math.random() * (numberRange - 1)) + 1;
+                      let randomNumber = Math.floor(Math.random() * (numberRange));
                       while(randomNumberArray.includes(randomNumber)){
-                        randomNumber = Math.floor(Math.random() * numberRange - 1) + 1;
+                        randomNumber = Math.floor(Math.random() * (numberRange));
                       }
                       randomNumberArray.push(randomNumber);
                     }
