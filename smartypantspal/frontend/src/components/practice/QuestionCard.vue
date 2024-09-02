@@ -1,15 +1,17 @@
 <template>
-    <n-card class="cards">
+    <n-card class="cards" :style="{ fontSize: fontSize + 'px' }">
         <template #header>
             <span class="card_head">{{ item.id + '. ' + item.question_title }}</span>
         </template>
         <!-- If the question type is choice question -->
         <n-radio-group v-if="item.question_type === 'radio'" v-model:value="item.selectedOption" :name="`radiobuttongroup${item.id}`" :disabled="locked">
-            <n-grid :cols="2" style="gap: 10px">
-                <n-grid-item v-for="(option, i) in item.options" :key="i">
-                    <n-card class="card_body" :bordered="true" :style="getButtonStyle(option.value, item.original_id, item.selectedOption, item.answer)">
-                        <n-radio :value="option.value" :disabled="option.disabled" :label="option.label" />
-                    </n-card>
+            <n-grid :cols="2" style="gap: 10px" :style="{ fontSize: fontSize + 'px' }">
+                <n-grid-item v-for="(option, i) in item.options" :key="i" :style="{ display: option.label ? 'block' : 'none' }">
+                    <div v-if="option.label">
+                        <n-card class="card_body" :bordered="true" :style="getButtonStyle(option.value, item.original_id, item.selectedOption, item.answer)">
+                            <n-radio :value="option.value" :disabled="option.disabled" :label="option.label" />
+                        </n-card>
+                    </div>
                 </n-grid-item>
             </n-grid>
         </n-radio-group>
@@ -89,7 +91,19 @@ const getButtonStyle = (optionValue, questionId, selectedOption, correctAnswer) 
     console.log(selectedOption);         //該次選到的選項
     console.log(gpt_results.value);
     let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
-    
+    const answer = answer_value.value.find((answer) => answer.question_id === questionId);
+    console.log(answer);
+    let questionAnswer;
+    if(answer){
+        const regex = `${answer.answer}\\.(.*?)(?=,[A-Z]\\.|\s*$)`;
+        const match = answer.content.match(regex);
+        if (match) {
+            questionAnswer = match[1].trim();
+            console.log("選項內容:", questionAnswer);
+        } else {
+            console.log("未找到選項");
+        }
+    }
     console.log(route.path);
     
     //&& route.path.includes('/detail')
@@ -278,6 +292,15 @@ const updateRadioExplanations = () => {
         }
     });
 };
+
+const fontSize = inject('fontSize');
+watch(fontSize, (newSize) => {
+    document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+});
+// Set up event listeners and DOM manipulations on component mount
+onMounted(() => {
+    document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
+});
 </script>
 
 <style scoped>
@@ -286,12 +309,16 @@ const updateRadioExplanations = () => {
     background-color: hsla(194, 100%, 75%, 0.1);
 }
 
-.card_head, .card_body {
+.card_head, .card_body, .card_footer {
     font-size: 1.2rem;
 }
-.card_footer {
-    font-size: 1rem;
+.card_body {
+    display: flex;
+    justify-content: center;
+    /* height: 150px; */
+    
 }
+
 .n-radio :deep() .n-radio__label {
     font-size: 1.2rem;
 }
@@ -304,5 +331,25 @@ const updateRadioExplanations = () => {
     .card_head, .card_body {
         font-size: 1rem;
     }
+}
+
+@media (max-width: 768px) {
+    .cards {
+        width: 90vw; /* 在屏幕宽度小于768px时调整宽度 */
+        font-size: 1rem; /* 调整字体大小以适应小屏幕 */
+    }
+}
+
+@media (max-width: 480px) {
+    .cards {
+        width: 95vw; /* 在屏幕宽度小于480px时进一步调整宽度 */
+        font-size: 0.9rem; /* 调整字体大小 */
+    }
+}
+:root {
+    --global-font-size: 16px;
+}
+.n-card, .n-radio-group, .n-grid {
+    font-size: var(--global-font-size);
 }
 </style>
