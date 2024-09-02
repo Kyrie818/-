@@ -33,14 +33,14 @@
                     <n-gi span="1 800:3">
                         <n-flex justify="space-around" size="large">
                             <n-grid cols="1 800:2" :x-gap="12" :y-gap="12">
-                                <n-gi>
+                                <!-- <n-gi>
                                     <n-card tag="div" class="section activity">
                                         <h2>總結報告</h2>
                                         <p>查看最近的學習記錄和成果</p>
                                         <n-progress :percentage="100" />
                                         <n-button type="warning" :disabled="progress < 100" @click="showSummaryReport = true">生成</n-button>
                                     </n-card>
-                                </n-gi>
+                                </n-gi> -->
                                 <n-gi>
                                     <n-card tag="div" class="section exams" size="huge">
                                         <h2>即將到來的考試</h2>

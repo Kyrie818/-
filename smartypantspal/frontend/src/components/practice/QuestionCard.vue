@@ -54,6 +54,9 @@ const props = defineProps({
     locked: {
         type: Boolean,
     },
+    islocked: {
+        type: Boolean,
+    },
 });
 const route = useRoute();
 const item = defineModel('item');

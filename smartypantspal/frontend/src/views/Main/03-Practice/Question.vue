@@ -10,6 +10,7 @@
             v-if="currentIndex < items.length"
             :item="items[currentIndex]"
             :locked="inputsLocked || answeredQuestions.has(items[currentIndex].original_id)"
+            :isLocked="answeredQuestions.has(items[currentIndex].original_id)"
             v-model:QuestionObj="QuestionObj"
             v-model:AnswerObj="answer_value"
             :showExplain="showExplain"
@@ -18,7 +19,7 @@
         </div>
         <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
           <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一題</n-button>
-          <n-button @click="endPractice" :disabled="lock_commit_answer" >作答完畢</n-button>              
+          <n-button @click="endPractice" :disabled="lock_commit_answer || answeredQuestions.has(items[currentIndex].original_id)" >作答完畢</n-button>              
           <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1">下一題</n-button>
         </div>
         <div style="margin-top: 10vh;">
