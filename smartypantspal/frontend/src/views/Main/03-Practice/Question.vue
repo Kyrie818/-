@@ -9,7 +9,7 @@
           <QuestionCard
             v-if="currentIndex < items.length"
             :item="items[currentIndex]"
-            :locked="inputsLocked"
+            :locked="inputsLocked || answeredQuestions.has(items[currentIndex].original_id)"
             v-model:QuestionObj="QuestionObj"
             v-model:AnswerObj="answer_value"
             :showExplain="showExplain"
@@ -17,7 +17,7 @@
           />
         </div>
         <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
-          <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一题</n-button>
+          <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一題</n-button>
           <n-button @click="endPractice" :disabled="lock_commit_answer" >作答完畢</n-button>              
           <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1">下一題</n-button>
         </div>
@@ -39,7 +39,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import { ref, computed, onBeforeUnmount, onMounted, watch, provide } from 'vue';
 import QuestionCard from '@/components/practice/QuestionCard.vue';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
@@ -71,7 +71,8 @@ var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
 var question_ID = [];
 
-const currentIndex = ref(0); // Index of the currently displayed question
+// const currentIndex = ref(0); // Index of the currently displayed question
+const currentIndex = inject('currentIndex');
 const progressPercentage = computed(() => {
     return ((currentIndex.value + 1) / items.value.length) * 100; // Calculate progress percentage
 });
@@ -156,11 +157,14 @@ function transformData(QuestionObj) {
 
 let startTime = new Date();
 let index = 0;    //紀錄現在答題順序
+const answeredQuestions = inject('answeredQuestions');
+
 const endPractice = async () => {
   let practiceDate = new Date();
   let endTime = new Date();
   let practiceTime = parseInt(endTime - startTime) / 1000; 
   let questionId = logUserInputs();
+  answeredQuestions.value.add(items.value[currentIndex.value].original_id);
 
   axios.get(GetAnswerAPI, {
     params: {
@@ -399,6 +403,7 @@ const nextQuestion = () => {
     lock_commit_answer.value = false;
   }
 };
+// provide('currentIndex', currentIndex);
 
 watch(fontSize, (newSize) => {
     document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);

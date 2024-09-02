@@ -351,15 +351,13 @@ const handleClose = () => {
     showModal.value = false;
 };
 
-const fontSize = ref(16);
-
+const fontSize = inject('fontSize');
 const largeFont = () => {
     fontSize.value += 4;
 };
 const smallFont = () => {
     fontSize.value -= 4;
 };
-provide('fontSize', fontSize);
 
 // Chat state
 const messages = ref([]);

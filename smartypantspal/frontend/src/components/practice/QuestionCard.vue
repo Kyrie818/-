@@ -100,7 +100,9 @@ const getButtonStyle = (optionValue, questionId, selectedOption, correctAnswer) 
         if (match) {
             questionAnswer = match[1].trim();
             console.log("選項內容:", questionAnswer);
+            console.log("選項內容:", questionAnswer);
         } else {
+            console.log("未找到選項");
             console.log("未找到選項");
         }
     }
@@ -310,6 +312,7 @@ onMounted(() => {
 }
 
 .card_head, .card_body, .card_footer {
+.card_head, .card_body, .card_footer {
     font-size: 1.2rem;
 }
 .card_body {
@@ -317,7 +320,13 @@ onMounted(() => {
     justify-content: center;
     /* height: 150px; */
     
+.card_body {
+    display: flex;
+    justify-content: center;
+    /* height: 150px; */
+    
 }
+
 
 .n-radio :deep() .n-radio__label {
     font-size: 1.2rem;
@@ -331,6 +340,26 @@ onMounted(() => {
     .card_head, .card_body {
         font-size: 1rem;
     }
+}
+
+@media (max-width: 768px) {
+    .cards {
+        width: 90vw; /* 在屏幕宽度小于768px时调整宽度 */
+        font-size: 1rem; /* 调整字体大小以适应小屏幕 */
+    }
+}
+
+@media (max-width: 480px) {
+    .cards {
+        width: 95vw; /* 在屏幕宽度小于480px时进一步调整宽度 */
+        font-size: 0.9rem; /* 调整字体大小 */
+    }
+}
+:root {
+    --global-font-size: 16px;
+}
+.n-card, .n-radio-group, .n-grid {
+    font-size: var(--global-font-size);
 }
 
 @media (max-width: 768px) {

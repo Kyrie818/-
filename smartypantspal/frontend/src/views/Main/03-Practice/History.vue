@@ -4,8 +4,14 @@
     <div class="Main" style="height: 95vh" :style="{ fontSize: fontSize + 'px' }">
         <n-flex style="height: 93vh" justify="space-around" size="large">
             <n-flex vertical justify="space-around">
+                <n-select 
+                    v-model:value="selectedSort" 
+                    :options="sortOptions" 
+                    style=" width: 150px;"
+                    @update:value="updateSort"
+                />
                 <!-- Table to display records -->
-                <n-table class="table" striped>
+                <n-table class="table" striped :columns="columns" :data="records" :sort="sort" @sort-change="handleSortChange">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -70,6 +76,35 @@ onMounted(() => {
         .catch((error) => {
             message.error('處理過程發生錯誤:作答紀錄獲取失敗');
         });
+});
+
+const selectedSort = ref('class');
+const sortOptions = ref([
+    { label: '依課程名稱排序', value: 'class' },
+    { label: '依範圍排序', value: 'session_range' },
+    { label: '依成績排序', value: 'total_score' },
+    { label: '依日期排序', value: 'anwser_date' }
+]);
+
+function updateSort(value) {
+    if (sort.value.column === value) {
+        sort.value.order = sort.value.order === 'asc' ? 'desc' : 'asc';
+    } else {
+        sort.value.column = value;
+        sort.value.order = 'asc';
+    }
+}
+// Compute sorted records based on selected sort criteria
+const sortedRecords = computed(() => {
+    const { column, order } = sort.value;
+    if (!column) return records.value;
+    return [...records.value].sort((a, b) => {
+        const aValue = a[column];
+        const bValue = b[column];
+        if (aValue < bValue) return order === 'asc' ? -1 : 1;
+        if (aValue > bValue) return order === 'asc' ? 1 : -1;
+        return 0;
+    });
 });
 
 // Function to navigate to the detail page
