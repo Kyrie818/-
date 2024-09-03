@@ -1,6 +1,6 @@
 <!-- 01-Home.vue -->
 <template>
-    <n-scrollbar style="max-height: 93vh; flex: 1;">
+    <n-scrollbar style="flex: 1;">
         <div class="page">
             <div class="Main" :style="{ fontSize: fontSize + 'px' }">
                 <n-grid cols="1 1380:5 1835:5" :x-gap="12" :y-gap="12">
@@ -178,7 +178,7 @@ onMounted(() => {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    height: 93vh;
+    /* height: 93vh; */
 }
 .section {
     padding: 20px;
@@ -206,7 +206,7 @@ h2 {
 }
 @media (max-width: 1380px) {
     .page {
-        height: 93vh;
+        /* height: 93vh; */
         display: flex;
         flex-direction: column;
     }
