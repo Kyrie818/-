@@ -1,6 +1,6 @@
 <!-- 01-Home.vue -->
 <template>
-    <n-scrollbar style="max-height: 95vh; flex: 1; overflow-y: auto">
+    <n-scrollbar style="max-height: 93vh; flex: 1;">
         <div class="page">
             <div class="Main" :style="{ fontSize: fontSize + 'px' }">
                 <n-grid cols="1 1380:5 1835:5" :x-gap="12" :y-gap="12">
@@ -32,7 +32,7 @@
                     </n-gi>
                     <n-gi span="1 800:3">
                         <n-flex justify="space-around" size="large">
-                            <n-grid cols="1 800:2" :x-gap="12" :y-gap="12">
+                            <n-grid cols="1 800:1" :x-gap="12" :y-gap="12">
                                 <!-- <n-gi>
                                     <n-card tag="div" class="section activity">
                                         <h2>總結報告</h2>
@@ -42,7 +42,7 @@
                                     </n-card>
                                 </n-gi> -->
                                 <n-gi>
-                                    <n-card tag="div" class="section exams" size="huge">
+                                    <n-card tag="div" class="section exams">
                                         <h2>即將到來的考試</h2>
                                         <p>下一次考試：電腦視覺</p>
                                         <n-button type="warning" @click="goToRoute('history')">準備考試</n-button>
@@ -178,7 +178,7 @@ onMounted(() => {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    height: 95vh;
+    height: 93vh;
 }
 .section {
     padding: 20px;

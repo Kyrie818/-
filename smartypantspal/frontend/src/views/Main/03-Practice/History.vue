@@ -1,7 +1,7 @@
 // This page is used to display students' answer records. When the page is loaded, the student's answer record data is obtained by calling the API.
 
 <template>
-    <div class="Main" style="height: 95vh" :style="{ fontSize: fontSize + 'px' }">
+    <div class="Main" style="height: 93vh" :style="{ fontSize: fontSize + 'px' }">
         <n-flex style="height: 93vh" justify="space-around" size="large">
             <n-flex vertical justify="space-around">
                 <n-select 

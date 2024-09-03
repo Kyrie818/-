@@ -2,7 +2,7 @@
 main content area support scrolling to reveal more content. Page functions include viewing questions and answers, displaying scores, etc.
 
 <template>
-    <div class="Main">
+    <div class="Main" >
         <!-- Vertical spacing for layout -->
         <n-space vertical>
             <n-layout has-sider>
@@ -19,7 +19,7 @@ main content area support scrolling to reveal more content. Page functions inclu
                     ></SideMenu>
                 </n-layout-sider>
                 <n-layout class="Content">
-                    <n-scrollbar>
+                    <!-- <n-scrollbar> -->
                         <!-- RouterView for dynamic content based on routing -->
                         <RouterView
                             :NewPermissions="props.NewPermissions"
@@ -29,7 +29,7 @@ main content area support scrolling to reveal more content. Page functions inclu
                             v-model:type_options="type_options"
                             @update:totalScoreForChoiceQuestions="handleScoreUpdate"
                         ></RouterView>
-                    </n-scrollbar>
+                    <!-- </n-scrollbar> -->
                 </n-layout>
             </n-layout>
         </n-space>
@@ -58,3 +58,7 @@ const handleScoreUpdate = (newScore) => {
 // Define props to receive NewPermissions from parent component
 const props = defineProps(['NewPermissions']);
 </script>
+
+<style scoped>
+
+</style>

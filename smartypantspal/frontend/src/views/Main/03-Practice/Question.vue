@@ -2,10 +2,10 @@
 (student records are uploaded to the server for storage), preventing cheating, navigation and feedback.
 
 <template>
-  <n-flex style="height: 95vh; display: flex; flex-direction: column; align-items: center; justify-content: center;" :style="{ fontSize: fontSize + 'px' }">
+  <n-flex style="height: 93vh; display: flex; flex-direction: column; align-items: center; justify-content: center;" :style="{ fontSize: fontSize + 'px' }">
     <n-flex style="width: 100%; height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center;">
       <n-flex style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-        <div style="padding: 20px;">
+        <div style="padding: 0px;">
           <QuestionCard
             v-if="currentIndex < items.length"
             :item="items[currentIndex]"
@@ -17,12 +17,12 @@
             :key="currentIndex"
           />
         </div>
-        <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
+        <div class="button" style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
           <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一題</n-button>
           <n-button @click="endPractice" :disabled="lock_commit_answer || answeredQuestions.has(items[currentIndex].original_id)" >作答完畢</n-button>              
           <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1">下一題</n-button>
         </div>
-        <div style="margin-top: 10vh;">
+        <div style="margin-top: 5vh;" class="progress">
           <n-progress
             type="line"
             :percentage="progressPercentage"
@@ -30,7 +30,7 @@
             processing
             style="width: 50vh;"
           />
-          <div style="text-align: center; margin-top: 10px;">
+          <div style="text-align: center; margin-top: 15px;">
             {{ displayProgress }}
           </div>
         </div>
@@ -188,9 +188,9 @@ const endPractice = async () => {
         const match = response.data[0].content.match(regex);
         if (match) {
             questionAnswer = match[1].trim();
-            console.log("选项内容:", questionAnswer);
+            console.log("選項內容:", questionAnswer);
         } else {
-            console.log("未找到选项");
+            console.log("未找到選項");
         }
     }
     console.log(questionAnswer);
@@ -416,20 +416,16 @@ onMounted(() => {
 
 </script>
 
-<style>
+<style scoped>
 :root {
   --global-font-size: 16px;
 }
-.n-button,.n-flex {
+.n-button{
   font-size: var(--global-font-size);
 }
+.n-flex{
+  overflow: hidden;
+  font-size: var(--global-font-size);
+} 
 
-@media (max-width: 1380px) {
-    /* Add specific styles for small screens if needed */
-}
-
-/* Style for high-resolution screens */
-@media screen and (min-resolution: 2dppx) {
-    /* Add specific styles for high-resolution screens if needed */
-}
 </style>

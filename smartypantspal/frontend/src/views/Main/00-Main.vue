@@ -405,7 +405,7 @@ const setMessageRef = (el, index) => {
 .container {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: 93vh;
 }
 .router {
     flex-direction: column;
