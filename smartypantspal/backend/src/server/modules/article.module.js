@@ -616,7 +616,7 @@ const GetAllQuestion = () => {
                     ( { option1, option2, option3, option4, ...rest } ) => (
                       {
                         ...rest,
-                        options: `A. ${option1}\nB. ${option2}\nC. ${option3}\nD. ${option4}`
+                        options: `A. ${option1} B. ${option2} C. ${option3} D. ${option4}`
                       }
                     )
                   );
@@ -1967,6 +1967,324 @@ const removeStudentByIdFromClassStudent = (inputValues) => {
   
 }
 
+// 辰翰 9/2 透過CSV檔新增題目
+const addQuestionByCsv = (inputValues) => {
+
+  const question_type = inputValues.question_type;
+  const selected_questions = inputValues.selected_questions;
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            if(question_type == '選擇題') {
+
+              const addPromises = selected_questions.map(
+
+                question => {
+  
+                  return new Promise(
+                    (addResolve, addReject) => {
+                      
+                      conn.beginTransaction(
+                        err => {
+                          if(err) {
+                            addReject(err);
+                          }
+                          else {
+        
+                            let mysqlbody = 
+                              `
+                                INSERT INTO question_lib (question_type, exam_type, degree, concept_id, content, answer)
+                                VALUES ('選擇題', '${question.exam_type}', '${question.degree}', '${question.concept_id}', '${question.content}', '${question.answer}');
+                              `
+                            conn.query (
+                              mysqlbody,
+                              (error, result) => {
+                                if(error) {
+                                  console.log('幹SQL錯誤！', error);
+                                  addReject(error);
+                                }
+                                else {
+        
+                                  const lastQuestionId = result.insertId;
+        
+                                  mysqlbody = 
+                                  `
+                                    INSERT INTO choicequestion_detail (option1, option2, option3, option4, answer_explain, question_id)
+                                    VALUES ('${question.optionA}', '${question.optionB}', '${question.optionC}', '${question.optionD}', '${question.answer_explain}', '${lastQuestionId}');
+                                  `
+        
+                                  conn.query(
+                                    mysqlbody, 
+                                    (error, result) => {
+        
+                                      if (error) {
+                                        conn.rollback( // 如果這裡出錯就撤回前一個SQL請求
+                                          () => {
+                                            addReject(error);
+                                          }
+                                        )
+                                      }
+        
+                                      else {
+                                        conn.commit(
+                                            (err) => {
+                                              if (err) {
+                                                conn.rollback(() => {
+                                                  addReject(err);
+                                                });
+                                              }
+                                              else {
+                                                console.log('SQL終於成功了喔！');
+                                                console.log('結果為:' + result);
+                                                addResolve(result);
+                                              }
+                                              conn.release();
+                                          }
+                                        );
+                                      }
+        
+                                    }
+                                  )
+        
+        
+                                  
+                                  
+                                }
+                                
+                              }
+                            )
+        
+        
+        
+        
+        
+        
+                          }
+                        }
+                      )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+                    }
+                  )
+  
+                }
+  
+              )
+              
+              Promise.all(addPromises)
+                .then(
+                  () => {
+                    console.log('CSV匯入成功！')
+                    conn.release();
+                    resolve();
+                  }
+                )
+                .catch(
+                  (error) => {
+                    console.log('錯誤!!!!!!!!!!!!!CSV匯入失敗');
+                    reject(error);
+                  }
+                )
+
+
+
+
+
+
+            }
+            else if(question_type == '簡答題') {
+
+              const addPromises = selected_questions.map(
+
+                question => {
+  
+                  return new Promise(
+                    (addResolve, addReject) => {
+  
+
+
+
+
+                      let mysqlbody = 
+                        `
+                          INSERT INTO question_lib (question_type, exam_type, degree, concept_id, content, answer)
+                          VALUES ('簡答題', '${question.exam_type}', '${question.degree}', '${question.concept_id}', '${question.content}', '${question.answer}');
+                        `
+
+                      conn.query (
+                        mysqlbody,
+                        (error, result) => {
+                          if(error) {
+                            console.log('幹簡答題CSV匯入錯誤！', error);
+                            addReject(error);
+                          }
+                          else {
+                            addResolve(result);
+                          }
+                          conn.release();
+                        }
+                      )
+
+
+
+
+  
+                    }
+                  )
+  
+                }
+  
+              )
+              
+              Promise.all(addPromises)
+                .then(
+                  () => {
+                    console.log('課程學生刪除成功！')
+                    conn.release();
+                    resolve();
+                  }
+                )
+                .catch(
+                  (error) => {
+                    console.log('錯誤!!!!!!!!!!!!!學生刪除失敗');
+                    
+                    reject(error);
+                  }
+                )
+
+
+
+
+
+            }
+
+
+
+
+
+
+
+
+            
+
+
+
+
+
+
+
+
+
+
+
+
+          }
+        }
+      )
+    }
+  )
+  
+}
+
+// 辰翰 9/2 根據概念名稱獲取概念ID
+const getConceptIdByName = (inputValues) => {
+
+  const concept_name = inputValues.concept_name;
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                concept_id
+              FROM
+                concept_lib
+              WHERE
+                concept_name = '${concept_name}';`
+
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log('id是: ' + result);
+                  console.log(JSON.stringify(result, null, 2));
+
+                  if (result.length === 0) {
+                    // 若無此概念名稱，回傳 concept_id = 1(default)
+                    resolve([{ concept_id: 1 }]);
+                  }
+
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 module.exports.GetQuestion = GetQuestion;
 module.exports.upload_student_table = upload_student_table;
@@ -2009,3 +2327,7 @@ module.exports.getAllClassStudent = getAllClassStudent;
 module.exports.modifyClassStudent = modifyClassStudent;
 // 辰翰 8/23
 module.exports.removeStudentByIdFromClassStudent = removeStudentByIdFromClassStudent;
+// 辰翰 9/2
+module.exports.addQuestionByCsv = addQuestionByCsv;
+// 辰翰 9/2
+module.exports.getConceptIdByName = getConceptIdByName;

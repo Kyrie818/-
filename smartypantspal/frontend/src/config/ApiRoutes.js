@@ -49,6 +49,10 @@ var GetAllClassStudentAPI = BaseRoute + "/api/get_allClassStudent"
 var modifyClassStudentAPI = BaseRoute + "/api/modify_classStudent"
 // 辰翰 8/23 透過login_id刪除課程學生
 var removeStudentByIdFromClassStudentAPI = BaseRoute + "/api/remove_studentByIdFromClassStudent"
+// 辰翰 9/2 透過CSV檔新增題目
+var addQuestionByCsvAPI = BaseRoute + "/api/add_QuestionByCsv"
+// 辰翰 9/2 根據概念名稱獲取概念ID
+var GetConceptIdByNameAPI = BaseRoute + "/api/get_ConceptIdByName"
 
 export {
     BaseRoute,
@@ -81,5 +85,7 @@ export {
     GetAllStudentAPI, // 辰翰 8/21
     GetAllClassStudentAPI, // 辰翰 8/22
     modifyClassStudentAPI, // 辰翰 8/23
-    removeStudentByIdFromClassStudentAPI // 辰翰 8/23
+    removeStudentByIdFromClassStudentAPI, // 辰翰 8/23
+    addQuestionByCsvAPI, // 辰翰 9/2
+    GetConceptIdByNameAPI // 辰翰 9/2
  }

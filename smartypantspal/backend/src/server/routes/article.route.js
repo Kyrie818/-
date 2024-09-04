@@ -47,5 +47,9 @@ router.get('/get_allClassStudent', articleCtrl.articlGetAllClassStudent);
 router.get('/modify_classStudent', articleCtrl.articlModifyClassStudent);
 // 辰翰 8/23 透過login_id刪除課程學生
 router.get('/remove_studentByIdFromClassStudent', articleCtrl.articlRemoveStudentByIdFromClassStudent);
+// 辰翰 9/2 透過CSV檔新增題目
+router.get('/add_QuestionByCsv', articleCtrl.articlAddQuestionByCsv);
+// 辰翰 9/2 根據概念名稱獲取概念ID
+router.get('/get_ConceptIdByName', articleCtrl.articlGetConceptIdByName);
 
 module.exports = router;

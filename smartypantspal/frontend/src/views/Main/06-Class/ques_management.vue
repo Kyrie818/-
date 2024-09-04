@@ -1,5 +1,6 @@
 <template>
 
+    <!-- 新增題目表格 -->
     <n-modal v-model:show="show_quesForm">
         <n-card style="width: 400px;" :style="{ fontSize: fontSize + 'px' }">
 
@@ -144,7 +145,67 @@
         </n-card>
     </n-modal>
 
-        
+    <!-- for csv export -->
+    <n-data-table
+        ref="quesTableExportCSV_ref"
+        :columns="quesTableExportCSV_columns"
+        :data="quesTableExportCSV_data"
+        v-show="show_quesTableExportCSV"
+    />
+
+
+
+
+
+
+
+    <n-modal v-model:show="show_quesFormImportCSV" :style="{ fontSize: fontSize + 'px' }">
+        <n-card style="width: 800px;">
+            <n-flex vertical>
+
+                <h2 style="text-align: center; margin-top: 0px">題目匯入</h2>
+            
+                <n-data-table
+                    :columns="quesFormImportCSV_columns"
+                    :data="quesFormImportCSV_data"
+                    :rowKey="row => row.key"
+                    v-model:checked-row-keys="quesFormImportCSV_value.selectedQues"
+
+                    :bordered="true"
+                    :style="{ fontSize: fontSize + 'px', width: '100%' }"
+                    :width=100
+                    :max-height="250"
+                    virtual-scroll
+                    class="table_style"
+                />
+
+                <n-card style="justify-items: center; align-items: center; border: none;">
+                    <n-button @click="button_submitQuesFormImportCSV">
+                        匯入
+                    </n-button>
+                </n-card>
+
+            </n-flex>
+        </n-card>
+    </n-modal>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    <!-- table上方功能區 -->
     <div class="actionContainer_style" :style="{ fontSize: fontSize + 'px' }">
 
         <!-- 批次刪除按鈕 -->
@@ -164,14 +225,37 @@
             </n-button>
         </n-button-group>
 
-        <n-button type="primary" animated @click="button_addQues" v-if="show_buttonAddQues">
-            新增題目
-        </n-button>
+        <n-button-group v-if="show_quesTypeButtonGroup">
+
+            <!-- 上傳文件按鈕 -->
+            <n-upload
+                @change="handleUploadChange"
+                style="margin-right: 5px;"
+                :show-file-list="true"
+                accept=".csv"
+            >
+                <n-button>上傳{{ quesForm_value.question_type }}CSV</n-button>
+            </n-upload>
+
+            <!-- 導出CSV按鈕 -->
+            <div style="margin-right: 5px;">
+                <n-button @click="downloadCSV">
+                    導出{{ quesForm_value.question_type }}CSV
+                </n-button>
+            </div>
+            
+            <!-- 新增題目按鈕 -->
+            <n-button type="primary" animated @click="button_addQues" v-if="show_buttonAddQues">
+                新增題目
+            </n-button>
+
+        </n-button-group>
 
     </div>
 
-
+    <!-- 選擇題table -->
     <n-data-table
+        ref="choiceQuesTable_ref"
         :columns="choiceQuesTable_columns"
         :data="choiceQuesTable_data"
         :bordered="false"
@@ -182,7 +266,9 @@
         :max-height="450"
     />
 
+    <!-- 簡答題table -->
     <n-data-table
+        ref="shortAnsQuesTable_ref"
         :columns="shortAnsQuesTable_columns"
         :data="shortAnsQuesTable_data"
         :bordered="false"
@@ -202,7 +288,7 @@
     import { NButton, useMessage, useDialog } from "naive-ui";
     import { onMounted, ref } from 'vue';
     import axios from 'axios';
-    import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI } from'@/config/ApiRoutes';
+    import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI, GetConceptIdByNameAPI, addQuestionByCsvAPI } from'@/config/ApiRoutes';
     import { Trash } from '@vicons/ionicons5'
     
     const message = useMessage();
@@ -314,6 +400,10 @@
     const show_choiceQuesTable = ref(true); // 預設顯示選擇題
     const show_shortAnsQuesTable = ref(false);
 
+    const choiceQuesTable_ref = ref(null);
+    const shortAnsQuesTable_ref = ref(null);
+    const currentTable = ref('choiceQues'); // 預設為選擇題(此變數用來判斷匯入/匯出CSV時table內容為選擇題還是簡答題)
+
     const button_showChoiceQuesTable = () => {
 
         show_shortAnsQuesTable.value = false;
@@ -329,6 +419,8 @@
         quesForm_value.value.option4 = null;
         quesForm_value.value.answer = null;
         quesForm_value.value.explain = null;
+
+        currentTable.value = 'choiceQues'
 
     };
 
@@ -347,6 +439,9 @@
         quesForm_value.value.option4 = null;
         quesForm_value.value.answer = null;
         quesForm_value.value.explain = null;
+
+        currentTable.value = 'shortAnsQues'
+
 
     };
 
@@ -667,7 +762,7 @@
                         )
                         .catch(
                             error => {
-                                message.error("錯誤！概念新增失敗");
+                                message.error("錯誤！題目新增失敗");
                             }
                         )
 
@@ -825,6 +920,369 @@
 
 
 
+    
+
+    
+
+
+
+
+
+
+
+
+    const show_quesTableExportCSV = ref(false);
+    const quesTableExportCSV_ref = ref(null);
+    const quesTableExportCSV_columns = ref();
+    const quesTableExportCSV_data = ref();
+
+    function downloadCSV() {
+
+        function create_quesTableExportCSV_choiceQues_columns() {
+            return [
+                { title: "測驗類型", key: "exam_type"},
+                { title: "概念", key: "concept_name"},
+                { title: "難易度", key: "degree"},
+                { title: "內容", key: "content"}, 
+                { title: "選項", key: "options"},
+                { title: "答案", key: "answer"},
+                { title: "解釋", key: "answer_explain"},
+            ]
+        }
+        function create_quesTableExportCSV_shortAnsQues_columns() {
+            return [
+                { title: "測驗類型", key: "exam_type"},
+                { title: "概念", key: "concept_name"},
+                { title: "難易度", key: "degree"},
+                { title: "內容", key: "content"}, 
+            ]
+        }
+
+        // 過濾原data的question_id欄位
+        const processData = (data) => {
+            return data.map( ({ question_id, ...rest }) => rest );
+        };
+
+        if(currentTable.value == 'choiceQues') {
+
+            quesTableExportCSV_columns.value = create_quesTableExportCSV_choiceQues_columns();
+            quesTableExportCSV_data.value = processData(choiceQuesTable_data.value);
+            
+            // 確保執行完上面兩行才能匯出CSV
+            nextTick(
+                () => {
+                    quesTableExportCSV_ref.value.downloadCsv(
+                        { 
+                            fileName: "choice-questions.csv",
+                        }
+                    );
+                }
+            );
+
+        }
+        else if(currentTable.value == 'shortAnsQues') {
+
+            quesTableExportCSV_columns.value = create_quesTableExportCSV_shortAnsQues_columns();
+            quesTableExportCSV_data.value = processData(shortAnsQuesTable_data.value);
+
+            // 確保執行完上面兩行才能匯出CSV
+            nextTick(
+                () => {
+                    quesTableExportCSV_ref.value.downloadCsv(
+                        {
+                            fileName: "short-answer-questions.csv",
+                        }
+                    )
+                }
+            );
+
+        }
+
+    }
+
+    // 上傳按鈕handler
+    const handleUploadChange = ( { file, fileList } ) => {
+
+        const reader = new FileReader();
+        reader.readAsText(file.file);
+
+        reader.onload = (event) => {
+            const content = event.target.result;
+            importCSV(content); // 檔案讀取完後呼叫importCSV匯入CSV檔
+        };
+
+        fileList.splice(0, fileList.length); // 清空fileList
+
+    };
+
+
+    const show_quesFormImportCSV = ref(false);
+    const quesFormImportCSV_columns = ref();
+    const quesFormImportCSV_data = ref();
+    const quesFormImportCSV_value = ref(
+        {
+            selectedQues: []
+        }
+    );
+    const quesFormImportCSV_quesType = ref();
+
+    function importCSV(content) {
+
+        // show_quesFormImportCSV.value = true;
+
+        function create_quesFormImportCSV_choiceQues_columns() {
+            return [
+                { type: 'selection'},
+                { title: "測驗類型", key: "exam_type"},
+                { title: "概念", key: "concept_name"},
+                { title: "難易度", key: "degree"},
+                { title: "內容", key: "content"}, 
+                { title: "選項", key: "options"},
+                { title: "答案", key: "answer"},
+                { title: "解釋", key: "answer_explain"},
+            ]
+        }
+        function create_quesFormImportCSV_shortAnsQues_columns() {
+            return [
+                { type: 'selection'},
+                { title: "測驗類型", key: "exam_type"},
+                { title: "概念", key: "concept_name"},
+                { title: "難易度", key: "degree"},
+                { title: "內容", key: "content"}, 
+            ]
+        }
+
+
+
+        if(currentTable.value == 'choiceQues') {
+
+            // 將 CSV 字串按行分割並移除空白行
+            const rows = content.trim().split('\n').filter(row => row.trim() !== '');
+
+            // 取得標題行
+            const headers = rows[0].split(',').map(header => header.trim());
+
+            // 定義映射
+            const columnMap = {
+                '測驗類型': 'exam_type',
+                '概念': 'concept_name',
+                '難易度': 'degree',
+                '內容': 'content',
+                '選項': 'options',
+                '答案': 'answer',
+                '解釋': 'answer_explain'
+            };
+
+            // 轉換數據，並加上自動增量的 key
+            const matrix = rows.slice(1).map(
+                (row, index) => {
+
+                    // 題目內容
+                    const values = row.split(',').map( value => value.trim() );
+                    
+                    let mappedObject = {
+                        key: index + 1 // 每個題目給一個key 從1起算
+                    };
+
+                    headers.forEach(
+                        (header, index) => {
+                            const mappedKey = columnMap[header];
+                            
+                            if (mappedKey) {
+                                mappedObject[mappedKey] = values[index];
+                            }
+                        }
+                    );
+                    
+                    return mappedObject; // 每個row都return一個object
+                }
+            );
+
+            quesFormImportCSV_columns.value = create_quesFormImportCSV_choiceQues_columns();
+            quesFormImportCSV_data.value = matrix;
+            show_quesFormImportCSV.value = true;
+            
+            // 預設為全部勾選
+            quesFormImportCSV_value.value.selectedQues = matrix.map(item => item.key);
+            // 設定題目類型，add_questionByCsv中用於判斷
+            quesFormImportCSV_quesType.value = '選擇題'
+            
+        }
+        else if(currentTable.value == 'shortAnsQues') {
+
+            // 將 CSV 字串按行分割並移除空白行
+            const rows = content.trim().split('\n').filter(row => row.trim() !== '');
+
+            // 取得標題行
+            const headers = rows[0].split(',').map(header => header.trim());
+
+            // 定義映射
+            const columnMap = {
+                '測驗類型': 'exam_type',
+                '概念': 'concept_name',
+                '難易度': 'degree',
+                '內容': 'content'
+            };
+
+            // 轉換數據，並加上自動增量的 key
+            const matrix = rows.slice(1).map(
+                (row, index) => {
+
+                    // 題目內容
+                    const values = row.split(',').map( value => value.trim() );
+                    
+                    let mappedObject = {
+                        key: index + 1 // 每個題目給一個key 從1起算
+                    };
+
+                    headers.forEach(
+                        (header, index) => {
+                            const mappedKey = columnMap[header];
+                            
+                            if (mappedKey) {
+                                mappedObject[mappedKey] = values[index];
+                            }
+                        }
+                    );
+                    
+                    return mappedObject; // 每個row都return一個object
+                }
+            );
+
+            quesFormImportCSV_columns.value = create_quesFormImportCSV_shortAnsQues_columns();
+            quesFormImportCSV_data.value = matrix;
+            show_quesFormImportCSV.value = true;
+
+            // 預設為全部勾選
+            quesFormImportCSV_value.value.selectedQues = matrix.map(item => item.key);
+            // 設定題目類型，add_questionByCsv中用於判斷
+            quesFormImportCSV_quesType.value = '簡答題'
+            
+        }
+
+    }
+
+    function button_submitQuesFormImportCSV() {
+
+        // 過濾勾選題目
+        // 並且把過濾結果先轉為JSON格式再回傳，避免修改到quesFormImportCSV_value(因為javascript是call by reference)
+        const selected_questions = JSON.parse(
+            JSON.stringify(
+                quesFormImportCSV_data.value.filter(
+                    item => quesFormImportCSV_value.value.selectedQues.includes(item.key)
+                )
+            ) 
+        );
+
+        if(quesFormImportCSV_quesType.value == '選擇題') {
+            add_questionByCsv('選擇題', selected_questions);
+        }
+        else if(quesFormImportCSV_quesType.value == '簡答題') {
+            add_questionByCsv('簡答題', selected_questions);
+        }
+
+    }
+
+    function add_questionByCsv(question_type, selected_questions) {
+
+        const promises = selected_questions.map(
+            question => {
+
+                return axios.get(
+                    GetConceptIdByNameAPI, {
+                        params: {
+                            concept_name: question.concept_name
+                        },
+                        withCredentials: true
+                    }
+                )
+                .then(
+                    response => {
+                        // 將回傳的concept_id替換掉concept_name
+                        question.concept_id = response.data[0].concept_id;
+                        delete question.concept_name;
+                    }
+                )
+                .catch(
+                    error => {
+                        console.error("錯誤！概念獲取失敗", error);
+                    }
+                );
+
+            }
+        );
+
+        // 等待所有 Promise 均完成後再執行後續邏輯
+        Promise.all(promises)
+            .then(
+                () => {
+
+                    if(question_type == '選擇題') { // 如果是選擇題就把options拆成ABCD 4個選項
+                        selected_questions.forEach(
+                            question => {
+                                const optionPattern = /[A-D]\.\s*/; // 用正規表達式來標記 'A.', 'B.', 'C.', 'D.'
+                                const options = question.options.split(optionPattern).filter(Boolean);
+
+                                // .trim是為了移除選項結尾的空格
+                                question.optionA = options[0]?.trim() || '';
+                                question.optionB = options[1]?.trim() || '';
+                                question.optionC = options[2]?.trim() || '';
+                                question.optionD = options[3]?.trim() || '';
+
+                                delete question.options;
+                            }
+                        )
+                    }
+
+                    // 呼叫addQuestionAPI寫入處理完的題目資料
+                    axios.get(
+                        addQuestionByCsvAPI, {
+                            params: {
+
+                                question_type: question_type,
+                                selected_questions: selected_questions
+
+                            },
+                            withCredentials: true,
+                        }
+                    )
+                    .then(
+                        response => {
+                            get_allQuestion();   // 成功新增後重新獲取question_lib內容
+                            show_quesFormImportCSV.value = false;
+                            message.success("CSV匯入成功！")
+                        }
+                    )
+                    .catch(
+                        error => {
+                            message.error("錯誤！CSV匯入失敗");
+                        }
+                    )
+                    
+                }
+            )
+            .catch(
+                error => {
+                    console.error("錯誤！處理過程中發生問題", error);
+                }
+            );
+            
+    }
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -853,7 +1311,7 @@
         padding: 5px;
         display: flex;
         margin: 5px;
-        width: 80%;
+        width: 90%;
         justify-content: space-between;
     }
     .selectStyle {
@@ -863,11 +1321,9 @@
     }
     .table_style {
         align-items: center;
-        min-width: 80%;
-        max-width: 80%;
+        width: 90%;
     }
-
-
+    
 
 
 

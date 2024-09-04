@@ -373,6 +373,49 @@ const articlRemoveStudentByIdFromClassStudent = (req, res) => {
   
 }
 
+// 辰翰 9/2 透過CSV檔新增題目
+const articlAddQuestionByCsv = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.addQuestionByCsv(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+// 辰翰 9/2 根據概念名稱獲取概念ID
+const articlGetConceptIdByName = (req, res) => {
+
+  const inputValues = req.query;
+
+  articleModule.getConceptIdByName(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+
+
+
+
+
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
 module.exports.articleGetStudentTable = articleGetStudentTable;
@@ -414,3 +457,7 @@ module.exports.articlGetAllClassStudent = articlGetAllClassStudent
 module.exports.articlModifyClassStudent = articlModifyClassStudent
 // 辰翰 8/23 透過login_id刪除課程學生
 module.exports.articlRemoveStudentByIdFromClassStudent = articlRemoveStudentByIdFromClassStudent
+// 辰翰 9/2 透過CSV檔新增題目
+module.exports.articlAddQuestionByCsv = articlAddQuestionByCsv
+// 辰翰 9/2 根據概念名稱獲取概念ID
+module.exports.articlGetConceptIdByName = articlGetConceptIdByName
