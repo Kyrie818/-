@@ -52,6 +52,7 @@
 </script>
 
 <style scoped>
+    
     .tab_style {
         align-items: center;
     }
@@ -65,6 +66,41 @@
         border: 5px solid blue;
         
     }
+
+
+
+    .Main {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .n-tabs {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tabPane_style {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
     :root {
         --global-font-size: 16px;
     }
