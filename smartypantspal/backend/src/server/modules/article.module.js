@@ -612,14 +612,19 @@ const GetAllQuestion = () => {
                 else {
                   
                   // 把4個option合成一個字串(options)
-                  result = result.map(
-                    ( { option1, option2, option3, option4, ...rest } ) => (
-                      {
-                        ...rest,
-                        options: `A. ${option1} B. ${option2} C. ${option3} D. ${option4}`
-                      }
-                    )
-                  );
+                  // result = result.map(
+                  //   ( { option1, option2, option3, option4, ...rest } ) => (
+                  //     {
+                  //       ...rest,
+                  //       options: [
+                  //         `A. ${option1}`,
+                  //         `B. ${option2}`,
+                  //         `C. ${option3}`,
+                  //         `D. ${option4}`
+                  //       ]
+                  //     }
+                  //   )
+                  // );
 
                   result_array.choiceQues_array = result;
                   check_queryFinished();
@@ -637,7 +642,8 @@ const GetAllQuestion = () => {
                   question_lib.question_type, 
                   concept_lib.concept_name,
                   question_lib.degree,
-                  question_lib.content
+                  question_lib.content,
+                  question_lib.answer
                 FROM 
                   question_lib
                 JOIN 
@@ -843,7 +849,7 @@ const addQuestion = (inputValues) => {
   const option2 = inputValues.option2;
   const option3 = inputValues.option3;
   const option4 = inputValues.option4;
-  const answer = inputValues.answer;
+  const answer = inputValues.answer.trim() === '' ? '此題未輸入詳解' : inputValues.answer;
   const explain = inputValues.explain;
 
   let concept_id;
@@ -1173,7 +1179,7 @@ const modifyQuestion = (inputValues) => {
   const option2 = inputValues.option2;
   const option3 = inputValues.option3;
   const option4 = inputValues.option4;
-  const answer = inputValues.answer;
+  const answer = inputValues.answer.trim() === '' ? '此題未輸入詳解' : inputValues.answer;
   const explain = inputValues.explain;
 
   
@@ -2018,7 +2024,7 @@ const addQuestionByCsv = (inputValues) => {
                                   mysqlbody = 
                                   `
                                     INSERT INTO choicequestion_detail (option1, option2, option3, option4, answer_explain, question_id)
-                                    VALUES ('${question.optionA}', '${question.optionB}', '${question.optionC}', '${question.optionD}', '${question.answer_explain}', '${lastQuestionId}');
+                                    VALUES ('${question.option1}', '${question.option2}', '${question.option3}', '${question.option4}', '${question.answer_explain}', '${lastQuestionId}');
                                   `
         
                                   conn.query(

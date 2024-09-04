@@ -111,6 +111,16 @@
                         />
                     </n-form-item>
 
+                    <n-form-item label="答案" path="answer_shortAns" v-if="show_quesFormAns_shortAns">
+                        <n-input
+                            v-model:value="quesForm_value.answer"
+                            type="textarea"
+                            placeholder="請輸入答案內容"
+                            :autosize="{minRows: 2}"
+                            style="width: calc(100% - 30px);"
+                        />
+                    </n-form-item>
+
                     <n-form-item label="解釋" path="explain" v-if="show_quesFormExplain">
                         <n-input
                             v-model:value="quesForm_value.explain"
@@ -264,6 +274,7 @@
         v-if="show_choiceQuesTable"
         class="table_style"
         :max-height="450"
+        :single-line="false"
     />
 
     <!-- 簡答題table -->
@@ -302,7 +313,18 @@
             { title: "概念", key: "concept_name"},
             { title: "難易度", key: "degree"},
             { title: "內容", key: "content"}, 
-            { title: "選項", key: "options"},
+
+            { 
+                title: "選項",
+                key: "options",
+                children: [
+                    { title: "選項A", key: "option1"}, 
+                    { title: "選項B", key: "option2"}, 
+                    { title: "選項C", key: "option3"}, 
+                    { title: "選項D", key: "option4"}
+                ]
+            },
+
             { title: "答案", key: "answer"},
             { title: "解釋", key: "answer_explain"},
             {
@@ -343,7 +365,8 @@
             { title: "測驗類型", key: "exam_type"},
             { title: "概念", key: "concept_name"},
             { title: "難易度", key: "degree"},
-            { title: "內容", key: "content"}, 
+            { title: "內容", key: "content"},
+            { title: "答案", key: "answer"},
             {
                 title: "功能",
                 key: "actions",
@@ -412,6 +435,7 @@
         quesForm_value.value.question_type = '選擇題'; 
         show_quesFormOptions.value = true;
         show_quesFormAns.value = true;
+        show_quesFormAns_shortAns.value = false;
         show_quesFormExplain.value = true;
         quesForm_value.value.option1 = null;
         quesForm_value.value.option2 = null;
@@ -432,6 +456,7 @@
         quesForm_value.value.question_type = '簡答題'; 
         show_quesFormOptions.value = false;
         show_quesFormAns.value = false;
+        show_quesFormAns_shortAns.value = true;
         show_quesFormExplain.value = false;
         quesForm_value.value.option1 = null;
         quesForm_value.value.option2 = null;
@@ -451,13 +476,6 @@
                 response => {
                     choiceQuesTable_data.value = response.data.choiceQues_array;
                     shortAnsQuesTable_data.value = response.data.shortAnsQues_array;
-
-                    // 捨棄end_time, start_time等欄位
-                    // quesTable_data.value = quesTable_data.value.map(item => {
-                    //     const { end_time, start_time, use_type, ...rest } = item;
-                    //         return rest;
-                    // });
-
                 }
             )
             .catch(
@@ -547,7 +565,7 @@
         quesForm_value.value.degree = row.degree;
         quesForm_value.value.exam_type = row.exam_type
         quesForm_value.value.content = row.content
-        
+        quesForm_value.value.answer = row.answer
         
         // 根據row中的concept_name找concept_options中對應的concept
         let concept = concept_options.value.find(concept => concept.label == row.concept_name)
@@ -561,17 +579,32 @@
 
         if(row.question_type == '選擇題') {
 
-            quesForm_value.value.answer = row.answer
             quesForm_value.value.explain = row.answer_explain
+            quesForm_value.value.option1 = row.option1
+            quesForm_value.value.option2 = row.option2
+            quesForm_value.value.option3 = row.option3
+            quesForm_value.value.option4 = row.option4
 
             // 分割options
-            let optionsArray = row.options.split('\n');
-            quesForm_value.value.option1 = optionsArray[0].slice(3).trim();
-            quesForm_value.value.option2 = optionsArray[1].slice(3).trim();
-            quesForm_value.value.option3 = optionsArray[2].slice(3).trim();
-            quesForm_value.value.option4 = optionsArray[3].slice(3).trim();
-        }
+            
+            // let optionsArray = row.options.split(' ');
+            // quesForm_value.value.option1 = optionsArray[0].slice(3).trim();
+            // quesForm_value.value.option2 = optionsArray[1].slice(3).trim();
+            // quesForm_value.value.option3 = optionsArray[2].slice(3).trim();
+            // quesForm_value.value.option4 = optionsArray[3].slice(3).trim();
 
+
+
+            // const optionPattern = /[A-D]\.\s*/; // 用正規表達式來標記 'A.', 'B.', 'C.', 'D.'
+            // const options = question.options.split(optionPattern).filter(Boolean);
+
+            // // .trim是為了移除選項結尾的空格
+            // question.optionA = options[0]?.trim() || '';
+            // question.optionB = options[1]?.trim() || '';
+            // question.optionC = options[2]?.trim() || '';
+            // question.optionD = options[3]?.trim() || '';
+
+        }
 
     }
 
@@ -711,6 +744,7 @@
     // 預設為選擇題，所以表單中這三個欄位是開啟(顯示)的
     const show_quesFormOptions = ref(true); // A, B, C, D選項
     const show_quesFormAns = ref(true); // 答案
+    const show_quesFormAns_shortAns = ref(false); // 答案(簡答題)
     const show_quesFormExplain = ref(true); // 解釋
 
     const show_quesFormQuesType = ref(true); // 新增時開啟/修改時關閉 題目類型選擇
@@ -944,7 +978,10 @@
                 { title: "概念", key: "concept_name"},
                 { title: "難易度", key: "degree"},
                 { title: "內容", key: "content"}, 
-                { title: "選項", key: "options"},
+                { title: "選項A", key: "option1"},
+                { title: "選項B", key: "option2"},
+                { title: "選項C", key: "option3"},
+                { title: "選項D", key: "option4"},
                 { title: "答案", key: "answer"},
                 { title: "解釋", key: "answer_explain"},
             ]
@@ -954,7 +991,8 @@
                 { title: "測驗類型", key: "exam_type"},
                 { title: "概念", key: "concept_name"},
                 { title: "難易度", key: "degree"},
-                { title: "內容", key: "content"}, 
+                { title: "內容", key: "content"},
+                { title: "答案", key: "answer"},
             ]
         }
 
@@ -1037,7 +1075,10 @@
                 { title: "概念", key: "concept_name"},
                 { title: "難易度", key: "degree"},
                 { title: "內容", key: "content"}, 
-                { title: "選項", key: "options"},
+                { title: "選項A", key: "option1"},
+                { title: "選項B", key: "option2"},
+                { title: "選項C", key: "option3"},
+                { title: "選項D", key: "option4"},
                 { title: "答案", key: "answer"},
                 { title: "解釋", key: "answer_explain"},
             ]
@@ -1049,6 +1090,7 @@
                 { title: "概念", key: "concept_name"},
                 { title: "難易度", key: "degree"},
                 { title: "內容", key: "content"}, 
+                { title: "答案", key: "answer"}
             ]
         }
 
@@ -1068,7 +1110,10 @@
                 '概念': 'concept_name',
                 '難易度': 'degree',
                 '內容': 'content',
-                '選項': 'options',
+                '選項A': 'option1',
+                '選項B': 'option2',
+                '選項C': 'option3',
+                '選項D': 'option4',
                 '答案': 'answer',
                 '解釋': 'answer_explain'
             };
@@ -1121,7 +1166,8 @@
                 '測驗類型': 'exam_type',
                 '概念': 'concept_name',
                 '難易度': 'degree',
-                '內容': 'content'
+                '內容': 'content',
+                '答案': 'answer'
             };
 
             // 轉換數據，並加上自動增量的 key
@@ -1217,22 +1263,22 @@
             .then(
                 () => {
 
-                    if(question_type == '選擇題') { // 如果是選擇題就把options拆成ABCD 4個選項
-                        selected_questions.forEach(
-                            question => {
-                                const optionPattern = /[A-D]\.\s*/; // 用正規表達式來標記 'A.', 'B.', 'C.', 'D.'
-                                const options = question.options.split(optionPattern).filter(Boolean);
+                    // if(question_type == '選擇題') { // 如果是選擇題就把options拆成ABCD 4個選項
+                    //     selected_questions.forEach(
+                    //         question => {
+                    //             const optionPattern = /[A-D]\.\s*/; // 用正規表達式來標記 'A.', 'B.', 'C.', 'D.'
+                    //             const options = question.options.split(optionPattern).filter(Boolean);
 
-                                // .trim是為了移除選項結尾的空格
-                                question.optionA = options[0]?.trim() || '';
-                                question.optionB = options[1]?.trim() || '';
-                                question.optionC = options[2]?.trim() || '';
-                                question.optionD = options[3]?.trim() || '';
+                    //             // .trim是為了移除選項結尾的空格
+                    //             question.optionA = options[0]?.trim() || '';
+                    //             question.optionB = options[1]?.trim() || '';
+                    //             question.optionC = options[2]?.trim() || '';
+                    //             question.optionD = options[3]?.trim() || '';
 
-                                delete question.options;
-                            }
-                        )
-                    }
+                    //             delete question.options;
+                    //         }
+                    //     )
+                    // }
 
                     // 呼叫addQuestionAPI寫入處理完的題目資料
                     axios.get(
