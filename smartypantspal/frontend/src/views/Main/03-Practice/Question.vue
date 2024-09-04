@@ -119,7 +119,7 @@ function transformData(QuestionObj) {
     const shuffledValue = shuffleArray(QuestionObj);
 
     return shuffledValue.map((item, index) => {
-        const degreeMap = { 容易: 'easy', 中等: 'median', 困難: 'hard' };
+        const degreeMap = { 簡單: 'easy', 普通: 'median', 困難: 'hard' };
         const typeMap = { 選擇題: 'radio', 簡答題: 'text' };
         let newItem = {
             original_id: item.question_id,
