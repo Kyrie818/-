@@ -41,7 +41,7 @@ import {
     LibraryOutline as Library,
     BookOutline as Book,
     Menu as menus,
-    ColorPalette as ThemeIcon,
+    ColorPaletteOutline as ThemeIcon,
     ColorWandOutline as FontIcon,
 } from '@vicons/ionicons5';
 import axios from 'axios';
