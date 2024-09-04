@@ -2,9 +2,7 @@
 (student records are uploaded to the server for storage), preventing cheating, navigation and feedback.
 
 <template>
-  <n-flex style="height: 93vh; display: flex; flex-direction: column; align-items: center; justify-content: center;" :style="{ fontSize: fontSize + 'px' }">
-    <n-flex style="width: 100%; height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-      <n-flex style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+  <n-flex style="height: 93vh; display: flex; flex-direction: column; align-items: center; justify-content: center;" :style="{ fontSize: fontSize + 'px' }"> 
         <div style="padding: 0px;">
           <QuestionCard
             v-if="currentIndex < items.length"
@@ -34,8 +32,6 @@
             {{ displayProgress }}
           </div>
         </div>
-      </n-flex>
-    </n-flex>
   </n-flex>
 </template>
 
@@ -424,7 +420,6 @@ onMounted(() => {
   font-size: var(--global-font-size);
 }
 .n-flex{
-  overflow: hidden;
   font-size: var(--global-font-size);
 } 
 

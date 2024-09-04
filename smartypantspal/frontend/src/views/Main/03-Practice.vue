@@ -2,14 +2,13 @@
 main content area support scrolling to reveal more content. Page functions include viewing questions and answers, displaying scores, etc.
 
 <template>
-    <div class="Main" >
+    <div class="Main">
         <!-- Vertical spacing for layout -->
         <n-space vertical>
             <n-layout has-sider>
-                <n-layout-sider bordered collapse-mode="transform" :collapsed-width="0" :width="240" show-trigger class="Content">
+                <n-layout-sider bordered collapse-mode="transform" :collapsed-width="0" :width="250" show-trigger class="Content">
                     <!-- SideMenu component for navigation -->
                     <SideMenu
-                        style="height: 93vh"
                         v-model:QuestionObj="QuestionObj"
                         v-model:AnswerObj="AnswerObj"
                         v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions"

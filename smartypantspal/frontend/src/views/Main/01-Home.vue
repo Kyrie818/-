@@ -10,9 +10,9 @@
                                 <n-card tag="div" class="section announce">
                                     <h2>公告</h2>
                                     <!-- Infinite scroll for announcements -->
-                                    <n-infinite-scroll style="height: 250px" :distance="10" @load="handleLoad">
-                                        <div v-for="i in count" :key="i" class="item">公告訊息{{ i }}</div>
-                                    </n-infinite-scroll>
+                                    <n-scroll style="height: 250px" :distance="10" @load="handleLoad">
+                                        <div v-for="i in 3" :key="i" class="item">公告訊息{{ i }}</div>
+                                    </n-scroll>
                                     <n-badge :value="2" dot :offset="[2, 10]">
                                         <n-button type="info" @click="goToRoute('announce')">查看所有公告</n-button>
                                     </n-badge>
@@ -22,9 +22,9 @@
                                 <n-card tag="div" class="section announce">
                                     <h2>成績預警</h2>
                                     <!-- Infinite scroll for grade warnings -->
-                                    <n-infinite-scroll style="height: 130px" :distance="10" @load="handleLoad">
-                                        <div v-for="i in count" :key="i" class="item">您在課目{{ i }}已被列為預警對象</div>
-                                    </n-infinite-scroll>
+                                    <n-scroll style="height: 130px" :distance="10" @load="handleLoad">
+                                        <div v-for="i in 2" :key="i" class="item">您在課目{{ i }}已被列為預警對象</div>
+                                    </n-scroll>
                                     <n-button type="info" @click="goToRoute('announce')">查看詳情</n-button>
                                 </n-card>
                             </n-gi>
@@ -91,6 +91,12 @@
                                         content="電腦視覺-HW5"
                                         time="2024-08-03 23:59"
                                     />
+                                    <n-timeline-item
+                                        type="success"
+                                        title="已發佈"
+                                        content="電腦視覺-HW6"
+                                        time="2024-08-04 23:59"
+                                    />
                                 </n-timeline>
                             </n-flex>
                         </n-card>
@@ -117,7 +123,7 @@ const showSummaryReport = ref(false);
 
 const fontSize = inject('fontSize');
 
-const count = ref(6);
+const count = ref();
 // Function to handle infinite scroll loading
 const handleLoad = () => {
     count.value += 1;

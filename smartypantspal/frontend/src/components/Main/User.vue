@@ -12,7 +12,7 @@
 import { h, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { NIcon } from 'naive-ui';
-import { Build as BuildIcon, PersonCircleOutline as personIcon, LogOutOutline as LogOutIcon, PeopleOutline as PeopleIcon, ColorWandOutline as FontIcon } from '@vicons/ionicons5';
+import { Build as BuildIcon, PersonCircleOutline as personIcon, LogOutOutline as LogOutIcon, PeopleOutline as PeopleIcon, ColorPaletteOutline as ThemeIcon, } from '@vicons/ionicons5';
 import axios from 'axios';
 import { logoutAPI } from '@/config/ApiRoutes';
 // Set up router
@@ -45,6 +45,11 @@ const menuOptions = ref([
         label: '登出',
         key: 'logout',
         icon: renderIcon(LogOutIcon),
+    },
+    {
+        label: '變更主題',
+        key: 'theme',
+        icon: renderIcon(ThemeIcon),
     },
 ]);
 
@@ -79,6 +84,12 @@ const logout = async () => {
     } catch (error) {
         message.error('處理過程發生錯誤:登出失敗');
     }
+};
+
+const theme = () => {
+    theme.value = !theme.value;
+    message.info('Theme Changed');
+    message.info("This change won't save.");
 };
 
 const handleSelect = (key) => {

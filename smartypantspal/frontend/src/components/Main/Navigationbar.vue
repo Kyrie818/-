@@ -210,12 +210,12 @@ const logout = async () => {
 };
 const large = async () => {
   if(fontSize.value < 20){
-    fontSize.value += 4;
+    fontSize.value += 5;
   }
 }
 const small = async () => {
   if(fontSize.value >12 ){
-    fontSize.value -= 4;
+    fontSize.value -= 5;
   }
 }
 

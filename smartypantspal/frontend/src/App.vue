@@ -38,7 +38,7 @@ const timeobj = ref([
 ]); // Object holding time data
 const ModStatus = ref('normal'); // Status of some modification
 const loadingBarTargetRef = ref(void 0); // Reference for the loading bar
-const fontSize = ref(16);
+const fontSize = ref(15);
 
 provide('fontSize', fontSize);
 // Provide these references globally

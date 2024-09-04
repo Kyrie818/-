@@ -13,8 +13,8 @@
                 <!-- User component to handle user related functionalities -->
                 <n-flex class="font-adjust-buttons" align="center" v-if="isMenuVisible">
                     <n-button-group>
-                        <n-button @click="smallFont" :disabled="fontSize <= 12">小</n-button>
-                        <n-button @click="largeFont" :disabled="fontSize >= 20">大</n-button>
+                        <n-button @click="smallFont" :disabled="fontSize <= 11">小</n-button>
+                        <n-button @click="largeFont" :disabled="fontSize >= 19">大</n-button>
                     </n-button-group>
                 </n-flex>
                 <User :NewPermissions="props.NewPermissions" />
