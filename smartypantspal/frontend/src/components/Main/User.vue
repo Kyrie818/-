@@ -1,3 +1,4 @@
+<!-- User.vue -->
 <template>
     <!-- Menu component with Naive UI NMenu -->
     <div class="dropdown-container" v-if="isMenuVisible">
@@ -9,7 +10,7 @@
 
 <script setup>
 // Import necessary functions and components from Vue
-import { h, onMounted, onUnmounted, ref, watch } from 'vue';
+import { h, inject, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { NIcon } from 'naive-ui';
 import { Build as BuildIcon, PersonCircleOutline as personIcon, LogOutOutline as LogOutIcon, PeopleOutline as PeopleIcon, ColorPaletteOutline as ThemeIcon, } from '@vicons/ionicons5';
@@ -23,6 +24,7 @@ const showSubMenu = ref(!isMenuVisible.value);
 // Define reactive variables and props
 const activeKey = ref('');
 const isMobile = ref(window.innerWidth < 768);
+const theme = inject('theme');
 
 const props = defineProps(['NewPermissions']);
 // Define function to render icons
@@ -42,14 +44,14 @@ const menuOptions = ref([
         icon: renderIcon(BuildIcon),
     },
     {
+        label: '變更主題',
+        key: 'changeTheme',
+        icon: renderIcon(ThemeIcon),
+    },
+    {
         label: '登出',
         key: 'logout',
         icon: renderIcon(LogOutIcon),
-    },
-    {
-        label: '變更主題',
-        key: 'theme',
-        icon: renderIcon(ThemeIcon),
     },
 ]);
 
@@ -74,7 +76,6 @@ onMounted(() => {
     });
 });
 
-// Define logout function
 const logout = async () => {
     try {
         // Wait for Axios POST request to complete
@@ -86,10 +87,8 @@ const logout = async () => {
     }
 };
 
-const theme = () => {
-    theme.value = !theme.value;
-    message.info('Theme Changed');
-    message.info("This change won't save.");
+const changeTheme = async () => {
+    theme.value = !theme.value
 };
 
 const handleSelect = (key) => {
@@ -97,6 +96,9 @@ const handleSelect = (key) => {
         logout();
     } else {
         activeKey.value = key;
+    }
+    if (key == 'changeTheme') {
+        changeTheme();
     }
 };
 watchEffect(() => {
@@ -107,10 +109,16 @@ watchEffect(() => {
 });
 </script>
 <style>
-/* CSS */
 .dropdown-container {
     display: flex;
     justify-content: center;
     align-items: center;
+}
+:root {
+    --background-color: rgba(255, 255, 255, 1);
+}
+
+body {
+    background-color: var(--background-color);
 }
 </style>

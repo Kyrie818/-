@@ -50,6 +50,7 @@ import { logoutAPI } from '@/config/ApiRoutes';
 const route = useRouter();
 const windowWidth = inject('windowWidth');
 const isMenuVisible = inject('isMenuVisible');
+const theme = inject('theme');
 // Define reactive variables and props
 const activeKey = ref('');
 const props = defineProps(['NewPermissions']);
@@ -153,12 +154,12 @@ const menuOptions = ref([
         label: () => h(
           'div',
           {
-            onClick: logout,
+            onClick: changeTheme,
           },
-          { default: () => "登出" }
+          { default: () => "變更主題" }
         ),
-        key: "logout",
-        icon: renderIcon(LogOutIcon),
+        key: "changeTheme",
+        icon: renderIcon(ThemeIcon),
       },
       {
         label: '字體縮放',
@@ -185,6 +186,17 @@ const menuOptions = ref([
         },
         ]
     },
+    {
+        label: () => h(
+          'div',
+          {
+            onClick: logout,
+          },
+          { default: () => "登出" }
+        ),
+        key: "logout",
+        icon: renderIcon(LogOutIcon),
+      },
     ]
   }
 ]);
@@ -207,6 +219,10 @@ const logout = async () => {
         // Handle error if request fails
         message.error('處理過程發生錯誤:登出失敗');
     }
+};
+
+const changeTheme = async () => {
+    theme.value = !theme.value
 };
 const large = async () => {
   if(fontSize.value < 20){
