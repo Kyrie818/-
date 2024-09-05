@@ -585,12 +585,12 @@ const GetAllQuestion = () => {
                   concept_lib.concept_name,
                   question_lib.degree,
                   question_lib.content,
-                  choiceQuestion_detail.option1,
-                  choiceQuestion_detail.option2,
-                  choiceQuestion_detail.option3,
-                  choiceQuestion_detail.option4,
+                  choicequestion_detail.option1,
+                  choicequestion_detail.option2,
+                  choicequestion_detail.option3,
+                  choicequestion_detail.option4,
                   question_lib.answer,
-                  choiceQuestion_detail.answer_explain
+                  choicequestion_detail.answer_explain
                 FROM 
                   question_lib
                 JOIN 

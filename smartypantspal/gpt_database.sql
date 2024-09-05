@@ -104,7 +104,7 @@ CREATE TABLE week_concept
   FOREIGN KEY (concept_id) REFERENCES concept_lib(concept_id) ON DELETE CASCADE
 );
 
-CREATE TABLE choiceQuestion_detail
+CREATE TABLE choicequestion_detail
 (
 	detail_id INT NOT NULL AUTO_INCREMENT,
 	option1 text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ,
