@@ -1,7 +1,7 @@
 <!-- 00-Main.vue -->
 <template>
-    <n-layout class="body" :style="{ fontSize: fontSize + 'px' }">
-        <n-layout-header bordered>
+    <n-layout class="body" :style="{ fontSize: fontSize + 'px'}" > 
+        <n-layout-header position="fixed" >
             <!-- Navigation bar section -->
             <n-flex class="nav_bar" justify="space-around" size="large">
                 <!-- Application title -->
@@ -20,8 +20,7 @@
                 <User :NewPermissions="props.NewPermissions" />
             </n-flex>
         </n-layout-header>
-
-        <n-layout-content :style="{ fontSize: fontSize + 'px' }">
+        <n-layout-content :style="{ overflowY: 'auto', height: 'calc(100vh - 80px)' }" :native-scrollbar="false">
             <!-- Main content area where router views are displayed -->
             <div>
                 <loading v-if="theme" v-model:active="isLoading" :can-cancel="false" :is-full-page="false" background-color="rgba(255, 255, 255, 1)" :opacity="1" transition="none">
@@ -95,7 +94,7 @@
                         closable
                         @close="handleClose"
                         :class="{ lightheme: theme, darktheme: !theme }"
-                        style="width: 300px; height: 500px; position: fixed; bottom: 150px; right: 30px;"
+                        style="position: fixed; "
                     >
                         <template #header>
                             <div class="header">
@@ -109,7 +108,6 @@
                             <div class="chat">
                                 <n-scrollbar  ref="scrolldown" style="max-height: 345px" trigger="none">
                                     <div class="messages">
-
                                         <div
                                             v-for="(msg, index) in messages"
                                             :key="msg.id"
@@ -416,7 +414,7 @@ const setMessageRef = (el, index) => {
     overflow-x: unset;
 }
 .nav_bar {
-    height: 60px;
+    /* height: 60px; */
     display: flex;
     align-items: center;
 }
@@ -566,6 +564,12 @@ const setMessageRef = (el, index) => {
     right: 20px;
     bottom: 20px;
 }
+.n-card{
+    width:280px; 
+    height: 500px;
+    bottom: 110px;
+    right: 10px; 
+}
 
 .header {
     display: flex;
@@ -589,7 +593,7 @@ const setMessageRef = (el, index) => {
     border: 2px solid hwb(192 67% 0% / 0.521);
 }
 
-@media (max-width: 1380px) {
+@media (max-width: 1200px) {
     .body {
         font-size: 12px;
     }
@@ -605,18 +609,13 @@ const setMessageRef = (el, index) => {
     .chat-container {
         flex-direction: column;
     }
-}
-@media screen and (min-resolution: 2dppx) {
-    .body {
-        font-size: 18px; /* Increase font size for high-resolution screens */
-    }
-    .floatingButtonWrapper {
-        right: 15px;
-        bottom: 15px;
-        width: 60px;
-        height: 60px;
+    .n-card{
+        /* width:200px;  */
+        /* height: 400px;  */
+        bottom: 85px;
     }
 }
+
 @media (min-width: 1200px) {
     .floatingButtonWrapper {
         right: 50px;
@@ -629,7 +628,7 @@ const setMessageRef = (el, index) => {
     display: flex;
     flex-direction: column;
     height: 100%;
-    position: relative; /* Ensure that input-wrapper is positioned relative to this container */
+    position: relative;
     width: 105%;
 }
 
@@ -639,6 +638,7 @@ const setMessageRef = (el, index) => {
     padding: 10px;
     padding-right: 25px;
     padding-left: 0px;
+    /* max-height: 345px; */
 }
 .message {
     margin-bottom: 10px;

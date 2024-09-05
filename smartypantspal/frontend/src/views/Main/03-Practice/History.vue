@@ -1,8 +1,8 @@
 // This page is used to display students' answer records. When the page is loaded, the student's answer record data is obtained by calling the API.
 
 <template>
-    <div class="Main":style="{ fontSize: fontSize + 'px' }">
-        <n-scrollbar style="flex: 1;">
+    <div class="Main" :style="{ fontSize: fontSize + 'px' }">
+        <!-- <n-scrollbar style="flex: 1;"> -->
         <n-flex justify="space-around" size="large">
             <n-flex vertical justify="space-around">
                 <n-select 
@@ -42,7 +42,7 @@
                 </n-table>
             </n-flex>
         </n-flex>
-        </n-scrollbar>
+        <!-- </n-scrollbar> -->
     </div>
 </template>
 
