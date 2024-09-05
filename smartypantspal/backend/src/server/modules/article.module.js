@@ -849,8 +849,8 @@ const addQuestion = (inputValues) => {
   const option2 = inputValues.option2;
   const option3 = inputValues.option3;
   const option4 = inputValues.option4;
-  const answer = inputValues.answer.trim() === '' ? '此題未輸入詳解' : inputValues.answer;
-  const explain = inputValues.explain;
+  const answer = inputValues.answer && inputValues.answer.trim() !== '' ? inputValues.answer : '此題未輸入答案';
+  const explain = inputValues.explain && inputValues.explain.trim() !== '' ? inputValues.explain : '此題未輸入解釋';
 
   let concept_id;
 
@@ -1179,14 +1179,8 @@ const modifyQuestion = (inputValues) => {
   const option2 = inputValues.option2;
   const option3 = inputValues.option3;
   const option4 = inputValues.option4;
-  const answer = inputValues.answer.trim() === '' ? '此題未輸入詳解' : inputValues.answer;
-  const explain = inputValues.explain;
-
-  
-
-
-
-
+  const answer = inputValues.answer && inputValues.answer.trim() !== '' ? inputValues.answer : '此題未輸入答案';
+  const explain = inputValues.explain && inputValues.explain.trim() !== '' ? inputValues.explain : '此題未輸入解釋';
 
   let concept_id;
 

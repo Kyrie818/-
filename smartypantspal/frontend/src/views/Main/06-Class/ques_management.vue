@@ -274,7 +274,7 @@
         v-if="show_choiceQuesTable"
         class="table_style"
         :max-height="450"
-        :single-line="false"
+
     />
 
     <!-- 簡答題table -->
@@ -296,12 +296,11 @@
 <script setup>
 
     
-    import { NButton, useMessage, useDialog } from "naive-ui";
+    import { NButton, NEllipsis, useMessage, useDialog } from "naive-ui";
     import { onMounted, ref } from 'vue';
     import axios from 'axios';
     import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI, GetConceptIdByNameAPI, addQuestionByCsvAPI } from'@/config/ApiRoutes';
     import { Trash } from '@vicons/ionicons5'
-    
     const message = useMessage();
     const dialog = useDialog();
 
@@ -312,21 +311,50 @@
             { title: "測驗類型", key: "exam_type"},
             { title: "概念", key: "concept_name"},
             { title: "難易度", key: "degree"},
-            { title: "內容", key: "content"}, 
-
-            { 
+            {
+                title: "內容", key: "content",
+                render(row) {
+                    return h(NEllipsis, { expandTrigger: 'click', lineClamp: 2 }, () => row.content);
+                }
+            },
+            {
                 title: "選項",
                 key: "options",
                 children: [
-                    { title: "選項A", key: "option1"}, 
-                    { title: "選項B", key: "option2"}, 
-                    { title: "選項C", key: "option3"}, 
-                    { title: "選項D", key: "option4"}
+                    {
+                        title: "選項A", key: "option1",
+                        render(row) {
+                            return h(NEllipsis, { expandTrigger: 'click', lineClamp: 2 }, () => row.option1);
+                        }
+                    },
+                    {
+                        title: "選項B", key: "option2",
+                        render(row) {
+                            return h(NEllipsis, { expandTrigger: 'click', lineClamp: 2 }, () => row.option2);
+                        }
+                    },
+                    {
+                        title: "選項C", key: "option3",
+                        render(row) {
+                            return h(NEllipsis, { expandTrigger: 'click', lineClamp: 2 }, () => row.option3);
+                        }
+                    },
+                    {
+                        title: "選項D", key: "option4",
+                        render(row) {
+                            return h(NEllipsis, { expandTrigger: 'click', lineClamp: 2 }, () => row.option4);
+                        }
+                    },
                 ]
             },
 
             { title: "答案", key: "answer"},
-            { title: "解釋", key: "answer_explain"},
+            {
+                title: "解釋", key: "answer_explain",
+                render(row) {
+                    return h(NEllipsis, { expandTrigger: 'click', lineClamp: 2 }, () => row.answer_explain);
+                }
+            },
             {
                 title: "功能",
                 key: "actions",
@@ -365,8 +393,18 @@
             { title: "測驗類型", key: "exam_type"},
             { title: "概念", key: "concept_name"},
             { title: "難易度", key: "degree"},
-            { title: "內容", key: "content"},
-            { title: "答案", key: "answer"},
+            {
+                title: "內容", key: "content",
+                render(row) {
+                    return h(NEllipsis, { expandTrigger: 'click', lineClamp: 2 }, () => row.content);
+                }
+            },
+            {
+                title: "答案", key: "answer",
+                render(row) {
+                    return h(NEllipsis, { expandTrigger: 'click', lineClamp: 2 }, () => row.answer);
+                }
+            },
             {
                 title: "功能",
                 key: "actions",
@@ -658,12 +696,7 @@
                 required: true,
                 message: "請輸入答案！",
                 trigger: "blur"
-        },
-        explain: {
-                required: true,
-                message: "請輸入解釋！",
-                trigger: "blur"
-        } 
+        }
     }
 
     const quesForm_value = ref(
