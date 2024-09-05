@@ -1,11 +1,18 @@
 // This page is used to display students' answer records. When the page is loaded, the student's answer record data is obtained by calling the API.
 
 <template>
-    <div class="Main" style="height: 95vh" :style="{ fontSize: fontSize + 'px' }">
-        <n-flex style="height: 93vh" justify="space-around" size="large">
+    <div class="Main":style="{ fontSize: fontSize + 'px' }">
+        <n-scrollbar style="flex: 1;">
+        <n-flex justify="space-around" size="large">
             <n-flex vertical justify="space-around">
+                <n-select 
+                    v-model:value="selectedSort" 
+                    :options="sortOptions" 
+                    style=" width: 150px;  margin-top: 15px;"
+                    @update:value="updateSort"
+                />
                 <!-- Table to display records -->
-                <n-table class="table" striped>
+                <n-table class="table" striped :columns="columns" :data="records" :sort="sort" @sort-change="handleSortChange">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -35,6 +42,7 @@
                 </n-table>
             </n-flex>
         </n-flex>
+        </n-scrollbar>
     </div>
 </template>
 
@@ -72,6 +80,35 @@ onMounted(() => {
         });
 });
 
+const selectedSort = ref('class');
+const sortOptions = ref([
+    { label: '依課程名稱排序', value: 'class' },
+    { label: '依範圍排序', value: 'session_range' },
+    { label: '依成績排序', value: 'total_score' },
+    { label: '依日期排序', value: 'anwser_date' }
+]);
+
+function updateSort(value) {
+    if (sort.value.column === value) {
+        sort.value.order = sort.value.order === 'asc' ? 'desc' : 'asc';
+    } else {
+        sort.value.column = value;
+        sort.value.order = 'asc';
+    }
+}
+// Compute sorted records based on selected sort criteria
+const sortedRecords = computed(() => {
+    const { column, order } = sort.value;
+    if (!column) return records.value;
+    return [...records.value].sort((a, b) => {
+        const aValue = a[column];
+        const bValue = b[column];
+        if (aValue < bValue) return order === 'asc' ? -1 : 1;
+        if (aValue > bValue) return order === 'asc' ? 1 : -1;
+        return 0;
+    });
+});
+
 // Function to navigate to the detail page
 function todetail(record) {
     // Check if total_score is null or undefined
@@ -93,20 +130,19 @@ function todetail(record) {
 .table {
     height: 90%;
     width: 75vw;
+    min-height: 800px;
 }
+
 .no-data {
     text-align: center;
     /* vertical center */
     vertical-align: middle;
     font-size: 20px;
 }
-:root {
-    --global-font-size: 16px;
-}
 .n-button,.n-flex, .n-table, .n-tag {
     font-size: var(--global-font-size);
 }
-@media (max-width: 1180px) {
+/* @media (max-width: 1180px) {
     .table {
         width: 200%;
         overflow-x: auto;
@@ -119,7 +155,7 @@ function todetail(record) {
 @media screen and (min-resolution: 2dppx) {
     .table {
         width: 80%;
-        font-size: 1.2rem; /* 提升字体大小，以适应高分辨率显示 */
+        font-size: 1.2rem; 
     }
-}
+} */
 </style>

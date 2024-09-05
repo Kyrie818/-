@@ -6,10 +6,9 @@ main content area support scrolling to reveal more content. Page functions inclu
         <!-- Vertical spacing for layout -->
         <n-space vertical>
             <n-layout has-sider>
-                <n-layout-sider bordered collapse-mode="transform" :collapsed-width="0" :width="240" show-trigger class="Content">
+                <n-layout-sider bordered collapse-mode="transform" :collapsed-width="0" :width="250" show-trigger class="Content">
                     <!-- SideMenu component for navigation -->
                     <SideMenu
-                        style="height: 93vh"
                         v-model:QuestionObj="QuestionObj"
                         v-model:AnswerObj="AnswerObj"
                         v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions"
@@ -19,7 +18,7 @@ main content area support scrolling to reveal more content. Page functions inclu
                     ></SideMenu>
                 </n-layout-sider>
                 <n-layout class="Content">
-                    <n-scrollbar>
+                    <!-- <n-scrollbar> -->
                         <!-- RouterView for dynamic content based on routing -->
                         <RouterView
                             :NewPermissions="props.NewPermissions"
@@ -29,7 +28,7 @@ main content area support scrolling to reveal more content. Page functions inclu
                             v-model:type_options="type_options"
                             @update:totalScoreForChoiceQuestions="handleScoreUpdate"
                         ></RouterView>
-                    </n-scrollbar>
+                    <!-- </n-scrollbar> -->
                 </n-layout>
             </n-layout>
         </n-space>
@@ -44,6 +43,10 @@ const QuestionObj = ref([]);
 const AnswerObj = ref([]);
 const class_options = ref();
 const type_options = ref();
+const currentIndex = ref(0); // Index of the currently displayed question
+provide('currentIndex', currentIndex);
+const answeredQuestions = ref(new Set());
+provide('answeredQuestions', answeredQuestions);
 let totalScoreForChoiceQuestions = ref('');
 
 // Function to handle score updates from child components
@@ -54,3 +57,7 @@ const handleScoreUpdate = (newScore) => {
 // Define props to receive NewPermissions from parent component
 const props = defineProps(['NewPermissions']);
 </script>
+
+<style scoped>
+
+</style>

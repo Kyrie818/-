@@ -2,25 +2,25 @@
 (student records are uploaded to the server for storage), preventing cheating, navigation and feedback.
 
 <template>
-  <n-flex style="height: 95vh; display: flex; flex-direction: column; align-items: center; justify-content: center;" :style="{ fontSize: fontSize + 'px' }">
-    <n-flex style="width: 100%; height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-      <n-flex style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-        <div style="padding: 20px;">
+  <n-flex style="height: 93vh; display: flex; flex-direction: column; align-items: center; justify-content: center;" :style="{ fontSize: fontSize + 'px' }"> 
+        <div style="padding: 0px;">
           <QuestionCard
             v-if="currentIndex < items.length"
             :item="items[currentIndex]"
-            :locked="inputsLocked"
+            :locked="inputsLocked || answeredQuestions.has(items[currentIndex].original_id)"
+            :isLocked="answeredQuestions.has(items[currentIndex].original_id)"
             v-model:QuestionObj="QuestionObj"
             v-model:AnswerObj="answer_value"
+            :showExplain="showExplain"
             :key="currentIndex"
           />
         </div>
-        <div style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
-          <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一题</n-button>
-          <n-button @click="endPractice" :disabled="lock_commit_answer" >作答完畢</n-button>              
+        <div class="button" style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px;">
+          <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一題</n-button>
+          <n-button @click="endPractice" :disabled="lock_commit_answer || answeredQuestions.has(items[currentIndex].original_id)" >作答完畢</n-button>              
           <n-button @click="nextQuestion" :disabled="currentIndex >= items.length-1">下一題</n-button>
         </div>
-        <div style="margin-top: 10vh;">
+        <div style="margin-top: 5vh;" class="progress">
           <n-progress
             type="line"
             :percentage="progressPercentage"
@@ -28,17 +28,15 @@
             processing
             style="width: 50vh;"
           />
-          <div style="text-align: center; margin-top: 10px;">
+          <div style="text-align: center; margin-top: 15px;">
             {{ displayProgress }}
           </div>
         </div>
-      </n-flex>
-    </n-flex>
   </n-flex>
 </template>
 
 <script setup>
-import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import { ref, computed, onBeforeUnmount, onMounted, watch, provide } from 'vue';
 import QuestionCard from '@/components/practice/QuestionCard.vue';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
@@ -70,7 +68,8 @@ var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
 var question_ID = [];
 
-const currentIndex = ref(0); // Index of the currently displayed question
+// const currentIndex = ref(0); // Index of the currently displayed question
+const currentIndex = inject('currentIndex');
 const progressPercentage = computed(() => {
     return ((currentIndex.value + 1) / items.value.length) * 100; // Calculate progress percentage
 });
@@ -81,6 +80,7 @@ const displayProgress = computed(() => {
 let have_text_question = false; // Check if there are short answer questions
 
 const items = computed(() => transformData(QuestionObj.value));
+const showExplain = ref(false);
 
 // const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
 //   const { id, class: className, sessionRange } = route.params;
@@ -125,7 +125,9 @@ function transformData(QuestionObj) {
             original_id: item.question_id,
             id: index + 1, // ID may not reflect original order due to shuffling
             question_title: item.content,
-            degree: degreeMap[item.degree],
+            //degree: degreeMap[item.degree],
+            explain: "",
+            answer: "",
             question_type: typeMap[item.question_type],
         };
 
@@ -152,11 +154,14 @@ function transformData(QuestionObj) {
 
 let startTime = new Date();
 let index = 0;    //紀錄現在答題順序
+const answeredQuestions = inject('answeredQuestions');
+
 const endPractice = async () => {
   let practiceDate = new Date();
   let endTime = new Date();
   let practiceTime = parseInt(endTime - startTime) / 1000; 
   let questionId = logUserInputs();
+  answeredQuestions.value.add(items.value[currentIndex.value].original_id);
 
   axios.get(GetAnswerAPI, {
     params: {
@@ -168,6 +173,24 @@ const endPractice = async () => {
   }).then(response => {
     let studentId = props.NewPermissions.name.value;
     console.log(response.data);
+    showExplain.value = true;
+    let id = items.value.findIndex(function(item) {
+      return item.original_id === questionId;
+    });
+    items.value[id].explain = response.data[0].explain;
+    let questionAnswer;
+    if(response.data[0].answer){
+        const regex = `${response.data[0].answer}\\.(.*?)(?=,[A-Z]\\.|\s*$)`;
+        const match = response.data[0].content.match(regex);
+        if (match) {
+            questionAnswer = match[1].trim();
+            console.log("選項內容:", questionAnswer);
+        } else {
+            console.log("未找到選項");
+        }
+    }
+    console.log(questionAnswer);
+    items.value[id].answer = questionAnswer;
     answer_value.value = response.data;
     axios.post(UploadPracticeTable, {
       params: {
@@ -360,6 +383,7 @@ onBeforeUnmount(() => {
 
 // Move to the previous question
 const prevQuestion = () => {
+  showExplain.value = false;
   startTime = new Date();
   if (currentIndex.value > 0) {
     currentIndex.value -= 1;
@@ -369,12 +393,14 @@ const prevQuestion = () => {
 
 // Move to the next question
 const nextQuestion = () => {
+  showExplain.value = false;
   startTime = new Date();
   if (currentIndex.value < items.value.length) {
     currentIndex.value += 1;
     lock_commit_answer.value = false;
   }
 };
+// provide('currentIndex', currentIndex);
 
 watch(fontSize, (newSize) => {
     document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
@@ -386,20 +412,15 @@ onMounted(() => {
 
 </script>
 
-<style>
+<style scoped>
 :root {
   --global-font-size: 16px;
 }
-.n-button,.n-flex {
+.n-button{
   font-size: var(--global-font-size);
 }
+.n-flex{
+  font-size: var(--global-font-size);
+} 
 
-@media (max-width: 1380px) {
-    /* Add specific styles for small screens if needed */
-}
-
-/* Style for high-resolution screens */
-@media screen and (min-resolution: 2dppx) {
-    /* Add specific styles for high-resolution screens if needed */
-}
 </style>

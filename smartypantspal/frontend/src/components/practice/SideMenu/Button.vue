@@ -17,7 +17,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, inject } from 'vue';
 import { LogInOutline as LogInIcon } from '@vicons/ionicons5';
 import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
@@ -31,11 +31,12 @@ const route = useRoute();
 
 // Define properties passed to this component
 const props = defineProps(['NewPermissions']);
-
 // Define models for data binding
 const class_option = defineModel('class_option');
 const type_option = defineModel('type_option');
 let Question = defineModel('QuestionObj');
+const currentIndex = inject('currentIndex');
+const answeredQuestions = inject('answeredQuestions');
 
 // Handler for starting the quiz
 const handleClick1 = async () => {
@@ -50,10 +51,16 @@ const handleClick1 = async () => {
         })
         .then((response) => {
             Question.value = response.data; // Update Question object with response data
+            if (currentIndex) {
+                console.log('currentIndex:', currentIndex);
+                currentIndex.value = 0; // Set currentIndex to 0
+                answeredQuestions.value.clear();
+            }
             button1Clicked.value = true;
             router.push({
                 name: 'quiz', // Navigate to the 'quiz' route
             });
+            
         })
         .catch((error) => {
             console.log(error); // Log error to the console

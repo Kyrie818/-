@@ -1,6 +1,6 @@
 <!-- 01-Home.vue -->
 <template>
-    <n-scrollbar style="max-height: 95vh; flex: 1; overflow-y: auto">
+    <n-scrollbar style="flex: 1;">
         <div class="page">
             <div class="Main" :style="{ fontSize: fontSize + 'px' }">
                 <n-grid cols="1 1380:5 1835:5" :x-gap="12" :y-gap="12">
@@ -10,9 +10,9 @@
                                 <n-card tag="div" class="section announce">
                                     <h2>公告</h2>
                                     <!-- Infinite scroll for announcements -->
-                                    <n-infinite-scroll style="height: 250px" :distance="10" @load="handleLoad">
-                                        <div v-for="i in count" :key="i" class="item">公告訊息{{ i }}</div>
-                                    </n-infinite-scroll>
+                                    <n-scroll style="height: 250px" :distance="10" @load="handleLoad">
+                                        <div v-for="i in 3" :key="i" class="item">公告訊息{{ i }}</div>
+                                    </n-scroll>
                                     <n-badge :value="2" dot :offset="[2, 10]">
                                         <n-button type="info" @click="goToRoute('announce')">查看所有公告</n-button>
                                     </n-badge>
@@ -22,9 +22,9 @@
                                 <n-card tag="div" class="section announce">
                                     <h2>成績預警</h2>
                                     <!-- Infinite scroll for grade warnings -->
-                                    <n-infinite-scroll style="height: 130px" :distance="10" @load="handleLoad">
-                                        <div v-for="i in count" :key="i" class="item">您在課目{{ i }}已被列為預警對象</div>
-                                    </n-infinite-scroll>
+                                    <n-scroll style="height: 130px" :distance="10" @load="handleLoad">
+                                        <div v-for="i in 2" :key="i" class="item">您在課目{{ i }}已被列為預警對象</div>
+                                    </n-scroll>
                                     <n-button type="info" @click="goToRoute('announce')">查看詳情</n-button>
                                 </n-card>
                             </n-gi>
@@ -32,17 +32,17 @@
                     </n-gi>
                     <n-gi span="1 800:3">
                         <n-flex justify="space-around" size="large">
-                            <n-grid cols="1 800:2" :x-gap="12" :y-gap="12">
-                                <n-gi>
+                            <n-grid cols="1 800:1" :x-gap="12" :y-gap="12">
+                                <!-- <n-gi>
                                     <n-card tag="div" class="section activity">
                                         <h2>總結報告</h2>
                                         <p>查看最近的學習記錄和成果</p>
                                         <n-progress :percentage="100" />
                                         <n-button type="warning" :disabled="progress < 100" @click="showSummaryReport = true">生成</n-button>
                                     </n-card>
-                                </n-gi>
+                                </n-gi> -->
                                 <n-gi>
-                                    <n-card tag="div" class="section exams" size="huge">
+                                    <n-card tag="div" class="section exams">
                                         <h2>即將到來的考試</h2>
                                         <p>下一次考試：電腦視覺</p>
                                         <n-button type="warning" @click="goToRoute('history')">準備考試</n-button>
@@ -91,6 +91,12 @@
                                         content="電腦視覺-HW5"
                                         time="2024-08-03 23:59"
                                     />
+                                    <n-timeline-item
+                                        type="success"
+                                        title="已發佈"
+                                        content="電腦視覺-HW6"
+                                        time="2024-08-04 23:59"
+                                    />
                                 </n-timeline>
                             </n-flex>
                         </n-card>
@@ -117,7 +123,7 @@ const showSummaryReport = ref(false);
 
 const fontSize = inject('fontSize');
 
-const count = ref(6);
+const count = ref();
 // Function to handle infinite scroll loading
 const handleLoad = () => {
     count.value += 1;
@@ -178,7 +184,7 @@ onMounted(() => {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    height: 95vh;
+    /* height: 93vh; */
 }
 .section {
     padding: 20px;
@@ -206,7 +212,7 @@ h2 {
 }
 @media (max-width: 1380px) {
     .page {
-        height: 93vh;
+        /* height: 93vh; */
         display: flex;
         flex-direction: column;
     }

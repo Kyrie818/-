@@ -8,7 +8,7 @@
             <n-grid :cols="2" style="gap: 10px" :style="{ fontSize: fontSize + 'px' }">
                 <n-grid-item v-for="(option, i) in item.options" :key="i" :style="{ display: option.label ? 'block' : 'none' }">
                     <div v-if="option.label">
-                        <n-card class="card_body" :bordered="true" :style="getButtonStyle(option.value, item.original_id, item.selectedOption, choice_question_answer)">
+                        <n-card class="card_body" :bordered="true" :style="getButtonStyle(option.value, item.original_id, item.selectedOption, item.answer)">
                             <n-radio :value="option.value" :disabled="option.disabled" :label="option.label" />
                         </n-card>
                     </div>
@@ -20,12 +20,12 @@
         <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
         <template #footer>
             <div>
-                <span class="card_footer">degree: {{ item.degree }}</span>
-                <div v-if="isDetailRoute">
-                    <div v-if="item.question_type === 'radio'">
+                <!-- <span class="card_footer">degree: {{ item.degree }}</span> -->
+                <div>
+                    <div v-if="item.question_type === 'radio' && item.explain">
                         <span>explain: {{ item.explain }}</span>
                     </div>
-                    <div v-if="item.question_type === 'text'">
+                    <div v-if="item.question_type === 'text' && item.explain">
                         <span>{{ item.explain }}</span>
                     </div>
                 </div>
@@ -52,6 +52,9 @@ const props = defineProps({
         required: true,
     },
     locked: {
+        type: Boolean,
+    },
+    islocked: {
         type: Boolean,
     },
 });
@@ -83,12 +86,12 @@ watch(
     },
 );
 
-const getButtonStyle = (optionValue, questionId, selectedOption, choice_question_answer, value) => {
+const getButtonStyle = (optionValue, questionId, selectedOption, correctAnswer) => {
     //用來判斷正確答案顯示綠框,學生選錯的顯示紅框
-    console.log(item);
-    console.log(optionValue);
-    console.log(selectedOption);
-    console.log(choice_question_answer);
+
+    console.log(correctAnswer);          //該題的正確答案
+    console.log(optionValue);            //該次輪到哪個選項
+    console.log(selectedOption);         //該次選到的選項
     console.log(gpt_results.value);
     let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
     const answer = answer_value.value.find((answer) => answer.question_id === questionId);
@@ -107,20 +110,17 @@ const getButtonStyle = (optionValue, questionId, selectedOption, choice_question
     console.log(route.path);
     
     //&& route.path.includes('/detail')
-    if (answer) {
+    if (correctAnswer) {
         console.log("enter");
         // If the current option is the correct answer
-        if (questionAnswer === optionValue) {
+        if (correctAnswer === optionValue) {
             return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #90ee90; border-width: 2px;'; // Green border
         }
         // If the current option is the one selected by the user, but not the correct answer
-        else if (selectedOption === optionValue && answer.anwser !== selectedOption) {
+        else if (selectedOption === optionValue && correctAnswer !== selectedOption) {
             return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // Red border
         }
         // Check whether contains the current optionValue and is not the correct answer
-        else if (choice_question_answer.includes(optionValue) && answer.anwser !== optionValue) {
-            return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // Red border
-        }
     }
 
     // If there is no match or no selection, no special styles are applied
@@ -308,18 +308,18 @@ onMounted(() => {
 
 <style scoped>
 .cards {
-    width: 50dvw;
+    width: 93vh;
     background-color: hsla(194, 100%, 75%, 0.1);
 }
 
 .card_head, .card_body, .card_footer {
     font-size: 1.2rem;
 }
+
 .card_body {
     display: flex;
     justify-content: center;
-    /* height: 150px; */
-    
+    /* height: 150px; */ 
 }
 
 .n-radio :deep() .n-radio__label {
@@ -338,15 +338,15 @@ onMounted(() => {
 
 @media (max-width: 768px) {
     .cards {
-        width: 90vw; /* 在屏幕宽度小于768px时调整宽度 */
-        font-size: 1rem; /* 调整字体大小以适应小屏幕 */
+        width: 90vw;
+        font-size: 1rem;
     }
 }
 
 @media (max-width: 480px) {
     .cards {
-        width: 95vw; /* 在屏幕宽度小于480px时进一步调整宽度 */
-        font-size: 0.9rem; /* 调整字体大小 */
+        width: 95vw;
+        font-size: 0.9rem;
     }
 }
 :root {
@@ -355,4 +355,5 @@ onMounted(() => {
 .n-card, .n-radio-group, .n-grid {
     font-size: var(--global-font-size);
 }
+
 </style>
