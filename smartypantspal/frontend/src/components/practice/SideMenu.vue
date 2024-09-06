@@ -3,10 +3,10 @@
         <div style="padding: 10px; flex-grow: 1; flex-direction: column; display: flex">
             <n-flex vertical>
                 <!-- Select component for choosing the subject -->
-                <n-select class="side_content" v-model:value="class_options" :options="options1" placeholder="Select Subject" />
+                <n-select class="side_content" v-model:value="class_options" :options="options1" placeholder="Select Subject" @update:value="classChange"/>
 
                 <!-- Select component for choosing the session; allows multiple selections -->
-                <n-select class="side_content" v-model:value="type_options" multiple :options="options2" placeholder="Select Session" />
+                <n-select class="side_content" v-model:value="type_options" multiple :options="options2" placeholder="Select Session" @update:value="typeChange"/>
 
                 <!-- Button component with events for starting and stopping the countdown -->
                 <Button
@@ -48,6 +48,8 @@ const totalScoreForChoiceQuestions = defineModel('totalScoreForChoiceQuestions')
 const AnswerObj = defineModel('AnswerObj');
 const class_options = defineModel('class_options');
 const type_options = defineModel('type_options');
+const bothSelected = ref(false);
+provide('bothSelected',bothSelected);
 
 // Reactive state for managing timer and active status
 const active = ref(false);
@@ -98,6 +100,20 @@ const countdown_finished = ref(null);
 const handleCountdownFinished = () => {
     if (countdown_finished.value) {
         countdown_finished.value.handleClick2(); // Call method in AnotherComponent
+    }
+};
+
+const classChange = (value) => {
+    classChange.value = true;
+    if(classChange.value && typeChange.value){
+        bothSelected.value = true;
+    }
+};
+
+const typeChange = (value) => {
+    typeChange.value = true;
+    if(classChange.value && typeChange.value){
+        bothSelected.value = true;
     }
 };
 
