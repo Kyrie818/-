@@ -2,7 +2,7 @@
     <div class="actionContainer_style" :style="{ fontSize: fontSize + 'px' }">
         <n-select :options="course_options" class="selectStyle"/>
         <n-button type="primary" animated @click="addFile">
-            新增學生
+            新增教材
         </n-button>
     </div>
     
