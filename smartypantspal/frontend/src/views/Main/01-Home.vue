@@ -45,7 +45,7 @@
                                     <n-card tag="div" class="section exams">
                                         <h2>即將到來的考試</h2>
                                         <p>下一次考試：電腦視覺</p>
-                                        <n-button type="warning" @click="goToRoute('record')" >準備考試</n-button>
+                                        <n-button type="primary" @click="goToRoute('record')" >準備考試</n-button>
                                     </n-card>
                                 </n-gi>
                             </n-grid>
