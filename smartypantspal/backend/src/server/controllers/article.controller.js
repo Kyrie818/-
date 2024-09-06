@@ -75,6 +75,32 @@ const articlUploadPracticeTable = (req, res) => {
   })
 }
 
+const articleGetPermission = (req, res) => {
+  const SearchValues = req.query;
+  articleModule.GetPermission(SearchValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleGetWeek = (req, res) => {
+  const SearchValues = req.query;
+  articleModule.GetWeek(SearchValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleGetClass = (req, res) => {
+  articleModule.GetClass().then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
 
 
 // 辰翰 8/4 獲取question_lib所有資料
@@ -424,6 +450,9 @@ module.exports.articlGetAnswer = articlGetAnswer;
 module.exports.gpt_response_table = gpt_response_table;
 module.exports.articlGetGptJudge = articlGetGptJudge;
 module.exports.articlUploadPracticeTable = articlUploadPracticeTable;
+module.exports.articleGetPermission = articleGetPermission;
+module.exports.articleGetWeek = articleGetWeek;
+module.exports.articleGetClass = articleGetClass;
 
 // 辰翰 8/4 獲取pred_question所有資料
 module.exports.articlGetAllQuestion = articlGetAllQuestion;

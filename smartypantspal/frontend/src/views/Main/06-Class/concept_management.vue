@@ -478,6 +478,7 @@
                         .then(
                             response => {
                                 get_allConcept();   // 成功修改後重新獲取concept_lib內容
+                                get_allWeekConcept();
                                 message.success("概念修改成功！")
                             }
                         )

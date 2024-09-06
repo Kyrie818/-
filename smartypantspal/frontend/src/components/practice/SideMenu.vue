@@ -35,9 +35,11 @@
 import Button from '@/components/practice/SideMenu/Button.vue';
 import Timer from '@/components/practice/SideMenu/Timer.vue';
 import Score from '@/components/practice/SideMenu/Score.vue';
-import { h, computed, ref, onBeforeUnmount, onMounted, inject } from 'vue';
+import { h, computed, ref, onBeforeUnmount, onMounted, inject, watch } from 'vue';
 import { NIcon } from 'naive-ui';
 import { useRoute } from 'vue-router';
+import axios from 'axios';
+import { getWeekAPI, getClassAPI} from'@/config/ApiRoutes';
 
 // Get the current route
 const route = useRoute();
@@ -60,33 +62,60 @@ const showTimer = computed(() => {
 // Define properties passed to this component
 const props = defineProps(['NewPermissions']);
 
-// Options for the subject selection dropdown
-const options1 = [
-    {
-        label: 'Computer Vision',
-        value: 'CV',
-    },
-    {
-        label: 'Natural Language Processing',
-        value: 'NLP',
-    },
-];
 
-// Options for the session selection dropdown
-const options2 = [
-    {
-        label: 'Week1',
-        value: '第一周',
+const options1 = ref([]);
+
+function get_class() {
+    axios.get(getClassAPI).then(
+        response => {
+            console.log(response.data);
+            options1.value = response.data
+        }
+    ).catch(
+        error => {
+            console.log(error);
+            message.success("錯誤！")
+        }
+    )
+}
+
+const options2 = ref([]);
+
+watch(class_options, () => {
+    get_week();
+    type_options.value = [];
+})
+
+
+function get_week() {
+    console.log(class_options.value)
+    axios.get(getWeekAPI,{
+        params: {
+            class_id: class_options.value,
+            exam_type: "練習"
+        }
+    }).then(
+        response => {
+            console.log(response.data);
+            options2.value = response.data
+        }
+    ).catch(
+        error => {
+            console.log(error);
+            message.success("錯誤！")
+        }
+    )
+}
+
+
+onMounted(
+    () => {
+        get_class();
     },
-    {
-        label: 'Week2',
-        value: '第二周',
-    },
-    {
-        label: 'Week3',
-        value: '第三周',
-    },
-];
+);
+
+
+
 
 // Reactive flag for inversion state
 const inverted = ref(false);

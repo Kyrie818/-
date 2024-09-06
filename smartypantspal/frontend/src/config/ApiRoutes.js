@@ -13,6 +13,9 @@ var CatchStudentTableAPI = BaseRoute + "/api/catch_student_table"
 var UploadGPTresAPI = BaseRoute + "/api/upload_gpt_response_table"
 var UploadstdTableAPI = BaseRoute + "/api/upload_student_table"
 var UploadPracticeTable = BaseRoute + "/api//upload_practice_table";
+var getPermissionAPI = BaseRoute + "/api/get_permission";
+var getWeekAPI = BaseRoute + "/api/get_week";
+var getClassAPI = BaseRoute + "/api/get_class";
 var sql = `${BaseRoute}/api/sql`
 
 
@@ -68,7 +71,10 @@ export {
     CatchStudentTableAPI,
     UploadGPTresAPI,
     UploadstdTableAPI,
-    UploadPracticeTable,    
+    UploadPracticeTable,
+    getPermissionAPI,
+    getWeekAPI,
+    getClassAPI,
     sql,
     GetAllQuestionAPI, // 辰翰 8/4
     GetAllConceptAPI, // 辰翰 8/11

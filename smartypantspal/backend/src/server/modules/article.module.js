@@ -541,6 +541,109 @@ const GetGptJudge = (SearchValues) => {
 };
 
 
+const GetWeek = (SearchValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        let weekArray = [];
+        let class_id = SearchValues.class_id;
+        let exam_type = SearchValues.exam_type;
+        console.log(class_id);
+        console.log(exam_type);
+        let sql = 'SELECT week from exam_lib WHERE class_id = ? AND exam_type = ?';
+        if(class_id && exam_type){
+          conn.query(sql, [class_id, exam_type], (error, result) => {
+            if(error){
+              reject(error);
+            }
+            else{
+              console.log(result);
+              for(let i = 0; i < 18; i++){
+                let week = new Object();
+                week.label = "week" + (i + 1);
+                week.value = (i + 1);
+                week.disabled = !result.some(item => item.week === (i + 1));
+                weekArray[i] = week;
+              }
+              console.log(weekArray);
+              resolve(weekArray);
+              conn.release();
+            }
+          });
+        }
+        else{
+          reject("請輸入正確資料");
+        }
+      }
+    })
+  })
+}
+
+const GetClass = () => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        let classArray = [];
+        let sql = 'SELECT * FROM class_lib';
+        conn.query(sql, (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            if(result && result.length > 0){
+              for(let i = 0; i < result.length; i++){
+                let course = new Object();
+                course.label = result[i].class_name;
+                course.value = result[i].class_id;
+                classArray[i] = course;
+              }
+              console.log(classArray);
+              resolve(classArray);
+              conn.release();
+            }
+            else{
+              reject("沒有課程");
+            }
+          }
+        });
+      }
+    });
+  });
+}
+
+const GetPermission = (SearchValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        let permission = false;
+        let userName = SearchValues.username;
+        let sql = 'SELECT isboss FROM login WHERE username = ?';
+        conn.query(sql, [userName], (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            console.log(result);
+            if(result && result[0].isboss === '管理員'){
+              permission = true;
+            }
+            resolve(permission);
+          }
+        });
+      }
+    });
+  });
+}
+
 
 // 辰翰 8/4 獲取question_lib所有資料
 const GetAllQuestion = () => {
@@ -2294,6 +2397,10 @@ module.exports.GetAnswer = GetAnswer;
 module.exports.gpt_table = gpt_table;
 module.exports.GetGptJudge = GetGptJudge;
 module.exports.upload_practice_table = upload_practice_table;
+module.exports.GetWeek = GetWeek;
+module.exports.GetClass = GetClass;
+module.exports.GetPermission = GetPermission;
+
 
 // 辰翰 8/4
 module.exports.GetAllQuestion = GetAllQuestion;
