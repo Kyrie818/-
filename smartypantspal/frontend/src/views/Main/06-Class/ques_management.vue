@@ -242,7 +242,7 @@
                 @change="handleUploadChange"
                 style="margin-right: 5px;"
                 :show-file-list="true"
-                accept=".csv"
+                accept=".csv, .xlsx"
             >
                 <n-button>上傳{{ quesForm_value.question_type }}CSV</n-button>
             </n-upload>
@@ -304,6 +304,8 @@
     import axios from 'axios';
     import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI, GetConceptIdByNameAPI, addQuestionByCsvAPI } from'@/config/ApiRoutes';
     import { Trash } from '@vicons/ionicons5'
+    import * as XLSX from 'xlsx';
+
     const message = useMessage();
     const dialog = useDialog();
 
@@ -1080,18 +1082,46 @@
     // 上傳按鈕handler
     const handleUploadChange = ( { file, fileList } ) => {
 
+        const fileType = file.name.split('.').pop(); // 取得文件副檔名
         const reader = new FileReader();
-        reader.readAsText(file.file);
 
-        reader.onload = (event) => {
-            const content = event.target.result;
+        // 若匯入檔案為.csv
+        if(fileType == 'csv') {
 
-            importCSV(content); // 檔案讀取完後呼叫importCSV匯入CSV檔
-        };
+            reader.readAsText(file.file); // 讀取為字串形式
+
+            reader.onload = (event) => {
+                const content = event.target.result;
+                console.log(content);
+                
+                importCSV(content); // 檔案讀取完後呼叫importCSV匯入CSV檔
+            };
+
+        }
+        // 若匯入檔案為.xlsx
+        else if(fileType === 'xlsx') {
+
+            reader.readAsArrayBuffer(file.file); // 讀取為陣列形式
+
+            reader.onload = (event) => {
+
+                const content = event.target.result;
+                const workbook = XLSX.read(content, { type: 'array' });
+                
+                importXLSX(workbook)
+                // importCSV(content); // 檔案讀取完後呼叫importCSV匯入CSV檔
+            };
+
+        }
+        else {
+            message.error('錯誤！請上傳正確的檔案類型')
+        }
 
         fileList.splice(0, fileList.length); // 清空fileList
 
+
     };
+
 
 
     const show_quesFormImportCSV = ref(false);
@@ -1245,6 +1275,105 @@
             quesFormImportCSV_quesType.value = '簡答題'
             
         }
+
+    }
+
+    function importXLSX(workbook) {
+
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+
+        // 將工作表轉為 JSON 格式
+        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });  // header: 1 表示資料的第一行作為標題欄
+
+        function create_quesFormImportCSV_choiceQues_columns() {
+            return [
+                { type: 'selection'},
+                { title: "測驗類型", key: "exam_type"},
+                { title: "概念", key: "concept_name"},
+                { title: "難易度", key: "degree"},
+                { title: "內容", key: "content"}, 
+                { title: "選項A", key: "option1"},
+                { title: "選項B", key: "option2"},
+                { title: "選項C", key: "option3"},
+                { title: "選項D", key: "option4"},
+                { title: "答案", key: "answer"},
+                { title: "解釋", key: "answer_explain"},
+            ]
+        }
+        function create_quesFormImportCSV_shortAnsQues_columns() {
+            return [
+                { type: 'selection'},
+                { title: "測驗類型", key: "exam_type"},
+                { title: "概念", key: "concept_name"},
+                { title: "難易度", key: "degree"},
+                { title: "內容", key: "content"}, 
+                { title: "答案", key: "answer"}
+            ]
+        }
+
+        if(currentTable.value == 'choiceQues') {
+
+            // 處理資料
+            const formattedData = rows.slice(1).map(
+                (row, index) => (
+                    {
+                        key: index + 1,             // 自增 key
+                        exam_type: row[0],          // 測驗類型
+                        concept_name: row[1],       // 概念
+                        degree: row[2],             // 難易度
+                        content: row[3],            // 題目內容
+                        option1: row[4],            // 選項 A
+                        option2: row[5],            // 選項 B
+                        option3: row[6],            // 選項 C
+                        option4: row[7],            // 選項 D
+                        answer: row[8],             // 答案
+                        answer_explain: row[9]      // 解釋
+                    }
+                )
+            );
+            
+            quesFormImportCSV_columns.value = create_quesFormImportCSV_choiceQues_columns();
+            quesFormImportCSV_data.value = formattedData;
+            show_quesFormImportCSV.value = true;
+
+            // 預設為全部勾選
+            quesFormImportCSV_value.value.selectedQues = formattedData.map(item => item.key);
+            // 設定題目類型，add_questionByCsv中用於判斷
+            quesFormImportCSV_quesType.value = '選擇題'
+
+        }
+        else if(currentTable.value == 'shortAnsQues') {
+
+            // 處理資料
+            const formattedData = rows.slice(1).map(
+                (row, index) => (
+                    {
+                        key: index + 1,             // 自增 key
+                        exam_type: row[0],          // 測驗類型
+                        concept_name: row[1],       // 概念
+                        degree: row[2],             // 難易度
+                        content: row[3],            // 題目內容
+                        answer: row[4],             // 答案
+                    }
+                )
+            );
+            
+            quesFormImportCSV_columns.value = create_quesFormImportCSV_shortAnsQues_columns();
+            quesFormImportCSV_data.value = formattedData;
+            show_quesFormImportCSV.value = true;
+
+            // 預設為全部勾選
+            quesFormImportCSV_value.value.selectedQues = formattedData.map(item => item.key);
+            // 設定題目類型，add_questionByCsv中用於判斷
+            quesFormImportCSV_quesType.value = '簡答題'
+
+        }
+
+
+
+
+
 
     }
 
