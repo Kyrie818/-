@@ -67,6 +67,7 @@
         virtual-scroll
         class="table_style"
         @update:checked-row-keys="student_checkHandler"
+        :single-line="false"
     />
 
 </template>
@@ -89,11 +90,14 @@
             {
                 title: "名稱",
                 key: "username",
-                sorter: 'default'
+                sorter: 'default',
+                align: "center"
             },
             {
                 title: "功能",
                 key: "actions",
+                align: "center",
+
                 render(row) {
                     return h(
                         'div', [
