@@ -21,67 +21,68 @@ const GetQuestion = (SearchValues) => {
         reject(connectionError); // 若連線有問題回傳錯誤
       } 
       else {
-        let class_range = SearchValues.class_range;
-        let class_option = SearchValues.class_option;
-        let type_option = SearchValues.type_option;
-        // let exam_type = SearchValues.exam_type;
-        // let week = SearchValues.week;
+        let class_id = SearchValues.class_option;
+        let exam_type = SearchValues.type_option;
+        let week = SearchValues.class_range;
 
-        class question_info{
-          constructor(question_id, question_type, degree, content, start_time, end_time){
-            this.question_id = question_id;
-            this.question_type = question_type;
-            this.degree = degree;
-            this.content = content;
-            this.start_time = start_time;
-            this.end_time = end_time;
-          }
-        }
+        // class question_info{
+        //   constructor(question_id, question_type, degree, content, start_time, end_time){
+        //     this.question_id = question_id;
+        //     this.question_type = question_type;
+        //     this.degree = degree;
+        //     this.content = content;
+        //     this.start_time = start_time;
+        //     this.end_time = end_time;
+        //   }
+        // }
 
-        let week = [];
-        let exam_type = "";
-        if(class_range == undefined){
-          //test
-          exam_type = "測驗";
-          if(type_option.length > 1){
-            week[0] = parseInt(type_option.substring(7));
-          }
-          else{
-            week[0] = parseInt(type_option);
-          }
-        }
-        else{
-          //practice
-          exam_type = "練習";
-          for(let i = 0; i < class_range.length; i++){
-            function convertInt(chineseWeek){
-              const weekMap = {
-                "第一周": 1, "第二周": 2, "第三周": 3, "第四周": 4,
-                "第五周": 5, "第六周": 6, "第七周": 7, "第八周": 8,
-                "第九周": 9, "第十周": 10, "第十一周": 11, "第十二周": 12,
-                "第十三周": 13, "第十四周": 14, "第十五周": 15, "第十六周": 16,
-                "第十七周": 17, "第十八周": 18
-              };
-              return weekMap[chineseWeek] || null;
-            }
-            console.log(class_range[i]);
-            week[i] = convertInt(class_range[i]);
-            console.log(week[i]);
-          }
-        }
-        let sql = 'SELECT start_time, end_time FROM exam_lib JOIN class_lib on exam_lib.class_id = class_lib.class_id WHERE class_name = ? AND week in (?) AND exam_type = ?';
-        conn.query(sql, [class_option, week, exam_type], (error, result) => {
+        //let week = [];
+        //let exam_type = "";
+        // if(class_range == undefined){
+        //   //test
+        //   exam_type = "測驗";
+        //   if(type_option.length > 1){
+        //     week[0] = parseInt(type_option.substring(7));
+        //   }
+        //   else{
+        //     week[0] = parseInt(type_option);
+        //   }
+        // }
+        // else{
+        //   //practice
+        //   exam_type = "練習";
+        //   for(let i = 0; i < class_range.length; i++){
+        //     function convertInt(chineseWeek){
+        //       const weekMap = {
+        //         "第一周": 1, "第二周": 2, "第三周": 3, "第四周": 4,
+        //         "第五周": 5, "第六周": 6, "第七周": 7, "第八周": 8,
+        //         "第九周": 9, "第十周": 10, "第十一周": 11, "第十二周": 12,
+        //         "第十三周": 13, "第十四周": 14, "第十五周": 15, "第十六周": 16,
+        //         "第十七周": 17, "第十八周": 18
+        //       };
+        //       return weekMap[chineseWeek] || null;
+        //     }
+        //     console.log(class_range[i]);
+        //     week[i] = convertInt(class_range[i]);
+        //     console.log(week[i]);
+        //   }
+        // }
+        console.log(class_id);
+        console.log(exam_type);
+        console.log(week);
+        let sql = 'SELECT start_time, end_time FROM exam_lib JOIN class_lib on exam_lib.class_id = class_lib.class_id WHERE week in (?) AND exam_type = ?';
+        conn.query(sql, [week, exam_type], (error, result) => {
           if(error){
             reject(error);
           }
           else{
             console.log(result);
             let allQuestion = [];
-            if(result && result.length > 0 && result.length == week.length){
+            if(result && result.length > 0){
               let start_time = new Date(result[0].start_time);
               let end_time = new Date(result[0].end_time);
-              sql = 'SELECT question_id, content, question_type, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ?';
-              conn.query(sql, [week, exam_type], async (error, result) => {
+              sql = 'SELECT question_id, content, question_type, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ? AND class_id = ?';
+              conn.query(sql, [week, exam_type, class_id], async (error, result) => {
                 if(error){
                   reject(error);
                 }
@@ -110,14 +111,14 @@ const GetQuestion = (SearchValues) => {
                     console.log(result.length);
                     for (let i = 0; i < result.length; i++){
                       if(questionIdArray.includes(i)){
-                        let info = new question_info();
-                        info.question_id = result[i].question_id;
-                        info.question_type = result[i].question_type;
-                        info.degree = result[i].degree;
-                        info.start_time = start_time;
-                        info.end_time = end_time;
-                        let question_content = result[i].content;
-                        console.log(question_content);
+                        let questionInfo = new Object();
+                        questionInfo.question_id = result[i].question_id;
+                        questionInfo.question_type = result[i].question_type;
+                        questionInfo.degree = result[i].degree;
+                        questionInfo.start_time = start_time;
+                        questionInfo.end_time = end_time;
+                        questionInfo.content = result[i].content;
+                        console.log(questionInfo.content);
                         if(result[i].question_type == "選擇題"){
                           let options = await new Promise((resolve, reject) => {
                             sql = 'SELECT option1, option2, option3, option4 FROM choicequestion_detail where question_id = ?';
@@ -132,11 +133,15 @@ const GetQuestion = (SearchValues) => {
                             });
                           });
                           //console.log(options);
-                          question_content = question_content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
+                          //question_content = question_content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
+                          questionInfo.option1 = options[0].option1;
+                          questionInfo.option2 = options[0].option2;
+                          questionInfo.option3 = options[0].option3;
+                          questionInfo.option4 = options[0].option4;
                           //console.log(question_content);
                         }
-                        info.content = question_content;
-                        allQuestion[currentIndex] = info;
+                        //questionInfo.content = question_content;
+                        allQuestion[currentIndex] = questionInfo;
                         currentIndex++;
                         console.log(i);
                         //console.log(currentIndex);
@@ -150,6 +155,7 @@ const GetQuestion = (SearchValues) => {
               });
             }
             else{
+              console.log("沒題目");
               resolve(allQuestion);
             }
             conn.release();
@@ -305,68 +311,32 @@ const CatchStudentTable = (SearchValues) => {//history顯示的
 };
 const GetAnswer = (SearchValues) => {
   return new Promise((resolve, reject) => {
-    pool.getConnection((connectionError, conn) => { // 資料庫連線
+    pool.getConnection((connectionError, conn) => { 
       if (connectionError) {
-        reject(connectionError); // 若連線有問題回傳錯誤
+        reject(connectionError);
       } 
       else {
-        //let degree = SearchValues.degree
-        let class_option = SearchValues.class_option
-        let test_range = SearchValues.type_option;
-        let practice_range = SearchValues.range_array;
-        let questionId = parseInt(SearchValues.questionId); 
-        //let week = parseInt(SearchValues.week);
-        //let exam_type = SearchValues.exam_type;
+        let class_id = SearchValues.class_option
+        let week = SearchValues.range_array;
+        let questionId = SearchValues.questionId; 
+        let exam_type = SearchValues.exam_type;
         console.log(questionId);
 
-        class answer_info{
-          constructor(question_id, question_type, degree, content, answer, explain){
-            this.question_id = question_id;
-            this.question_type = question_type;
-            this.degree = degree;
-            this.content = content;
-            this.answer = answer,
-            this.explain = explain;
-          }
-        }
-
-        let sql;
-        let week = [];
-        let exam_type = "";
-        if(practice_range == undefined){
+        let sql = '';
+        let params = [];
+        if(exam_type == "測驗"){
           console.log("test");
-          exam_type = "測驗";
           sql = 'SELECT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ?';
-          if(test_range.length > 1){
-            week[0] = parseInt(test_range.substring(7));
-          }
-          else{
-            week[0] = parseInt(test_range);
-          }
+          params = [week, exam_type];
         }
         else{
           //practice
-          exam_type = "練習";
-          console.log("enter");
-          sql = `SELECT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ? AND question_id = ${questionId}`;
-          console.log("week:", week);
-          for(let i = 0; i < practice_range.length; i++){
-            function convertInt(chineseWeek){
-              const weekMap = {
-                "第一周": 1, "第二周": 2, "第三周": 3, "第四周": 4,
-                "第五周": 5, "第六周": 6, "第七周": 7, "第八周": 8,
-                "第九周": 9, "第十周": 10, "第十一周": 11, "第十二周": 12,
-                "第十三周": 13, "第十四周": 14, "第十五周": 15, "第十六周": 16,
-                "第十七周": 17, "第十八周": 18
-              };
-              return weekMap[chineseWeek] || null;
-            }
-            console.log(practice_range[i]);
-            week[i] = convertInt(practice_range[i]);
-          }
+          console.log("practice");
+          sql = 'SELECT question_id, content, question_type, answer, degree FROM question_lib WHERE question_id = ?';
+          params = [questionId];
         }
         console.log("week:", week);
-        conn.query(sql, [week, exam_type], async (error, result) => {
+        conn.query(sql, params, async (error, result) => {
           if(error){
             reject(error);
           }
@@ -375,37 +345,44 @@ const GetAnswer = (SearchValues) => {
             let allAanswer = [];
             if(result && result.length > 0){
               for (let i = 0; i < result.length; ++i){
-                let info = new answer_info();
-                info.question_id = result[i].question_id;
-                info.question_type = result[i].question_type;
-                info.answer = result[i].answer;
-                info.degree = result[i].degree;
-                let question_content = result[i].content;
+                let answerInfo = new Object();
+                answerInfo.question_id = result[i].question_id;
+                answerInfo.question_type = result[i].question_type;
+                answerInfo.answer = result[i].answer;
+                answerInfo.degree = result[i].degree;
+                answerInfo.question_content = result[i].content;
                 let answer_explain = '';
-                let options = await new Promise((resolve, reject) => {
-                  sql = 'SELECT option1, option2, option3, option4, answer_explain FROM choicequestion_detail where question_id = ?';
-                  conn.query(sql, result[i].question_id, (error, result) => {
-                    if(error){
-                      reject(error);
-                    }
-                    else{
-                      resolve(result);
-                    }
-                    conn.release();
-                  });
-                });
-                console.log(options);
                 if(result[i].question_type == "選擇題"){
-                  question_content = question_content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
-                  console.log(question_content);
-                  answer_explain = options[0].answer_explain;
+                  let options = await new Promise((resolve, reject) => {
+                    sql = 'SELECT option1, option2, option3, option4, answer_explain FROM choicequestion_detail where question_id = ?';
+                    conn.query(sql, result[i].question_id, (error, result) => {
+                      if(error){
+                        reject(error);
+                      }
+                      else{
+                        resolve(result);
+                      }
+                      conn.release();
+                    });
+                  });
+                  console.log(options);
+                  if(options){
+                    answerInfo.A = options[0].option1;
+                    answerInfo.B = options[0].option2;
+                    answerInfo.C = options[0].option3;
+                    answerInfo.D = options[0].option4;
+                    answer_explain = options[0].answer_explain;
+                  }
                 }
-                info.explain = answer_explain;
-                info.content = question_content;
-                allAanswer[i] = info;
+                answerInfo.explain = answer_explain;
+                allAanswer[i] = answerInfo;
               }
               console.log("allAnswer: " + allAanswer);
               resolve(allAanswer);
+            }
+            else{
+              console.log("no answer");
+              resolve(allAanswer)
             }
             conn.release();
           }

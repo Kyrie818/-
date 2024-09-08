@@ -94,19 +94,6 @@ const getButtonStyle = (optionValue, questionId, selectedOption, correctAnswer) 
     console.log(selectedOption);         //該次選到的選項
     console.log(gpt_results.value);
     let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
-    const answer = answer_value.value.find((answer) => answer.question_id === questionId);
-    console.log(answer);
-    let questionAnswer;
-    if(answer){
-        const regex = `${answer.answer}\\.(.*?)(?=,[A-Z]\\.|\s*$)`;
-        const match = answer.content.match(regex);
-        if (match) {
-            questionAnswer = match[1].trim();
-            console.log("選項內容:", questionAnswer);
-        } else {
-            console.log("未找到選項");
-        }
-    }
     console.log(route.path);
     
     //&& route.path.includes('/detail')

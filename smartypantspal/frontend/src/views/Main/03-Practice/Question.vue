@@ -119,36 +119,36 @@ function transformData(QuestionObj) {
     const shuffledValue = shuffleArray(QuestionObj);
 
     return shuffledValue.map((item, index) => {
-        const degreeMap = { 簡單: 'easy', 普通: 'median', 困難: 'hard' };
-        const typeMap = { 選擇題: 'radio', 簡答題: 'text' };
-        let newItem = {
-            original_id: item.question_id,
-            id: index + 1, // ID may not reflect original order due to shuffling
-            question_title: item.content,
-            //degree: degreeMap[item.degree],
-            explain: "",
-            answer: "",
-            question_type: typeMap[item.question_type],
-        };
+      console.log(item);
+      const degreeMap = { 簡單: 'easy', 普通: 'median', 困難: 'hard' };
+      const typeMap = { 選擇題: 'radio', 簡答題: 'text' };
+      let newItem = {
+          original_id: item.question_id,
+          id: index + 1, // ID may not reflect original order due to shuffling
+          question_title: item.content,
+          //degree: degreeMap[item.degree],
+          explain: "",
+          answer: "",
+          question_type: typeMap[item.question_type],
+      };
 
-        if (item.question_type === '選擇題') {
-            const parts = item.content.split(',');
-            newItem.question_title = parts[0]; // Use only the first part as the question title
-            let options = item.content
-                .split(',')
-                .slice(1)
-                .map((option, idx) => {
-                    const [value, label] = option.trim().split('.'); // Use trim() to make sure spaces are removed
-                    return { value: label, label }; // Setting Options
-                });
+      if (item.question_type === '選擇題') {
+          let options = [];
+          for(let i = 0; i < 4; i++){
+            let index = "option" + (i + 1);
+            let question = Object();
+            question.value = item[index];
+            question.label = item[index];
+            options.push(question);
+          }
+          console.log(options);
+          options = shuffleArray(options); // Shuffle options
+          newItem.options = options;
+      } else if (item.question_type === '簡答題') {
+          have_text_question = true;
+      }
 
-            options = shuffleArray(options); // Shuffle options
-            newItem.options = options;
-        } else if (item.question_type === '簡答題') {
-            have_text_question = true;
-        }
-
-        return newItem;
+      return newItem;
     });
 }
 
@@ -167,7 +167,8 @@ const endPractice = async () => {
     params: {
       class_option: class_option.value,
       range_array: type_option.value,
-      questionId : questionId 
+      questionId : questionId,
+      exam_type: "練習"
     },
     withCredentials: true,
   }).then(response => {
@@ -178,19 +179,10 @@ const endPractice = async () => {
       return item.original_id === questionId;
     });
     items.value[id].explain = response.data[0].explain;
-    let questionAnswer;
-    if(response.data[0].answer){
-        const regex = `${response.data[0].answer}\\.(.*?)(?=,[A-Z]\\.|\s*$)`;
-        const match = response.data[0].content.match(regex);
-        if (match) {
-            questionAnswer = match[1].trim();
-            console.log("選項內容:", questionAnswer);
-        } else {
-            console.log("未找到選項");
-        }
-    }
-    console.log(questionAnswer);
-    items.value[id].answer = questionAnswer;
+    let answer = response.data[0].answer;
+    answer = response.data[0][answer];
+    console.log(answer);
+    items.value[id].answer = answer;
     answer_value.value = response.data;
     axios.post(UploadPracticeTable, {
       params: {
