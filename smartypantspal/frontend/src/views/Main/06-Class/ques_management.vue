@@ -244,14 +244,16 @@
                 :show-file-list="true"
                 accept=".csv, .xlsx"
             >
-                <n-button>上傳{{ quesForm_value.question_type }}CSV</n-button>
+                <n-button>上傳{{ quesForm_value.question_type }}(CSV/XLSX)</n-button>
             </n-upload>
 
-            <!-- 導出CSV按鈕 -->
+            <!-- 導出文件按鈕 -->
             <div style="margin-right: 5px;">
-                <n-button @click="downloadCSV">
-                    導出{{ quesForm_value.question_type }}CSV
-                </n-button>
+                <n-dropdown trigger="click" :options="options_exportCSV" @select="selectAction_exportCSV">
+                    <n-button>
+                        導出{{ quesForm_value.question_type }}
+                    </n-button>
+                </n-dropdown>
             </div>
             
             <!-- 新增題目按鈕 -->
@@ -1108,8 +1110,7 @@
                 const content = event.target.result;
                 const workbook = XLSX.read(content, { type: 'array' });
                 
-                importXLSX(workbook)
-                // importCSV(content); // 檔案讀取完後呼叫importCSV匯入CSV檔
+                importXLSX(workbook) // 檔案讀取完後呼叫importXLSX匯入XLSX檔
             };
 
         }
@@ -1284,7 +1285,7 @@
         const worksheet = workbook.Sheets[sheetName];
 
         // 將工作表轉為 JSON 格式
-        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });  // header: 1 表示資料的第一行作為標題欄
+        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });  // header: 1 表示資料的第一列作為標題列
 
         function create_quesFormImportCSV_choiceQues_columns() {
             return [
@@ -1315,7 +1316,7 @@
         if(currentTable.value == 'choiceQues') {
 
             // 處理資料
-            const formattedData = rows.slice(1).map(
+            const formattedData = rows.slice(1).map(    // slice(1)的意思是去掉標題列，只返回後面的資料
                 (row, index) => (
                     {
                         key: index + 1,             // 自增 key
@@ -1484,11 +1485,86 @@
             
     }
 
-
+    const options_exportCSV = ref(
+        [
+            {
+                label: ".csv檔",
+                key: "csv"
+            },
+            {
+                label: ".xlsx檔",
+                key: "xlsx"
+            }
+        ]
+    );
     
+    const selectAction_exportCSV = (key) => {
+        if(key == 'csv') {
+            downloadCSV();
+        }
+        else if(key == 'xlsx') {
+            downloadXLSX();
+        }
+    }
 
+    function downloadXLSX() {
 
+        let worksheet;
+        let data;
+        
+        if(currentTable.value === 'choiceQues') {
 
+            data = choiceQuesTable_data.value.map(
+                ( { question_id, ...rest} ) => rest  // 過濾掉question_id欄位
+            );
+            
+            // 創建選擇題的工作表
+            worksheet = XLSX.utils.json_to_sheet(
+                data,
+                {
+                    header: [
+                        "exam_type",
+                        "concept_name",
+                        "degree", "content",
+                        "option1", "option2",
+                        "option3", "option4",
+                        "answer",
+                        "answer_explain"
+                    ]
+                }
+            );
+
+        }
+        else if(currentTable.value === 'shortAnsQues') {
+            
+            data = shortAnsQuesTable_data.value.map(
+                ( { question_id, ...rest} ) => rest  // 過濾掉question_id欄位
+            );
+            
+            // 創建簡答題的工作表
+            worksheet = XLSX.utils.json_to_sheet(
+                data,
+                {
+                    header: [
+                        "exam_type",
+                        "concept_name",
+                        "degree",
+                        "content",
+                        "answer"
+                    ]
+                }
+            );
+        }
+
+        const workbook = XLSX.utils.book_new();    // 創建一個新的工作簿
+        const sheetName = currentTable.value === 'choiceQues' ? '選擇題' : '簡答題'; // 根據當前table決定工作表名稱
+
+        XLSX.utils.book_append_sheet(workbook, worksheet, sheetName); // 把工作表加入到這個工作簿中
+
+        // 將工作簿導出為 .xlsx
+        XLSX.writeFile(workbook, `${sheetName}.xlsx`);
+
+    }
 
 
 
