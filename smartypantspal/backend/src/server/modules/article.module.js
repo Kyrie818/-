@@ -538,17 +538,22 @@ const GetWeek = (SearchValues) => {
             }
             else{
               console.log(result);
-              for(let i = 0; i < 18; i++){
-                let week = new Object();
-                week.label = "week" + (i + 1);
-                week.value = (i + 1);
-                week.disabled = !result.some(item => item.week === (i + 1));
-                weekArray[i] = week;
+              if(result && result.length > 0){
+                for(let i = 0; i < 18; i++){
+                  let week = new Object();
+                  week.label = "week" + (i + 1);
+                  week.value = (i + 1);
+                  week.disabled = !result.some(item => item.week === (i + 1));
+                  weekArray[i] = week;
+                }
+                console.log(weekArray);
+                resolve(weekArray);
               }
-              console.log(weekArray);
-              resolve(weekArray);
-              conn.release();
+              else{
+                reject("沒有周次");
+              }
             }
+            conn.release();
           });
         }
         else{
@@ -582,12 +587,12 @@ const GetClass = () => {
               }
               console.log(classArray);
               resolve(classArray);
-              conn.release();
             }
             else{
               reject("沒有課程");
             }
           }
+          conn.release();
         });
       }
     });
@@ -610,11 +615,17 @@ const GetPermission = (SearchValues) => {
           }
           else{
             console.log(result);
-            if(result && result[0].isboss === '管理員'){
-              permission = true;
+            if(result && result.length > 0){
+              if(result[0].isboss === '管理員'){
+                permission = true;
+              }
+              resolve(permission);
             }
-            resolve(permission);
+            else{
+              resolve("讀取錯誤");
+            }
           }
+          conn.release();
         });
       }
     });

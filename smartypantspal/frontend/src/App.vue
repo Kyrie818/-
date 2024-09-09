@@ -22,6 +22,8 @@ import { provide, ref, onMounted, watchEffect } from 'vue';
 import { darkTheme } from 'naive-ui';
 import darkthemeOverrides from './assets/naive-ui-dark-theme-overrides.json';
 import lightthemeOverrides from './assets/naive-ui-light-theme-overrides.json'; // Currently not using customized light, the one using is default by Naive UI
+import axios from 'axios';
+import { getPermissionAPI } from './config/ApiRoutes';
 
 // Reactive references for theming and permissions
 const newtheme = ref(); // Holds the new theme value
@@ -52,10 +54,20 @@ let themeOverrides = darkthemeOverrides;
 
 // Function to update permissions based on new values, all user informatin is saved to local here.
 const UpdatePermissions = (value) => {
-    localStorage.setItem('permissions', value.isboss);
-    localStorage.setItem('UseraName', value.name);
-    PermissionsRef.isboss.value = value.isboss;
-    PermissionsRef.name.value = value.name;
+    axios.get(getPermissionAPI, {
+        params: {
+            username: value.name
+        }
+    }).then((result) => {
+        console.log(result.data);
+        let permission = result.data;
+        localStorage.setItem('permissions', permission);
+        localStorage.setItem('UseraName', value.name);
+        PermissionsRef.isboss.value = permission;
+        PermissionsRef.name.value = value.name;
+    }).catch((error) => {
+        console.log(error);
+    });
 };
 
 // Function to switch the theme dynamically, since we have provide them gobly, we can access in ANY other components

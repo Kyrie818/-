@@ -120,8 +120,7 @@ const menuOptions = ref([
       { default: () => '教師系統' }
     ),
     key: 'class',
-    // show: props.NewPermissions.isboss.value,
-    show: true, 
+    show: props.NewPermissions.isboss,
     icon: renderIcon(Podium)
   },
   {
