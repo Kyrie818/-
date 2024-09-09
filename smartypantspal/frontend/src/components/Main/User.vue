@@ -108,7 +108,7 @@ watchEffect(() => {
     }
 });
 </script>
-<style>
+<style scoped>
 .dropdown-container {
     display: flex;
     justify-content: center;

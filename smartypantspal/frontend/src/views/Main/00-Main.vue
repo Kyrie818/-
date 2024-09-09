@@ -105,12 +105,14 @@
                             </div>
                         </template>
                         <div class="chat-container">
-                            <div class="chat">
-                                <n-scrollbar  ref="scrolldown" style="max-height: 345px" trigger="none">
-                                    <div class="messages">
+                            <div class="chat" >
+                                <n-scrollbar  ref="scrolldown" style="height: 355px" trigger="none" >
+                                    <n-scrollbar  ref="scrolldown" class="scrollbar" trigger="none" >
+                                    <div class="messages" >
                                         <div
                                             v-for="(msg, index) in messages"
                                             :key="msg.id"
+
                                             :ref="el => setMessageRef(el, index)"
                                             class="message"
                                             :class="msg.arrowDirection"
@@ -120,8 +122,9 @@
                                         </div>
                                     </div>
                                 </n-scrollbar>
+                                </n-scrollbar>
                                 <div class="input-wrapper">
-                                    <input v-model="newMessage" @keydown.enter="sendMessage" placeholder="Type a message..." />
+                                    <input v-model="newMessage" @keydown.enter="sendMessage" placeholder="Type a message..." class="input"/>
                                 </div>
                             </div>
                         </div>
@@ -560,7 +563,6 @@ const setMessageRef = (el, index) => {
 
 .floatingButtonWrapper {
     position: fixed;
-    z-index: 1000;
     right: 20px;
     bottom: 20px;
 }
@@ -601,28 +603,34 @@ const setMessageRef = (el, index) => {
         flex-direction: column;
     }
     .floatingButtonWrapper {
-        right: 10px;
-        bottom: 10px;
-        width: 50px;
-        height: 50px;
-    }
-    .chat-container {
-        flex-direction: column;
+        transform: scale(0.8);
+        right: 10px !important;
+        bottom: 10px !important;
     }
     .n-card{
-        /* width:200px;  */
-        /* height: 400px;  */
+        height: 350px;
+        width: 200px;
         bottom: 85px;
     }
-}
-
-@media (min-width: 1200px) {
-    .floatingButtonWrapper {
-        right: 50px;
-        bottom: 40px;
-        width: 70px;
-        height: 70px;
+    .messages {
+        font-size: 8.5px;
+        /* height: 220px; */
+        /* overflow: hidden; */
     }
+    .chat-container {
+        height: 280px !important;
+        width: 165px !important;
+    }
+    .input{
+        padding: 5px;
+        width: 80%;
+        margin-bottom: 15px;
+        font-size: 10px;
+    }
+    :deep(.scrollbar){
+        height: 230px;
+    }
+    
 }
 .chat-container {
     display: flex;
@@ -680,7 +688,7 @@ const setMessageRef = (el, index) => {
     display: flex;
     align-items: center;
     position: absolute; /* Fixed at the bottom of chat-container */
-    bottom: 0;
+    bottom: -10px;
     width: 95%; /* Ensure it spans the entire width of chat-container */
 }
 
@@ -695,9 +703,9 @@ input {
 }
 
 .floatingButtonWrapper {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    z-index: 1000;
+    right: 25px;
+    bottom: 25px;
+    width: 70px;
+    height: 70px;
 }
 </style>

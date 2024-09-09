@@ -40,7 +40,13 @@ const currentIndex = inject('currentIndex');
 const answeredQuestions = inject('answeredQuestions');
 const theme = inject('theme');
 const bothSelected = inject('bothSelected');
-const isDisabled = computed(() => route.path !== '/main/practice/question');
+const isDisabled = computed(() => route.path !== '/main/practice/quiz');
+
+onMounted(() => {
+    if (route.path === '/main/practice/quiz') {
+        router.push('/main/practice/record');
+    }
+});
 
 // Handler for starting the quiz
 const practice = async () => {
@@ -106,11 +112,6 @@ const button1Clicked = ref(false);
 const button2Clicked = ref(false);
 defineExpose({ handleClick2: exit });
 
-onMounted(() => {
-    if (route.path === '/main/practice/question') {
-        router.push('/main/practice/record');
-    }
-});
 </script>
 
 <style scoped></style>
