@@ -40,10 +40,10 @@ const currentIndex = inject('currentIndex');
 const answeredQuestions = inject('answeredQuestions');
 const theme = inject('theme');
 const bothSelected = inject('bothSelected');
-const isDisabled = computed(() => route.path !== '/main/practice/quiz');
+const isDisabled = computed(() => route.path !== '/main/practice/question');
 
 onMounted(() => {
-    if (route.path === '/main/practice/quiz') {
+    if (route.path === '/main/practice/question') {
         router.push('/main/practice/record');
     }
 });

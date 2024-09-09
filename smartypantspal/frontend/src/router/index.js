@@ -92,7 +92,7 @@ const routes = [
                         component: () => import('../views/Main/03-Practice/History.vue'),
                     },
                     {
-                        path: 'quiz',
+                        path: 'question',
                         name: 'quiz',
                         component: () => import('../views/Main/03-Practice/Question.vue'),
                     },
