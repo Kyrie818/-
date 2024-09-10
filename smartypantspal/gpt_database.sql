@@ -127,6 +127,16 @@ CREATE TABLE class_student
   FOREIGN KEY (login_id) REFERENCES login(login_id) ON DELETE CASCADE
 );
 
+CREATE TABLE record_lib
+(
+	record_id INT NOT NULL AUTO_INCREMENT,
+	record_date text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ,
+	record_time text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ,
+	`username` text CHARACTER SET utf8mb3 COLLATE utf8mb3_german2_ci DEFAULT NULL ,
+	record_action text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ,
+	PRIMARY KEY (record_id)
+);
+
 -- 教師系統資料表(8/19) END --
 
 

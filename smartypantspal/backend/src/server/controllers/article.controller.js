@@ -411,8 +411,71 @@ const articlGetConceptIdByName = (req, res) => {
   
 }
 
+// 辰翰 9/10 新增使用紀錄
+const articlAddRecord = (req, res) => {
 
+  function formatDateTime(date) {
 
+    const year = date.getFullYear();
+    const month = `0${date.getMonth() + 1}`.slice(-2);
+    const day = `0${date.getDate()}`.slice(-2);
+
+    let hour = date.getHours();
+    const minute = `0${date.getMinutes()}`.slice(-2);
+    const second = `0${date.getSeconds()}`.slice(-2);
+
+    const period = hour >= 12 ? '下午' : '上午';
+
+    hour = hour % 12 || 12; // 取除 12 的餘數，若餘數為 0 則為 12
+    const formattedHour = `0${hour}`.slice(-2); // 在前面補0且取最後兩位(確保始終以兩位數表示)
+
+    const result = {
+        formattedDate: `${year}/${month}/${day}`,
+        formattedTime: `${period} ${formattedHour}:${minute}:${second}`
+    }
+
+    return result;
+
+  }
+
+  const inputValues = req.query;
+  const formattedDateTime = formatDateTime( new Date() );
+  inputValues.formattedDate = formattedDateTime.formattedDate;
+  inputValues.formattedTime = formattedDateTime.formattedTime;
+  inputValues.username = req.session.username;
+
+  console.log(inputValues);
+  
+
+  articleModule.addRecord(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+const articlGetAllRecord = (req, res) => {
+
+  articleModule.GetAllRecord()
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
 
 
 
@@ -461,3 +524,7 @@ module.exports.articlRemoveStudentByIdFromClassStudent = articlRemoveStudentById
 module.exports.articlAddQuestionByCsv = articlAddQuestionByCsv
 // 辰翰 9/2 根據概念名稱獲取概念ID
 module.exports.articlGetConceptIdByName = articlGetConceptIdByName
+// 辰翰 9/10 新增使用紀錄
+module.exports.articlAddRecord = articlAddRecord
+// 辰翰 9/10 獲取所有使用紀錄
+module.exports.articlGetAllRecord = articlGetAllRecord

@@ -51,5 +51,8 @@ router.get('/remove_studentByIdFromClassStudent', articleCtrl.articlRemoveStuden
 router.get('/add_QuestionByCsv', articleCtrl.articlAddQuestionByCsv);
 // 辰翰 9/2 根據概念名稱獲取概念ID
 router.get('/get_ConceptIdByName', articleCtrl.articlGetConceptIdByName);
-
+// 辰翰 9/10 新增使用紀錄
+router.get('/add_record', articleCtrl.articlAddRecord);
+// 辰翰 9/10 獲取所有使用紀錄
+router.get('/get_allRecord', articleCtrl.articlGetAllRecord);
 module.exports = router;

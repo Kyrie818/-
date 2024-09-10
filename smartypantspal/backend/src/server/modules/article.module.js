@@ -715,8 +715,6 @@ const GetAllConcept = () => {
 const addConcept = (inputValues) => {
 
   const concept_name = inputValues.concept_name;
-  console.log(concept_name);
-  console.log("OH MY PCCCCC!!!!");
 
   return new Promise(
     (resolve, reject) => {
@@ -2020,7 +2018,7 @@ const addQuestionByCsv = (inputValues) => {
                                     INSERT INTO choicequestion_detail (option1, option2, option3, option4, answer_explain, question_id)
                                     VALUES ('${question.option1}', '${question.option2}', '${question.option3}', '${question.option4}', '${question.answer_explain}', '${lastQuestionId}');
                                   `
-        
+                                  
                                   conn.query(
                                     mysqlbody, 
                                     (error, result) => {
@@ -2053,53 +2051,16 @@ const addQuestionByCsv = (inputValues) => {
         
                                     }
                                   )
-        
-        
-                                  
                                   
                                 }
                                 
                               }
                             )
-        
-        
-        
-        
-        
-        
+                            
                           }
                         }
                       )
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
                     }
                   )
   
@@ -2121,11 +2082,6 @@ const addQuestionByCsv = (inputValues) => {
                     reject(error);
                   }
                 )
-
-
-
-
-
 
             }
             else if(question_type == '簡答題') {
@@ -2188,31 +2144,7 @@ const addQuestionByCsv = (inputValues) => {
                   }
                 )
 
-
-
-
-
             }
-
-
-
-
-
-
-
-
-            
-
-
-
-
-
-
-
-
-
-
-
 
           }
         }
@@ -2273,9 +2205,89 @@ const getConceptIdByName = (inputValues) => {
 
 }
 
+// 辰翰 9/10 新增使用紀錄
+const addRecord = (inputValues) => {
+
+  const record_date = inputValues.formattedDate;
+  const record_time = inputValues.formattedTime;
+  const username = inputValues.username;
+  const record_action = inputValues.action;
+
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+            let mysqlbody = `
+              INSERT INTO
+                record_lib (record_date, record_time, username, record_action)
+              VALUES
+                ('${record_date}', '${record_time}', '${username}', '${record_action}');`
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log('紀錄成功喔!!!!!!!!!!!!');
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+  
+}
+
+// 辰翰 9/10 獲取所有使用紀錄
+const GetAllRecord = () => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
 
 
 
+            let mysqlbody = `SELECT * FROM record_lib`
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+
+
+          }
+        }
+      )
+    }
+  )
+
+}
 
 
 
@@ -2331,3 +2343,7 @@ module.exports.removeStudentByIdFromClassStudent = removeStudentByIdFromClassStu
 module.exports.addQuestionByCsv = addQuestionByCsv;
 // 辰翰 9/2
 module.exports.getConceptIdByName = getConceptIdByName;
+// 辰翰 9/10
+module.exports.addRecord = addRecord;
+// 辰翰 9/10
+module.exports.GetAllRecord = GetAllRecord;

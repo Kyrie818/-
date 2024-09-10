@@ -17,50 +17,76 @@
 
 <script setup>
 
+    import { addRecordAPI, GetAllRecordAPI } from'@/config/ApiRoutes';
+    import axios from 'axios';
+    import { useMessage } from "naive-ui";
+
+    const message = useMessage();
+
     function create_recordTable_columns() {
         return [
-            { title: "時間", key: "time" },
-            { title: "使用者", key: "userName"},
-            { title: "學號", key: "userID"}
+            { title: "日期", key: "record_date", align: "center"},
+            { title: "時間", key: "record_time", align: "center"},
+            { title: "使用者", key: "username", align: "center"},
+            { title: "行為", key: "record_action", align: "center"}
         ]
     }
 
     const recordTable_columns = create_recordTable_columns();
-
-    
-
+    const recordTable_data = ref([]);
 
 
-    
-    
-    function formatDateTime(date) {
-        const d = new Date(date);
-        const year = d.getFullYear();
-        const month = `0${d.getMonth() + 1}`.slice(-2);
-        const day = `0${d.getDate()}`.slice(-2);
-        const hour = `0${d.getHours()}`.slice(-2);
-        const minute = `0${d.getMinutes()}`.slice(-2);
-        const second = `0${d.getSeconds()}`.slice(-2);
-        return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
-    }
 
-    let startTime = ref();
 
 
     function testfunction() {
-        startTime.value = new Date();
-        startTime.value = formatDateTime(startTime.value);
-        console.log(startTime.value);
+
+        add_record('及掰');
+        get_allRecord();
     }
 
+    function add_record(action) {
+        axios.get(
+            addRecordAPI, {
+                params: {
+                    action: action
+                },
+                withCredentials: true,
+            }
+        )
+        .then(
+            response => {
+                console.log("紀錄成功");
+                
+            }
+        )
+        .catch(
+            error => {
+                console.log("錯誤");
+                
+            }
+        )
+    }
 
-    const recordTable_data = ref(
-        [
-            {time: "下午 06:42:10", userName: "吳柏處", userID: "C109151115"},
-            {time: "下午 06:42:11", userName: "吳柏起", userID: "C109151118"},
-            {time: startTime, userName: "羅波高", userID: "C109151119"}
-        ]
-    );
+    function get_allRecord() {
+
+        axios.get(GetAllRecordAPI)
+            .then(
+                response => {
+                    recordTable_data.value = response.data
+                    console.log(response.data);
+                    
+                }
+            )
+            .catch(
+                error => {
+                    message.error("錯誤!!!!!，紀錄獲取失敗");
+                }
+            );
+
+    }
+
+    
 
 
 
@@ -74,6 +100,12 @@
     });
     // Set up event listeners and DOM manipulations on component mount
     onMounted(() => {
+
+        get_allRecord();
+
+
+
+        
         document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
     });
 
@@ -82,8 +114,6 @@
 <style scoped>
     .table_style {
         align-items: center;
-        width: 1000px;
-        max-width: 90%;
     }
     :root {
         --global-font-size: 16px;
