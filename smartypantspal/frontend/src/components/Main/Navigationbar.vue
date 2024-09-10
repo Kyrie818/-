@@ -225,13 +225,13 @@ const changeTheme = async () => {
     theme.value = !theme.value
 };
 const large = async () => {
-  if(fontSize.value < 20){
-    fontSize.value += 5;
+  if(fontSize.value < 19){
+    fontSize.value += 4;
   }
 }
 const small = async () => {
-  if(fontSize.value >12 ){
-    fontSize.value -= 5;
+  if(fontSize.value >11 ){
+    fontSize.value -= 4;
   }
 }
 
