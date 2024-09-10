@@ -376,7 +376,7 @@ const articlRemoveStudentByIdFromClassStudent = (req, res) => {
 // 辰翰 9/2 透過CSV檔新增題目
 const articlAddQuestionByCsv = (req, res) => {
 
-  const inputValues = req.query;
+  const inputValues = req.body;
 
   articleModule.addQuestionByCsv(inputValues)
     .then(
@@ -395,8 +395,8 @@ const articlAddQuestionByCsv = (req, res) => {
 // 辰翰 9/2 根據概念名稱獲取概念ID
 const articlGetConceptIdByName = (req, res) => {
 
-  const inputValues = req.query;
-
+  const inputValues = req.body;
+  
   articleModule.getConceptIdByName(inputValues)
     .then(
       (result) => {

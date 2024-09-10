@@ -1404,7 +1404,7 @@
         const promises = selected_questions.map(
             question => {
 
-                return axios.get(
+                return axios.post(
                     GetConceptIdByNameAPI, {
                         params: {
                             concept_name: question.concept_name
@@ -1451,7 +1451,7 @@
                     // }
 
                     // 呼叫addQuestionAPI寫入處理完的題目資料
-                    axios.get(
+                    axios.post(
                         addQuestionByCsvAPI, {
                             params: {
 

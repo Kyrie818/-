@@ -1850,7 +1850,6 @@ const modifyClassStudent = (inputValues) => {
                                     handleError(commitError);
                                   }
                                   else {
-                                    console.log('SQL成功執行！');
                                     conn.release();
                                     resolve();
                                   }
@@ -1870,7 +1869,6 @@ const modifyClassStudent = (inputValues) => {
                               handleError(commitError);
                             }
                             else {
-                              console.log('SQL成功執行！');
                               conn.release();
                               resolve();
                             }
@@ -1944,7 +1942,6 @@ const removeStudentByIdFromClassStudent = (inputValues) => {
             Promise.all(removePromises)
               .then(
                 () => {
-                  console.log('課程學生刪除成功！')
                   conn.release();
                   resolve();
                 }
@@ -1968,8 +1965,8 @@ const removeStudentByIdFromClassStudent = (inputValues) => {
 // 辰翰 9/2 透過CSV檔新增題目
 const addQuestionByCsv = (inputValues) => {
 
-  const question_type = inputValues.question_type;
-  const selected_questions = inputValues.selected_questions;
+  const question_type = inputValues.params.question_type;
+  const selected_questions = inputValues.params.selected_questions;
 
   return new Promise(
     (resolve, reject) => {
@@ -2040,8 +2037,6 @@ const addQuestionByCsv = (inputValues) => {
                                                 });
                                               }
                                               else {
-                                                console.log('SQL終於成功了喔！');
-                                                console.log('結果為:' + result);
                                                 addResolve(result);
                                               }
                                               conn.release();
@@ -2071,7 +2066,6 @@ const addQuestionByCsv = (inputValues) => {
               Promise.all(addPromises)
                 .then(
                   () => {
-                    console.log('CSV匯入成功！')
                     conn.release();
                     resolve();
                   }
@@ -2131,7 +2125,6 @@ const addQuestionByCsv = (inputValues) => {
               Promise.all(addPromises)
                 .then(
                   () => {
-                    console.log('課程學生刪除成功！')
                     conn.release();
                     resolve();
                   }
@@ -2157,8 +2150,8 @@ const addQuestionByCsv = (inputValues) => {
 // 辰翰 9/2 根據概念名稱獲取概念ID
 const getConceptIdByName = (inputValues) => {
 
-  const concept_name = inputValues.concept_name;
-
+  const concept_name = inputValues.params.concept_name;;
+  
   return new Promise(
     (resolve, reject) => {
       pool.getConnection(
@@ -2184,8 +2177,6 @@ const getConceptIdByName = (inputValues) => {
                   reject(error);
                 }
                 else {
-                  console.log('id是: ' + result);
-                  console.log(JSON.stringify(result, null, 2));
 
                   if (result.length === 0) {
                     // 若無此概念名稱，回傳 concept_id = 1(default)
@@ -2238,7 +2229,7 @@ const addRecord = (inputValues) => {
   const record_time = formattedDateTime.formattedTime;
   const username = inputValues.username;
   const record_action = inputValues.action;
-  
+
   return new Promise(
     (resolve, reject) => {
       pool.getConnection(
@@ -2260,7 +2251,6 @@ const addRecord = (inputValues) => {
                   reject(error);
                 }
                 else {
-                  console.log('紀錄成功喔!!!!!!!!!!!!');
                   resolve(result);
                 }
                 conn.release();
