@@ -51,11 +51,32 @@ import { ref, onMounted } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
 import { EnterOutline as EnterOutlineIcon } from '@vicons/ionicons5';
-import { CatchStudentTableAPI } from '@/config/ApiRoutes';
+import { CatchStudentTableAPI, addRecordAPI } from '@/config/ApiRoutes';
 
 const router = useRouter();
 const props = defineProps(['NewPermissions']);
 let records = ref([]);
+
+function add_record(action) {
+    axios.get(
+        addRecordAPI, {
+            params: {
+                action: action
+            },
+            withCredentials: true,
+        }
+    )
+    .then(
+        response => {
+            console.log("紀錄成功");
+        }
+    )
+    .catch(
+        error => {
+            console.log("紀錄錯誤");
+        }
+    )
+}
 
 const fontSize = inject('fontSize');
 
@@ -65,6 +86,10 @@ watch(fontSize, (newSize) => {
 
 // Fetch records when the component is mounted
 onMounted(() => {
+
+    // 紀錄進入練習系統行為
+    add_record('進入練習系統');
+
     document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
     axios
         .get(CatchStudentTableAPI, {

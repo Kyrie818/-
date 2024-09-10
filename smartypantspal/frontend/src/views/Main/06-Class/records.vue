@@ -2,22 +2,16 @@
     <n-data-table
         :columns="recordTable_columns"
         :data="recordTable_data"
-        :pagination="{ pageSize: 10 }"
         :bordered="false"
         :style="{ fontSize: fontSize + 'px' }"
         class="table_style"
+        :max-height="500"
     />
-
-    <n-button @click="testfunction">asd</n-button>
-
-
-
-
 </template>
 
 <script setup>
 
-    import { addRecordAPI, GetAllRecordAPI } from'@/config/ApiRoutes';
+    import { GetAllRecordAPI } from'@/config/ApiRoutes';
     import axios from 'axios';
     import { useMessage } from "naive-ui";
 
@@ -35,47 +29,33 @@
     const recordTable_columns = create_recordTable_columns();
     const recordTable_data = ref([]);
 
-
-
-
-
-    function testfunction() {
-
-        add_record('及掰');
-        get_allRecord();
-    }
-
-    function add_record(action) {
-        axios.get(
-            addRecordAPI, {
-                params: {
-                    action: action
-                },
-                withCredentials: true,
-            }
-        )
-        .then(
-            response => {
-                console.log("紀錄成功");
-                
-            }
-        )
-        .catch(
-            error => {
-                console.log("錯誤");
-                
-            }
-        )
-    }
+    // function add_record(action) {
+    //     axios.get(
+    //         addRecordAPI, {
+    //             params: {
+    //                 action: action
+    //             },
+    //             withCredentials: true,
+    //         }
+    //     )
+    //     .then(
+    //         response => {
+    //             console.log("紀錄成功");
+    //             get_allRecord();
+    //         }
+    //     )
+    //     .catch(
+    //         error => {
+    //             console.log("紀錄錯誤");
+    //         }
+    //     )
+    // }
 
     function get_allRecord() {
-
         axios.get(GetAllRecordAPI)
             .then(
                 response => {
-                    recordTable_data.value = response.data
-                    console.log(response.data);
-                    
+                    recordTable_data.value = response.data;
                 }
             )
             .catch(
@@ -83,7 +63,6 @@
                     message.error("錯誤!!!!!，紀錄獲取失敗");
                 }
             );
-
     }
 
     
@@ -114,6 +93,7 @@
 <style scoped>
     .table_style {
         align-items: center;
+        width: 70%;
     }
     :root {
         --global-font-size: 16px;
