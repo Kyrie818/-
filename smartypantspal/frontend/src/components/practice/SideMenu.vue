@@ -141,7 +141,7 @@ onMounted(() => {
 :root {
     --global-font-size: 16px;
 }
-:deep().n-button, :deep().n-base-selection {
+:deep().n-button, :deep().n-base-selection, :deep().n-tag {
     font-size: var(--global-font-size);
 }
 
