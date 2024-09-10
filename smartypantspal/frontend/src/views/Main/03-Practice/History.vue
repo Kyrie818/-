@@ -8,7 +8,7 @@
                 <n-select 
                     v-model:value="selectedSort" 
                     :options="sortOptions" 
-                    style=" width: 150px;  margin-top: 15px;"
+                    style=" width: 180px;  margin-top: 15px;"
                     @update:value="updateSort"
                 />
                 <!-- Table to display records -->
@@ -139,7 +139,7 @@ function todetail(record) {
     vertical-align: middle;
     font-size: 20px;
 }
-.n-button,.n-flex, .n-table, .n-tag {
+.n-button,.n-flex, .n-table, .n-tag, :deep().n-base-selection {
     font-size: var(--global-font-size);
 }
 /* @media (max-width: 1180px) {

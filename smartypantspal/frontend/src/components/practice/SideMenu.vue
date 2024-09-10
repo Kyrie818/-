@@ -1,5 +1,5 @@
 <template>
-    <div class="Main">
+    <div class="Main" :style="{ fontSize: fontSize + 'px' }">
         <div style="padding: 10px; flex-grow: 1; flex-direction: column; display: flex">
             <n-flex vertical>
                 <!-- Select component for choosing the subject -->
@@ -116,19 +116,33 @@ const typeChange = (value) => {
         bothSelected.value = true;
     }
 };
-
 // Computed property to show score based on route path
 const showScore = computed(() => route.path.includes('/detail'));
+
+const fontSize = inject('fontSize');
+watch(fontSize, (newSize) => {
+    document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+});
+// Set up event listeners and DOM manipulations on component mount
+onMounted(() => {
+    document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
+});
 
 </script>
 
 <style scoped>
 /* General styling for side_content class */
 .side_content {
-    display: flex; /* Use Flexbox for layout */
-    justify-content: center; /* Center content horizontally */
-    width: 100%; /* Element width fills the container */
-    margin-bottom: 2.5rem; /* Bottom margin for spacing */
+    display: flex; 
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 2.5rem;
+}
+:root {
+    --global-font-size: 16px;
+}
+:deep().n-button, :deep().n-base-selection {
+    font-size: var(--global-font-size);
 }
 
 </style>

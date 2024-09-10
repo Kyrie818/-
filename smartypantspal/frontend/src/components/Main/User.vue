@@ -1,7 +1,7 @@
 <!-- User.vue -->
 <template>
     <!-- Menu component with Naive UI NMenu -->
-    <div class="dropdown-container" v-if="isMenuVisible">
+    <div class="dropdown-container" v-if="isMenuVisible" :style="{ fontSize: fontSize + 'px' }">
         <n-dropdown trigger="click" :options="menuOptions" @select="handleSelect">
             <n-button v-model:value="activeKey" text size="large" :render-icon="renderIcon(PeopleIcon)">{{ props.NewPermissions.name.value }}</n-button>
         </n-dropdown>
@@ -107,6 +107,16 @@ watchEffect(() => {
         activeKey.value = null;
     }
 });
+
+const fontSize = inject('fontSize');
+watch(fontSize, (newSize) => {
+    document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+});
+// Set up event listeners and DOM manipulations on component mount
+onMounted(() => {
+    document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
+});
+
 </script>
 <style scoped>
 .dropdown-container {
@@ -116,9 +126,13 @@ watchEffect(() => {
 }
 :root {
     --background-color: rgba(255, 255, 255, 1);
+    --global-font-size: 16px;
 }
 
 body {
     background-color: var(--background-color);
+}
+.n-button, :deep().n-dropdown {
+    font-size: var(--global-font-size);
 }
 </style>

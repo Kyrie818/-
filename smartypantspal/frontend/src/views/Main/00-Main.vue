@@ -708,4 +708,10 @@ input {
     width: 70px;
     height: 70px;
 }
+:root {
+    --global-font-size: 16px;
+}
+.n-button {
+    font-size: var(--global-font-size);
+}
 </style>
