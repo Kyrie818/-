@@ -231,24 +231,41 @@ router.post('/api/signup',
       let password = request.body.password;
       let username = request.body.username;
       let id = request.sessionID;
-
+      console.log(password);
+      console.log(username);
       request.session.loggedin = false;
       // Ensure the input fields exists and are not empty
-      if (password && username) {
-        // Execute SQL query that'll insert the new user into the database
-        pool.query('INSERT INTO login(password, username, isboss, session_id) VALUES (?, ?, ?, ?)',
-          [password, username, '使用者', 'NOT Login'], function (error, results, fields) {
-            // If there is an issue with the query, output the error
-            if (error) {
-              console.error('SQL error: ', error); // Writing to database failed, return error
-            } else if (results.affectedRows == 1) {
-              response.send('用戶新增成功');
+
+      let sql = 'SELECT username FROM login WHERE username = ?'
+      if(username && password){
+        conn.query(sql, [username], (error, result) => {
+          if(error){
+            response.send(error);
+            console.error(error);
+          }
+          else{
+            console.log(result);
+            if(result.length > 0){
+              response.send("用戶已存在");
             }
-            conn.end();
-          });
-      } else {
+            else {
+              sql = 'INSERT INTO login(password, username, isboss, session_id) VALUES (?, ?, ?, ?)';
+              conn.query(sql, [password, username, '使用者', 'NOT Login'], (error, result) => {
+                if(error){
+                  response.send(error);
+                }
+                else if(result.affectedRows == 1){
+                  response.send('用戶新增成功');
+                }
+                conn.release();
+              })
+            }
+          }
+        })
+      }
+      else{
         response.send('請輸入完整資料!');
-        conn.end();
+        conn.release();
       }
     }
   });
