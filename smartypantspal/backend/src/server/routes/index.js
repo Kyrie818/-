@@ -227,7 +227,8 @@ router.post('/api/signup',
   pool.getConnection((err, conn) => {
     if (err) {
       console.log("not connected due to error: " + err);
-    } else {
+    } 
+    else {
       let password = request.body.password;
       let username = request.body.username;
       let id = request.sessionID;
