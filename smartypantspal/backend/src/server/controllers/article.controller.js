@@ -402,7 +402,7 @@ const articlRemoveStudentByIdFromClassStudent = (req, res) => {
 // 辰翰 9/2 透過CSV檔新增題目
 const articlAddQuestionByCsv = (req, res) => {
 
-  const inputValues = req.query;
+  const inputValues = req.body;
 
   articleModule.addQuestionByCsv(inputValues)
     .then(
@@ -421,8 +421,8 @@ const articlAddQuestionByCsv = (req, res) => {
 // 辰翰 9/2 根據概念名稱獲取概念ID
 const articlGetConceptIdByName = (req, res) => {
 
-  const inputValues = req.query;
-
+  const inputValues = req.body;
+  
   articleModule.getConceptIdByName(inputValues)
     .then(
       (result) => {
@@ -437,8 +437,41 @@ const articlGetConceptIdByName = (req, res) => {
   
 }
 
+// 辰翰 9/10 新增使用紀錄
+const articlAddRecord = (req, res) => {
 
+  const inputValues = req.query;
+  inputValues.username = req.session.username;
 
+  articleModule.addRecord(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+const articlGetAllRecord = (req, res) => {
+
+  articleModule.GetAllRecord()
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
 
 
 
@@ -490,3 +523,7 @@ module.exports.articlRemoveStudentByIdFromClassStudent = articlRemoveStudentById
 module.exports.articlAddQuestionByCsv = articlAddQuestionByCsv
 // 辰翰 9/2 根據概念名稱獲取概念ID
 module.exports.articlGetConceptIdByName = articlGetConceptIdByName
+// 辰翰 9/10 新增使用紀錄
+module.exports.articlAddRecord = articlAddRecord
+// 辰翰 9/10 獲取所有使用紀錄
+module.exports.articlGetAllRecord = articlGetAllRecord

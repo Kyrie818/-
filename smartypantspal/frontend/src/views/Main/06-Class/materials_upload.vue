@@ -2,7 +2,7 @@
     <div class="actionContainer_style" :style="{ fontSize: fontSize + 'px' }">
         <n-select :options="course_options" class="selectStyle"/>
         <n-button type="primary" animated @click="addFile">
-            新增學生
+            新增教材
         </n-button>
     </div>
     
@@ -14,6 +14,7 @@
         :bordered="false"
         class="table_style"
         @update:checked-row-keys="material_checkHandler"
+        :single-line="false"
     />
 </template>
 
@@ -44,24 +45,29 @@
             {
                 title: "檔名",
                 key: "fileName",
-                sorter: 'default'
+                sorter: 'default',
+                align: "center"
             },
 
             {
                 title: "大小(MB)",
                 key: "fileSize",
-                sorter: (row1, row2) => row1.fileSize - row2.fileSize
+                sorter: (row1, row2) => row1.fileSize - row2.fileSize,
+                align: "center"
             },
 
             {
                 title: "上傳日期",
                 key: "uploadTime",
-                sorter: 'default'
+                sorter: 'default',
+                align: "center"
             },
 
             {
                 title: "功能",
                 key: "actions",
+                align: "center",
+                
                 render(row) {
                     return h(
                         'div', [

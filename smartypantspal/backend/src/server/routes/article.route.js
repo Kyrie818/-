@@ -50,8 +50,11 @@ router.get('/modify_classStudent', articleCtrl.articlModifyClassStudent);
 // 辰翰 8/23 透過login_id刪除課程學生
 router.get('/remove_studentByIdFromClassStudent', articleCtrl.articlRemoveStudentByIdFromClassStudent);
 // 辰翰 9/2 透過CSV檔新增題目
-router.get('/add_QuestionByCsv', articleCtrl.articlAddQuestionByCsv);
+router.post('/add_QuestionByCsv', articleCtrl.articlAddQuestionByCsv);
 // 辰翰 9/2 根據概念名稱獲取概念ID
-router.get('/get_ConceptIdByName', articleCtrl.articlGetConceptIdByName);
-
+router.post('/get_ConceptIdByName', articleCtrl.articlGetConceptIdByName);
+// 辰翰 9/10 新增使用紀錄
+router.get('/add_record', articleCtrl.articlAddRecord);
+// 辰翰 9/10 獲取所有使用紀錄
+router.get('/get_allRecord', articleCtrl.articlGetAllRecord);
 module.exports = router;

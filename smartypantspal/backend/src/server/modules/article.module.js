@@ -806,8 +806,6 @@ const GetAllConcept = () => {
 const addConcept = (inputValues) => {
 
   const concept_name = inputValues.concept_name;
-  console.log(concept_name);
-  console.log("OH MY PCCCCC!!!!");
 
   return new Promise(
     (resolve, reject) => {
@@ -1943,7 +1941,6 @@ const modifyClassStudent = (inputValues) => {
                                     handleError(commitError);
                                   }
                                   else {
-                                    console.log('SQL成功執行！');
                                     conn.release();
                                     resolve();
                                   }
@@ -1963,7 +1960,6 @@ const modifyClassStudent = (inputValues) => {
                               handleError(commitError);
                             }
                             else {
-                              console.log('SQL成功執行！');
                               conn.release();
                               resolve();
                             }
@@ -2037,7 +2033,6 @@ const removeStudentByIdFromClassStudent = (inputValues) => {
             Promise.all(removePromises)
               .then(
                 () => {
-                  console.log('課程學生刪除成功！')
                   conn.release();
                   resolve();
                 }
@@ -2061,8 +2056,8 @@ const removeStudentByIdFromClassStudent = (inputValues) => {
 // 辰翰 9/2 透過CSV檔新增題目
 const addQuestionByCsv = (inputValues) => {
 
-  const question_type = inputValues.question_type;
-  const selected_questions = inputValues.selected_questions;
+  const question_type = inputValues.params.question_type;
+  const selected_questions = inputValues.params.selected_questions;
 
   return new Promise(
     (resolve, reject) => {
@@ -2111,7 +2106,7 @@ const addQuestionByCsv = (inputValues) => {
                                     INSERT INTO choicequestion_detail (option1, option2, option3, option4, answer_explain, question_id)
                                     VALUES ('${question.option1}', '${question.option2}', '${question.option3}', '${question.option4}', '${question.answer_explain}', '${lastQuestionId}');
                                   `
-        
+                                  
                                   conn.query(
                                     mysqlbody, 
                                     (error, result) => {
@@ -2133,8 +2128,6 @@ const addQuestionByCsv = (inputValues) => {
                                                 });
                                               }
                                               else {
-                                                console.log('SQL終於成功了喔！');
-                                                console.log('結果為:' + result);
                                                 addResolve(result);
                                               }
                                               conn.release();
@@ -2144,53 +2137,16 @@ const addQuestionByCsv = (inputValues) => {
         
                                     }
                                   )
-        
-        
-                                  
                                   
                                 }
                                 
                               }
                             )
-        
-        
-        
-        
-        
-        
+                            
                           }
                         }
                       )
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
                     }
                   )
   
@@ -2201,7 +2157,6 @@ const addQuestionByCsv = (inputValues) => {
               Promise.all(addPromises)
                 .then(
                   () => {
-                    console.log('CSV匯入成功！')
                     conn.release();
                     resolve();
                   }
@@ -2212,11 +2167,6 @@ const addQuestionByCsv = (inputValues) => {
                     reject(error);
                   }
                 )
-
-
-
-
-
 
             }
             else if(question_type == '簡答題') {
@@ -2266,7 +2216,6 @@ const addQuestionByCsv = (inputValues) => {
               Promise.all(addPromises)
                 .then(
                   () => {
-                    console.log('課程學生刪除成功！')
                     conn.release();
                     resolve();
                   }
@@ -2279,31 +2228,7 @@ const addQuestionByCsv = (inputValues) => {
                   }
                 )
 
-
-
-
-
             }
-
-
-
-
-
-
-
-
-            
-
-
-
-
-
-
-
-
-
-
-
 
           }
         }
@@ -2316,8 +2241,8 @@ const addQuestionByCsv = (inputValues) => {
 // 辰翰 9/2 根據概念名稱獲取概念ID
 const getConceptIdByName = (inputValues) => {
 
-  const concept_name = inputValues.concept_name;
-
+  const concept_name = inputValues.params.concept_name;;
+  
   return new Promise(
     (resolve, reject) => {
       pool.getConnection(
@@ -2343,8 +2268,6 @@ const getConceptIdByName = (inputValues) => {
                   reject(error);
                 }
                 else {
-                  console.log('id是: ' + result);
-                  console.log(JSON.stringify(result, null, 2));
 
                   if (result.length === 0) {
                     // 若無此概念名稱，回傳 concept_id = 1(default)
@@ -2364,9 +2287,113 @@ const getConceptIdByName = (inputValues) => {
 
 }
 
+// 辰翰 9/10 新增使用紀錄
+const addRecord = (inputValues) => {
+
+  function formatDateTime(date) {
+
+    const year = date.getFullYear();
+    const month = `0${date.getMonth() + 1}`.slice(-2);
+    const day = `0${date.getDate()}`.slice(-2);
+
+    let hour = date.getHours();
+    const minute = `0${date.getMinutes()}`.slice(-2);
+    const second = `0${date.getSeconds()}`.slice(-2);
+
+    const period = hour >= 12 ? '下午' : '上午';
+
+    hour = hour % 12 || 12; // 取除 12 的餘數，若餘數為 0 則為 12
+    const formattedHour = `0${hour}`.slice(-2); // 在前面補0且取最後兩位(確保始終以兩位數表示)
+
+    const result = {
+        formattedDate: `${year}/${month}/${day}`,
+        formattedTime: `${period} ${formattedHour}:${minute}:${second}`
+    }
+
+    return result;
+
+  }
+
+  const formattedDateTime = formatDateTime( new Date() );
+
+  const record_date = formattedDateTime.formattedDate;
+  const record_time = formattedDateTime.formattedTime;
+  const username = inputValues.username;
+  const record_action = inputValues.action;
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+            let mysqlbody = `
+              INSERT INTO
+                record_lib (record_date, record_time, username, record_action)
+              VALUES
+                ('${record_date}', '${record_time}', '${username}', '${record_action}');`
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+  
+}
+
+// 辰翰 9/10 獲取所有使用紀錄
+const GetAllRecord = () => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
 
 
 
+            let mysqlbody = `SELECT * FROM record_lib`
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+
+
+          }
+        }
+      )
+    }
+  )
+
+}
 
 
 
@@ -2426,3 +2453,7 @@ module.exports.removeStudentByIdFromClassStudent = removeStudentByIdFromClassStu
 module.exports.addQuestionByCsv = addQuestionByCsv;
 // 辰翰 9/2
 module.exports.getConceptIdByName = getConceptIdByName;
+// 辰翰 9/10
+module.exports.addRecord = addRecord;
+// 辰翰 9/10
+module.exports.GetAllRecord = GetAllRecord;

@@ -127,6 +127,16 @@ CREATE TABLE class_student
   FOREIGN KEY (login_id) REFERENCES login(login_id) ON DELETE CASCADE
 );
 
+CREATE TABLE record_lib
+(
+	record_id INT NOT NULL AUTO_INCREMENT,
+	record_date text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ,
+	record_time text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ,
+	`username` text CHARACTER SET utf8mb3 COLLATE utf8mb3_german2_ci DEFAULT NULL ,
+	record_action text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ,
+	PRIMARY KEY (record_id)
+);
+
 -- 教師系統資料表(8/19) END --
 
 
@@ -199,8 +209,9 @@ REPLACE INTO `login` (`login_id`, `email`, `password`, `username`, `isboss`, `se
 -- 建立資料(教師系統)
 
 REPLACE INTO `class_lib` (`class_id`, `class_name`) VALUES
-	(1, 'CV'),
-	(2, '自然語言處理');
+	(1, '電腦視覺'),
+	(2, '自然語言處理'),
+	(3, '組合語言');
 
 REPLACE INTO `concept_lib` (`concept_id`, `concept_name`) VALUES
 	(1, 'default'),
@@ -225,6 +236,13 @@ REPLACE INTO `class_student` (`class_student_id`,  `class_id`, `login_id`) VALUE
 	(2, 1, 3),
 	(3, 1, 4),
 	(4, 2, 4);
+
+REPLACE INTO `exam_lib` (`exam_id`, `exam_type`, `start_time`, `end_time`, `week`, `class_id`) VALUES
+	(1, '練習', '2024-08-23 16:52:29', '2024-09-30 16:52:32', 1, 1),
+    (2, '練習', '2024-08-25 15:58:21', '2024-09-30 15:58:23', 2, 1),
+    (3, '練習', '2024-08-26 11:44:04', '2024-09-30 11:44:05', 3, 1),
+    (4, '練習', '2024-09-05 20:55:28', '2024-09-30 20:55:29', 4, 2),
+    (5, '練習', '2024-09-05 20:58:47', '2024-09-30 20:58:48', 16, 3);
 
 -- 建立資料(教師系統) END --  
 

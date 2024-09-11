@@ -25,7 +25,7 @@
                                     <n-scroll style="height: 130px" :distance="10" @load="handleLoad">
                                         <div v-for="i in 2" :key="i" class="item">您在課目{{ i }}已被列為預警對象</div>
                                     </n-scroll>
-                                    <n-button type="info" @click="goToRoute('announce')">查看詳情</n-button>
+                                    <n-button type="info" @click="goToRoute('scoreWarning')">查看詳情</n-button>
                                 </n-card>
                             </n-gi>
                         </n-grid>
@@ -114,6 +114,8 @@ import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMessage } from 'naive-ui';
 import SummaryReport from '@/components/Home/summary.vue';
+import { addRecordAPI } from'@/config/ApiRoutes';
+import axios from 'axios';
 
 // Initialize refs for container and router
 const container = ref(null);
@@ -133,10 +135,44 @@ const handleLoad = () => {
 const goToRoute = (name) => {
     if (name == 'announce') {
         message.warning('頁面建置中');
-    } else {
+
+        // 紀錄查看公告行為
+        add_record('查看所有公告');
+
+    }
+    else if(name == 'scoreWarning') {
+        message.warning('頁面建置中');
+
+        // 紀錄查看成績預警行為
+        add_record('查看成績預警');
+
+    }
+    else if(name == 'history') {
         router.push({ name });
     }
 };
+
+function add_record(action) {
+    axios.get(
+        addRecordAPI, {
+            params: {
+                action: action
+            },
+            withCredentials: true,
+        }
+    )
+    .then(
+        response => {
+            console.log("紀錄成功");
+        }
+    )
+    .catch(
+        error => {
+            console.log("紀錄錯誤");
+        }
+    )
+}
+
 watch(fontSize, (newSize) => {
     document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
 });

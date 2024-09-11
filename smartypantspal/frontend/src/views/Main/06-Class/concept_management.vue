@@ -86,6 +86,7 @@
                     class="table_style"
                     :min-height="400"
                     :max-height="400"
+                    :single-line="false"
                 />
 
             </n-card>
@@ -107,6 +108,7 @@
                     class="table_style"
                     :min-height="400"
                     :max-height="400"
+                    :single-line="false"
                 />
             </n-card>
         </n-gi>
@@ -130,10 +132,11 @@
 
     function create_weekTable_columns( {modify, clearAll} ) {
         return [
-            { title: "周次", key: "week"},
+            { title: "周次", key: "week", align: "center"},
             { 
                 title: "概念",
                 key: "concepts",
+                align: "center",
 
                 render(row) {
                     const concepts = row.concepts.map(
@@ -159,6 +162,8 @@
             {
                 title: "功能",
                 key: "actions",
+                align: "center",
+
                 render(row) {
                     return h(
                         'div', [
@@ -187,11 +192,13 @@
 
     function create_conceptTable_columns( {modify, remove} ) {
         return [
-            { title: "概念ID", key: "concept_id"},
-            { title: "概念名稱", key: "concept_name" },
+            { title: "概念ID", key: "concept_id", align: "center"},
+            { title: "概念名稱", key: "concept_name", align: "center"},
             {
                 title: "功能",
                 key: "actions",
+                align: "center",
+                
                 render(row) {
                     return h(
                         'div', [

@@ -3,6 +3,7 @@ var express = require('express');//引入函式庫並建立 express instance
 var router = express.Router();
 var mariadb = require('mariadb/callback');//引入mariadb
 var con = require('../../config/DBconfig');//引入剛剛創建的資料庫設定
+var articleModule = require('../modules/article.module');
 // var { useRedisClient: redis } = require('../../../redis')
 /* GET home page. */
 // router.get('/', function(req, res, next) {
@@ -120,6 +121,17 @@ router.post('/api/loginn',
             // Respond with success message
             let mes = ["成功", request.session.username, request.session, request.sessionID];
             response.send(mes);
+
+            // 紀錄登入行為 -----------------------------------------------
+
+            const inputValues = {
+              action: '登入',
+              username: request.session.username
+            }
+            articleModule.addRecord(inputValues);
+
+            // 紀錄登入行為 END -----------------------------------------------
+
           } else {
             response.send('帳號或密碼輸入錯誤!');
             console.log("帳號或密碼輸入錯誤");
@@ -132,6 +144,7 @@ router.post('/api/loginn',
         console.log("--End of loginn--")
         conn.end();
       }
+      
     }
   });
 });
@@ -453,8 +466,21 @@ router.post('/api/logout', async (request, response) => {
             console.error('SQL error: ', error);
             reject(error);
           } else {
+
             console.log("Session ID in database is deleted");
+
+            // 紀錄登出行為 -----------------------------------------------
+            
+            const inputValues = {
+              action: '登出',
+              username: request.session.username
+            }
+            articleModule.addRecord(inputValues);
+
+            // 紀錄登出行為 END -----------------------------------------------
+
             resolve(results);
+
           }
         });
       });
