@@ -36,7 +36,7 @@
                                         <template #trigger>
                                             <n-input @keyup.enter="handleLogin" v-model:value="loginData.password" type="password" placeholder="密碼" />
                                         </template>
-                                        請輸入至少六位數字
+                                        請輸入至少六位字元
                                     </n-tooltip>
                                 </n-form-item-gi>
                             </n-grid>
@@ -60,7 +60,7 @@
                                         <template #trigger>
                                             <n-input @input="handlePasswordInput" v-model:value="signupData.password" type="password" placeholder="密碼" />
                                         </template>
-                                        請輸入至少六位數字
+                                        請輸入至少六位字元
                                     </n-tooltip>
                                 </n-form-item-gi>
                                 <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" label="Repeat Password" path="Rpassword">

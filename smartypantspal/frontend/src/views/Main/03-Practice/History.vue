@@ -1,14 +1,14 @@
 // This page is used to display students' answer records. When the page is loaded, the student's answer record data is obtained by calling the API.
 
 <template>
-    <div class="Main":style="{ fontSize: fontSize + 'px' }">
-        <n-scrollbar style="flex: 1;">
+    <div class="Main" :style="{ fontSize: fontSize + 'px' }">
+        <!-- <n-scrollbar style="flex: 1;"> -->
         <n-flex justify="space-around" size="large">
             <n-flex vertical justify="space-around">
                 <n-select 
                     v-model:value="selectedSort" 
                     :options="sortOptions" 
-                    style=" width: 150px;  margin-top: 15px;"
+                    style=" width: 180px;  margin-top: 15px;"
                     @update:value="updateSort"
                 />
                 <!-- Table to display records -->
@@ -42,7 +42,7 @@
                 </n-table>
             </n-flex>
         </n-flex>
-        </n-scrollbar>
+        <!-- </n-scrollbar> -->
     </div>
 </template>
 
@@ -164,7 +164,7 @@ function todetail(record) {
     vertical-align: middle;
     font-size: 20px;
 }
-.n-button,.n-flex, .n-table, .n-tag {
+.n-button,.n-flex, .n-table, .n-tag, :deep().n-base-selection {
     font-size: var(--global-font-size);
 }
 /* @media (max-width: 1180px) {

@@ -1,5 +1,5 @@
 <template>
-    <div class="app">
+    <div class="app" >
         <!-- Configuration provider for theming and other global settings -->
         <n-config-provider :theme="theme" :theme-overrides="themeOverrides">
             <!-- Loading bar at the top of the page -->

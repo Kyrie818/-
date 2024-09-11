@@ -1,13 +1,13 @@
 <template>
     <n-button-group size="small">
         <!-- Button to start the quiz -->
-        <n-button type="default" @click="handleClick1()">
+        <n-button type="default" @click="practice()" :disabled="!bothSelected">
             <template #icon>
                 <n-icon><log-in-icon /></n-icon>
             </template>
             出題
         </n-button>
-        <n-button type="default" @click="handleClick2()">
+        <n-button type="default" @click="exit()" :disabled="isDisabled">
             <template #icon>
                 <n-icon><log-in-icon /></n-icon>
             </template>
@@ -28,6 +28,7 @@ import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI } from '@/config/Api
 const message = useMessage();
 const router = useRouter();
 const route = useRoute();
+const dialog = useDialog();  
 
 // Define properties passed to this component
 const props = defineProps(['NewPermissions']);
@@ -37,9 +38,18 @@ const type_option = defineModel('type_option');
 let Question = defineModel('QuestionObj');
 const currentIndex = inject('currentIndex');
 const answeredQuestions = inject('answeredQuestions');
+const theme = inject('theme');
+const bothSelected = inject('bothSelected');
+const isDisabled = computed(() => route.path !== '/main/practice/question');
+
+onMounted(() => {
+    if (route.path === '/main/practice/question') {
+        router.push('/main/practice/record');
+    }
+});
 
 // Handler for starting the quiz
-const handleClick1 = async () => {
+const practice = async () => {
     axios
         .get(GetQuestionAPI, {
             params: {
@@ -67,22 +77,41 @@ const handleClick1 = async () => {
             message.error('處理過程發生錯誤:題目資訊獲取失敗');
         });
 };
-const handleClick2 = () => {
-    button2Clicked.value = false;
-    alert('即將離開此頁面');
-    router.push({ name: 'record' });
-
+const exit = () => {
+    // dark theme -> yellow
+    if (!theme.value) {
+        dialog.warning({
+            title: '確認',
+            content: '確定要離開練習頁面嗎？',
+            negativeText: '是',
+            positiveText: '否',
+            onPositiveClick: () => message.warning('已取消'),
+            onNegativeClick: () => {
+                message.success('已離開');
+                router.push({ name: 'record' }); // Redirect to the record page
+            },
+        });
+    } 
+    // light theme -> green
+    else {
+        dialog.success({
+            title: '確認',
+            content: '確定要離開練習頁面嗎？',
+            negativeText: '是',
+            positiveText: '否',
+            onPositiveClick: () => message.warning('已取消'),
+            onNegativeClick: () => {
+                message.success('已離開');
+                router.push({ name: 'record' }); // Redirect to the record page
+            },
+        });
+    }
 };
 // Reactive flag for button click
 const button1Clicked = ref(false);
 const button2Clicked = ref(false);
-defineExpose({ handleClick2 });
+defineExpose({ handleClick2: exit });
 
-onMounted(() => {
-    if (route.path === '/main/practice/question') {
-        router.push('/main/practice/record');
-    }
-});
 </script>
 
 <style scoped></style>

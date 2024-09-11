@@ -1,10 +1,10 @@
 <template>
     <!-- Menu component with Naive UI NMenu -->
     <div>
-        <div v-if="isMenuVisible">
+        <div v-if="isMenuVisible" :style="{ fontSize: fontSize + 'px' }">
             <n-menu v-model:value="activeKey" mode="horizontal" :options="menuOptions" responsive />
         </div>
-        <div v-else-if="!isMenuVisible">
+        <div v-else-if="!isMenuVisible" :style="{ fontSize: fontSize + 'px' }">
             <n-dropdown trigger="click" :options="menuOptions" :show-arrow="false" placement="bottom-start">
                 <n-popover trigger="hover" placement="left-start" :disabled="!isMenuDisable">
                     <template #trigger>
@@ -224,13 +224,13 @@ const changeTheme = async () => {
     theme.value = !theme.value
 };
 const large = async () => {
-  if(fontSize.value < 20){
-    fontSize.value += 5;
+  if(fontSize.value < 19){
+    fontSize.value += 4;
   }
 }
 const small = async () => {
-  if(fontSize.value >12 ){
-    fontSize.value -= 5;
+  if(fontSize.value >11 ){
+    fontSize.value -= 4;
   }
 }
 
@@ -298,8 +298,21 @@ onMounted(() => {
     });
 });
 
+watch(fontSize, (newSize) => {
+    document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+});
+// Set up event listeners and DOM manipulations on component mount
+onMounted(() => {
+    document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
+});
+
 </script>
 
 <style scoped>
-
+:root {
+    --global-font-size: 16px;
+}
+:deep().n-menu, .n-button, .n-popover, .n-icon {
+    font-size: var(--global-font-size);
+}
 </style>

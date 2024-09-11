@@ -88,23 +88,10 @@
         align-items: center;
         width: 100%;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
     :root {
         --global-font-size: 16px;
     }
-    .n-button, .n-tabs, .n-tab-pane {
+    .n-button, :deep().n-tabs-tab, .n-tab-pane {
         font-size: var(--global-font-size);
     }
     

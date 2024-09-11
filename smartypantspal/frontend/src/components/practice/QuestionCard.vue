@@ -23,7 +23,7 @@
                 <!-- <span class="card_footer">degree: {{ item.degree }}</span> -->
                 <div>
                     <div v-if="item.question_type === 'radio' && item.explain">
-                        <span>explain: {{ item.explain }}</span>
+                        <span>解析： {{ item.explain }}</span>
                     </div>
                     <div v-if="item.question_type === 'text' && item.explain">
                         <span>{{ item.explain }}</span>
