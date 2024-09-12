@@ -67,7 +67,7 @@
 
 <script setup>
 
-    import { GetAllRegistryAPI } from '@/config/ApiRoutes';
+    import { GetAllRegistryAPI, addUserToRegistry } from '@/config/ApiRoutes';
     import axios from 'axios';
     import { useMessage } from "naive-ui";
     import * as XLSX from 'xlsx';
