@@ -457,6 +457,7 @@ const articlAddRecord = (req, res) => {
   
 }
 
+// 辰翰 9/10 獲取所有使用紀錄
 const articlGetAllRecord = (req, res) => {
 
   articleModule.GetAllRecord()
@@ -473,6 +474,39 @@ const articlGetAllRecord = (req, res) => {
   
 }
 
+// 辰翰 9/12 獲取註冊表資料
+const articlGetAllRegistry = (req, res) => {
+
+  articleModule.GetAllRegistry()
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+// 辰翰 9/12 新增學號到註冊表
+const articlAddUserToRegistry = (req, res) => {
+
+  articleModule.addUserToRegistry()
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
 
 
 module.exports.articlGetQuestion = articlGetQuestion;
@@ -527,3 +561,7 @@ module.exports.articlGetConceptIdByName = articlGetConceptIdByName
 module.exports.articlAddRecord = articlAddRecord
 // 辰翰 9/10 獲取所有使用紀錄
 module.exports.articlGetAllRecord = articlGetAllRecord
+// 辰翰 9/12 獲取註冊表資料
+module.exports.articlGetAllRegistry = articlGetAllRegistry
+// 辰翰 9/12 新增學號到註冊表
+module.exports.articlAddUserToRegistry = articlAddUserToRegistry

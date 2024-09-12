@@ -137,6 +137,13 @@ CREATE TABLE record_lib
 	PRIMARY KEY (record_id)
 );
 
+CREATE TABLE registry_lib
+(
+	registry_id INT NOT NULL AUTO_INCREMENT,
+	`username` text CHARACTER SET utf8mb3 COLLATE utf8mb3_german2_ci DEFAULT NULL,
+	PRIMARY KEY (registry_id)
+);
+
 -- 教師系統資料表(8/19) END --
 
 
@@ -243,6 +250,10 @@ REPLACE INTO `exam_lib` (`exam_id`, `exam_type`, `start_time`, `end_time`, `week
     (3, '練習', '2024-08-26 11:44:04', '2024-09-30 11:44:05', 3, 1),
     (4, '練習', '2024-09-05 20:55:28', '2024-09-30 20:55:29', 4, 2),
     (5, '練習', '2024-09-05 20:58:47', '2024-09-30 20:58:48', 16, 3);
+
+REPLACE INTO `registry_lib` (`registry_id`, `username`) VALUES
+	(1, '7113056145'),
+	(2, '7113056119');
 
 -- 建立資料(教師系統) END --  
 

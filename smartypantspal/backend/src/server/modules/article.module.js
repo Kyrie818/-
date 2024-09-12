@@ -2395,9 +2395,107 @@ const GetAllRecord = () => {
 
 }
 
+// 辰翰 9/12 獲取註冊表資料
+const GetAllRegistry = () => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
 
 
 
+            let mysqlbody = `SELECT * FROM registry_lib`
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+
+
+          }
+        }
+      )
+    }
+  )
+
+}
+
+const addUserToRegistry () => {
+
+
+
+
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+            
+            const addPromises = selected_user.map(
+
+              user => {
+          
+                return new Promise(
+                  (addResolve, addReject) => {
+                    
+                    let mysqlbody = 
+                      `
+                        INSERT INTO registry_lib (username)
+                        VALUES ('${username}');
+                      `
+          
+                    conn.query (
+                      mysqlbody,
+                      (error, result) => {
+                        if(error) {
+                          console.log('幹註冊表excel匯入錯誤！', error);
+                          addReject(error);
+                        }
+                        else {
+                          addResolve(result);
+                        }
+                        conn.release();
+                      }
+                    )
+                    
+                  }
+                )
+          
+              }
+          
+            )
+
+            
+
+
+
+          }
+        }
+      )
+    }
+  )
+
+
+
+}
 
 
 
@@ -2457,3 +2555,5 @@ module.exports.getConceptIdByName = getConceptIdByName;
 module.exports.addRecord = addRecord;
 // 辰翰 9/10
 module.exports.GetAllRecord = GetAllRecord;
+// 辰翰 9/12
+module.exports.GetAllRegistry = GetAllRegistry;

@@ -60,6 +60,10 @@ var GetConceptIdByNameAPI = BaseRoute + "/api/get_ConceptIdByName"
 var addRecordAPI = BaseRoute + "/api/add_record"
 // 辰翰 9/10 獲取所有使用紀錄
 var GetAllRecordAPI = BaseRoute + "/api/get_allRecord"
+// 辰翰 9/12 獲取註冊表資料
+var GetAllRegistryAPI = BaseRoute + "/api/get_allRegistry"
+// 辰翰 9/12 新增學號到註冊表
+var addUserToRegistry = BaseRoute + "/api/add_userToRegistry"
 
 export {
     BaseRoute,
@@ -99,5 +103,7 @@ export {
     addQuestionByCsvAPI, // 辰翰 9/2
     GetConceptIdByNameAPI, // 辰翰 9/2
     addRecordAPI, // 辰翰 9/10
-    GetAllRecordAPI // 辰翰 9/10
+    GetAllRecordAPI, // 辰翰 9/10
+    GetAllRegistryAPI, // 辰翰 9/12
+    addUserToRegistry // 辰翰 9/12
  }

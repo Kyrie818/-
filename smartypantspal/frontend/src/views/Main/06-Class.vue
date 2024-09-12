@@ -2,6 +2,10 @@
     <div class="Main" :style="{ fontSize: fontSize + 'px' }">
         <n-tabs type="line" class="tab_style">
 
+            <n-tab-pane name="registry_management" tab="註冊表管理" class="tabPane_style">
+                <registry_management />
+            </n-tab-pane>
+
             <n-tab-pane name="student_management" tab="學生管理" class="tabPane_style">
                 <student_management />
             </n-tab-pane>
@@ -39,6 +43,7 @@
     import materials_upload from './06-Class/materials_upload.vue'
     import test_management from './06-Class/test_management.vue'
     import concept_management from './06-Class/concept_management.vue'
+    import registry_management from './06-Class/registry_management.vue'
 
     const fontSize = inject('fontSize');
     watch(fontSize, (newSize) => {
