@@ -494,7 +494,28 @@ const articlGetAllRegistry = (req, res) => {
 // 辰翰 9/12 新增學號到註冊表
 const articlAddUserToRegistry = (req, res) => {
 
-  articleModule.addUserToRegistry()
+  const inputValues = req.body.params;
+
+  articleModule.addUserToRegistry(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
+// 辰翰 9/12 根據ID刪除註冊表中學號
+const articlRemoveUserFromRegistry = (req, res) => {
+
+  const inputValues = req.body.params;
+
+  articleModule.removeUserFromRegistry(inputValues)
     .then(
       (result) => {
         res.send(result);
@@ -565,3 +586,5 @@ module.exports.articlGetAllRecord = articlGetAllRecord
 module.exports.articlGetAllRegistry = articlGetAllRegistry
 // 辰翰 9/12 新增學號到註冊表
 module.exports.articlAddUserToRegistry = articlAddUserToRegistry
+// 辰翰 9/12 根據ID刪除註冊表中學號
+module.exports.articlRemoveUserFromRegistry = articlRemoveUserFromRegistry

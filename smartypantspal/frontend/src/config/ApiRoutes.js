@@ -64,6 +64,8 @@ var GetAllRecordAPI = BaseRoute + "/api/get_allRecord"
 var GetAllRegistryAPI = BaseRoute + "/api/get_allRegistry"
 // 辰翰 9/12 新增學號到註冊表
 var addUserToRegistry = BaseRoute + "/api/add_userToRegistry"
+// 辰翰 9/12 根據ID刪除註冊表中學號
+var removeUserFromRegistryAPI = BaseRoute + "/api/remove_userFromRegistry"
 
 export {
     BaseRoute,
@@ -105,5 +107,6 @@ export {
     addRecordAPI, // 辰翰 9/10
     GetAllRecordAPI, // 辰翰 9/10
     GetAllRegistryAPI, // 辰翰 9/12
-    addUserToRegistry // 辰翰 9/12
+    addUserToRegistry, // 辰翰 9/12
+    removeUserFromRegistryAPI // 辰翰 9/12
  }

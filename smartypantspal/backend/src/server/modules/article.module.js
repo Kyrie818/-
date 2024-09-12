@@ -2076,12 +2076,12 @@ const addQuestionByCsv = (inputValues) => {
                 question => {
   
                   return new Promise(
-                    (addResolve, addReject) => {
+                    (removeResolve, removeReject) => {
                       
                       conn.beginTransaction(
                         err => {
                           if(err) {
-                            addReject(err);
+                            removeReject(err);
                           }
                           else {
         
@@ -2095,7 +2095,7 @@ const addQuestionByCsv = (inputValues) => {
                               (error, result) => {
                                 if(error) {
                                   console.log('幹SQL錯誤！', error);
-                                  addReject(error);
+                                  removeReject(error);
                                 }
                                 else {
         
@@ -2114,7 +2114,7 @@ const addQuestionByCsv = (inputValues) => {
                                       if (error) {
                                         conn.rollback( // 如果這裡出錯就撤回前一個SQL請求
                                           () => {
-                                            addReject(error);
+                                            removeReject(error);
                                           }
                                         )
                                       }
@@ -2124,11 +2124,11 @@ const addQuestionByCsv = (inputValues) => {
                                             (err) => {
                                               if (err) {
                                                 conn.rollback(() => {
-                                                  addReject(err);
+                                                  removeReject(err);
                                                 });
                                               }
                                               else {
-                                                addResolve(result);
+                                                removeResolve(result);
                                               }
                                               conn.release();
                                           }
@@ -2176,7 +2176,7 @@ const addQuestionByCsv = (inputValues) => {
                 question => {
   
                   return new Promise(
-                    (addResolve, addReject) => {
+                    (removeResolve, removeReject) => {
   
 
 
@@ -2193,10 +2193,10 @@ const addQuestionByCsv = (inputValues) => {
                         (error, result) => {
                           if(error) {
                             console.log('幹簡答題CSV匯入錯誤！', error);
-                            addReject(error);
+                            removeReject(error);
                           }
                           else {
-                            addResolve(result);
+                            removeResolve(result);
                           }
                           conn.release();
                         }
@@ -2222,8 +2222,7 @@ const addQuestionByCsv = (inputValues) => {
                 )
                 .catch(
                   (error) => {
-                    console.log('錯誤!!!!!!!!!!!!!學生刪除失敗');
-                    
+                    console.log('幹簡答題CSV匯入錯誤！');
                     reject(error);
                   }
                 )
@@ -2434,11 +2433,102 @@ const GetAllRegistry = () => {
 
 }
 
-const addUserToRegistry () => {
+// 辰翰 9/12 新增學號到註冊表
+const addUserToRegistry = (inputValues) => {
 
+  const selected_user = inputValues.selected_user;
+  const registryTable_data = inputValues.registryTable_data;
+  
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
 
+            const addPromises = selected_user.map(
+              user => {
 
+                // 驗證輸入之學號是否合法 ----------------------
+                let isLegal = true;
 
+                if(!user.username) {
+                  isLegal = false;
+                  
+                }
+                else if( ! /^\d{10}$/.test(user.username) ) {
+                  isLegal = false;
+                }
+                else {
+                  const isDuplicate = registryTable_data.some(
+                    (existedUser) => existedUser.username == user.username
+                  )
+                  if(isDuplicate) {
+                    isLegal = false;
+                  }
+                }
+                // 驗證輸入之學號是否合法 END ----------------------
+
+                if(isLegal == true) {
+
+                  return new Promise(
+                    (removeResolve, removeReject) => {
+                      
+                      let mysqlbody = 
+                        `
+                          INSERT INTO registry_lib (username)
+                          VALUES ('${user.username}');
+                        `
+            
+                      conn.query (
+                        mysqlbody,
+                        (error, result) => {
+                          if(error) {
+                            console.log('幹註冊表excel匯入錯誤！', error);
+                            removeReject(error);
+                          }
+                          else {
+                            removeResolve(result);
+                          }
+                          conn.release();
+                        }
+                      )
+                      
+                    }
+                  )
+                }
+
+              }
+            )
+
+            Promise.all(addPromises)
+                .then(
+                  () => {
+                    conn.release();
+                    resolve();
+                  }
+                )
+                .catch(
+                  (error) => {
+                    console.log('錯誤!!!!!!!!!!!!!');
+                    reject(error);
+                  }
+                )
+
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 9/12 根據ID刪除註冊表中學號
+const removeUserFromRegistry = (inputValues) => {
+
+  const selected_user = inputValues.selected_user;
 
   return new Promise(
     (resolve, reject) => {
@@ -2448,29 +2538,28 @@ const addUserToRegistry () => {
             reject(connError);
           }
           else {
-            
-            const addPromises = selected_user.map(
 
-              user => {
+            const removePromises = selected_user.map(
+              registry_id => {
           
                 return new Promise(
-                  (addResolve, addReject) => {
-                    
-                    let mysqlbody = 
-                      `
-                        INSERT INTO registry_lib (username)
-                        VALUES ('${username}');
-                      `
+                  (removeResolve, removeReject) => {
+
+                    let mysqlbody = `
+                      DELETE FROM
+                        registry_lib
+                      WHERE
+                        registry_id = ${registry_id};`
           
                     conn.query (
                       mysqlbody,
                       (error, result) => {
                         if(error) {
-                          console.log('幹註冊表excel匯入錯誤！', error);
-                          addReject(error);
+                          console.log('幹刪除錯誤！', error);
+                          removeReject(error);
                         }
                         else {
-                          addResolve(result);
+                          removeResolve(result);
                         }
                         conn.release();
                       }
@@ -2480,12 +2569,21 @@ const addUserToRegistry () => {
                 )
           
               }
-          
             )
 
-            
-
-
+            Promise.all(removePromises)
+                .then(
+                  () => {
+                    conn.release();
+                    resolve();
+                  }
+                )
+                .catch(
+                  (error) => {
+                    console.log('錯誤!!!!!!!!!!!!!');
+                    reject(error);
+                  }
+                )
 
           }
         }
@@ -2493,11 +2591,7 @@ const addUserToRegistry () => {
     }
   )
 
-
-
 }
-
-
 
 
 
@@ -2557,3 +2651,7 @@ module.exports.addRecord = addRecord;
 module.exports.GetAllRecord = GetAllRecord;
 // 辰翰 9/12
 module.exports.GetAllRegistry = GetAllRegistry;
+// 辰翰 9/12
+module.exports.addUserToRegistry = addUserToRegistry;
+// 辰翰 9/12
+module.exports.removeUserFromRegistry = removeUserFromRegistry;

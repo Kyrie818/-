@@ -60,6 +60,8 @@ router.get('/get_allRecord', articleCtrl.articlGetAllRecord);
 // 辰翰 9/12 獲取註冊表資料
 router.get('/get_allRegistry', articleCtrl.articlGetAllRegistry);
 // 辰翰 9/12 新增學號到註冊表
-router.get('/add_userToRegistry', articleCtrl.articlAddUserToRegistry);
+router.post('/add_userToRegistry', articleCtrl.articlAddUserToRegistry);
+// 辰翰 9/12 根據ID刪除註冊表中學號
+router.post('/remove_userFromRegistry', articleCtrl.articlRemoveUserFromRegistry);
 
 module.exports = router;
