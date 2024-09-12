@@ -457,6 +457,7 @@ const articlAddRecord = (req, res) => {
   
 }
 
+// 辰翰 9/10 獲取所有使用紀錄
 const articlGetAllRecord = (req, res) => {
 
   articleModule.GetAllRecord()
@@ -473,7 +474,26 @@ const articlGetAllRecord = (req, res) => {
   
 }
 
+// 羽喬 9/12 更改密碼
+const articlChangePassword = (req, res) => {
+  const newPassword = req.body.params.newPassword;
+  const username = req.session.username; 
 
+  console.log('接收到的用户名: ', username);
+  console.log('接收到的新密码: ', newPassword);
+
+  articleModule.ChangePassword(username, newPassword)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+}
 
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
@@ -527,3 +547,5 @@ module.exports.articlGetConceptIdByName = articlGetConceptIdByName
 module.exports.articlAddRecord = articlAddRecord
 // 辰翰 9/10 獲取所有使用紀錄
 module.exports.articlGetAllRecord = articlGetAllRecord
+// 羽喬 9/12 更改密碼
+module.exports.articlChangePassword = articlChangePassword

@@ -5,6 +5,21 @@
         <n-dropdown trigger="click" :options="menuOptions" @select="handleSelect">
             <n-button v-model:value="activeKey" text size="large" :render-icon="renderIcon(PeopleIcon)">{{ props.NewPermissions.name.value }}</n-button>
         </n-dropdown>
+        <!-- Modal for changing password -->
+        <n-modal v-model:show="isPasswordModalVisible" title="變更密碼" preset="card" style="width: 600px; height: 300px">
+            <template #default>
+                <div>
+                    <h3>請輸入您的新密碼：</h3>
+                    <div>
+                    <n-input v-model:value="newPassword" type="password" placeholder="新密碼" style="left: 150px; width: 200px; height: 40px;"/>
+                </div>
+                    <n-input v-model:value="confirmPassword" type="password" placeholder="確認新密碼" style="left: 150px; top: 20px; width: 200px; height: 40px;"/>
+                </div>
+            </template>
+            <template #footer>
+                <n-button @click="confirm">確認</n-button>
+            </template>
+        </n-modal>
     </div>
 </template>
 
@@ -12,12 +27,13 @@
 // Import necessary functions and components from Vue
 import { h, inject, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import { NIcon } from 'naive-ui';
-import { Build as BuildIcon, PersonCircleOutline as personIcon, LogOutOutline as LogOutIcon, PeopleOutline as PeopleIcon, ColorPaletteOutline as ThemeIcon, } from '@vicons/ionicons5';
+import { NIcon, useMessage} from 'naive-ui';
+import { Build as BuildIcon, PersonCircleOutline as personIcon, LogOutOutline as LogOutIcon, PeopleOutline as PeopleIcon, ColorPaletteOutline as ThemeIcon, LockOpenOutline as PasswordIcon } from '@vicons/ionicons5';
 import axios from 'axios';
-import { logoutAPI } from '@/config/ApiRoutes';
+import { logoutAPI, ChangePasswordAPI } from '@/config/ApiRoutes';
 // Set up router
 const route = useRouter();
+const message = useMessage();
 const windowWidth = ref(window.innerWidth);
 const isMenuVisible = ref(window.innerWidth >= 1380);
 const showSubMenu = ref(!isMenuVisible.value);
@@ -25,6 +41,9 @@ const showSubMenu = ref(!isMenuVisible.value);
 const activeKey = ref('');
 const isMobile = ref(window.innerWidth < 768);
 const theme = inject('theme');
+const isPasswordModalVisible = ref(false);
+const newPassword = ref('');
+const confirmPassword = ref('');
 
 const props = defineProps(['NewPermissions']);
 // Define function to render icons
@@ -47,6 +66,11 @@ const menuOptions = ref([
         label: '變更主題',
         key: 'changeTheme',
         icon: renderIcon(ThemeIcon),
+    },
+    {
+        label: '變更密碼',
+        key: 'changePassword',
+        icon: renderIcon(PasswordIcon),
     },
     {
         label: '登出',
@@ -90,6 +114,37 @@ const logout = async () => {
 const changeTheme = async () => {
     theme.value = !theme.value
 };
+const changePassword = () => {
+    isPasswordModalVisible.value = true; //show modal
+};
+const isFormValid = computed(() => {
+    return newPassword.value.length >= 6;
+});
+const closePasswordModal = () => {
+    isPasswordModalVisible.value = false;
+    newPassword.value = '';
+    confirmPassword.value = '';
+};
+const confirm = async () => {
+    console.log(newPassword.value, confirmPassword.value)
+    if (!isFormValid.value) {
+        message.error('密碼長度至少為6個字元');
+        return;
+    }
+    if (newPassword.value !== confirmPassword.value) {
+        message.error('兩次輸入的密碼不一致');
+        console.log("錯誤")
+        return;
+    }
+    try {
+        const response = await axios.post(ChangePasswordAPI, {params:{newPassword:newPassword.value}}, { withCredentials: true });
+        message.success('密碼更改成功');
+        closePasswordModal();
+    } 
+    catch (error) {
+        message.error('密碼更改失敗，請稍後再試');
+    }
+};
 
 const handleSelect = (key) => {
     if (key == 'logout') {
@@ -100,7 +155,11 @@ const handleSelect = (key) => {
     if (key == 'changeTheme') {
         changeTheme();
     }
+    if (key == 'changePassword') {
+        changePassword();
+    }
 };
+
 watchEffect(() => {
     const newRouteName = route.currentRoute.value.name;
     if (newRouteName !== activeKey.value) {

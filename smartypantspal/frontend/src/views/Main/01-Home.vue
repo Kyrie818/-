@@ -22,10 +22,10 @@
                                 <n-card tag="div" class="announce">
                                     <h2>成績預警</h2>
                                     <!-- Infinite scroll for grade warnings -->
-                                    <n-scroll style="height: 130px" :distance="10" @load="handleLoad">
+                                    <!-- <n-scroll style="height: 130px" :distance="10" @load="handleLoad">
                                         <div v-for="i in 2" :key="i" class="item">您在課目{{ i }}已被列為預警對象</div>
                                     </n-scroll>
-                                    <n-button type="info" @click="goToRoute('scoreWarning')">查看詳情</n-button>
+                                    <n-button type="info" @click="goToRoute('scoreWarning')">查看詳情</n-button> -->
                                 </n-card>
                             </n-gi>
                         </n-grid>
