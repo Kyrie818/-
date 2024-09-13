@@ -17,7 +17,7 @@
                         <tr>
                             <th>#</th>
                             <th>課程名稱</th>
-                            <th>範圍</th>
+                            <th>周次</th>
                             <th>成績</th>
                             <th>日期</th>
                             <th>答題記錄</th>
@@ -27,10 +27,11 @@
                         <!-- Check if there are any records -->
                         <tr v-if="records.length > 0" v-for="(record, index) in records" :key="record.anwser_id">
                             <td>{{ index + 1 }}</td>
-                            <td>{{ record.class }}</td>
-                            <td>{{ record.session_range }}</td>
-                            <td>{{ record.total_score !== null && record.total_score !== undefined ? record.total_score : '批改中' }}</td>
-                            <td>{{ new Date(record.anwser_date).toLocaleDateString() }}</td>
+                            <td>{{ record.class_name }}</td>
+                            <td>{{ record.weeks }}</td>
+                            <!-- <td>{{ record.total_score !== null && record.total_score !== undefined ? record.total_score : '批改中' }}</td> -->
+                            <td>{{ record.score }}</td>
+                            <td>{{ formatDateTime(record.practice_date) }}</td>
                             <td><EnterOutlineIcon style="width: 25px; cursor: pointer" @click="todetail(record)" /></td>
                             <!-- Icon that users can click to view the details of the record. -->
                         </tr>
@@ -51,7 +52,7 @@ import { ref, onMounted } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
 import { EnterOutline as EnterOutlineIcon } from '@vicons/ionicons5';
-import { CatchStudentTableAPI, addRecordAPI } from '@/config/ApiRoutes';
+import { CatchStudentTableAPI, addRecordAPI, GetPracticeRecordAPI } from '@/config/ApiRoutes';
 
 const router = useRouter();
 const props = defineProps(['NewPermissions']);
@@ -91,19 +92,26 @@ onMounted(() => {
     add_record('進入練習系統');
 
     document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
-    axios
-        .get(CatchStudentTableAPI, {
-            params: {
-                student: props.NewPermissions.name.value, // Assuming student is a reactive reference
-            },
-        })
-        .then((response) => {
-            records.value = response.data;
-        })
-        .catch((error) => {
-            message.error('處理過程發生錯誤:作答紀錄獲取失敗');
-        });
+    axios.get(GetPracticeRecordAPI, {
+        params: {
+            student: props.NewPermissions.name.value, // Assuming student is a reactive reference
+        },
+    }).then((response) => {
+        console.log(response);
+        records.value = response.data;
+    }).catch((error) => {
+        console.log(error);
+        message.error('處理過程發生錯誤:作答紀錄獲取失敗');
+    });
 });
+
+function formatDateTime(date) {
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = `0${d.getMonth() + 1}`.slice(-2);
+    const day = `0${d.getDate()}`.slice(-2);
+    return `${year}-${month}-${day}`;
+}
 
 const selectedSort = ref('class');
 const sortOptions = ref([
