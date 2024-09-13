@@ -157,6 +157,9 @@ let startTime = new Date();
 let index = 0;    //紀錄現在答題順序
 const answeredQuestions = inject('answeredQuestions');
 
+let practice_id = inject('practice_id');
+console.log(practice_id.value);
+
 const endPractice = async () => {
   let practiceDate = new Date();
   let endTime = new Date();
@@ -187,12 +190,11 @@ const endPractice = async () => {
     answer_value.value = response.data;
     axios.post(UploadPracticeTable, {
       params: {
-        class_option: class_option.value,
         question_id: questionId, 
-        studentId: studentId,
         student_answer: student_answer[index],
         answer_time: practiceTime,
-        answer_date: formatDateTime(practiceDate)
+        //answer_date: formatDateTime(practiceDate),
+        practice_id: practice_id.value
       },
       withCredentials: true
     }).then((response) => {

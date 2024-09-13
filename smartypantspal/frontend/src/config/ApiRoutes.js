@@ -16,6 +16,9 @@ var UploadPracticeTable = BaseRoute + "/api//upload_practice_table";
 var getPermissionAPI = BaseRoute + "/api/get_permission";
 var getWeekAPI = BaseRoute + "/api/get_week";
 var getClassAPI = BaseRoute + "/api/get_class";
+var UpdatePracticeRecordAPI = BaseRoute + "/api/update_practice_record";
+var UploadPracticeRecordAPI = BaseRoute + "/api/upload_practice_record";
+var GetPracticeRecordAPI = BaseRoute + '/api/get_practice_record';
 var sql = `${BaseRoute}/api/sql`
 
 
@@ -79,6 +82,9 @@ export {
     getPermissionAPI,
     getWeekAPI,
     getClassAPI,
+    UpdatePracticeRecordAPI,
+    UploadPracticeRecordAPI,
+    GetPracticeRecordAPI,
     sql,
     GetAllQuestionAPI, // 辰翰 8/4
     GetAllConceptAPI, // 辰翰 8/11

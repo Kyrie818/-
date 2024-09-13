@@ -206,35 +206,52 @@ const upload_practice_table = (insertValues) => {
       else{
         console.log("????????");
         console.log(insertValues);
-        insertValues = insertValues.params;
-        let class_option;
-        let studentId = insertValues.studentId;
+        insertValues = insertValues.params;     
+        //let class_option;
+        //let studentId = insertValues.studentId;
         let question_id = insertValues.question_id;
-        let week ;
         let student_anwser = insertValues.student_answer;
         console.log(student_anwser);
         let answer_time = insertValues.answer_time;
-        let answer_date = insertValues.answer_date;
-        let sql = 'SELECT week, class_id FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE question_id = ?';
-        conn.query(sql, question_id, (error, result) => {
+        //let answer_date = insertValues.answer_date;
+        let practice_id = insertValues.practice_id;
+        sql = "insert into practice_answer(question_id, student_answer, answer_time, practice_id) values(?, ?, ?, ?)";
+        conn.query(sql, [question_id, student_anwser, answer_time, practice_id], (error, result) => {
           if(error){
             reject(error);
           }
           else{
-            week = result[0].week;
-            class_option = result[0].class_id;
-            sql = "insert into practice_answer(student, class, week, question_id, student_answer, answer_time, answer_date) values(?, ?, ?, ?, ?, ?, ?)";
-            conn.query(sql, [studentId, class_option, week, question_id, student_anwser, answer_time, answer_date], (error, result) => {
-              if(error){
-                reject(error);
-              }
-              else{
-                resolve(result);
-              }
-              conn.release();
-            });
-          } 
+            console.log("success");
+            resolve(result);
+          }
+          conn.release();
         });
+        // let sql = 'SELECT week FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE question_id = ? ';
+        // conn.query(sql, question_id, (error, result) => {
+        //   if(error){
+        //     reject(error);
+        //   }
+        //   else{
+        //     if(result && result.length > 0){
+        //       week = result[0].week;
+        //       //class_option = result[0].class_id;
+        //       sql = "insert into practice_answer(week, question_id, student_answer, answer_time, answer_date, record_id, student) values(?, ?, ?, ?, ?, ?, ?)";
+        //       conn.query(sql, [week, question_id, student_anwser, answer_time, answer_date, record_id, studentId], (error, result) => {
+        //         if(error){
+        //           reject(error);
+        //         }
+        //         else{
+        //           console.log("success");
+        //           resolve(result);
+        //         }
+        //         conn.release();
+        //       });
+        //     }
+        //     else{
+        //       reject("沒有資料");
+        //     }
+        //   } 
+        // });
       }
     });
   });
@@ -624,6 +641,107 @@ const GetPermission = (SearchValues) => {
             else{
               resolve("讀取錯誤");
             }
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+}
+
+
+const UpdatePracticeRecord = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        insertValues = insertValues.params;
+        let score = insertValues.score;
+        let practice_id = insertValues.practice_id;
+        let sql = 'UPDATE practice_lib SET score = ? WHERE practice_id = ?';
+        conn.query(sql, [score, practice_id], (error, result) => {
+          if(error){
+            console.log(error);
+            reject(error);
+          }
+          else{
+            console.log(result);
+            resolve(result);
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+}
+
+
+const UploadPracticeRecord = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        let student = insertValues.session.username;
+        insertValues = insertValues.body.params;
+        let class_id = insertValues.class_option;
+        //let score = insertValues.score;
+        let date = insertValues.date;
+        let week = insertValues.class_range; 
+        console.log('****************:' + week);
+        let sql = 'INSERT INTO practice_lib(class, student, practice_date) VALUES (?, ?, ?)';
+        conn.query(sql, [class_id, student, date], (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            let temporaryResult = result;
+            console.log('insert success');
+            sql = 'INSERT INTO practice_week(practice_id, week) VALUES';
+            let placeholders = week.map(() => '(?, ?)').join(', ');
+            let values = week.map(week => [result.insertId, week]);
+            conn.query(sql + placeholders, values.flat(), (error, result) => {
+              if (error) {
+                console.log(error);
+                reject(error);
+              } 
+              else {
+                console.log('insert successful');
+                resolve(temporaryResult);
+              }
+              conn.release();  
+            });
+
+          }
+          conn.release();
+        }) 
+      }
+    })
+  })
+}
+
+
+const GetPracticeRecord = (SearchValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        let student = SearchValues.student;
+        //let student_id = SearchValues.session.username;
+        let sql = 'SELECT class_name, score, practice_date, GROUP_CONCAT(week) AS weeks FROM practice_lib JOIN practice_week ON practice_lib.practice_id = practice_week.practice_id JOIN class_lib ON practice_lib.class = class_lib.class_id WHERE student = ?  GROUP BY practice_lib.practice_id ';
+        conn.query(sql, student, (error, result) => {
+          if(error){
+            console.log(error);
+            reject(error);
+          }
+          else{
+            console.log(result);
+            resolve(result);
           }
           conn.release();
         });
@@ -2415,7 +2533,10 @@ module.exports.upload_practice_table = upload_practice_table;
 module.exports.GetWeek = GetWeek;
 module.exports.GetClass = GetClass;
 module.exports.GetPermission = GetPermission;
-
+//module.exports.GetPracticeRecordId = GetPracticeRecordId;
+module.exports.GetPracticeRecord = GetPracticeRecord;
+module.exports.UploadPracticeRecord = UploadPracticeRecord;
+module.exports.UpdatePracticeRecord = UpdatePracticeRecord;
 
 // 辰翰 8/4
 module.exports.GetAllQuestion = GetAllQuestion;

@@ -13,7 +13,9 @@ router.post('/upload_practice_table', articleCtrl.articlUploadPracticeTable);
 router.get('/get_permission', articleCtrl.articleGetPermission);
 router.get('/get_week', articleCtrl.articleGetWeek);
 router.get('/get_class', articleCtrl.articleGetClass);
-
+router.post('/update_practice_record', articleCtrl.articleUpdatePracticeRecord);
+router.get('/get_practice_record', articleCtrl.articleGetPractiecRecord);
+router.post('/upload_practice_record', articleCtrl.articleUploadPracticeRecord);
 
 
 
