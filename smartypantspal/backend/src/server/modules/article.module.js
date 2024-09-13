@@ -2394,6 +2394,39 @@ const GetAllRecord = () => {
 
 }
 
+// 羽喬 9/11 更新使用者密碼
+const ChangePassword = (username, newPassword) => {
+  console.log('接收到的用户名: ', username);
+  console.log('接收到的新密码: ', newPassword);
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+            let mysqlbody = `UPDATE login SET password = ? WHERE username = ?;`
+            conn.query (
+              mysqlbody,
+              [newPassword, username],
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+}
 // 辰翰 9/12 獲取註冊表資料
 const GetAllRegistry = () => {
 
@@ -2649,6 +2682,9 @@ module.exports.getConceptIdByName = getConceptIdByName;
 module.exports.addRecord = addRecord;
 // 辰翰 9/10
 module.exports.GetAllRecord = GetAllRecord;
+// 羽喬 9/11
+module.exports.ChangePassword = ChangePassword;
+
 // 辰翰 9/12
 module.exports.GetAllRegistry = GetAllRegistry;
 // 辰翰 9/12

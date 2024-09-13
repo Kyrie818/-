@@ -78,33 +78,8 @@ const practice = async () => {
         });
 };
 const exit = () => {
-    // dark theme -> yellow
-    if (!theme.value) {
-        dialog.warning({
-            title: '確認',
-            content: '確定要離開練習頁面嗎？',
-            negativeText: '是',
-            positiveText: '否',
-            onPositiveClick: () => message.warning('已取消'),
-            onNegativeClick: () => {
-                message.success('已離開');
-                router.push({ name: 'record' }); // Redirect to the record page
-            },
-        });
-    } 
-    // light theme -> green
-    else {
-        dialog.success({
-            title: '確認',
-            content: '確定要離開練習頁面嗎？',
-            negativeText: '是',
-            positiveText: '否',
-            onPositiveClick: () => message.warning('已取消'),
-            onNegativeClick: () => {
-                message.success('已離開');
-                router.push({ name: 'record' }); // Redirect to the record page
-            },
-        });
+    if (window.confirm("確定要離開練習頁面嗎？")) {
+        window.location.href = "/main/practice/record"; // 或者使用相对路径
     }
 };
 // Reactive flag for button click

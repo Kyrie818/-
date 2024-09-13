@@ -205,7 +205,8 @@ REPLACE INTO `login` (`login_id`, `email`, `password`, `username`, `isboss`, `se
 	(8, NULL, '123456', '7123456788', '使用者', 'NOT Login'),
 	(9, NULL, '123456', '7112054090', '使用者', 'NOT Login'),
 	(10, NULL, '123456', '7112054091', '使用者', 'NOT Login'),
-  (11, NULL, '111111', '7113056145', '管理員', 'NOT Login');
+	(11, NULL, '666666', '7113056458', '使用者', 'NOT Login'),
+  (12, NULL, '111111', '7113056145', '管理員', 'NOT Login');
 
 -- 建立資料(原gpt_database) END --
 

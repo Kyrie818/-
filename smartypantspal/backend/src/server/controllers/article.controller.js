@@ -474,10 +474,15 @@ const articlGetAllRecord = (req, res) => {
   
 }
 
-// 辰翰 9/12 獲取註冊表資料
-const articlGetAllRegistry = (req, res) => {
+// 羽喬 9/12 更改密碼
+const articlChangePassword = (req, res) => {
+  const newPassword = req.body.params.newPassword;
+  const username = req.session.username; 
 
-  articleModule.GetAllRegistry()
+  console.log('接收到的用户名: ', username);
+  console.log('接收到的新密码: ', newPassword);
+
+  articleModule.ChangePassword(username, newPassword)
     .then(
       (result) => {
         res.send(result);
@@ -488,7 +493,6 @@ const articlGetAllRegistry = (req, res) => {
         res.send(err);
       }
     )
-  
 }
 
 // 辰翰 9/12 新增學號到註冊表
@@ -528,7 +532,6 @@ const articlRemoveUserFromRegistry = (req, res) => {
     )
   
 }
-
 
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
@@ -582,6 +585,8 @@ module.exports.articlGetConceptIdByName = articlGetConceptIdByName
 module.exports.articlAddRecord = articlAddRecord
 // 辰翰 9/10 獲取所有使用紀錄
 module.exports.articlGetAllRecord = articlGetAllRecord
+// 羽喬 9/12 更改密碼
+module.exports.articlChangePassword = articlChangePassword
 // 辰翰 9/12 獲取註冊表資料
 module.exports.articlGetAllRegistry = articlGetAllRegistry
 // 辰翰 9/12 新增學號到註冊表

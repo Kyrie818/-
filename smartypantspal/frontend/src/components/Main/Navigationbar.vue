@@ -5,6 +5,20 @@
             <n-menu v-model:value="activeKey" mode="horizontal" :options="menuOptions" responsive />
         </div>
         <div v-else-if="!isMenuVisible" :style="{ fontSize: fontSize + 'px' }">
+          <n-modal v-model:show="isPasswordModalVisible" title="變更密碼" preset="card" style="width: 600px; height: 300px">
+            <template #default>
+                <div>
+                    <h3>請輸入您的新密碼：</h3>
+                    <div>
+                    <n-input v-model:value="newPassword" type="password" placeholder="新密碼" style="left: 150px; width: 200px; height: 40px;" />
+                </div>
+                    <n-input v-model:value="confirmPassword" type="password" placeholder="確認新密碼" style="left: 150px; top: 20px; width: 200px; height: 40px;"/>
+                </div>
+            </template>
+            <template #footer>
+                <n-button @click="confirm">確認</n-button>
+            </template>
+        </n-modal>
             <n-dropdown trigger="click" :options="menuOptions" :show-arrow="false" placement="bottom-start">
                 <n-popover trigger="hover" placement="left-start" :disabled="!isMenuDisable">
                     <template #trigger>
@@ -28,7 +42,7 @@
 // Import necessary functions and components from Vue
 import { h, onMounted, onUnmounted, ref, watch, onBeforeMount, inject } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import { NMenu, NIcon } from 'naive-ui';
+import { NMenu, NIcon, useMessage } from 'naive-ui';
 import {
     HomeOutline as HomeIcon,
     Build as BuildIcon,
@@ -43,11 +57,13 @@ import {
     Menu as menus,
     ColorPaletteOutline as ThemeIcon,
     ColorWandOutline as FontIcon,
+    LockOpenOutline as PasswordIcon,
 } from '@vicons/ionicons5';
 import axios from 'axios';
-import { logoutAPI } from '@/config/ApiRoutes';
+import { logoutAPI, ChangePasswordAPI } from '@/config/ApiRoutes';
 // Set up router
 const route = useRouter();
+const message = useMessage();
 const windowWidth = inject('windowWidth');
 const isMenuVisible = inject('isMenuVisible');
 const theme = inject('theme');
@@ -57,7 +73,10 @@ const props = defineProps(['NewPermissions']);
 // Define function to render icons
 const renderIcon = (icon) => () => h(NIcon, null, { default: () => h(icon) });
 const isMenuDisable = inject('isMenuDisable');
+const isPasswordModalVisible = ref(false);
 const fontSize = inject('fontSize')
+const newPassword = ref('');
+const confirmPassword = ref('');
 
 
 // Define menu options with links and icons
@@ -161,6 +180,17 @@ const menuOptions = ref([
         icon: renderIcon(ThemeIcon),
       },
       {
+        label: () => h(
+          'div',
+          {
+            onClick: changePassword,
+          },
+          { default: () => "變更密碼" }
+        ),
+        key: "changePassword",
+        icon: renderIcon(PasswordIcon),
+      },
+      {
         label: '字體縮放',
         key: 'font',
         icon: renderIcon(FontIcon),
@@ -217,6 +247,39 @@ const logout = async () => {
     } catch (error) {
         // Handle error if request fails
         message.error('處理過程發生錯誤:登出失敗');
+    }
+};
+
+const changePassword = () => {
+    isPasswordModalVisible.value = true; //show modal
+};
+const isFormValid = computed(() => {
+    return newPassword.value.length >= 6;
+});
+const closePasswordModal = () => {
+    isPasswordModalVisible.value = false;
+    newPassword.value = '';
+    confirmPassword.value = '';
+};
+const confirm = async () => {
+    console.log(newPassword.value, confirmPassword.value)
+    if (!isFormValid.value) {
+        message.error('密碼長度至少為6個字元');
+        console.log("錯誤")
+        return;
+    }
+    if (newPassword.value !== confirmPassword.value) {
+        message.error('兩次輸入的密碼不一致');
+        console.log("錯誤")
+        return;
+    }
+    try {
+        const response = await axios.post(ChangePasswordAPI, {params:{newPassword:newPassword.value}}, { withCredentials: true });
+        message.success('密碼更改成功');
+        closePasswordModal();
+    } 
+    catch (error) {
+        message.error('密碼更改失敗，請稍後再試');
     }
 };
 

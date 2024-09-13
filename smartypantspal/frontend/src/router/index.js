@@ -92,6 +92,11 @@ const routes = [
                         component: () => import('../views/Main/03-Practice/History.vue'),
                     },
                     {
+                        path: 'detail',
+                        name: 'Detail',
+                        component: () => import('../views/Main/03-Practice/Detail.vue'),
+                    },
+                    {
                         path: 'question',
                         name: 'quiz',
                         component: () => import('../views/Main/03-Practice/Question.vue'),

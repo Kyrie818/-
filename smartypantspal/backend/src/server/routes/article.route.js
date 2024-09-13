@@ -57,6 +57,9 @@ router.post('/get_ConceptIdByName', articleCtrl.articlGetConceptIdByName);
 router.get('/add_record', articleCtrl.articlAddRecord);
 // 辰翰 9/10 獲取所有使用紀錄
 router.get('/get_allRecord', articleCtrl.articlGetAllRecord);
+// 辰翰 9/2 透過CSV檔新增題目
+router.post('/ChangePassword', articleCtrl.articlChangePassword);
+
 // 辰翰 9/12 獲取註冊表資料
 router.get('/get_allRegistry', articleCtrl.articlGetAllRegistry);
 // 辰翰 9/12 新增學號到註冊表
