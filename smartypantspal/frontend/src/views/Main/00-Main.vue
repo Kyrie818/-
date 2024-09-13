@@ -1,7 +1,7 @@
 <!-- 00-Main.vue -->
 <template>
     <n-layout class="body" :style="{ fontSize: fontSize + 'px'}" > 
-        <n-layout-header position="fixed" >
+        <n-layout-header position="fixed">
             <!-- Navigation bar section -->
             <n-flex class="nav_bar" justify="space-around" size="large">
                 <!-- Application title -->
