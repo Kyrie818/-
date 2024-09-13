@@ -2586,45 +2586,6 @@ const ChangePassword = (username, newPassword) => {
     }
   )
 }
-// 辰翰 9/12 獲取註冊表資料
-const GetAllRegistry = () => {
-
-  return new Promise(
-    (resolve, reject) => {
-      pool.getConnection(
-        (connError, conn) => {
-          if(connError) {
-            reject(connError);
-          }
-          else {
-
-
-
-            let mysqlbody = `SELECT * FROM registry_lib`
-            conn.query (
-              mysqlbody,
-              (error, result) => {
-                if(error) {
-                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
-                  reject(error);
-                }
-                else {
-                  // console.log(result)
-                  resolve({result:true});
-                }
-                conn.release();
-              }
-            )
-
-
-
-          }
-        }
-      )
-    }
-  )
-
-}
 
 // 辰翰 9/12 獲取註冊表資料
 const GetAllRegistry = () => {

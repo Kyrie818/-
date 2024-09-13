@@ -248,8 +248,7 @@ REPLACE INTO `concept_lib` (`concept_id`, `concept_name`) VALUES
 
 REPLACE INTO `week_concept` (`week_concept_id`, `week`, `class_id`, `concept_id`) VALUES
 	(1, 1, 1, 2),
-	(2, 3, 1, 3),
-	(3, 3, 1, 3);
+	(2, 3, 1, 3);
 
 REPLACE INTO `class_student` (`class_student_id`,  `class_id`, `login_id`) VALUES
 	(1, 1, 1),
