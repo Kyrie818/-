@@ -357,7 +357,8 @@
                         addUserToRegistry, {
                             params: {
 
-                                selected_user: selected_user
+                                selected_user: selected_user,
+                                registryTable_data: registryTable_data.value // 給後端判斷是否重複
 
                             },
                             withCredentials: true,
