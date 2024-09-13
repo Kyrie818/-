@@ -522,6 +522,23 @@ const articlChangePassword = (req, res) => {
     )
 }
 
+// 辰翰 9/12 獲取註冊表資料
+const articlGetAllRegistry = (req, res) => {
+
+  articleModule.GetAllRegistry()
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
 // 辰翰 9/12 新增學號到註冊表
 const articlAddUserToRegistry = (req, res) => {
 
