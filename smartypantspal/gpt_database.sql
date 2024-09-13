@@ -168,19 +168,6 @@ CREATE TABLE IF NOT EXISTS `test_answer` (
   PRIMARY KEY (`anwser_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=215 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
--- 傾印  資料表 gpt_database.practice_answer 結構
-CREATE TABLE IF NOT EXISTS `practice_answer` (
-  `answer_id` int(11) NOT NULL AUTO_INCREMENT,
-  `question_id` int(11) DEFAULT NULL,
-  `student_answer` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `answer_time` float unsigned DEFAULT NULL,
-  `practice_id` int(11) unsigned DEFAULT NULL,
-  PRIMARY KEY (`answer_id`) USING BTREE,
-  KEY `FK_practice_answer_practice_lib` (`practice_id`),
-  CONSTRAINT `FK_practice_answer_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB AUTO_INCREMENT=253 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- 正在傾印表格  gpt_database.practice_answer 的資料：~0 rows (近似值)
 
 -- 傾印  資料表 gpt_database.practice_lib 結構
 CREATE TABLE IF NOT EXISTS `practice_lib` (
@@ -194,7 +181,6 @@ CREATE TABLE IF NOT EXISTS `practice_lib` (
   CONSTRAINT `FK_practice_lib_class_lib` FOREIGN KEY (`class`) REFERENCES `class_lib` (`class_id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
--- 正在傾印表格  gpt_database.practice_lib 的資料：~0 rows (近似值)
 
 -- 傾印  資料表 gpt_database.practice_week 結構
 CREATE TABLE IF NOT EXISTS `practice_week` (
@@ -205,6 +191,18 @@ CREATE TABLE IF NOT EXISTS `practice_week` (
   KEY `FK_practice_week_practice_lib` (`practice_id`),
   CONSTRAINT `FK_practice_week_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB AUTO_INCREMENT=69 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- 傾印  資料表 gpt_database.practice_answer 結構
+CREATE TABLE IF NOT EXISTS `practice_answer` (
+  `answer_id` int(11) NOT NULL AUTO_INCREMENT,
+  `question_id` int(11) DEFAULT NULL,
+  `student_answer` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `answer_time` float unsigned DEFAULT NULL,
+  `practice_id` int(11) unsigned DEFAULT NULL,
+  PRIMARY KEY (`answer_id`) USING BTREE,
+  KEY `FK_practice_answer_practice_lib` (`practice_id`),
+  CONSTRAINT `FK_practice_answer_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=253 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- 練習WU(8/19) END --
 
