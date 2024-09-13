@@ -8,15 +8,17 @@
           <n-modal v-model:show="isPasswordModalVisible" title="變更密碼" preset="card" style="width: 600px; height: 300px">
             <template #default>
                 <div>
-                    <h3>請輸入您的新密碼：</h3>
-                    <div>
-                    <n-input v-model:value="newPassword" type="password" placeholder="新密碼" style="left: 150px; width: 200px; height: 40px;" />
+                    <!-- <h3>請輸入您的新密碼：</h3> -->
+                    <n-form ref="formRef" :model="model" :rules="rules">
+                        <n-form-item path="new" label="請輸入您的新密碼：">
+                            <n-input v-model:value="newPassword" type="password" placeholder="新密碼" @keyup.enter="handleInput" style="left: 150px; width: 200px; height: 40px;"/>
+                        </n-form-item>
+                        <n-form-item path="repeat" label="再次確認密碼：">
+                            <n-input v-model:value="confirmPassword" type="password" placeholder="確認新密碼" @keyup.enter="handleInput" style="left: 150px; top: 0px; width: 200px; height: 40px;"/>
+                        </n-form-item>
+                        <n-button @click="confirm">確認</n-button>
+                    </n-form>
                 </div>
-                    <n-input v-model:value="confirmPassword" type="password" placeholder="確認新密碼" style="left: 150px; top: 20px; width: 200px; height: 40px;"/>
-                </div>
-            </template>
-            <template #footer>
-                <n-button @click="confirm">確認</n-button>
             </template>
         </n-modal>
             <n-dropdown trigger="click" :options="menuOptions" :show-arrow="false" placement="bottom-start">
@@ -274,14 +276,34 @@ const confirm = async () => {
         return;
     }
     try {
-        const response = await axios.post(ChangePasswordAPI, {params:{newPassword:newPassword.value}}, { withCredentials: true });
-        message.success('密碼更改成功');
+        const checkPasswordResponse = await axios.post(CheckPasswordAPI, {params:{newPassword:newPassword.value}, withCredentials: true});
+        console.log(checkPasswordResponse);
+        
+        if (checkPasswordResponse.data.isSamePassword) {
+            message.warning('新密碼不能與舊密碼相同');
+            return;
+        }
+        const response = await axios.post(ChangePasswordAPI, {params:{newPassword:newPassword.value}, withCredentials: true});
+        if(response.data.result){
+            message.success('密碼更改成功');
+            
+        }
         closePasswordModal();
     } 
     catch (error) {
         message.error('密碼更改失敗，請稍後再試');
     }
 };
+const handleInput = () => {
+    confirm()
+}
+
+watch(isPasswordModalVisible, (newValue) => {
+  if (!newValue) {
+    newPassword.value = '';
+    confirmPassword.value = '';
+  }
+});
 
 const changeTheme = async () => {
     theme.value = !theme.value

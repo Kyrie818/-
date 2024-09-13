@@ -2512,6 +2512,46 @@ const GetAllRecord = () => {
 
 }
 
+// 羽喬 9/13 抓舊密碼
+const CheckPassword = (username, password) => {
+  // console.log('接收到的用户名: ', username);
+  console.log('接收到的密码: ', password);
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+            let mysqlbody = `SELECT password FROM login WHERE username = ?;`
+            conn.query (
+              mysqlbody,
+              [username],
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log(result);
+                  
+                  const dbPassword = result[0].password;
+                  const isSamePassword = (dbPassword === password);
+                  console.log('dasssssssssssssssssssss');
+                  
+                  resolve({ isSamePassword:isSamePassword });
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+}
+
 // 羽喬 9/11 更新使用者密碼
 const ChangePassword = (username, newPassword) => {
   console.log('接收到的用户名: ', username);
@@ -2534,7 +2574,8 @@ const ChangePassword = (username, newPassword) => {
                   reject(error);
                 }
                 else {
-                  resolve(result);
+                  // console.log(result)
+                  resolve({result:true});
                 }
                 conn.release();
               }
@@ -2545,6 +2586,46 @@ const ChangePassword = (username, newPassword) => {
     }
   )
 }
+// 辰翰 9/12 獲取註冊表資料
+const GetAllRegistry = () => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+
+
+            let mysqlbody = `SELECT * FROM registry_lib`
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  // console.log(result)
+                  resolve({result:true});
+                }
+                conn.release();
+              }
+            )
+
+
+
+          }
+        }
+      )
+    }
+  )
+
+}
+
 // 辰翰 9/12 獲取註冊表資料
 const GetAllRegistry = () => {
 
@@ -2583,6 +2664,7 @@ const GetAllRegistry = () => {
   )
 
 }
+
 
 // 辰翰 9/12 新增學號到註冊表
 const addUserToRegistry = (inputValues) => {
@@ -2803,8 +2885,11 @@ module.exports.getConceptIdByName = getConceptIdByName;
 module.exports.addRecord = addRecord;
 // 辰翰 9/10
 module.exports.GetAllRecord = GetAllRecord;
-// 羽喬 9/11
+// 羽喬 9/12
 module.exports.ChangePassword = ChangePassword;
+
+// 羽喬 9/13
+module.exports.CheckPassword = CheckPassword;
 
 // 辰翰 9/12
 module.exports.GetAllRegistry = GetAllRegistry;
