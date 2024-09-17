@@ -25,48 +25,6 @@ const GetQuestion = (SearchValues) => {
         let exam_type = SearchValues.type_option;
         let week = SearchValues.class_range;
 
-        // class question_info{
-        //   constructor(question_id, question_type, degree, content, start_time, end_time){
-        //     this.question_id = question_id;
-        //     this.question_type = question_type;
-        //     this.degree = degree;
-        //     this.content = content;
-        //     this.start_time = start_time;
-        //     this.end_time = end_time;
-        //   }
-        // }
-
-        //let week = [];
-        //let exam_type = "";
-        // if(class_range == undefined){
-        //   //test
-        //   exam_type = "測驗";
-        //   if(type_option.length > 1){
-        //     week[0] = parseInt(type_option.substring(7));
-        //   }
-        //   else{
-        //     week[0] = parseInt(type_option);
-        //   }
-        // }
-        // else{
-        //   //practice
-        //   exam_type = "練習";
-        //   for(let i = 0; i < class_range.length; i++){
-        //     function convertInt(chineseWeek){
-        //       const weekMap = {
-        //         "第一周": 1, "第二周": 2, "第三周": 3, "第四周": 4,
-        //         "第五周": 5, "第六周": 6, "第七周": 7, "第八周": 8,
-        //         "第九周": 9, "第十周": 10, "第十一周": 11, "第十二周": 12,
-        //         "第十三周": 13, "第十四周": 14, "第十五周": 15, "第十六周": 16,
-        //         "第十七周": 17, "第十八周": 18
-        //       };
-        //       return weekMap[chineseWeek] || null;
-        //     }
-        //     console.log(class_range[i]);
-        //     week[i] = convertInt(class_range[i]);
-        //     console.log(week[i]);
-        //   }
-        // }
         console.log(class_id);
         console.log(exam_type);
         console.log(week);
@@ -81,7 +39,7 @@ const GetQuestion = (SearchValues) => {
             if(result && result.length > 0){
               let start_time = new Date(result[0].start_time);
               let end_time = new Date(result[0].end_time);
-              sql = 'SELECT question_id, content, question_type, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ? AND class_id = ?';
+              sql = 'SELECT DISTINCT question_id, content, question_type, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ? AND class_id = ?';
               conn.query(sql, [week, exam_type, class_id], async (error, result) => {
                 if(error){
                   reject(error);
@@ -132,19 +90,14 @@ const GetQuestion = (SearchValues) => {
                               conn.release();
                             });
                           });
-                          //console.log(options);
-                          //question_content = question_content + ",A." + options[0].option1 + ",B." + options[0].option2 + ",C." + options[0].option3 + ",D." + options[0].option4;
                           questionInfo.option1 = options[0].option1;
                           questionInfo.option2 = options[0].option2;
                           questionInfo.option3 = options[0].option3;
                           questionInfo.option4 = options[0].option4;
-                          //console.log(question_content);
                         }
-                        //questionInfo.content = question_content;
                         allQuestion[currentIndex] = questionInfo;
                         currentIndex++;
                         console.log(i);
-                        //console.log(currentIndex);
                       }
                     }
                   }
@@ -226,32 +179,6 @@ const upload_practice_table = (insertValues) => {
           }
           conn.release();
         });
-        // let sql = 'SELECT week FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE question_id = ? ';
-        // conn.query(sql, question_id, (error, result) => {
-        //   if(error){
-        //     reject(error);
-        //   }
-        //   else{
-        //     if(result && result.length > 0){
-        //       week = result[0].week;
-        //       //class_option = result[0].class_id;
-        //       sql = "insert into practice_answer(week, question_id, student_answer, answer_time, answer_date, record_id, student) values(?, ?, ?, ?, ?, ?, ?)";
-        //       conn.query(sql, [week, question_id, student_anwser, answer_time, answer_date, record_id, studentId], (error, result) => {
-        //         if(error){
-        //           reject(error);
-        //         }
-        //         else{
-        //           console.log("success");
-        //           resolve(result);
-        //         }
-        //         conn.release();
-        //       });
-        //     }
-        //     else{
-        //       reject("沒有資料");
-        //     }
-        //   } 
-        // });
       }
     });
   });
@@ -333,77 +260,53 @@ const GetAnswer = (SearchValues) => {
         reject(connectionError);
       } 
       else {
-        let class_id = SearchValues.class_option
-        let week = SearchValues.range_array;
-        let questionId = SearchValues.questionId; 
-        let exam_type = SearchValues.exam_type;
-        console.log(questionId);
-
-        let sql = '';
-        let params = [];
-        if(exam_type == "測驗"){
-          console.log("test");
-          sql = 'SELECT question_id, content, question_type, answer, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ?';
-          params = [week, exam_type];
-        }
-        else{
-          //practice
-          console.log("practice");
-          sql = 'SELECT question_id, content, question_type, answer, degree FROM question_lib WHERE question_id = ?';
-          params = [questionId];
-        }
-        console.log("week:", week);
-        conn.query(sql, params, async (error, result) => {
+        let question_id = SearchValues.question_id;
+        let sql = 'SELECT question_id, question_type, answer FROM question_lib WHERE question_id in (?)';
+        conn.query(sql, [question_id], (error, result) => {
           if(error){
             reject(error);
           }
           else{
-            console.log('result.length:', result.length);
-            let allAanswer = [];
+            let answerInfo;
             if(result && result.length > 0){
-              for (let i = 0; i < result.length; ++i){
-                let answerInfo = new Object();
-                answerInfo.question_id = result[i].question_id;
-                answerInfo.question_type = result[i].question_type;
-                answerInfo.answer = result[i].answer;
-                answerInfo.degree = result[i].degree;
-                answerInfo.question_content = result[i].content;
-                let answer_explain = '';
-                if(result[i].question_type == "選擇題"){
-                  let options = await new Promise((resolve, reject) => {
-                    sql = 'SELECT option1, option2, option3, option4, answer_explain FROM choicequestion_detail where question_id = ?';
-                    conn.query(sql, result[i].question_id, (error, result) => {
+              console.log('enter');
+              answerInfo = Promise.all(result.map((question) => {
+                //console.log(id);
+                return new Promise((resolve, reject) => {
+                  console.log(question);
+                  if(question.question_type === '選擇題'){
+                    let index = question.answer.charCodeAt(0) - 64;
+                    index = 'option' + index;
+                    console.log(index);
+                    sql = `SELECT ${index}, answer_explain FROM choicequestion_detail WHERE question_id = ?`;
+                    conn.query(sql, question.question_id, (error, result) => {
                       if(error){
                         reject(error);
                       }
                       else{
-                        resolve(result);
+                        console.log(result);
+                        question.answer = result[0][`${index}`];
+                        question.explain = result[0].answer_explain;
+                        console.log(question.answer);
+                        console.log(question.explain);
                       }
+                      resolve(question);
                       conn.release();
                     });
-                  });
-                  console.log(options);
-                  if(options){
-                    answerInfo.A = options[0].option1;
-                    answerInfo.B = options[0].option2;
-                    answerInfo.C = options[0].option3;
-                    answerInfo.D = options[0].option4;
-                    answer_explain = options[0].answer_explain;
                   }
-                }
-                answerInfo.explain = answer_explain;
-                allAanswer[i] = answerInfo;
-              }
-              console.log("allAnswer: " + allAanswer);
-              resolve(allAanswer);
+                  else{
+                    question.explain = null;
+                    resolve(question);
+                  }
+                });
+              }));
             }
             else{
-              console.log("no answer");
-              resolve(allAanswer)
+              console.log('************************');
             }
+            resolve(answerInfo);
             conn.release();
           }
-          conn.release();
         });
       }
     });
@@ -655,7 +558,7 @@ const UpdatePracticeRecord = (insertValues) => {
     pool.getConnection((connectionError, conn) => {
       if(connectionError){
         reject(connectionError);
-      }
+      } 
       else{
         insertValues = insertValues.params;
         let score = insertValues.score;
@@ -717,10 +620,10 @@ const UploadPracticeRecord = (insertValues) => {
 
           }
           conn.release();
-        }) 
+        })
       }
-    })
-  })
+    });
+  });
 }
 
 
@@ -733,7 +636,7 @@ const GetPracticeRecord = (SearchValues) => {
       else{
         let student = SearchValues.student;
         //let student_id = SearchValues.session.username;
-        let sql = 'SELECT class_name, score, practice_date, GROUP_CONCAT(week) AS weeks FROM practice_lib JOIN practice_week ON practice_lib.practice_id = practice_week.practice_id JOIN class_lib ON practice_lib.class = class_lib.class_id WHERE student = ?  GROUP BY practice_lib.practice_id ';
+        let sql = 'SELECT practice_lib.practice_id, class_name, score, practice_date, GROUP_CONCAT(week) AS weeks FROM practice_lib JOIN practice_week ON practice_lib.practice_id = practice_week.practice_id JOIN class_lib ON practice_lib.class = class_lib.class_id WHERE student = ?  GROUP BY practice_lib.practice_id ';
         conn.query(sql, student, (error, result) => {
           if(error){
             console.log(error);
@@ -749,6 +652,161 @@ const GetPracticeRecord = (SearchValues) => {
     });
   });
 }
+
+
+const GetPracticeQuestionId = (SearchValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        let practice_id = SearchValues.practice_id;
+        let sql = 'SELECT question_id FROM practice_question WHERE practice_id = ?';
+        conn.query(sql, practice_id, (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            resolve(result);
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+}
+
+const UplocadPracticeQuestion = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        let insertValue = insertValues.params;
+        let practice_id = insertValue.practice_id;
+        let questions = insertValue.question_array;
+        let placeholders = questions.map(() => '(?, ?)').join(', ');
+        let values = questions.map(question => [practice_id, question.question_id]);
+        console.log('********************' + values);
+        sql = 'INSERT INTO practice_question (practice_id, question_id) VALUES ';
+        conn.query(sql + placeholders, values.flat(), (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            resolve(result);
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+}
+
+const GetQuestionInformation = (SearchValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection(async (connectionError, conn) => { 
+      if (connectionError) {
+        reject(connectionError);
+      } 
+      else {
+        let questionId = SearchValues.question; 
+        let practice_id = SearchValues.practice_id;
+        console.log(questionId);
+        console.log(practice_id);
+        let [studentAnswer, question] = await Promise.all([
+            new Promise((resolve, reject) => {
+              let sql = 'SELECT question_id, student_answer FROM practice_answer WHERE question_id in (?) AND practice_id = ?';
+              conn.query(sql, [questionId, practice_id], (error, result) => {
+                if(error){
+                  reject(error);
+                }
+                else{
+                  console.log('enter');
+                  resolve(result);
+                }
+                conn.release();
+              });
+            }),
+            
+            new Promise((resolve, reject) => {
+              let sql = 'SELECT question_lib.question_id, content, question_type, answer FROM question_lib WHERE question_lib.question_id in (?)';
+              conn.query(sql, [questionId], async (error, result) => {
+                if(error){
+                  reject(error);
+                }
+                else{
+                  console.log('**********')
+                  resolve(result);
+                }
+                conn.release();
+              });
+            })
+        ]);
+
+        console.log(studentAnswer);
+        let id = studentAnswer.map(answer => answer.question_id); 
+        console.log('result.length:', question.length);
+        let allInformation = [];
+        if(question && question.length > 0){
+          for (let i = 0; i < question.length; i++){
+            let questionInfo = new Object();
+            questionInfo.question_id = question[i].question_id;
+            questionInfo.question_type = question[i].question_type;
+            questionInfo.answer = '';
+            questionInfo.student_answer = '';
+            questionInfo.content = question[i].content;
+            let answer_explain = '';
+            if(question[i].question_type == "選擇題"){
+              let options = await new Promise((resolve, reject) => {
+                sql = 'SELECT option1, option2, option3, option4, answer_explain FROM choicequestion_detail where question_id = ?';
+                conn.query(sql, question[i].question_id, (error, result) => {
+                  if(error){
+                    reject(error);
+                  }
+                  else{
+                    resolve(result);
+                  }
+                  conn.release();
+                });
+              });
+              
+              console.log(options);
+              if(options){
+                questionInfo.option1 = options[0].option1;
+                questionInfo.option2 = options[0].option2;
+                questionInfo.option3 = options[0].option3;
+                questionInfo.option4 = options[0].option4;
+                answer_explain = options[0].answer_explain;
+              }
+              let index = question[i].answer.charCodeAt(0) - 64;
+              index = 'option' + index;
+              console.log(index);
+              questionInfo.answer = questionInfo[index];
+              console.log(questionInfo.answer);
+              console.log(index);
+            }
+            if(id.includes(question[i].question_id)){
+              questionInfo.student_answer = studentAnswer[id.indexOf(question[i].question_id)].student_answer;
+            }
+            questionInfo.explain = answer_explain;
+            allInformation[i] = questionInfo;
+          }
+          console.log("allInformation: " + allInformation);
+          resolve(allInformation);
+        }
+        else{
+          console.log("no answer");
+          resolve(allInformation)
+        }
+        conn.release();
+      }
+    });
+  });
+};
+
 
 
 // 辰翰 8/4 獲取question_lib所有資料
@@ -2801,10 +2859,12 @@ module.exports.upload_practice_table = upload_practice_table;
 module.exports.GetWeek = GetWeek;
 module.exports.GetClass = GetClass;
 module.exports.GetPermission = GetPermission;
-//module.exports.GetPracticeRecordId = GetPracticeRecordId;
 module.exports.GetPracticeRecord = GetPracticeRecord;
 module.exports.UploadPracticeRecord = UploadPracticeRecord;
 module.exports.UpdatePracticeRecord = UpdatePracticeRecord;
+module.exports.GetPracticeQuestionId = GetPracticeQuestionId;
+module.exports.UplocadPracticeQuestion = UplocadPracticeQuestion;
+module.exports.GetQuestionInformation = GetQuestionInformation;
 
 // 辰翰 8/4
 module.exports.GetAllQuestion = GetAllQuestion;

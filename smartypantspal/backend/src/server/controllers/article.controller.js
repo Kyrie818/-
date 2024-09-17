@@ -119,6 +119,15 @@ const articleGetPractiecRecord = (req, res) => {
   })
 }
 
+const articleGetQuestionInformation = (req, res) => {
+  let SearchValues = req.query;
+  articleModule.GetQuestionInformation(SearchValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
 const articleUploadPracticeRecord = (req, res) => {
   //let insertValues = req.body;
   articleModule.UploadPracticeRecord(req).then((result) => {
@@ -128,6 +137,23 @@ const articleUploadPracticeRecord = (req, res) => {
   })
 }
 
+const articleGetPracticeQeuestionId = (req, res) => {
+  let SearchValues = req.query;
+  articleModule.GetPracticeQuestionId(SearchValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleUploadPracticeQuestion = (req, res) => {
+  let insertValues = req.body;
+  articleModule.UplocadPracticeQuestion(insertValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
 
 
 // 辰翰 8/4 獲取question_lib所有資料
@@ -610,6 +636,9 @@ module.exports.articleGetClass = articleGetClass;
 module.exports.articleUpdatePracticeRecord = articleUpdatePracticeRecord;
 module.exports.articleGetPractiecRecord = articleGetPractiecRecord;
 module.exports.articleUploadPracticeRecord = articleUploadPracticeRecord;
+module.exports.articleGetQuestionInformation = articleGetQuestionInformation;
+module.exports.articleGetPracticeQeuestionId = articleGetPracticeQeuestionId;
+module.exports.articleUploadPracticeQuestion = articleUploadPracticeQuestion;
 
 // 辰翰 8/4 獲取pred_question所有資料
 module.exports.articlGetAllQuestion = articlGetAllQuestion;

@@ -145,15 +145,13 @@ const sortedRecords = computed(() => {
 // Function to navigate to the detail page
 function todetail(record) {
     // Check if total_score is null or undefined
-    const score = record.total_score !== null && record.total_score !== undefined ? record.total_score : '批改中';
-
+    //const score = record.total_score !== null && record.total_score !== undefined ? record.total_score : '批改中';
+    
     router.push({
         name: 'Detail',
         params: {
             id: props.NewPermissions.name.value,
-            class: record.class, // subject
-            sessionRange: record.session_range, // Range
-            score: score, // Use processed scores
+            practice_id: record.practice_id,
         },
     });
 }

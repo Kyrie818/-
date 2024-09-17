@@ -206,10 +206,10 @@ function updateTextAnswers(items, text_question_answer) {
 onMounted(() => {
     // Check if the route contains 'detail' and call the function
     if (route.fullPath.includes('detail')) {
-        extractQuestionIds();
-        extractChoiceQuestionAnswers();
-        updateTextAnswers(items, text_question_answer);
-        assignAnswersToItems(items, choice_question_answer);
+        //extractQuestionIds();
+        //extractChoiceQuestionAnswers();
+        //updateTextAnswers(items, text_question_answer);
+        //assignAnswersToItems(items, choice_question_answer);
     }
 });
 

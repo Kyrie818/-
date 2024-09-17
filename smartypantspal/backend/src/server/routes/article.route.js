@@ -16,6 +16,9 @@ router.get('/get_class', articleCtrl.articleGetClass);
 router.post('/update_practice_record', articleCtrl.articleUpdatePracticeRecord);
 router.get('/get_practice_record', articleCtrl.articleGetPractiecRecord);
 router.post('/upload_practice_record', articleCtrl.articleUploadPracticeRecord);
+router.get('/get_question_information', articleCtrl.articleGetQuestionInformation);
+router.get('/get_practice_question_id', articleCtrl.articleGetPracticeQeuestionId);
+router.post('/upload_practice_question', articleCtrl.articleUploadPracticeQuestion);
 
 
 

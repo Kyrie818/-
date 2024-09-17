@@ -22,7 +22,7 @@ import { LogInOutline as LogInIcon } from '@vicons/ionicons5';
 import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
 import { useMessage, useDialog } from 'naive-ui';
-import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI, UpdatePracticeRecordAPI, UploadPracticeRecordAPI } from '@/config/ApiRoutes';
+import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI, UpdatePracticeRecordAPI, UploadPracticeRecordAPI, UploadPracticeQuestionAPI } from '@/config/ApiRoutes';
 
 // Initialize message and router utilities
 const message = useMessage();
@@ -41,9 +41,10 @@ const answeredQuestions = inject('answeredQuestions');
 const theme = inject('theme');
 const bothSelected = inject('bothSelected');
 const isDisabled = computed(() => route.path !== '/main/practice/question');
+let start_time = inject('start_time');
 let practice_id = inject('practice_id');
-console.log(practice_id.value);  
-let date = new Date(); 
+console.log(practice_id.value);   
+let question_array;
 
 onMounted(() => {
     if (route.path === '/main/practice/question') {
@@ -53,46 +54,68 @@ onMounted(() => {
 
 // Handler for starting the quiz 
 const practice = async () => {
-    axios.post(UploadPracticeRecordAPI, {
-        params: {
-            class_option: class_option.value,
-            class_range: type_option.value,
-            date: formatDateTime(date)
-        },
-        withCredentials: true,
-    }).then((response) => {
-        console.log(response.data.insertId);
-        practice_id.value = response.data.insertId;
-        console.log(practice_id);
-        axios.get(GetQuestionAPI, {
+    let date = new Date();
+    start_time.value = date;
+    try {
+        const uploadPracticeRecord = axios.post(UploadPracticeRecordAPI, {
             params: {
                 class_option: class_option.value,
-                type_option: '練習', // Hardcoded session type for the quiz
+                class_range: type_option.value,
+                date: formatDateTime(date),
+            },
+            withCredentials: true,
+        });
+
+        const getQuestion = axios.get(GetQuestionAPI, {
+            params: {
+                class_option: class_option.value,
+                type_option: '練習', 
                 class_range: type_option.value,
             },
             withCredentials: true,
-        }).then((response) => {
-            Question.value = response.data; // Update Question object with response data
-            if (currentIndex) {
-                console.log('currentIndex:', currentIndex);
-                currentIndex.value = 0; // Set currentIndex to 0
-                answeredQuestions.value.clear();
-            }
-            button1Clicked.value = true;
-            router.push({
-                name: 'quiz', // Navigate to the 'quiz' route
-            });
-            
-        })
-        .catch((error) => {
-            console.log(error); // Log error to the console
-            message.error('處理過程發生錯誤:題目資訊獲取失敗');
         });
-    }).catch((error) => {
-        console.log(error);
-    });
-    
+
+        const [uploadPracticeRecordResponse, getQuestionResponse] = await Promise.all([
+            uploadPracticeRecord,
+            getQuestion
+        ]);
+        
+        console.log(uploadPracticeRecordResponse.data.insertId);
+        practice_id.value = uploadPracticeRecordResponse.data.insertId;
+
+        // 处理 getQuestionResponse
+        console.log(getQuestionResponse.data);
+        question_array = getQuestionResponse.data;
+
+        // 上傳 practice questions
+        await axios.post(UploadPracticeQuestionAPI, {
+            params: {
+                practice_id: practice_id.value,
+                question_array: getQuestionResponse.data,
+            },
+            withCredentials: true,
+        });
+
+        console.log(question_array);
+        Question.value = getQuestionResponse.data; // Update Question object with response data
+
+        if (currentIndex) {
+            console.log('currentIndex:', currentIndex);
+            currentIndex.value = 0; // Set currentIndex to 0
+            answeredQuestions.value.clear();
+        }
+
+        button1Clicked.value = true;
+        router.push({
+            name: 'quiz', // Navigate to the 'quiz' route
+        });
+
+    } catch (error) {
+        console.error(error); // Log error to the console
+        message.error('處理過程發生錯誤: 題目資訊獲取失敗');
+    }
 };
+
 const exit = () => {
     // dark theme -> yellow
     if (!theme.value) {
@@ -104,7 +127,6 @@ const exit = () => {
             onPositiveClick: () => message.warning('已取消'),
             onNegativeClick: () => {
                 message.success('已離開');
-                //router.push({ name: 'record' }); // Redirect to the record page
                 updateRecord();
             },
         });
@@ -119,7 +141,6 @@ const exit = () => {
             onPositiveClick: () => message.warning('已取消'),
             onNegativeClick: () => {
                 message.success('已離開');
-                //router.push({ name: 'record' }); // Redirect to the record page
                 updateRecord();
             },
         });
@@ -127,6 +148,7 @@ const exit = () => {
 };
 
 function updateRecord(){
+    console.log(question_array);
     axios.post(UpdatePracticeRecordAPI, {
         params: {
             score: 75,
@@ -136,7 +158,7 @@ function updateRecord(){
     }).then((response) => {
         console.log(response);
         router.push({
-            name: 'record', // Navigate to the 'record' route
+            name: 'record', 
         });
     }).catch((error) => {
         console.log(error);
@@ -148,11 +170,7 @@ function formatDateTime(date) {
     const year = d.getFullYear();
     const month = `0${d.getMonth() + 1}`.slice(-2);
     const day = `0${d.getDate()}`.slice(-2);
-    // const hour = `0${d.getHours()}`.slice(-2);
-    // const minute = `0${d.getMinutes()}`.slice(-2);
-    // const second = `0${d.getSeconds()}`.slice(-2);
     return `${year}-${month}-${day}`;
-    return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
 }
 
 // Reactive flag for button click

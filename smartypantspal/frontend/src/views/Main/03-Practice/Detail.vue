@@ -28,7 +28,7 @@ answer questions, data request (obtaining student answer records, questions, ans
                         v-model:items="items"
                         v-model:gpt_judge="gpt_judge"
                     />
-                    <div style="text-align: center">-End of test-</div>
+                    <div style="text-align: center">-End of practice-</div>
                 </n-flex>
             </n-flex>
         </n-scrollbar>
@@ -39,11 +39,11 @@ answer questions, data request (obtaining student answer records, questions, ans
 import { ref, computed, inject } from 'vue';
 import { InformationCircleOutline as InfoIcon } from '@vicons/ionicons5';
 import { onMounted, onUnmounted } from 'vue';
-import QuestionCard from '@/components/test/QuestionCard.vue';
+import QuestionCard from '@/components/practice/QuestionCard.vue';
 import { NButton, useMessage } from 'naive-ui';
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
-import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI, GetGPTjudgeAPI } from '@/config/ApiRoutes';
+import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI, GetGPTjudgeAPI, GetPracticeQuestionIdAPI, GetQuestionInformationAPI } from '@/config/ApiRoutes';
 
 const router = useRouter();
 const route = useRoute();
@@ -64,72 +64,38 @@ const class_option = defineModel('class_options');
 const type_option = defineModel('type_options');
 const validateAccess = async () => {
     //驗證當前頁面路由參數與組件內資料是否匹配
-    const { id, class: className, sessionRange, score } = route.params;
-    let totalScore = inject('totalScore');
+    const { id, practice_id } = route.params;
     const idMatches = id === props.NewPermissions.name.value.toString();
+    console.log(idMatches);
     if (!idMatches) {
         router.replace('/403');
     } else {
         try {
-            const response = await axios.get(CheckStudentTableAPI, {
+            console.log('enter');
+            let question; 
+            await axios.get(GetPracticeQuestionIdAPI, {
                 params: {
-                    class_option: className,
-                    type_option: sessionRange,
-                    student: id,
+                    practice_id: practice_id
                 },
-                withCredentials: true,
+                withCredentials: true
+            }).then((response) => {
+                question = response.data
+            }).catch((error) => {
+                console.log(error);
             });
-
-            if (response.data.length === 0) {
-                router.replace({ name: '403' });
-            } else {
-                StudentAnswer.value = response.data;
-                console.log(score);
-
-                try {
-                    // 並行發送其他 API 請求
-                    const [questionResponse, answerResponse, gptJudgeResponse] = await Promise.all([
-                        axios.get(GetQuestionAPI, {
-                            params: {
-                                class_option: className,
-                                type_option: sessionRange,
-                            },
-                            withCredentials: true,
-                        }),
-                        axios.get(GetAnswerAPI, {
-                            params: {
-                                class_option: className,
-                                type_option: sessionRange,
-                            },
-                            withCredentials: true,
-                        }),
-                        axios.get(GetGPTjudgeAPI, {
-                            params: {
-                                class_option: className,
-                                type_option: sessionRange,
-                                student: id,
-                            },
-                            withCredentials: true,
-                        }),
-                    ]);
-
-                    questionObj.value = questionResponse.data;
-                    totalScore.value = score;
-
-                    answer_value.value = answerResponse.data;
-                    updateItems();
-
-                    gpt_judge.value = gptJudgeResponse.data;
-                    console.log(gpt_judge.value);
-                } catch (innerError) {
-                    console.error('Error fetching additional data:', innerError);
-                    if (innerError.response && innerError.response.status === 403) {
-                        router.replace('/403');
-                    } else {
-                        message.error('處理過程發生錯誤:額外資料獲取失敗');
-                    }
+            console.log(question);
+            let question_array = question.map(question => question.question_id);
+            console.log(question_array);
+            let questionResponse = await axios.get(GetQuestionInformationAPI, {
+                params: {
+                    practice_id: practice_id,
+                    question: question_array
                 }
-            }
+            });
+            console.log(questionResponse);    
+            questionObj.value = questionResponse.data;
+            updateItems();
+
         } catch (error) {
             console.error('Error fetching initial data:', error);
             message.error('處理過程發生錯誤:作答記錄獲取失敗');
@@ -151,29 +117,34 @@ function transformData(questionObj) {
         message.error('處理過程發生錯誤：資料格式異常');
         return [];
     }
-
+    console.log(questionObj);
     return questionObj.map((item, index) => {
-        const degreeMap = { 容易: 'easy', 中等: 'medium', 困难: 'hard' };
+        console.log(item);
         const typeMap = { 選擇題: 'radio', 簡答題: 'text' };
         let newItem = {
             original_id: item.question_id,
-            id: index + 1,
+            id: index + 1, // ID may not reflect original order due to shuffling
             question_title: item.content,
-            degree: degreeMap[item.degree],
+            explain: item.explain,
+            answer: item.answer,
+            selectedOption: item.student_answer,
             question_type: typeMap[item.question_type],
         };
-
+        console.log(item.explain);
         if (item.question_type === '選擇題') {
-            const parts = item.content.split(',');
-            newItem.question_title = parts[0]; // Only take the first part as the question title
-            let options = parts.slice(1).map((option, idx) => {
-                const [value, label] = option.trim().split('.'); // Trim unnecessary spaces
-                return { value: label, label }; // Set value to the option content itself
-            });
+            let options = [];
+            for(let i = 0; i < 4; i++){
+                let index = 'option' + (i + 1);
+                let question = Object();
+                question.value = item[index];
+                question.label = item[index];
+                options.push(question);
+            }
+            console.log(options);
+            //options = shuffleArray(options); // Shuffle options
             newItem.options = options;
-
-            // Add the original_id of choice question to choice_question
-            choice_question.value.push(item.question_id);
+        } else if (item.question_type === '簡答題') {
+            //have_text_question = true;
         }
 
         return newItem;

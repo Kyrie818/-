@@ -11,7 +11,7 @@
             :isLocked="answeredQuestions.has(items[currentIndex]?.original_id)"
             v-model:QuestionObj="QuestionObj"
             v-model:AnswerObj="answer_value"
-            :showExplain="showExplain"
+            
             :key="currentIndex"
           />
         </div>
@@ -37,7 +37,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onBeforeUnmount, onMounted, watch, provide } from 'vue';
+import { ref, computed, onBeforeUnmount, onMounted, watch, provide, inject } from 'vue';
 import QuestionCard from '@/components/practice/QuestionCard.vue';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
@@ -81,7 +81,7 @@ const displayProgress = computed(() => {
 let have_text_question = false; // Check if there are short answer questions
 
 const items = computed(() => transformData(QuestionObj.value));
-const showExplain = ref(false);
+//const showExplain = ref(false);
 
 // const validateAccess = () => {  //驗證當前頁面路由參數與組件內資料是否匹配
 //   const { id, class: className, sessionRange } = route.params;
@@ -153,60 +153,35 @@ function transformData(QuestionObj) {
     });
 }
 
-let startTime = new Date();
 let index = 0;    //紀錄現在答題順序
 const answeredQuestions = inject('answeredQuestions');
 
+let startTime = inject('start_time');
 let practice_id = inject('practice_id');
 console.log(practice_id.value);
 
 const endPractice = async () => {
-  let practiceDate = new Date();
   let endTime = new Date();
-  let practiceTime = parseInt(endTime - startTime) / 1000; 
+  let practiceTime = parseInt(endTime - startTime.value) / 1000; 
   let questionId = logUserInputs();
   answeredQuestions.value.add(items.value[currentIndex.value].original_id);
 
   axios.get(GetAnswerAPI, {
     params: {
-      class_option: class_option.value,
-      range_array: type_option.value,
-      questionId : questionId,
-      exam_type: "練習"
+      question_id : questionId,
     },
     withCredentials: true,
   }).then(response => {
-    let studentId = props.NewPermissions.name.value;
     console.log(response.data);
-    showExplain.value = true;
     let id = items.value.findIndex(function(item) {
       return item.original_id === questionId;
     });
     items.value[id].explain = response.data[0].explain;
     let answer = response.data[0].answer;
-    answer = response.data[0][answer];
     console.log(answer);
     items.value[id].answer = answer;
     answer_value.value = response.data;
-    axios.post(UploadPracticeTable, {
-      params: {
-        question_id: questionId, 
-        student_answer: student_answer[index],
-        answer_time: practiceTime,
-        //answer_date: formatDateTime(practiceDate),
-        practice_id: practice_id.value
-      },
-      withCredentials: true
-    }).then((response) => {
-      if(currentIndex == items.length-1){
-        endLock.value = false;
-      }
-      console.log(response);
-      index++;
-    }).catch(error => {
-      console.log(error);
-      message.error("儲存作答紀錄失敗");
-    })
+    uploadstudentanswer(questionId, student_answer[index], practiceTime, practice_id);
   }).catch(error => {
     console.log(error)
     message.error("處理過程發生錯誤:答案資訊獲取失敗");
@@ -302,30 +277,25 @@ const correctAnswers = () => {
 };
 
 // Upload student answers
-const uploadstudentanswer = () => {
-    try {
-        let user_name = props.NewPermissions.name.value;
-        let total_score = have_text_question ? null : totalScoreForChoiceQuestions;
-        axios({
-            method: 'post',
-            url: UploadstdTableAPI,
-            data: {
-                class: class_option.value,
-                session: type_option.value,
-                degree: 0,
-                student: user_name,
-                student_anwser: student_answer,
-                score: totalScoreForChoiceQuestions,
-                question_id: question_ID,
-                date: formatDateTime(new Date()),
-                total_score: total_score,
-            },
-            withCredentials: true, // Support cross-origin cookies
-        });
-    } catch (error) {
-        message.error('處理過程發生錯誤：上傳選擇題失敗');
-        console.error(error);
+const uploadstudentanswer = (question_id, student_answer, practiceTime, practice_id) => {
+  axios.post(UploadPracticeTable, {
+    params: {
+      question_id: question_id, 
+      student_answer: student_answer,
+      answer_time: practiceTime,
+      practice_id: practice_id.value
+    },
+    withCredentials: true
+  }).then((response) => {
+    if(currentIndex == items.length-1){
+      endLock.value = false;
     }
+    console.log(response);
+    index++;
+  }).catch(error => {
+    console.log(error);
+    message.error("儲存作答紀錄失敗");
+  });
 };
 
 // Format date and time
@@ -378,8 +348,8 @@ onBeforeUnmount(() => {
 
 // Move to the previous question
 const prevQuestion = () => {
-  showExplain.value = false;
-  startTime = new Date();
+  //showExplain.value = false;
+  startTime.value = new Date();
   if (currentIndex.value > 0) {
     currentIndex.value -= 1;
     lock_commit_answer.value = false;
@@ -388,8 +358,8 @@ const prevQuestion = () => {
 
 // Move to the next question
 const nextQuestion = () => {
-  showExplain.value = false;
-  startTime = new Date();
+  //showExplain.value = false;
+  startTime.value = new Date();
   if (currentIndex.value < items.value.length) {
     currentIndex.value += 1;
     lock_commit_answer.value = false;

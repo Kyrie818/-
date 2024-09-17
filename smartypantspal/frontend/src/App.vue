@@ -42,6 +42,7 @@ const ModStatus = ref('normal'); // Status of some modification
 const loadingBarTargetRef = ref(void 0); // Reference for the loading bar
 const fontSize = ref(15);
 const practice_id = ref(0);
+const start_time = ref(0);
 
 provide('fontSize', fontSize);
 // Provide these references globally
@@ -51,6 +52,7 @@ provide('placement', placement);
 provide('loadingBarTargetRef', loadingBarTargetRef);
 provide('ModStatus', ModStatus);
 provide('practice_id', practice_id);
+provide('start_time', start_time);
 //Use themeOverrides to perform customized theme
 let themeOverrides = darkthemeOverrides;
 
