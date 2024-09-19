@@ -59,5 +59,4 @@ const props = defineProps(['NewPermissions']);
 </script>
 
 <style scoped>
-
 </style>

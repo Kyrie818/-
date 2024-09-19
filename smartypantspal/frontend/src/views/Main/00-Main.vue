@@ -174,7 +174,6 @@ onMounted(() => {
         } else {
             isMenuVisible.value = false;
         }
-
         handleResize();
     });
 
