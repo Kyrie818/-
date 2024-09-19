@@ -163,12 +163,6 @@
         v-show="show_quesTableExportCSV"
     />
 
-
-
-
-
-
-
     <n-modal v-model:show="show_quesFormImportCSV" :style="{ fontSize: fontSize + 'px' }">
         <n-card style="width: 800px;">
             <n-flex vertical>
@@ -199,22 +193,6 @@
         </n-card>
     </n-modal>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
     <!-- table上方功能區 -->
     <div class="actionContainer_style" :style="{ fontSize: fontSize + 'px' }">
 
@@ -241,7 +219,7 @@
             <n-upload
                 @change="handleUploadChange"
                 style="margin-right: 5px;"
-                :show-file-list="true"
+                :show-file-list="false"
                 accept=".csv, .xlsx"
             >
                 <n-button>上傳{{ quesForm_value.question_type }}(CSV/XLSX)</n-button>
@@ -273,6 +251,7 @@
         :bordered="false"
         :rowKey="row => row.question_id"
         @update:checked-row-keys="choiceQues_checkHandler"
+        v-model:checked-row-keys="quesTable_value.selectedQues"
         v-if="show_choiceQuesTable"
         class="table_style"
         :max-height="450"
@@ -288,6 +267,7 @@
         :bordered="false"
         :rowKey="row => row.question_id"
         @update:checked-row-keys="shortAnsQues_checkHandler"
+        v-model:checked-row-keys="quesTable_value.selectedQues"
         v-if="show_shortAnsQuesTable"
         class="table_style"
         :max-height="450"
@@ -929,8 +909,6 @@
 
     const choiceQues_checkHandler = (rowKeys) => {
 
-        quesTable_value.value.selectedQues = rowKeys;
-
         if(rowKeys.length != 0) {
             switch_normalOrBatch('batch');
         }
@@ -941,8 +919,6 @@
     };
 
     const shortAnsQues_checkHandler = (rowKeys) => {
-
-        quesTable_value.value.selectedQues = rowKeys;
 
         if(rowKeys.length != 0) {
             switch_normalOrBatch('batch');
@@ -1094,8 +1070,6 @@
 
             reader.onload = (event) => {
                 const content = event.target.result;
-                console.log(content);
-                
                 importCSV(content); // 檔案讀取完後呼叫importCSV匯入CSV檔
             };
 
@@ -1599,9 +1573,8 @@
 <style scoped>
     .actionContainer_style {
         /* border: 2px solid yellow; */
-        padding: 5px;
         display: flex;
-        margin: 5px;
+        margin: 10px;
         width: 90%;
         justify-content: space-between;
     }

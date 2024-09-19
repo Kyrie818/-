@@ -539,7 +539,7 @@
     }
 
     function button_clearAllWeekConcept(row) {
-        
+
         dialog.warning(
             {
                 title: "確定要清空概念嗎？",
@@ -554,7 +554,7 @@
                             params: {
 
                                 class_id: modifyWeekConceptForm_value.value.class_id,
-                                week: modifyWeekConceptForm_value.value.week,
+                                week: row.week,
                                 concepts: []
 
                             },
