@@ -60,8 +60,7 @@
         </n-card>
     </n-modal>
 
-    
-
+    <!-- 上方功能區 -->
     <div class="actionContainer_style" :style="{ fontSize: fontSize + 'px' }">
 
         <!-- 批次刪除按鈕 -->
@@ -78,18 +77,16 @@
             <n-upload
                 @change="handleUploadChange"
                 style="margin-right: 5px;"
-                :show-file-list="true"
+                :show-file-list="false"
                 accept=".xlsx"
             >
                 <n-button>上傳註冊表</n-button>
             </n-upload>
 
             <!-- 匯出按鈕 -->
-            <div style="margin-right: 5px;">
-                <n-button animated @click="button_exportXLSX">
-                    匯出註冊表
-                </n-button>
-            </div>
+            <n-button animated @click="button_exportXLSX">
+                匯出註冊表
+            </n-button>
 
         </n-button-group>
 
@@ -104,6 +101,7 @@
         :columns="registryTable_columns"
         :data="registryTable_data"
         @update:checked-row-keys="registryTable_checkHandler"
+        v-model:checked-row-keys="registryTable_value.selected_user"
         :rowKey="row => row.registry_id"
 
         :bordered="false"
@@ -128,7 +126,7 @@
     function create_registryTable_columns( {remove} ) {
         return [
             { type: 'selection'},
-            { title: "學號", key: "username", align: "center"},
+            { title: "學號", key: "username", align: "center", sorter: 'default',},
             {
                 title: "功能",
                 key: "actions",
@@ -229,14 +227,28 @@
         }
 
         // 處理資料
-        const formattedData = rows.slice(1).map(    // slice(1)的意思是去掉標題列，只返回後面的資料
-            (row, index) => (
-                {
-                    key: index + 1,             // 自增 key
-                    username: row[0],          // 學號
-                }
+        const seenUsernames = new Set(); // 學號集合
+        const formattedData = rows.slice(1)
+            .map(
+                (row, index) => (
+                    {
+                        key: index + 1,
+                        username: row[0],
+                    }
+                )
             )
-        );
+            .filter(
+                item => {
+                    if ( seenUsernames.has(item.username) ) {
+                        return false; // 重複的學號，不加入
+                    }
+                    seenUsernames.add(item.username); // 加入新學號進集合中
+                    return true; // 不重複的學號，保持在資料中
+                }
+            );
+
+        console.log(seenUsernames);
+        
         
         registryForm_importXLSX_columns.value = create_registryForm_importXLSX();
         registryForm_importXLSX_data.value = formattedData;
@@ -520,8 +532,6 @@
 
     const registryTable_checkHandler = (rowKeys) => {
 
-        registryTable_value.value.selected_user = rowKeys;
-
         if(rowKeys.length != 0) {
             switch_normalOrBatch('batch');
         }
@@ -540,8 +550,6 @@
                 negativeText: "取消",
                 
                 onPositiveClick: () => {
-                    console.log(registryTable_value.value.selected_user);
-                    
                     remove_user(registryTable_value.value.selected_user);
                 },
                 onNegativeClick: () => {
@@ -595,13 +603,11 @@
     }
     .actionContainer_style {
         /* border: 2px solid yellow; */
-        padding: 5px;
         display: flex;
-        margin: 5px;
+        margin: 10px;
         width: 50%;
         justify-content: space-between;
     }
-
 
 
 

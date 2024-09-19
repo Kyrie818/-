@@ -907,7 +907,9 @@ const GetAllQuestion = () => {
                 JOIN 
                   choicequestion_detail ON question_lib.question_id= choicequestion_detail.question_id
                 WHERE
-                  question_lib.question_type = '選擇題';
+                  question_lib.question_type = '選擇題'
+                ORDER BY
+                  question_lib.question_id;
               `
             
             conn.query(
@@ -1952,7 +1954,6 @@ const getAllStudent = () => {
                   reject(error);
                 }
                 else {
-                  console.log('SQL成功!!!!!!!!!!!!');
                   resolve(result);
                 }
                 conn.release();
@@ -2701,7 +2702,8 @@ const GetAllRegistry = () => {
 
 
 
-            let mysqlbody = `SELECT * FROM registry_lib`
+            // 照註冊順序排序
+            let mysqlbody = `SELECT * FROM registry_lib ORDER BY registry_lib.registry_id;`
             conn.query (
               mysqlbody,
               (error, result) => {
