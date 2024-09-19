@@ -88,7 +88,7 @@
 
             { type: 'selection'},
             {
-                title: "名稱",
+                title: "學號",
                 key: "username",
                 sorter: 'default',
                 align: "center"

@@ -126,7 +126,7 @@
     function create_registryTable_columns( {remove} ) {
         return [
             { type: 'selection'},
-            { title: "學號", key: "username", align: "center"},
+            { title: "學號", key: "username", align: "center", sorter: 'default',},
             {
                 title: "功能",
                 key: "actions",
