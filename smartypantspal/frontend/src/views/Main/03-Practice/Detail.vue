@@ -143,7 +143,9 @@ function transformData(questionObj) {
             console.log(options);
             //options = shuffleArray(options); // Shuffle options
             newItem.options = options;
-        } else if (item.question_type === '簡答題') {
+        } 
+        else if (item.question_type === '簡答題') {
+            newItem.value = item.student_answer;
             //have_text_question = true;
         }
 

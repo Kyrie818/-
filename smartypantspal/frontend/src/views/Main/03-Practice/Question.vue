@@ -154,6 +154,7 @@ function transformData(QuestionObj) {
 }
 
 let index = 0;    //紀錄現在答題順序
+let textindex = 0;
 const answeredQuestions = inject('answeredQuestions');
 
 let startTime = inject('start_time');
@@ -165,7 +166,7 @@ const endPractice = async () => {
   let practiceTime = parseInt(endTime - startTime.value) / 1000; 
   let questionId = logUserInputs();
   answeredQuestions.value.add(items.value[currentIndex.value].original_id);
-
+  console.log(items.value[currentIndex.value].question_type);
   axios.get(GetAnswerAPI, {
     params: {
       question_id : questionId,
@@ -181,7 +182,13 @@ const endPractice = async () => {
     console.log(answer);
     items.value[id].answer = answer;
     answer_value.value = response.data;
-    uploadstudentanswer(questionId, student_answer[index], practiceTime, practice_id);
+    if(items.value[currentIndex.value].question_type === 'radio'){
+      uploadRadioAnswer(questionId, student_answer[index], practiceTime, practice_id);
+    }
+    else{
+      console.log(studentShortAnwser[textindex]);
+      uploadTextAnswer(questionId, studentShortAnwser[textindex], practiceTime, practice_id);
+    }
   }).catch(error => {
     console.log(error)
     message.error("處理過程發生錯誤:答案資訊獲取失敗");
@@ -203,7 +210,7 @@ const logUserInputs = () => {
         console.log(student_answer); // Print student answer
     } else if (currentItem.question_type === 'text') {
         studentShortAnwser.push(currentItem.value ? currentItem.value : 'Unfilled');
-        student_answer.push(currentItem.value ? currentItem.value : 'Unfilled');
+        //student_answer.push(currentItem.value ? currentItem.value : 'Unfilled');
         console.log(student_answer);
     }
 
@@ -222,24 +229,25 @@ function ExtractAnswer() {
 }
 
 // Upload short answer data
-const uploadshortData = async (short_question_array) => {
-    try {
-        let user_name = props.NewPermissions.name.value;
-        await axios({
-            method: 'post',
-            url: UploadGPTresAPI,
-            data: {
-                class: class_option.value,
-                session: type_option.value,
-                student: user_name,
-                short_question_arr: short_question_array,
-                short_anwser_request_array: studentShortAnwser,
-            },
-            withCredentials: true, // Support cross-origin cookies
-        });
-    } catch (error) {
-        message.error('處理過程發生錯誤：上傳簡答題回答時失敗');
+const uploadTextAnswer = async (question_id, student_answer, practiceTime, practice_id) => {
+  textindex++;
+  await axios.post(UploadGPTresAPI, {
+    params: {
+      question_id: question_id, 
+      student_answer: student_answer,
+      answer_time: practiceTime,
+      practice_id: practice_id.value
+    },
+    withCredentials: true
+  }).then((response) => {
+    if(currentIndex == items.length-1){
+      endLock.value = false;
     }
+    console.log(response);
+  }).catch(error => {
+    console.log(error);
+    message.error("儲存作答紀錄失敗");
+  });
 };
 
 // Calculate and check answers
@@ -277,8 +285,9 @@ const correctAnswers = () => {
 };
 
 // Upload student answers
-const uploadstudentanswer = (question_id, student_answer, practiceTime, practice_id) => {
-  axios.post(UploadPracticeTable, {
+const uploadRadioAnswer = async (question_id, student_answer, practiceTime, practice_id) => {
+  index++;
+  await axios.post(UploadPracticeTable, {
     params: {
       question_id: question_id, 
       student_answer: student_answer,
@@ -291,7 +300,6 @@ const uploadstudentanswer = (question_id, student_answer, practiceTime, practice
       endLock.value = false;
     }
     console.log(response);
-    index++;
   }).catch(error => {
     console.log(error);
     message.error("儲存作答紀錄失敗");

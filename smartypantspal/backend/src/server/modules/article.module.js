@@ -314,33 +314,35 @@ const GetAnswer = (SearchValues) => {
 };
 
 /* POST 簡答題 */
-const gpt_table = (insertValues) => {
+const uploadPracticeTextAnswer = (insertValues) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => { // 資料庫連線
       if (connectionError) {
         reject(connectionError); // 若連線有問題回傳錯誤
       } else { // Article資料表修改指定id一筆資料
         console.log(insertValues,'asdasdads','@#@##@')
-        let short_anwser = insertValues.short_anwser_question
+        insertValues = insertValues.params;
+        // let short_anwser = insertValues.short_anwser_question
         
         // insertValues['short_anwser_request_array[]'] = [insertValues['short_anwser_request_array[]']];
-        let short_answer_request_string = insertValues['short_anwser_request_array'].join(',');
+        //let short_answer_request_string = insertValues['short_anwser_request_array'].join(',');
         //此行以上的join寫法是舊版的以下的join寫法是vue的
         // let short_answer_request_string = insertValues['short_anwser_request_array[]'].value.join(',');
-        console.log(short_answer_request_string,'#@$@@$$@@@@@@@@@@@@@@@@@@@@@@@@@@')
+        //console.log(short_answer_request_string,'#@$@@$$@@@@@@@@@@@@@@@@@@@@@@@@@@')
 
         // insertValues['short_question_arr[]'] = [insertValues['short_question_arr[]']];
-        let short_question_request_string = insertValues['short_question_arr'].join(',');
-        console.log(short_question_request_string,'#@$@$@$@@@@@@@@@@@@@@@@@@@@@@@@@@')
+        // let short_question_request_string = insertValues['short_question_arr'].join(',');
+        // console.log(short_question_request_string,'#@$@$@$@@@@@@@@@@@@@@@@@@@@@@@@@@')
 
-        conn.query('INSERT INTO gpt_judge(class,session_range,student,short_question,short_anwser_question) values(?,?,?,?,?)', 
-        [insertValues.class,insertValues.session,insertValues.student,short_question_request_string,short_answer_request_string], (error, result) => {
+        conn.query('INSERT INTO practice_text_answer(question_id, student_answer, answer_time, practice_id) values(?, ?, ?, ?)', 
+        [insertValues.question_id, insertValues.student_answer, insertValues.answer_time, insertValues.practice_id], (error, result) => {
           if (error) {
             console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
             reject(error);
-          } else  {
+          } 
+          else  {
 
-            
+            console.log('*************');
             ////pythonProcess prod version
             // const pythonProcess = exec('/usr/src/app/venv/bin/python gpt.py', (error, stdout, stderr) => {
             //   if (error) {
@@ -390,8 +392,9 @@ const gpt_table = (insertValues) => {
                 // );
                 // resolve(result); 
                 console.log(code)
-                // resolve(result); // 如果 Python 脚本成功执行，解析 Promise
-              } else {
+                resolve(result); // 如果 Python 脚本成功执行，解析 Promise
+              } 
+              else {
                 reject(new Error(`Python 脚本执行失败，退出码 ${code}`)); // 如果 Python 脚本执行失败，拒绝 Promise
               }
             });
@@ -716,7 +719,7 @@ const GetQuestionInformation = (SearchValues) => {
         let practice_id = SearchValues.practice_id;
         console.log(questionId);
         console.log(practice_id);
-        let [studentAnswer, question] = await Promise.all([
+        let [studentAnswer, question, studentTextAnswer] = await Promise.all([
             new Promise((resolve, reject) => {
               let sql = 'SELECT question_id, student_answer FROM practice_answer WHERE question_id in (?) AND practice_id = ?';
               conn.query(sql, [questionId, practice_id], (error, result) => {
@@ -743,11 +746,26 @@ const GetQuestionInformation = (SearchValues) => {
                 }
                 conn.release();
               });
+            }),
+
+            new Promise((resolve, reject) => {
+              let sql = 'SELECT question_id, student_answer FROM practice_text_answer WHERE question_id in (?) AND practice_id = ?';
+              conn.query(sql, [questionId, practice_id], (error, result) => {
+                if(error){
+                  reject(error);
+                }
+                else{
+                  console.log('enter');
+                  resolve(result);
+                }
+                conn.release();
+              })
             })
         ]);
 
         console.log(studentAnswer);
-        let id = studentAnswer.map(answer => answer.question_id); 
+        let choiceId = studentAnswer.map(answer => answer.question_id);
+        let textId =  studentTextAnswer.map(answer => answer.question_id);
         console.log('result.length:', question.length);
         let allInformation = [];
         if(question && question.length > 0){
@@ -759,7 +777,7 @@ const GetQuestionInformation = (SearchValues) => {
             questionInfo.student_answer = '';
             questionInfo.content = question[i].content;
             let answer_explain = '';
-            if(question[i].question_type == "選擇題"){
+            if(question[i].question_type === "選擇題"){
               let options = await new Promise((resolve, reject) => {
                 sql = 'SELECT option1, option2, option3, option4, answer_explain FROM choicequestion_detail where question_id = ?';
                 conn.query(sql, question[i].question_id, (error, result) => {
@@ -787,10 +805,34 @@ const GetQuestionInformation = (SearchValues) => {
               questionInfo.answer = questionInfo[index];
               console.log(questionInfo.answer);
               console.log(index);
+              if(choiceId.includes(question[i].question_id)){
+                questionInfo.student_answer = studentAnswer[choiceId.indexOf(question[i].question_id)].student_answer;
+              }
             }
-            if(id.includes(question[i].question_id)){
-              questionInfo.student_answer = studentAnswer[id.indexOf(question[i].question_id)].student_answer;
+            else{
+              let gpt_response = await new Promise((resolve, reject) => {
+                sql = 'SELECT gpt_answer, gpt_explain FROM practice_text_answer where question_id = ? AND practice_id = ?';
+                conn.query(sql, [question[i].question_id, practice_id], (error, result) => {
+                  if(error){
+                    reject(error);
+                  }
+                  else{
+                    resolve(result);
+                  }
+                  conn.release();
+                });
+              });
+              
+              if(gpt_response && gpt_response.length > 0){
+                questionInfo.answer = gpt_response[0].gpt_answer;
+                answer_explain = gpt_response[0].gpt_explain;
+              }
+              if(textId.includes(question[i].question_id)){
+                questionInfo.student_answer = studentTextAnswer[textId.indexOf(question[i].question_id)].student_answer;
+              }
+
             }
+            
             questionInfo.explain = answer_explain;
             allInformation[i] = questionInfo;
           }
@@ -2853,7 +2895,7 @@ module.exports.upload_student_table = upload_student_table;
 module.exports.GetStudentTable = GetStudentTable;
 module.exports.CatchStudentTable = CatchStudentTable;
 module.exports.GetAnswer = GetAnswer;
-module.exports.gpt_table = gpt_table;
+module.exports.uploadPracticeTextAnswer = uploadPracticeTextAnswer;
 module.exports.GetGptJudge = GetGptJudge;
 module.exports.upload_practice_table = upload_practice_table;
 module.exports.GetWeek = GetWeek;

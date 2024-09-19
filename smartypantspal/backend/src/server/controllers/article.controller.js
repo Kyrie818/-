@@ -52,7 +52,7 @@ const articlGetAnswer = (req, res) => {
 const gpt_response_table = (req, res) => {
   // 取得修改參數
   const insertValues = req.body;
-  articleModule.gpt_table(insertValues).then((result) => {
+  articleModule.uploadPracticeTextAnswer(insertValues).then((result) => {
     res.send(result); // 回傳修改成功訊息
   }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
 };

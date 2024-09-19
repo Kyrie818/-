@@ -26,7 +26,7 @@
                         <span>解析： {{ item.explain }}</span>
                     </div>
                     <div v-if="item.question_type === 'text' && item.explain">
-                        <span>{{ item.explain }}</span>
+                        <span>解析：{{ item.explain }}</span>
                     </div>
                 </div>
             </div>
@@ -204,6 +204,7 @@ function updateTextAnswers(items, text_question_answer) {
 }
 
 onMounted(() => {
+    console.log(item.value);
     // Check if the route contains 'detail' and call the function
     if (route.fullPath.includes('detail')) {
         //extractQuestionIds();
