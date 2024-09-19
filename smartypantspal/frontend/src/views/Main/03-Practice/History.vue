@@ -1,23 +1,29 @@
 // This page is used to display students' answer records. When the page is loaded, the student's answer record data is obtained by calling the API.
 
 <template>
-    <div class="Main" :style="{ fontSize: fontSize + 'px' }">
+    <div class="Main" style="height: 91vh" :style="{ fontSize: fontSize + 'px' }">
         <!-- <n-scrollbar style="flex: 1;"> -->
-        <n-flex justify="space-around" size="large">
-            <n-flex vertical justify="space-around">
-                <n-select 
+        <n-flex style="height: 91vh" justify="space-around" size="large">
+            <n-flex vertical>
+                <!-- <n-select 
                     v-model:value="selectedSort" 
                     :options="sortOptions" 
-                    style=" width: 180px;  margin-top: 15px;"
+                    style=" width: 180px;  margin-top: 30px;"
                     @update:value="updateSort"
-                />
+                /> -->
+                <!-- <n-pagination 
+                    v-model:page="currentPage" 
+                    :page-count="pageCount" 
+                    :page-size="pageSize" 
+                    @update:page="handlePageChange"
+                /> -->
                 <!-- Table to display records -->
-                <n-table class="table" striped :columns="columns" :data="records" :sort="sort" @sort-change="handleSortChange">
+                <n-table class="table" striped :data="records" :sort="sort" @sort-change="handleSortChange" style="table-layout:fixed">
                     <thead>
                         <tr>
                             <th>#</th>
                             <th>課程名稱</th>
-                            <th>周次</th>
+                            <th>範圍</th>
                             <th>成績</th>
                             <th>日期</th>
                             <th>答題記錄</th>
@@ -129,7 +135,6 @@ function updateSort(value) {
         sort.value.order = 'asc';
     }
 }
-// Compute sorted records based on selected sort criteria
 const sortedRecords = computed(() => {
     const { column, order } = sort.value;
     if (!column) return records.value;
@@ -161,11 +166,18 @@ function todetail(record) {
 
 <style scoped>
 .table {
-    height: 90%;
+    /* height: 800px; */
     width: 75vw;
-    min-height: 800px;
+    /* min-height: 500px; */
+    margin-top: 50px;
 }
-
+.table th {
+    width: 150px;
+}
+.table td{
+    width: 150px;
+    height: 80px;
+}
 .no-data {
     text-align: center;
     /* vertical center */

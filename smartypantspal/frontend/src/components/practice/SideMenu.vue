@@ -1,6 +1,6 @@
 <template>
     <div class="Main" :style="{ fontSize: fontSize + 'px' }">
-        <div style="padding: 10px; flex-grow: 1; flex-direction: column; display: flex">
+        <div style="padding: 10px; flex-grow: 1; flex-direction: column; display: flex;">
             <n-flex vertical>
                 <!-- Select component for choosing the subject -->
                 <n-select class="side_content" v-model:value="class_options" :options="options1" placeholder="Select Subject" @update:value="classChange"/>

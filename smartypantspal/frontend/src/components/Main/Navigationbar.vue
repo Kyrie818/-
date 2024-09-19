@@ -62,7 +62,7 @@ import {
     LockOpenOutline as PasswordIcon,
 } from '@vicons/ionicons5';
 import axios from 'axios';
-import { logoutAPI, ChangePasswordAPI } from '@/config/ApiRoutes';
+import { logoutAPI, ChangePasswordAPI, CheckPasswordAPI } from '@/config/ApiRoutes';
 // Set up router
 const route = useRouter();
 const message = useMessage();
@@ -264,10 +264,8 @@ const closePasswordModal = () => {
     confirmPassword.value = '';
 };
 const confirm = async () => {
-    console.log(newPassword.value, confirmPassword.value)
     if (!isFormValid.value) {
         message.error('密碼長度至少為6個字元');
-        console.log("錯誤")
         return;
     }
     if (newPassword.value !== confirmPassword.value) {
@@ -286,7 +284,6 @@ const confirm = async () => {
         const response = await axios.post(ChangePasswordAPI, {params:{newPassword:newPassword.value}, withCredentials: true});
         if(response.data.result){
             message.success('密碼更改成功');
-            
         }
         closePasswordModal();
     } 

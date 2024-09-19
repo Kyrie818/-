@@ -82,7 +82,7 @@ import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
-import { loginAPI, CheckNameAPI, signupAPI } from '@/config/ApiRoutes';
+import { loginAPI, CheckNameAPI, signupAPI, GetAllRegistryAPI } from '@/config/ApiRoutes';
 import { useTerminal } from '@/utils/terminal';
 const message = useMessage();
 const theme = defineModel();
@@ -142,6 +142,10 @@ const signupRules = {
                     return new Error('請輸入帳號');
                 } else if (!/^\d{10}$/.test(value)) {
                     return new Error('格式不符');
+                }
+                get_allRegistry();
+                if (!registryUsername.value.some(user => user.username === value)) {
+                    return new Error('修課名單中沒有您的資訊，請聯繫老師');
                 }
                 return true;
             },
@@ -253,6 +257,28 @@ const check_username = async (username) => {
         }, 100);
     });
 };
+
+const registryUsername = ref();
+
+function get_allRegistry() {
+    axios.get(GetAllRegistryAPI)
+        .then(
+            response => {
+                registryUsername.value = response.data.map(
+                    item => {
+                        const { registry_id, ...rest } = item;
+                        return rest;
+                    }
+                );
+                console.log(registryUsername.value)
+            }
+        )
+        .catch(
+            error => {
+                message.error("錯誤!!!!!，註冊表獲取失敗");
+            }
+        );
+}
 
 const handleSignUp = async () => {
     const errorText = '';
