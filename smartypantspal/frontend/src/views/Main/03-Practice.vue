@@ -17,7 +17,7 @@ main content area support scrolling to reveal more content. Page functions inclu
                         :NewPermissions="props.NewPermissions"
                     ></SideMenu>
                 </n-layout-sider>
-                <n-layout class="Content">
+                <n-layout content-class="Content">
                     <!-- <n-scrollbar> -->
                         <!-- RouterView for dynamic content based on routing -->
                         <RouterView
@@ -59,4 +59,8 @@ const props = defineProps(['NewPermissions']);
 </script>
 
 <style scoped>
+.Main{
+    height: calc(100vh - 52.8px);
+    
+}
 </style>

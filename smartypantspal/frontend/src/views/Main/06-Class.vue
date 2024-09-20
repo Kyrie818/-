@@ -1,5 +1,5 @@
 <template>
-    <div class="Main" :style="{ fontSize: fontSize + 'px' }">
+    <div class="Main" style="height: 93vh;" :style="{ fontSize: fontSize + 'px' }">
         <n-tabs type="line" class="tab_style">
 
             <n-tab-pane name="registry_management" tab="註冊表管理" class="tabPane_style">
