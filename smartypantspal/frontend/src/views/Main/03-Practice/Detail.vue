@@ -4,12 +4,17 @@ answer questions, data request (obtaining student answer records, questions, ans
 <template>
     <n-flex class="body" vertical>
         <!-- Scrollable container for the main content -->
-        <n-scrollbar style="flex: 1; overflow-y: auto">
+        <n-scrollbar style="flex: 1; overflow-y: auto; height: 91vh;">
             <!-- Fixed button for displaying information message -->
             <div class="fixed-button">
-                <n-button size="tiny" strong secondary circle type="info" @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項', { duration: 5e3 })">
+                <n-button size="tiny" strong secondary circle @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項', { duration: 5e3 })">
                     <template #icon>
-                        <n-icon><InfoIcon /></n-icon>
+                        <n-icon size="25px"><InfoIcon /></n-icon>
+                    </template>
+                </n-button>
+                <n-button size="tiny" strong secondary circle @click="exit()" class="exit">
+                    <template #icon>
+                        <n-icon size="30px"><ExitIcon /></n-icon>
                     </template>
                 </n-button>
             </div>
@@ -27,8 +32,9 @@ answer questions, data request (obtaining student answer records, questions, ans
                         v-model:StudentAnswer="StudentAnswer"
                         v-model:items="items"
                         v-model:gpt_judge="gpt_judge"
+                        style="margin-top: 30px;"
                     />
-                    <div style="text-align: center">-End of practice-</div>
+                    <div style="text-align: center; margin-top: 20px; font-size: 20px;">-End of practice-</div>
                 </n-flex>
             </n-flex>
         </n-scrollbar>
@@ -37,7 +43,7 @@ answer questions, data request (obtaining student answer records, questions, ans
 
 <script setup>
 import { ref, computed, inject } from 'vue';
-import { InformationCircleOutline as InfoIcon } from '@vicons/ionicons5';
+import { InformationCircleOutline as InfoIcon, ExitOutline as ExitIcon } from '@vicons/ionicons5';
 import { onMounted, onUnmounted } from 'vue';
 import QuestionCard from '@/components/practice/QuestionCard.vue';
 import { NButton, useMessage } from 'naive-ui';
@@ -157,6 +163,12 @@ function transformData(questionObj) {
 function updateItems() {
     items.value = transformData(questionObj.value); // Use transformData function to transform data
 }
+
+function exit() {
+    router.push({ name: 'record' });
+}
+
+
 </script>
 
 <style scoped>
@@ -179,4 +191,13 @@ function updateItems() {
     position: absolute;
     z-index: 1000; /* Ensure the button is at the top layer */
 }
+.n-button{
+    margin-left: 1300px;
+    margin-top: 20px;
+}
+.exit{
+    margin-left: 930px;
+    margin-top: 663px;
+}
+
 </style>
