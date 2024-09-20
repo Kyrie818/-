@@ -40,7 +40,7 @@ const currentIndex = inject('currentIndex');
 const answeredQuestions = inject('answeredQuestions');
 const theme = inject('theme');
 const bothSelected = inject('bothSelected');
-const isDisabled = computed(() => route.path !== '/main/practice/question');
+const isDisabled = computed(() => route.path !== '/main/practice/question' );
 let start_time = inject('start_time');
 let practice_id = inject('practice_id');
 console.log(practice_id.value);   
