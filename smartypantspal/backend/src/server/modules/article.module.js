@@ -343,15 +343,7 @@ const uploadPracticeTextAnswer = (insertValues) => {
           else  {
 
             console.log('*************');
-            ////pythonProcess prod version
-            // const pythonProcess = exec('/usr/src/app/venv/bin/python gpt.py', (error, stdout, stderr) => {
-            //   if (error) {
-            //     console.error(`exec error: ${error}`);
-            //     return;
-            //   }
-            //   console.log(`Python output: ${stdout}`);
-            // }); // 替换 'your_script.py', 'arg1', 'arg2' 为实际的 Python 脚本路径和参数
-            // SQL 插入成功，现在执行 Python 脚本
+            // //pythonProcess product version
             // const pythonProcess = exec('/usr/src/app/venv/bin/python gpt.py', (error, stdout, stderr) => {
             //   if (error) {
             //     console.error(`exec error: ${error}`);
@@ -360,6 +352,7 @@ const uploadPracticeTextAnswer = (insertValues) => {
             //   console.log(`Python output: ${stdout}`);
             // }); // 替换 'your_script.py', 'arg1', 'arg2' 为实际的 Python 脚本路径和参数
 
+            // //pythonProcess dev version
             const pythonProcess = spawn('python', ['gpt.py']);
 
             // let gpt_id 
