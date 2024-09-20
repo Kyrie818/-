@@ -204,6 +204,36 @@ CREATE TABLE IF NOT EXISTS `practice_answer` (
   CONSTRAINT `FK_practice_answer_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB AUTO_INCREMENT=253 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
+
+-- 傾印  資料表 gpt_database.practice_text_answer 結構
+CREATE TABLE IF NOT EXISTS `practice_text_answer` (
+  `answer_id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `question_id` int(11) DEFAULT NULL,
+  `student_answer` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `gpt_answer` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `gpt_explain` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `answer_time` float DEFAULT NULL,
+  `practice_id` int(11) unsigned DEFAULT NULL,
+  PRIMARY KEY (`answer_id`),
+  KEY `FK_practice_text_answer_practice_lib` (`practice_id`),
+  KEY `FK_practice_text_answer_question_lib` (`question_id`),
+  CONSTRAINT `FK_practice_text_answer_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `FK_practice_text_answer_question_lib` FOREIGN KEY (`question_id`) REFERENCES `question_lib` (`question_id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=75 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+
+-- 傾印  資料表 gpt_database.practice_question 結構
+CREATE TABLE IF NOT EXISTS `practice_question` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `practice_id` int(11) unsigned DEFAULT NULL,
+  `question_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK_practice_question_question_lib` (`question_id`),
+  KEY `FK_practice_question_practice_lib` (`practice_id`),
+  CONSTRAINT `FK_practice_question_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `FK_practice_question_question_lib` FOREIGN KEY (`question_id`) REFERENCES `question_lib` (`question_id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=352 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
 -- 練習WU(8/19) END --
 
 
@@ -405,5 +435,7 @@ INSERT INTO `choicequestion_detail` (`detail_id`, `option1`, `option2`, `option3
 	(52, '停車場用的車牌辨識系統', 'Youtube的自動字幕產生器', '無人商店自動結帳', 'iPhone上的Face ID', 'null', 53),
 	(53, '通過觀察模型在訓練數據上的預測結果。', '通過在每個epoch後計算模型在驗證（或測試）數據上的性能指標，例如準確率。', '通過記錄模型的訓練時間和硬體資源利用率。', '通過觀察模型的輸出層權重的變化。', 'null', 54),
 	(54, '神經網路結構用於將圖像數據轉換為音頻數據。', '神經網路結構用於識別圖像中的像素強度。', '神經網路結構用於從圖像中提取有用的特徵，並將這些特徵用於例如分類或物體檢測等任務。', '神經網路結構用於壓縮圖像，以減少其存儲空間。', 'null', 55);
+
+
 
 -- 建立資料(題目、選項、答案) END --  
