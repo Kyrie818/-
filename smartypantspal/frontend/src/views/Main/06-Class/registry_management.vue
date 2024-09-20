@@ -233,7 +233,7 @@
                 (row, index) => (
                     {
                         key: index + 1,
-                        username: row[0],
+                        username: String( row[0] ), // 統一轉成字串來判斷，以避免同學號但型態不同的問題
                     }
                 )
             )
@@ -246,9 +246,6 @@
                     return true; // 不重複的學號，保持在資料中
                 }
             );
-
-        console.log(seenUsernames);
-        
         
         registryForm_importXLSX_columns.value = create_registryForm_importXLSX();
         registryForm_importXLSX_data.value = formattedData;
@@ -292,12 +289,16 @@
         .then(
             response => {
                 get_allRegistry();   // 成功新增後重新獲取registry_lib內容
-                show_registryForm_importXLSX.value = false;
-                message.success("匯入成功！")
+                show_registryForm_importXLSX.value = false; // 關閉表單
+
+                const successCount = response.data.successCount;
+                const failureCount = response.data.failureCount;
+                const dialogMessage = "匯入完成！ " + successCount + " 筆成功， " + failureCount + " 筆失敗"
+                message.success(dialogMessage);
             }
         )
         .catch(
-            error => {
+            error => { 
                 message.error("錯誤！匯入失敗");
             }
         )
