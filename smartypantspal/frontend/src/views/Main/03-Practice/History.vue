@@ -1,5 +1,5 @@
 <template>
-    <div class="Main" :style="{ fontSize: fontSize + 'px' }">
+    <div class="Main" style="height: 91vh;" :style="{ fontSize: fontSize + 'px' }">
         <n-flex justify="space-around" size="large">
             <n-flex vertical>
                 <!-- Table to display records -->
@@ -7,7 +7,7 @@
                     <!-- <n-scrollbar style="height: 850px;"> -->
                     <thead>
                         <tr>
-                            <th>#</th>
+                            <th>#</th>  
                             <th>課程名稱</th>
                             <th class="click" @click="changeType('weeks')">
                                 範圍
