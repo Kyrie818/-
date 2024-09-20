@@ -2,52 +2,18 @@
     <div class="Main" style="height: 91vh;" :style="{ fontSize: fontSize + 'px' }">
         <n-flex justify="space-around" size="large">
             <n-flex vertical>
-                <!-- Table to display records -->
-                <n-table class="table" striped :data="sortedRecords" :sort="sort" @sort-change="handleSortChange" style="table-layout:fixed">
-                    <!-- <n-scrollbar style="height: 850px;"> -->
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>課程名稱</th>
-                            <th class="click" @click="changeType('weeks')">
-                                範圍
-                                <span class="icon">
-                                    <!-- Always display both ascending and descending arrows for weeks -->
-                                    <span :class="{'inverse': sortType === 'weeks' && isReverse}">
-                                        {{ sortType === 'weeks' && isReverse ? '↓' : '↑' }}
-                                    </span>
-                                </span>
-                            </th>
-                            <th class="click" @click="changeType('score')">
-                                成績
-                                <span class="icon">
-                                    <!-- Always display both ascending and descending arrows for score -->
-                                    <span :class="{'inverse': sortType === 'score' && isReverse}">
-                                        {{ sortType === 'score' && isReverse ? '↓' : '↑' }}
-                                    </span>
-                                </span>
-                            </th>
-                            <th>日期</th>
-                            <th>答題記錄</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Check if there are any records -->
-                        <tr v-if="sortedRecords.length > 0" v-for="(record, index) in sortedRecords" :key="record.anwser_id">
-                            <td>{{ index + 1 }}</td>
-                            <td>{{ record.class_name }}</td>
-                            <td>{{ record.weeks }}</td>
-                            <td>{{ record.score }}</td>
-                            <td>{{ formatDateTime(record.practice_date) }}</td>
-                            <td><EnterOutlineIcon style="width: 25px; cursor: pointer" @click="todetail(record)" /></td>
-                        </tr>
-                        <!-- Display a message when no records are available -->
-                        <tr v-else>
-                            <td colspan="6" class="no-data">尚無答題記錄</td>
-                        </tr>
-                    </tbody>
-                <!-- </n-scrollbar> -->
-                </n-table>
+                <!-- Data Table to display records -->
+                <n-data-table
+                    class="table"
+                    :columns="columns"
+                    :data="sortedRecords"
+                    :sort="sort"
+                    @sort-change="handleSortChange"
+                    size="large"
+                    striped
+                    style="table-layout:fixed"
+                    max-height="600px"
+                />
             </n-flex>
         </n-flex>
     </div>
@@ -58,12 +24,13 @@ import { ref, onMounted, computed, watch, inject } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
 import { EnterOutline as EnterOutlineIcon } from '@vicons/ionicons5';
+import { NIcon } from 'naive-ui';
 import { GetPracticeRecordAPI, addRecordAPI } from '@/config/ApiRoutes';
 
 const router = useRouter();
 const props = defineProps(['NewPermissions']);
 let records = ref([]);
-let sortType = ref('score');  // Default sorting by 'id'
+let sortType = ref('score');  // Default sorting by 'score'
 let isReverse = ref(false);
 
 // Function to record student activity
@@ -132,9 +99,6 @@ function formatDateTime(date) {
 
 // Navigate to the detail page
 function todetail(record) {
-    // Check if total_score is null or undefined
-    //const score = record.total_score !== null && record.total_score !== undefined ? record.total_score : '批改中';
-    
     router.push({
         name: 'Detail',
         params: {
@@ -143,6 +107,57 @@ function todetail(record) {
         },
     });
 }
+
+// Define the columns for the n-data-table
+const columns = [
+    {
+        title: '#',
+        key: 'index',
+        render(row, index) {
+            return index + 1;
+        }
+    },
+    {
+        title: '課程名稱',
+        key: 'class_name',
+        render(row) {
+            return row.class_name;
+        }
+    },
+    {
+        title: '範圍',
+        key: 'weeks',
+        sorter: 'default', // Enable sorting
+        render(row) {
+            return row.weeks;
+        }
+    },
+    {
+        title: '成績',
+        key: 'score',
+        sorter: 'default', // Enable sorting
+        render(row) {
+            return row.score;
+        }
+    },
+    {
+        title: '日期',
+        key: 'practice_date',
+        render(row) {
+            return formatDateTime(row.practice_date);
+        }
+    },
+    {
+        title: '答題記錄',
+        key: 'anwser_id',
+        render(row) {
+            return h(NIcon, {
+                onClick: () => todetail(row),
+                style: { cursor: 'pointer', width: '25px' },
+            }, { default: () => h(EnterOutlineIcon) });
+        }
+    }
+];
 </script>
 
 <style scoped>
@@ -152,17 +167,13 @@ function todetail(record) {
     max-height: 500px; /* Adjust the height as needed */
     overflow-y: auto; 
 }
-.table th {
-    width: 150px;
-    cursor: pointer;
-}
-.table td {
-    width: 150px;
-    height: 80px;
-}
 .no-data {
     text-align: center;
     vertical-align: middle;
     font-size: 20px;
+}
+:deep().table td, .table th {
+    height: 80px; /* Adjust the row height as per your needs */
+    line-height: 80px; /* Center content vertically */
 }
 </style>
