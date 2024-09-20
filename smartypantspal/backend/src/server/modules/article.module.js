@@ -2737,6 +2737,9 @@ const addUserToRegistry = (inputValues) => {
           }
           else {
 
+            let successCount = 0;
+            let failureCount = 0;
+
             const addPromises = selected_user.map(
               user => {
 
@@ -2745,10 +2748,11 @@ const addUserToRegistry = (inputValues) => {
 
                 if(!user.username) {
                   isLegal = false;
-                  
+                  failureCount++;
                 }
                 else if( ! /^\d{10}$/.test(user.username) ) {
                   isLegal = false;
+                  failureCount++;
                 }
                 else {
                   const isDuplicate = registryTable_data.some(
@@ -2756,11 +2760,14 @@ const addUserToRegistry = (inputValues) => {
                   )
                   if(isDuplicate) {
                     isLegal = false;
+                    failureCount++;
                   }
                 }
                 // 驗證輸入之學號是否合法 END ----------------------
 
                 if(isLegal == true) {
+
+                  successCount++;
 
                   return new Promise(
                     (removeResolve, removeReject) => {
@@ -2795,8 +2802,16 @@ const addUserToRegistry = (inputValues) => {
             Promise.all(addPromises)
                 .then(
                   () => {
+                    
                     conn.release();
-                    resolve();
+
+                    const result = {
+                      successCount: successCount,
+                      failureCount: failureCount
+                    }
+
+                    resolve(result);
+
                   }
                 )
                 .catch(
