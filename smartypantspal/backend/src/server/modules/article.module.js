@@ -632,7 +632,7 @@ const GetPracticeRecord = (SearchValues) => {
       else{
         let student = SearchValues.student;
         //let student_id = SearchValues.session.username;
-        let sql = 'SELECT practice_lib.practice_id, class_name, score, practice_date, GROUP_CONCAT(week) AS weeks FROM practice_lib JOIN practice_week ON practice_lib.practice_id = practice_week.practice_id JOIN class_lib ON practice_lib.class = class_lib.class_id WHERE student = ?  GROUP BY practice_lib.practice_id ';
+        let sql = 'SELECT practice_lib.practice_id, class_name, score, practice_date, GROUP_CONCAT(week ORDER BY week ASC) AS weeks FROM practice_lib JOIN practice_week ON practice_lib.practice_id = practice_week.practice_id JOIN class_lib ON practice_lib.class = class_lib.class_id WHERE student = ?  GROUP BY practice_lib.practice_id ';
         conn.query(sql, student, (error, result) => {
           if(error){
             console.log(error);
