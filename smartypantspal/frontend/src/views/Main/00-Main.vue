@@ -319,7 +319,7 @@ const customCommands = {
     },
 };
 
-const { handleKeydown } = useTerminal(customCommands);
+// const { handleKeydown } = useTerminal(customCommands);
 
 // Function to handle user logout
 const logout = async () => {
