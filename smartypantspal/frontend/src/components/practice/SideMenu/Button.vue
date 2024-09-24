@@ -18,7 +18,7 @@
 
 <script setup>
 import { ref, computed, onMounted, inject } from 'vue';
-import { LogInOutline as LogInIcon } from '@vicons/ionicons5';
+import { ExitOutline as LogInIcon} from '@vicons/ionicons5';
 import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
 import { useMessage, useDialog } from 'naive-ui';

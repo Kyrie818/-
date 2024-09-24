@@ -4,7 +4,7 @@ answer questions, data request (obtaining student answer records, questions, ans
 <template>
     <n-flex class="body" vertical>
         <!-- Scrollable container for the main content -->
-        <n-scrollbar style="flex: 1; overflow-y: auto;">
+        <n-scrollbar style="flex: 1; overflow-y: auto; height: 100%;">
             <!-- Fixed button for displaying information message -->
             <div class="fixed-button">
                 <n-flex vertical>
@@ -37,6 +37,7 @@ answer questions, data request (obtaining student answer records, questions, ans
                         v-model:items="items"
                         v-model:gpt_judge="gpt_judge"
                         style="margin-top: 30px;"
+                        class="cards"
                     />
                     <div style="text-align: center; margin-top: 20px; font-size: 20px;">
                         <n-button   @click="exit()"  >
@@ -44,7 +45,7 @@ answer questions, data request (obtaining student answer records, questions, ans
                         <template #icon>
                             <n-icon size="30px"><ExitIcon /></n-icon>
                         </template>
-                        &nbsp;離開
+                        &nbsp;返回
                     </n-button>
                     </div>
                 </n-flex>
@@ -195,6 +196,26 @@ function exit() {
         height: 93vh;
         display: flex;
         flex-direction: column;
+    }
+}
+@media (max-width: 1380px) {
+    .cards {
+        width: 90%;
+        margin: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .cards {
+        width: 90vw;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .cards {
+        width: 90vw;
+        font-size: 0.9rem;
     }
 }
 
