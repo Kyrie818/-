@@ -1,22 +1,24 @@
 <template>
-    <div class="Main" style="height: 91vh;" :style="{ fontSize: fontSize + 'px' }">
+    <n-flex class="body" vertical>
+    <!-- Scrollable container for the main content -->
+    <n-scrollbar style="flex: 1; overflow-y: auto;">
         <n-flex justify="space-around" size="large">
-            <n-flex vertical>
-                <!-- Data Table to display records -->
+            <n-flex vertical >
+                <!-- Data Table to display records --> 
                 <n-data-table
                     class="table"
                     :columns="columns"
                     :data="sortedRecords"
-                    :sort="sort"
-                    @sort-change="handleSortChange"
                     size="large"
                     striped
                     style="table-layout:fixed"
-                    max-height="600px"
-                />
+                    max-height="500px"
+                /> 
             </n-flex>
         </n-flex>
-    </div>
+    </n-scrollbar> 
+    </n-flex>
+ 
 </template>
 
 <script setup>
@@ -153,18 +155,26 @@ const columns = [
         render(row) {
             return h(NIcon, {
                 onClick: () => todetail(row),
-                style: { cursor: 'pointer', width: '25px' },
-            }, { default: () => h(EnterOutlineIcon) });
-        }
+                style: { cursor: 'pointer' },
+            }, { default: () => h(EnterOutlineIcon, { style: { fontSize: '23px' } }) });
+        },
+        align: 'center',
     }
+
 ];
 </script>
 
 <style scoped>
+.body {
+    height: 93vh;
+    display: flex;
+    flex-direction: column;
+}
 .table {
     width: 75vw;
     margin-top: 50px;
-    max-height: 500px; /* Adjust the height as needed */
+    margin-bottom: 50px;
+    max-height: 1000px; /* Adjust the height as needed */
     overflow-y: auto; 
 }
 .no-data {

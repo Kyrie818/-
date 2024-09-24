@@ -20,7 +20,7 @@
                 <User :NewPermissions="props.NewPermissions" />
             </n-flex>
         </n-layout-header>
-        <n-layout-content :style="{ overflowY: 'auto', height: 'calc(100vh - 80px)' }" :native-scrollbar="false">
+        <n-layout-content :style="{ overflowY: 'auto', height: 'calc(100vh - 52.8px)' }" :native-scrollbar="false">
             <!-- Main content area where router views are displayed -->
             <div>
                 <loading v-if="theme" v-model:active="isLoading" :can-cancel="false" :is-full-page="false" background-color="rgba(255, 255, 255, 1)" :opacity="1" transition="none">
@@ -63,7 +63,7 @@
                     <div class="loading-text">Loading</div>
                 </loading>
 
-                <router-view v-slot="{ Component }" :NewPermissions="props.NewPermissions" v-model="theme">
+                <router-view  v-slot="{ Component }" :NewPermissions="props.NewPermissions" v-model="theme">
                     <!-- <transition
               :name="transitionName"
               mode="out-in"

@@ -4,19 +4,23 @@ answer questions, data request (obtaining student answer records, questions, ans
 <template>
     <n-flex class="body" vertical>
         <!-- Scrollable container for the main content -->
-        <n-scrollbar style="flex: 1; overflow-y: auto; height: 91vh;">
+        <n-scrollbar style="flex: 1; overflow-y: auto; height: 100%;">
             <!-- Fixed button for displaying information message -->
             <div class="fixed-button">
-                <n-button size="tiny" strong secondary circle @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項', { duration: 5e3 })">
-                    <template #icon>
-                        <n-icon size="25px"><InfoIcon /></n-icon>
-                    </template>
-                </n-button>
-                <n-button size="tiny" strong secondary circle @click="exit()" class="exit">
-                    <template #icon>
-                        <n-icon size="30px"><ExitIcon /></n-icon>
-                    </template>
-                </n-button>
+                <n-flex vertical>
+                    <n-button size="tiny" strong secondary circle @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項', { duration: 5e3 })">
+                        <template #icon>
+                            <n-icon size="30px"><InfoIcon /></n-icon>
+                        </template>
+                    </n-button>
+                    <!-- <n-button size="tiny" strong secondary circle @click="exit()"  >
+                        
+                        <template #icon>
+                            <n-icon size="30px"><ExitIcon /></n-icon>
+                        </template>
+                        &nbsp;離開
+                    </n-button> -->
+                </n-flex>
             </div>
             <!-- Container for question cards -->
             <n-flex justify="space-around" size="large">
@@ -33,8 +37,17 @@ answer questions, data request (obtaining student answer records, questions, ans
                         v-model:items="items"
                         v-model:gpt_judge="gpt_judge"
                         style="margin-top: 30px;"
+                        class="cards"
                     />
-                    <div style="text-align: center; margin-top: 20px; font-size: 20px;">-End of practice-</div>
+                    <div style="text-align: center; margin-top: 20px; font-size: 20px;">
+                        <n-button   @click="exit()"  >
+                        
+                        <template #icon>
+                            <n-icon size="30px"><ExitIcon /></n-icon>
+                        </template>
+                        &nbsp;返回
+                    </n-button>
+                    </div>
                 </n-flex>
             </n-flex>
         </n-scrollbar>
@@ -185,16 +198,38 @@ function exit() {
         flex-direction: column;
     }
 }
+@media (max-width: 1380px) {
+    .cards {
+        width: 90%;
+        margin: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .cards {
+        width: 90vw;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .cards {
+        width: 90vw;
+        font-size: 0.9rem;
+    }
+}
 
 /* Styles for the fixed button */
 .fixed-button {
+    margin-top: 15px;
+    margin-left: 5px;
     position: absolute;
     z-index: 1000; /* Ensure the button is at the top layer */
 }
-.n-button{
+/* .n-button{
     margin-left: 1300px;
     margin-top: 20px;
-}
+} */
 .exit{
     margin-left: 930px;
     margin-top: 663px;
