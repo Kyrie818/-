@@ -305,21 +305,22 @@ const clearConsole = () => {
 
 // Command pattern for handling special keyboard inputs
 const customCommands = {
-    '/logout': () => logout(),
-    '/changetheme': () => changetheme(),
-    '/theme': () => changetheme(),
     '/clear': () => clearConsole(),
-    '/msg': (val) => {
-        const fullPlacement = placementMap[val] || val;
-        changeMsgPlacement(fullPlacement);
-    },
-    '/mod': (val) => {
-        const fullMod = ModMap[val] || val;
-        changeMod(fullMod);
-    },
+
+    // '/logout': () => logout(),
+    // '/changetheme': () => changetheme(),
+    // '/theme': () => changetheme(),
+    // '/msg': (val) => {
+    //     const fullPlacement = placementMap[val] || val;
+    //     changeMsgPlacement(fullPlacement);
+    // },
+    // '/mod': (val) => {
+    //     const fullMod = ModMap[val] || val;
+    //     changeMod(fullMod);
+    // },
 };
 
-// const { handleKeydown } = useTerminal(customCommands);
+const { handleKeydown } = useTerminal(customCommands);
 
 // Function to handle user logout
 const logout = async () => {
