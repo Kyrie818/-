@@ -98,7 +98,7 @@
                                     </n-tooltip>
                                 </n-form-item-gi>
                                 <!-- Remove label from Repeat Password -->
-                                <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" path="Rpassword">
+                                <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" path="Rpassword" label="Repeat Password">
                                     <n-input 
                                         @keyup.enter="handleSignUp" 
                                         :disabled="!signupData.password" 
@@ -106,6 +106,16 @@
                                         :type="repeatPasswordVisible ? 'text' : 'password'" 
                                         placeholder="再次輸入密碼" 
                                     >
+                                        <template #suffix>
+                                            <n-icon @click="toggleRepeatPasswordVisibility">
+                                                <!-- <template v-if="repeatPasswordVisible">
+                                                    <eye-outline />
+                                                </template>
+                                                <template v-else>
+                                                    <eye-off-outline />
+                                                </template> -->
+                                            </n-icon>
+                                        </template>
                                     </n-input>
                                 </n-form-item-gi>
                             </n-grid>
