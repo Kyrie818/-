@@ -34,7 +34,25 @@
                                 <n-form-item-gi :span="8" label="Password" path="password">
                                     <n-tooltip trigger="hover">
                                         <template #trigger>
-                                            <n-input @keyup.enter="handleLogin" v-model:value="loginData.password" type="password" placeholder="密碼" />
+                                            <n-input
+                                                @keyup.enter="handleLogin"
+                                                v-model:value="loginData.password"
+                                                :type="passwordVisible ? 'text' : 'password'"
+                                                placeholder="密碼"
+                                            >
+                                                <!-- Use suffix slot to add icon for toggling password visibility -->
+                                                <template #suffix>
+                                                    <n-icon @click="togglePasswordVisibility">
+                                                        <!-- Conditional rendering of eye or eye-off icon -->
+                                                        <template v-if="passwordVisible">
+                                                            <eye-outline />
+                                                        </template>
+                                                        <template v-else>
+                                                            <eye-off-outline />
+                                                        </template>
+                                                    </n-icon>
+                                                </template>
+                                            </n-input>
                                         </template>
                                         請輸入至少六位字元
                                     </n-tooltip>
@@ -58,13 +76,37 @@
                                 <n-form-item-gi :span="8" label="Password" path="password">
                                     <n-tooltip trigger="hover">
                                         <template #trigger>
-                                            <n-input @input="handlePasswordInput" v-model:value="signupData.password" type="password" placeholder="密碼" />
+                                            <n-input 
+                                                @input="handlePasswordInput" 
+                                                v-model:value="signupData.password" 
+                                                :type="passwordVisible ? 'text' : 'password'" 
+                                                placeholder="密碼" 
+                                            >
+                                                <template #suffix>
+                                                    <n-icon @click="togglePasswordVisibility">
+                                                        <template v-if="passwordVisible">
+                                                            <eye-outline />
+                                                        </template>
+                                                        <template v-else>
+                                                            <eye-off-outline />
+                                                        </template>
+                                                    </n-icon>
+                                                </template>
+                                            </n-input>
                                         </template>
                                         請輸入至少六位字元
                                     </n-tooltip>
                                 </n-form-item-gi>
-                                <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" label="Repeat Password" path="Rpassword">
-                                    <n-input @keyup.enter="handleSignUp" :disabled="!signupData.password" v-model:value="signupData.Rpassword" type="password" placeholder="再次輸入密碼" />
+                                <!-- Remove label from Repeat Password -->
+                                <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" path="Rpassword">
+                                    <n-input 
+                                        @keyup.enter="handleSignUp" 
+                                        :disabled="!signupData.password" 
+                                        v-model:value="signupData.Rpassword" 
+                                        :type="repeatPasswordVisible ? 'text' : 'password'" 
+                                        placeholder="再次輸入密碼" 
+                                    >
+                                    </n-input>
                                 </n-form-item-gi>
                             </n-grid>
                         </n-form>
@@ -83,6 +125,7 @@ import { useRouter } from 'vue-router';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
 import { loginAPI, CheckNameAPI, signupAPI, GetAllRegistryAPI } from '@/config/ApiRoutes';
+import { EyeOutline as eyeOutline, EyeOffOutline as eyeOffOutline } from '@vicons/ionicons5';
 import { useTerminal } from '@/utils/terminal';
 const message = useMessage();
 const theme = defineModel();
@@ -109,6 +152,16 @@ const loginData = ref({
 });
 // Get router instance
 const router = useRouter();
+
+// Define a ref to manage password visibility
+const passwordVisible = ref(false);
+const repeatPasswordVisible = ref(false);
+
+// Function to toggle password visibility
+const togglePasswordVisibility = () => {
+    passwordVisible.value = !passwordVisible.value;
+    repeatPasswordVisible.value = passwordVisible.value;
+};
 // Setup the form rules of login and signup tabs.
 const loginRules = {
     username: [
