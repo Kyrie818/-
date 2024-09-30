@@ -1259,8 +1259,9 @@
         const worksheet = workbook.Sheets[sheetName];
 
         // 將工作表轉為 JSON 格式
-        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });  // header: 1 表示資料的第一列作為標題列
-
+        let rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });  // header: 1 表示資料的第一列作為標題列
+        rows = rows.filter(row => row.some(cell => cell != null && cell != undefined && cell.toString().trim() != '')); // 過濾空白列
+        
         function create_quesFormImportCSV_choiceQues_columns() {
             return [
                 { type: 'selection'},
