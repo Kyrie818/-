@@ -205,15 +205,52 @@ const articlAddConcept = (req, res) => {
 
 }
 
-// 辰翰 8/13 刪除概念(連帶相關的題目一起刪除)
+// 辰翰 8/13 刪除概念(連帶外鍵關聯資料一起刪除)
 const articlRemoveConcept = (req, res) => {
 
   const inputValues = req.query;
 
+  let questionLib_question_ids
+  let questionConcept_question_ids
+
+  let remainingQueries = 3;
+
+  const check_queryFinished = () => {
+
+    remainingQueries--;
+
+    if(remainingQueries == 0) {
+
+      // 過濾出沒有概念的題目們
+      const questionWithoutConcept = questionLib_question_ids.filter(
+        quesLib_item => !questionConcept_question_ids.some(
+          quesConcept_item => quesConcept_item.question_id == quesLib_item.question_id
+        )
+      );
+
+      // 為沒有概念的題目加上default概念
+      articleModule.addDefaultConcept(questionWithoutConcept)
+        .then(
+          (result) => {
+            res.send(result);
+          } 
+        )
+        .catch(
+          (err) => {
+            res.send(err);
+          }
+        )
+      
+    }
+
+  }
+
+  // 根據概念id刪除概念
   articleModule.removeConcept(inputValues)
     .then(
       (result) => {
-        res.send(result);
+        // res.send(result);
+        check_queryFinished();
       } 
     )
     .catch(
@@ -221,7 +258,35 @@ const articlRemoveConcept = (req, res) => {
         res.send(err);
       }
     )
+  
+  // 獲取question_lib中所有question_id
+  articleModule.getAllQuestionIdFromQuestionLib()
+    .then(
+      (result) => {
+        questionLib_question_ids = result;
+        check_queryFinished();
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
 
+    // 獲取question_concept所有question_id
+    articleModule.getAllQuestionIdFromQuestionConcept()
+    .then(
+      (result) => {
+        questionConcept_question_ids = result;
+        check_queryFinished();
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
 }
 
 // 辰翰 8/13 修改概念
@@ -474,20 +539,30 @@ const articlAddQuestionByCsv = (req, res) => {
 // 辰翰 9/2 根據概念名稱獲取概念ID
 const articlGetConceptIdByName = (req, res) => {
 
-  const inputValues = req.body;
+  let concept_names = req.body.params.concept_names;
+  concept_names = concept_names.split(',');
   
-  articleModule.getConceptIdByName(inputValues)
+  // 對每個概念都取得對應的concept_id，若沒有，則新增
+  const promises = concept_names.map (
+
+    concept_name => {
+      return articleModule.getConceptIdByName(concept_name)
+    }
+
+  )
+
+  Promise.all(promises)
     .then(
       (result) => {
         res.send(result);
-      } 
-    )
-    .catch(
-      (err) => {
-        res.send(err);
       }
     )
-  
+    .catch(
+      (error) => {
+        res.send(error);
+      }
+  );
+
 }
 
 // 辰翰 9/10 新增使用紀錄
@@ -646,7 +721,7 @@ module.exports.articlGetAllQuestion = articlGetAllQuestion;
 module.exports.articlGetAllConcept = articlGetAllConcept;
 // 辰翰 8/13 新增概念
 module.exports.articlAddConcept = articlAddConcept;
-// 辰翰 8/13 刪除概念(連帶相關的題目一起刪除)
+// 辰翰 8/13 刪除概念(連帶外鍵關聯資料一起刪除)
 module.exports.articlRemoveConcept = articlRemoveConcept;
 // 辰翰 8/13 修改概念
 module.exports.articlModifyConcept = articlModifyConcept;

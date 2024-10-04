@@ -884,7 +884,8 @@ const GetAllQuestion = () => {
                   question_lib.question_id,
                   question_lib.exam_type,
                   question_lib.question_type, 
-                  concept_lib.concept_name,
+                  GROUP_CONCAT(concept_lib.concept_id ORDER BY concept_lib.concept_id SEPARATOR ', ') AS concept_ids,
+                  GROUP_CONCAT(concept_lib.concept_name ORDER BY concept_lib.concept_id SEPARATOR ', ') AS concept_names,
                   question_lib.degree,
                   question_lib.content,
                   choicequestion_detail.option1,
@@ -896,11 +897,15 @@ const GetAllQuestion = () => {
                 FROM 
                   question_lib
                 JOIN 
-                  concept_lib ON question_lib.concept_id = concept_lib.concept_id
+                  question_concept ON question_lib.question_id = question_concept.question_id
                 JOIN 
-                  choicequestion_detail ON question_lib.question_id= choicequestion_detail.question_id
+                  concept_lib ON question_concept.concept_id = concept_lib.concept_id
+                JOIN 
+                  choicequestion_detail ON question_lib.question_id = choicequestion_detail.question_id
                 WHERE
                   question_lib.question_type = '選擇題'
+                GROUP BY 
+                  question_lib.question_id
                 ORDER BY
                   question_lib.question_id;
               `
@@ -915,20 +920,16 @@ const GetAllQuestion = () => {
                 }
                 else {
                   
-                  // 把4個option合成一個字串(options)
-                  // result = result.map(
-                  //   ( { option1, option2, option3, option4, ...rest } ) => (
-                  //     {
-                  //       ...rest,
-                  //       options: [
-                  //         `A. ${option1}`,
-                  //         `B. ${option2}`,
-                  //         `C. ${option3}`,
-                  //         `D. ${option4}`
-                  //       ]
-                  //     }
-                  //   )
-                  // );
+                  // 把concept_ids與concept_names變成陣列
+                  result = result.map(
+                    ( { concept_ids, concept_names, ...rest } ) => (
+                      {
+                        ...rest,
+                        concept_ids: concept_ids.split(',').map(id => id.trim()), // 將字串轉換為陣列
+                        concept_names: concept_names.split(',').map(name => name.trim()) // 將字串轉換為陣列
+                      }
+                    )
+                  );
 
                   result_array.choiceQues_array = result;
                   check_queryFinished();
@@ -944,16 +945,23 @@ const GetAllQuestion = () => {
                   question_lib.question_id,
                   question_lib.exam_type,
                   question_lib.question_type, 
-                  concept_lib.concept_name,
+                  GROUP_CONCAT(concept_lib.concept_id ORDER BY concept_lib.concept_id SEPARATOR ', ') AS concept_ids,
+                  GROUP_CONCAT(concept_lib.concept_name ORDER BY concept_lib.concept_id SEPARATOR ', ') AS concept_names,
                   question_lib.degree,
                   question_lib.content,
                   question_lib.answer
                 FROM 
                   question_lib
                 JOIN 
-                  concept_lib ON question_lib.concept_id = concept_lib.concept_id
+                  question_concept ON question_lib.question_id = question_concept.question_id
+                JOIN 
+                  concept_lib ON question_concept.concept_id = concept_lib.concept_id
                 WHERE
-                  question_lib.question_type = '簡答題';
+                  question_lib.question_type = '簡答題'
+                GROUP BY 
+                  question_lib.question_id
+                ORDER BY
+                  question_lib.question_id;
               `
 
             conn.query(
@@ -965,6 +973,18 @@ const GetAllQuestion = () => {
                   conn.release();
                 }
                 else {
+
+                  // 把concept_ids與concept_names變成陣列
+                  result = result.map(
+                    ( { concept_ids, concept_names, ...rest } ) => (
+                      {
+                        ...rest,
+                        concept_ids: concept_ids.split(',').map(id => id.trim()), // 將字串轉換為陣列
+                        concept_names: concept_names.split(',').map(name => name.trim()) // 將字串轉換為陣列
+                      }
+                    )
+                  );
+
                   result_array.shortAnsQues_array = result;
                   check_queryFinished();
                 }
@@ -1002,7 +1022,6 @@ const GetAllConcept = () => {
                   reject(error);
                 }
                 else {
-                  console.log('SQL成功!!!!!!!!!!!!');
                   resolve(result);
                 }
                 conn.release();
@@ -1037,8 +1056,6 @@ const addConcept = (inputValues) => {
                   reject(error);
                 }
                 else {
-                  console.log('SQL成功喔!!!!!!!!!!!!');
-                  console.log('結果為:' + result);
                   resolve(result);
                 }
                 conn.release();
@@ -1056,8 +1073,6 @@ const addConcept = (inputValues) => {
 const removeConcept = (inputValues) => {
 
   const concept_id = inputValues.concept_id;
-  console.log('刪除: ' + concept_id);
-  console.log("OH MY CONCEPT!!!!");
 
   return new Promise(
     (resolve, reject) => {
@@ -1069,7 +1084,6 @@ const removeConcept = (inputValues) => {
           else {
 
             let mysqlbody = `DELETE FROM concept_lib WHERE concept_id = ${concept_id};`
-            console.log(mysqlbody);
 
             conn.query (
               mysqlbody,
@@ -1079,8 +1093,6 @@ const removeConcept = (inputValues) => {
                   reject(error);
                 }
                 else {
-                  console.log('SQL成功嗎!!!!!!!!!!!!');
-                  console.log('結果為:' + result);
                   resolve(result);
                 }
                 conn.release();
@@ -1154,13 +1166,10 @@ const addQuestion = (inputValues) => {
   const answer = inputValues.answer && inputValues.answer.trim() !== '' ? inputValues.answer : '此題未輸入答案';
   const explain = inputValues.explain && inputValues.explain.trim() !== '' ? inputValues.explain : '此題未輸入解釋';
 
-  let concept_id;
+  let concept_ids = inputValues.concept_ids;
 
-  if(inputValues.concept_id) {
-    concept_id = inputValues.concept_id;
-  }
-  else {
-    concept_id = 1; // default
+  if(!concept_ids) {
+    concept_ids = ['1'];
   }
 
   return new Promise(
@@ -1172,8 +1181,6 @@ const addQuestion = (inputValues) => {
           }
           else {
 
-            console.log("選擇題有嬤??");
-            
             if(question_type == '選擇題') {
 
               conn.beginTransaction(
@@ -1185,8 +1192,8 @@ const addQuestion = (inputValues) => {
 
                     let mysqlbody = 
                       `
-                        INSERT INTO question_lib (question_type, exam_type, degree, concept_id, content, answer)
-                        VALUES ('${question_type}', '${exam_type}', '${degree}', '${concept_id}', '${content}', '${answer}');
+                        INSERT INTO question_lib (question_type, exam_type, degree, content, answer)
+                        VALUES ('${question_type}', '${exam_type}', '${degree}', '${content}', '${answer}');
                       `
                     conn.query (
                       mysqlbody,
@@ -1218,38 +1225,75 @@ const addQuestion = (inputValues) => {
                               }
 
                               else {
-                                conn.commit(
-                                    (err) => {
-                                      if (err) {
-                                        conn.rollback(() => {
-                                          reject(err);
-                                        });
+
+                                const insertPromises = concept_ids.map(
+
+                                  concept_id => {
+        
+                                    return new Promise(
+                                      (insertResolve, insertReject) => {
+        
+                                        let insertQuery = `
+                                          INSERT INTO question_concept
+                                            (question_id, concept_id)
+                                          VALUES
+                                            (${lastQuestionId}, ${concept_id})`;
+        
+                                        conn.query(
+                                          insertQuery,
+                                          (insertError) => {
+                                            if (insertError) {
+                                              insertReject(insertError);
+                                            }
+                                            else {
+                                              insertResolve();
+                                            }
+                                          }
+                                        );
+        
                                       }
-                                      else {
-                                        console.log('SQL終於成功了喔！');
-                                        console.log('結果為:' + result);
-                                        resolve(result);
-                                      }
-                                      conn.release();
+                                    );
+        
                                   }
                                 );
+
+                                const handleError = (err) => {
+                                  conn.rollback(
+                                    () => {
+                                      conn.release();
+                                      reject(err);
+                                    }
+                                  );
+                                };
+
+                                Promise.all(insertPromises)
+                                  .then(
+                                    () => {
+                                      conn.commit(
+                                        commitError => {
+                                          if (commitError) {
+                                            handleError(commitError);
+                                          }
+                                          else {
+                                            console.log('SQL終於成功了喔！');
+                                            conn.release();
+                                            resolve();
+                                          }
+                                        }
+                                      );
+                                    }
+                                  )
+                                  .catch(handleError);
+                                  
                               }
 
                             }
                           )
 
-
-                          
-                          
                         }
                         
                       }
                     )
-
-
-
-
-
 
                   }
                 }
@@ -1258,30 +1302,100 @@ const addQuestion = (inputValues) => {
             }
             else if(question_type == '簡答題') {
 
-              console.log('幹簡答題');
-
-              let mysqlbody = 
-                `
-                  INSERT INTO question_lib (question_type, exam_type, degree, concept_id, content, answer)
-                  VALUES ('${question_type}', '${exam_type}', '${degree}', '${concept_id}', '${content}', '${answer}');
-                `
-
-              conn.query (
-                mysqlbody,
-                (error, result) => {
-                  if(error) {
-                    console.log('幹SQL錯誤！', error);
-                    reject(error);
+              conn.beginTransaction(
+                err => {
+                  if(err) {
+                    reject(err);
                   }
                   else {
-                    console.log('SQL成功喔！');
-                    console.log('結果為:' + result);
-                    resolve(result);
+                    
+                    let mysqlbody = 
+                      `
+                        INSERT INTO question_lib
+                          (question_type, exam_type, degree, content, answer)
+                        VALUES
+                          ('${question_type}', '${exam_type}', '${degree}', '${content}', '${answer}');
+                      `
+
+                    conn.query (
+                      mysqlbody,
+                      (error, result) => {
+                        if(error) {
+                          console.log('幹SQL錯誤！', error);
+                          reject(error);
+                        }
+                        else {
+
+                          const lastQuestionId = result.insertId;
+                          
+                          const insertPromises = concept_ids.map(
+
+                            concept_id => {
+
+                              return new Promise(
+                                (insertResolve, insertReject) => {
+
+                                  let insertQuery = `
+                                    INSERT INTO question_concept
+                                      (question_id, concept_id)
+                                    VALUES
+                                      (${lastQuestionId}, ${concept_id})`;
+
+                                  conn.query(
+                                    insertQuery,
+                                    (insertError) => {
+                                      if (insertError) {
+                                        insertReject(insertError);
+                                      }
+                                      else {
+                                        insertResolve();
+                                      }
+                                    }
+                                  );
+
+                                }
+                              );
+
+                            }
+                          );
+
+                          const handleError = (err) => {
+                            conn.rollback(
+                              () => {
+                                conn.release();
+                                reject(err);
+                              }
+                            );
+                          };
+
+                          Promise.all(insertPromises)
+                            .then(
+                              () => {
+                                conn.commit(
+                                  commitError => {
+                                    if (commitError) {
+                                      handleError(commitError);
+                                    }
+                                    else {
+                                      console.log('SQL終於成功了喔！');
+                                      conn.release();
+                                      resolve();
+                                    }
+                                  }
+                                );
+                              }
+                            )
+                            .catch(handleError);
+
+                        }
+
+                      }
+                    )
+
                   }
-                  conn.release();
                 }
               )
-              
+
             }
             
 
@@ -1297,8 +1411,6 @@ const addQuestion = (inputValues) => {
 const removeConceptOnly = (inputValues) => {
 
   const concept_id = inputValues.concept_id;
-  console.log('純刪除: ' + concept_id);
-  console.log("OH MY CONCEPTonly!!!!");
 
   return new Promise(
     (resolve, reject) => {
@@ -1484,13 +1596,10 @@ const modifyQuestion = (inputValues) => {
   const answer = inputValues.answer && inputValues.answer.trim() !== '' ? inputValues.answer : '此題未輸入答案';
   const explain = inputValues.explain && inputValues.explain.trim() !== '' ? inputValues.explain : '此題未輸入解釋';
 
-  let concept_id;
+  let concept_ids = inputValues.concept_ids;
 
-  if(inputValues.concept_id) {
-    concept_id = inputValues.concept_id;
-  }
-  else {
-    concept_id = 1; // 未輸入的話就設定為default
+  if(!concept_ids) {
+    concept_ids = ['1'];
   }
 
   return new Promise(
@@ -1503,7 +1612,6 @@ const modifyQuestion = (inputValues) => {
           else {
             
             if(question_type == '選擇題') {
-
               conn.beginTransaction(
                 err => {
                   if(err) {
@@ -1511,6 +1619,7 @@ const modifyQuestion = (inputValues) => {
                   }
                   else {
 
+                    // 寫入question_lib
                     let mysqlbody = 
                       `
                         UPDATE
@@ -1518,38 +1627,224 @@ const modifyQuestion = (inputValues) => {
                         SET 
                           exam_type = '${exam_type}',
                           degree = '${degree}',
-                          concept_id = ${concept_id},
                           content = '${content}',
                           answer = '${answer}'
                         WHERE
                           question_id = ${question_id};
                       `
 
+                      conn.query(
+                        mysqlbody,
+                        (error, result) => {
+
+                          if(error) {
+                            console.log('幹SQL錯誤！', error);
+                            reject(error);
+                          }
+                        
+                          else {
+
+                            // 寫入選項
+                            mysqlbody = `
+                              UPDATE
+                                choicequestion_detail
+                              SET
+                                option1 = '${option1}',
+                                option2 = '${option2}',
+                                option3 = '${option3}',
+                                option4 = '${option4}',
+                                answer_explain = '${explain}'
+                              WHERE
+                                question_id = ${question_id};
+                            `
+
+                            conn.query(
+                              mysqlbody,
+                              (error, result) => {
+
+                                if (error) {
+                                  conn.rollback( // 如果這裡出錯就撤回前一個SQL請求
+                                    () => {
+                                      console.log('幹SQL錯誤！', error);
+                                      reject(error);
+                                    }
+                                  )
+                                }
+
+                                else {
+
+                                  // 刪除此題所有概念
+                                  mysqlbody = `
+                                    DELETE FROM
+                                      question_concept
+                                    WHERE
+                                      question_id = ${question_id};
+                                  `
+
+                                  conn.query(
+                                    mysqlbody,
+                                    (error, result) => {
+
+                                      if (error) {
+                                        conn.rollback( // 如果這裡出錯就撤回前一個SQL請求
+                                          () => {
+                                            reject(error);
+                                          }
+                                        )
+                                      }
+
+                                      else {
+
+                                        // 若輸入概念為空，則不做新增，並且commit delete請求
+                                        if(concept_ids == ['1']) {
+                                          conn.commit(
+                                            (err) => {
+                                              if (err) {
+                                                conn.rollback(
+                                                  () => {
+                                                    reject(err);
+                                                  }
+                                                );
+                                              }
+                                              else {
+                                                console.log('SQL終於成功了喔！');
+                                                resolve(result);
+                                              }
+                                              conn.release();
+                                            }
+                                          );
+                                        }
+
+                                        // 若輸入概念非空
+                                        else {
+                                          
+                                          const insertPromises = concept_ids.map(
+
+                                            concept_id => {
+                
+                                              return new Promise(
+                                                (insertResolve, insertReject) => {
+                
+                                                  let insertQuery = `
+                                                    INSERT INTO question_concept
+                                                      (question_id, concept_id)
+                                                    VALUES
+                                                      (${question_id}, ${concept_id})`;
+                
+                                                  conn.query(
+                                                    insertQuery,
+                                                    (insertError) => {
+                                                      if (insertError) {
+                                                        insertReject(insertError);
+                                                      }
+                                                      else {
+                                                        insertResolve();
+                                                      }
+                                                    }
+                                                  );
+                
+                                                }
+                                              );
+                                              
+                                            }
+                                          );
+
+                                          const handleError = (err) => {
+                                            conn.rollback(
+                                              () => {
+                                                conn.release();
+                                                reject(err);
+                                              }
+                                            );
+                                          };
+                
+                                          Promise.all(insertPromises)
+                                            .then(
+                                              () => {
+                                                conn.commit(
+                                                  commitError => {
+                                                    if (commitError) {
+                                                      handleError(commitError);
+                                                    }
+                                                    else {
+                                                      console.log('SQL終於成功了喔！');
+                                                      conn.release();
+                                                      resolve();
+                                                    }
+                                                  }
+                                                );
+                                              }
+                                            )
+                                            .catch(handleError);
+                                          
+                                        }
+
+                                      }
+
+                                    }
+                                  )
+
+                                }
+
+                              }
+                            )
+
+                          }
+
+                        }
+                      )
+
+                  }
+                }
+              )
+            }
+            
+            else if(question_type == '簡答題') {
+
+              console.log('幹簡答題');
+
+              conn.beginTransaction(
+                err => {
+
+                  if(err) {
+                    reject(err);
+                  }
+
+                  else {
+
+                    let mysqlbody = `
+                      UPDATE
+                        question_lib
+                      SET 
+                        exam_type = '${exam_type}',
+                        degree = '${degree}',
+                        content = '${content}',
+                        answer = '${answer}'
+                      WHERE
+                        question_id = ${question_id};
+                    `
+
                     conn.query (
                       mysqlbody,
                       (error, result) => {
+
                         if(error) {
                           console.log('幹SQL錯誤！', error);
                           reject(error);
                         }
-                        else {
 
-                          mysqlbody = 
-                          `
-                            UPDATE
-                              choicequestion_detail
-                            SET
-                              option1 = '${option1}',
-                              option2 = '${option2}',
-                              option3 = '${option3}',
-                              option4 = '${option4}',
-                              answer_explain = '${explain}'
+                        else {
+                          
+                          // 刪除此題所有概念
+                          mysqlbody = `
+                            DELETE FROM
+                              question_concept
                             WHERE
                               question_id = ${question_id};
                           `
 
                           conn.query(
-                            mysqlbody, 
+                            mysqlbody,
                             (error, result) => {
 
                               if (error) {
@@ -1561,73 +1856,108 @@ const modifyQuestion = (inputValues) => {
                               }
 
                               else {
-                                conn.commit(
+
+                                // 若輸入概念為空，則不做新增，並且commit delete請求
+                                if(concept_ids == ['1']) {
+                                  conn.commit(
                                     (err) => {
                                       if (err) {
-                                        conn.rollback(() => {
-                                          reject(err);
-                                        });
+                                        conn.rollback(
+                                          () => {
+                                            reject(err);
+                                          }
+                                        );
                                       }
                                       else {
                                         console.log('SQL終於成功了喔！');
-                                        console.log('結果為:' + result);
                                         resolve(result);
                                       }
                                       conn.release();
-                                  }
-                                );
+                                    }
+                                  );
+                                }
+
+                                // 若輸入概念非空
+                                else {
+                                  
+                                  const insertPromises = concept_ids.map(
+
+                                    concept_id => {
+        
+                                      return new Promise(
+                                        (insertResolve, insertReject) => {
+        
+                                          let insertQuery = `
+                                            INSERT INTO question_concept
+                                              (question_id, concept_id)
+                                            VALUES
+                                              (${question_id}, ${concept_id})`;
+        
+                                          conn.query(
+                                            insertQuery,
+                                            (insertError) => {
+                                              if (insertError) {
+                                                insertReject(insertError);
+                                              }
+                                              else {
+                                                insertResolve();
+                                              }
+                                            }
+                                          );
+        
+                                        }
+                                      );
+        
+                                    }
+                                  );
+
+                                  const handleError = (err) => {
+                                    conn.rollback(
+                                      () => {
+                                        conn.release();
+                                        reject(err);
+                                      }
+                                    );
+                                  };
+        
+                                  Promise.all(insertPromises)
+                                    .then(
+                                      () => {
+                                        conn.commit(
+                                          commitError => {
+                                            if (commitError) {
+                                              handleError(commitError);
+                                            }
+                                            else {
+                                              console.log('SQL終於成功了喔！');
+                                              conn.release();
+                                              resolve();
+                                            }
+                                          }
+                                        );
+                                      }
+                                    )
+                                    .catch(handleError);
+                                  
+                                }
+
                               }
 
                             }
                           )
 
                         }
-                        
+
                       }
                     )
 
                   }
+
                 }
               )
 
-            }
-            else if(question_type == '簡答題') {
-
-              console.log('幹簡答題');
-
-              let mysqlbody = 
-                `
-                  UPDATE
-                    question_lib
-                  SET 
-                    exam_type = '${exam_type}',
-                    degree = '${degree}',
-                    concept_id = ${concept_id},
-                    content = '${content}',
-                    answer = '${answer}'
-                  WHERE
-                    question_id = ${question_id};
-                `
-
-              conn.query (
-                mysqlbody,
-                (error, result) => {
-                  if(error) {
-                    console.log('幹SQL錯誤！', error);
-                    reject(error);
-                  }
-                  else {
-                    console.log('SQL成功喔！');
-                    console.log('結果為:' + result);
-                    resolve(result);
-                  }
-                  conn.release();
-                }
-              )
-              
             }
             
-
           }
         }
       )
@@ -1655,7 +1985,6 @@ const getAllClass = () => {
                   reject(error);
                 }
                 else {
-                  console.log('SQL成功!!!!!!!!!!!!');
                   resolve(result);
                 }
                 conn.release();
@@ -2299,8 +2628,8 @@ const addQuestionByCsv = (inputValues) => {
         
                             let mysqlbody = 
                               `
-                                INSERT INTO question_lib (question_type, exam_type, degree, concept_id, content, answer)
-                                VALUES ('選擇題', '${question.exam_type}', '${question.degree}', '${question.concept_id}', '${question.content}', '${question.answer}');
+                                INSERT INTO question_lib (question_type, exam_type, degree, content, answer)
+                                VALUES ('選擇題', '${question.exam_type}', '${question.degree}', '${question.content}', '${question.answer}');
                               `
                             conn.query (
                               mysqlbody,
@@ -2332,19 +2661,66 @@ const addQuestionByCsv = (inputValues) => {
                                       }
         
                                       else {
-                                        conn.commit(
-                                            (err) => {
-                                              if (err) {
-                                                conn.rollback(() => {
-                                                  removeReject(err);
-                                                });
+
+                                        const insertPromises = question.concept_ids.map(
+
+                                          concept_id => {
+                
+                                            return new Promise(
+                                              (insertResolve, insertReject) => {
+                
+                                                let insertQuery = `
+                                                  INSERT INTO question_concept
+                                                    (question_id, concept_id)
+                                                  VALUES
+                                                    (${lastQuestionId}, ${concept_id})`;
+                
+                                                conn.query(
+                                                  insertQuery,
+                                                  (insertError) => {
+                                                    if (insertError) {
+                                                      insertReject(insertError);
+                                                    }
+                                                    else {
+                                                      insertResolve();
+                                                    }
+                                                  }
+                                                );
+                
                                               }
-                                              else {
-                                                removeResolve(result);
-                                              }
-                                              conn.release();
+                                            );
+                
                                           }
                                         );
+        
+                                        const handleError = (err) => {
+                                          conn.rollback(
+                                            () => {
+                                              conn.release();
+                                              reject(err);
+                                            }
+                                          );
+                                        };
+        
+                                        Promise.all(insertPromises)
+                                          .then(
+                                            () => {
+                                              conn.commit(
+                                                commitError => {
+                                                  if (commitError) {
+                                                    handleError(commitError);
+                                                  }
+                                                  else {
+                                                    console.log('SQL終於成功了喔！');
+                                                    conn.release();
+                                                    resolve();
+                                                  }
+                                                }
+                                              );
+                                            }
+                                          )
+                                          .catch(handleError);
+
                                       }
         
                                     }
@@ -2450,9 +2826,7 @@ const addQuestionByCsv = (inputValues) => {
 }
 
 // 辰翰 9/2 根據概念名稱獲取概念ID
-const getConceptIdByName = (inputValues) => {
-
-  const concept_name = inputValues.params.concept_name;;
+const getConceptIdByName = (concept_name) => {
   
   return new Promise(
     (resolve, reject) => {
@@ -2463,33 +2837,108 @@ const getConceptIdByName = (inputValues) => {
           }
           else {
 
-            let mysqlbody = `
-              SELECT
-                concept_id
-              FROM
-                concept_lib
-              WHERE
-                concept_name = '${concept_name}';`
+            const handleError = (err) => {
+              conn.rollback(
+                () => {
+                  conn.release();
+                  reject(err);
+                }
+              );
+            };
+            
+            conn.beginTransaction(
+              err => {
 
-            conn.query (
-              mysqlbody,
-              (error, result) => {
-                if(error) {
-                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
-                  reject(error);
+                if(err) {
+                  reject(err);
                 }
                 else {
 
-                  if (result.length === 0) {
-                    // 若無此概念名稱，回傳 concept_id = 1(default)
-                    resolve([{ concept_id: 1 }]);
-                  }
+                  let mysqlbody = `
+                    SELECT
+                      concept_id
+                    FROM
+                      concept_lib
+                    WHERE
+                      concept_name = '${concept_name}';
+                  `
 
-                  resolve(result);
+                  conn.query (
+                    mysqlbody,
+                    (error, result) => {
+                      if(error) {
+                        console.log('幹SQQQL錯誤!!!!!!!!!!!', error);
+                        reject(error);
+                      }
+                      else {
+      
+                        // 若無此概念名稱，則新增概念並回傳concept_id
+                        if (result.length == 0) {
+                          
+                          mysqlbody = `
+                            INSERT INTO concept_lib
+                              (concept_name)
+                            VALUES
+                              ('${concept_name}');
+                          `
+
+                          conn.query (
+                            mysqlbody,
+                            (error, result) => {
+                              if(error) {
+                                console.log('幹SQQQL錯誤!!!!!!!!!!!-----------------', error, '-----------------');
+
+                                if(error.sqlState == 23000 || error.sqlState == 40001) { // deadlock或是duplicate就遞迴呼叫
+                                  return resolve(
+                                    getConceptIdByName(concept_name) // 遞迴呼叫 getConceptIdByName 自動重試
+                                  );
+                                }
+                                
+                                reject(error);
+                              }
+                              else {
+
+                                conn.commit(
+                                  commitError => {
+                                    if (commitError) {
+                                      handleError(commitError);
+                                    }
+                                    else {
+                                      resolve(result.insertId);
+                                    }
+                                    conn.release();
+                                  }
+                                );
+
+                              }
+                            }
+                          )
+
+                        }
+
+                        else {
+                          conn.commit(
+                            commitError => {
+                              if (commitError) {
+                                handleError(commitError);
+                              }
+                              else {
+                                resolve(result[0].concept_id);
+                              }
+                              conn.release();
+                            }
+                          );
+                        }
+
+                      }
+                    }
+                  )
+
                 }
-                conn.release();
+
               }
             )
+
           }
         }
       )
@@ -2876,18 +3325,167 @@ const removeUserFromRegistry = (inputValues) => {
             )
 
             Promise.all(removePromises)
-                .then(
-                  () => {
-                    conn.release();
-                    resolve();
+              .then(
+                () => {
+                  conn.release();
+                  resolve();
+                }
+              )
+              .catch(
+                (error) => {
+                  console.log('錯誤!!!!!!!!!!!!!');
+                  reject(error);
+                }
+              )
+
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 10/4 獲取question_lib所有question_id
+const getAllQuestionIdFromQuestionLib = () => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                question_id
+              FROM
+                question_lib
+            `
+
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 10/4 獲取question_concept所有question_id
+const getAllQuestionIdFromQuestionConcept = () => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT DISTINCT
+                question_id
+              FROM
+                question_concept
+            `
+
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 10/4 為沒有概念的題目加上default概念
+const addDefaultConcept = (question_ids) => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            const addPromises = question_ids.map(
+              question => {
+          
+                return new Promise(
+                  (addResolve, addReject) => {
+
+                    let mysqlbody = `
+                      INSERT INTO
+                        question_concept (question_id, concept_id)
+                      VALUES
+                        ('${question.question_id}', 1);
+                    `
+                    
+                    conn.query (
+                      mysqlbody,
+                      (error, result) => {
+                        if(error) {
+                          console.log('幹新增錯誤！', error);
+                          addReject(error);
+                        }
+                        else {
+                          addResolve(result);
+                        }
+                        conn.release();
+                      }
+                    )
+                    
                   }
                 )
-                .catch(
-                  (error) => {
-                    console.log('錯誤!!!!!!!!!!!!!');
-                    reject(error);
-                  }
-                )
+          
+              }
+            )
+
+            Promise.all(addPromises)
+              .then(
+                () => {
+                  conn.release();
+                  resolve();
+                }
+              )
+              .catch(
+                (error) => {
+                  console.log('錯誤!!!!!!!!!!!!!');
+                  reject(error);
+                }
+              )
 
           }
         }
@@ -2960,13 +3558,17 @@ module.exports.addRecord = addRecord;
 module.exports.GetAllRecord = GetAllRecord;
 // 羽喬 9/12
 module.exports.ChangePassword = ChangePassword;
-
 // 羽喬 9/13
 module.exports.CheckPassword = CheckPassword;
-
 // 辰翰 9/12
 module.exports.GetAllRegistry = GetAllRegistry;
 // 辰翰 9/12
 module.exports.addUserToRegistry = addUserToRegistry;
 // 辰翰 9/12
 module.exports.removeUserFromRegistry = removeUserFromRegistry;
+// 辰翰 10/4
+module.exports.getAllQuestionIdFromQuestionLib = getAllQuestionIdFromQuestionLib;
+// 辰翰 10/4
+module.exports.getAllQuestionIdFromQuestionConcept = getAllQuestionIdFromQuestionConcept;
+// 辰翰 10/4
+module.exports.addDefaultConcept = addDefaultConcept;

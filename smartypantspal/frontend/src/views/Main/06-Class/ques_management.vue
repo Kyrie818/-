@@ -45,8 +45,8 @@
 
                     <n-form-item label="概念" path="concept_name">
                         <n-select
-                            :options="concept_options"
-                            v-model:value="quesForm_value.concept_id"
+                            multiple :options="concept_options"
+                            v-model:value="quesForm_value.concept_ids"
                             class="selectStyle"
                             placeholder="請選擇概念"
                         />
@@ -138,19 +138,6 @@
                     </n-form-item>
 
                 </n-scrollbar>
-                <!-- <n-form-item label="內容" path="content">
-                    <n-input v-model:value="quesForm_value.content" placeholder="請輸入題目內容" />
-                </n-form-item>
-
-                <n-form-item label="內容" path="content">
-                    <n-input v-model:value="quesForm_value.content" placeholder="請輸入題目內容" />
-                </n-form-item>
-
-                <n-form-item style="justify-items: center; align-content: center; height: 40px;">
-                    <n-button @click="submit_quesForm">
-                        {{ quesForm_eventType }}
-                    </n-button>
-                </n-form-item> -->
             </n-form>
         </n-card>
     </n-modal>
@@ -287,6 +274,7 @@
     import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI, GetConceptIdByNameAPI, addQuestionByCsvAPI } from'@/config/ApiRoutes';
     import { Trash } from '@vicons/ionicons5'
     import * as XLSX from 'xlsx';
+    import { NTag } from 'naive-ui';
 
     const message = useMessage();
     const dialog = useDialog();
@@ -296,7 +284,32 @@
             { type: 'selection'},
             { title: "題目ID", key: "question_id", align: "center"},
             { title: "測驗類型", key: "exam_type", align: "center"},
-            { title: "概念", key: "concept_name", align: "center"},
+            {
+                title: "概念",
+                key: "concept_names",
+                align: "center",
+
+                render(row) {
+                    const concept_names = row.concept_names.map(
+                        concept => {
+                            return h(
+                                NTag,
+                                {
+                                    style: { marginRight: "6px" },
+                                    type: "info",
+                                    bordered: false
+                                },
+                                {
+                                    default: () => concept
+                                }
+                            );
+                        }
+                    );
+                    return concept_names;
+                }
+
+
+            },
             { title: "難易度", key: "degree", align: "center"},
             {
                 title: "內容", key: "content", align: "center",
@@ -380,7 +393,34 @@
             { type: 'selection', align: "center"},
             { title: "題目ID", key: "question_id", align: "center"},
             { title: "測驗類型", key: "exam_type", align: "center"},
-            { title: "概念", key: "concept_name", align: "center"},
+            
+            {
+                title: "概念",
+                key: "concept_names",
+                align: "center",
+
+                render(row) {
+                    const concept_names = row.concept_names.map(
+                        concept => {
+                            return h(
+                                NTag,
+                                {
+                                    style: { marginRight: "6px" },
+                                    type: "info",
+                                    bordered: false
+                                },
+                                {
+                                    default: () => concept
+                                }
+                            );
+                        }
+                    );
+                    return concept_names;
+                }
+
+
+            },
+
             { title: "難易度", key: "degree", align: "center"},
             {
                 title: "內容", key: "content", align: "center",
@@ -550,7 +590,7 @@
         show_quesFormQuesType.value = true;
         // 按新增按紐時清空新增表單的全部欄位(除了題目類型)
         quesForm_value.value.degree = null
-        quesForm_value.value.concept_id = null
+        quesForm_value.value.concept_ids = null
         quesForm_value.value.exam_type = null
         quesForm_value.value.content = null
         quesForm_value.value.option1 = null
@@ -595,16 +635,14 @@
         quesForm_value.value.content = row.content
         quesForm_value.value.answer = row.answer
         
-        // 根據row中的concept_name找concept_options中對應的concept
-        let concept = concept_options.value.find(concept => concept.label == row.concept_name)
+        row.concept_ids = row.concept_ids.map(id => parseInt(id, 10));
+        quesForm_value.value.concept_ids = row.concept_ids
 
-        if(concept) {
-            quesForm_value.value.concept_id = concept.value;
+        // 當concept_ids裡只有一個值，且該值是 1 時，代表此題概念為default
+        if (quesForm_value.value.concept_ids.length == 1 && quesForm_value.value.concept_ids[0] == 1) {
+            quesForm_value.value.concept_ids = null;
         }
-        else { // 找不到就填null(因為有可能是default)
-            quesForm_value.value.concept_id = null;
-        }
-
+        
         if(row.question_type == '選擇題') {
 
             quesForm_value.value.explain = row.answer_explain
@@ -612,25 +650,6 @@
             quesForm_value.value.option2 = row.option2
             quesForm_value.value.option3 = row.option3
             quesForm_value.value.option4 = row.option4
-
-            // 分割options
-            
-            // let optionsArray = row.options.split(' ');
-            // quesForm_value.value.option1 = optionsArray[0].slice(3).trim();
-            // quesForm_value.value.option2 = optionsArray[1].slice(3).trim();
-            // quesForm_value.value.option3 = optionsArray[2].slice(3).trim();
-            // quesForm_value.value.option4 = optionsArray[3].slice(3).trim();
-
-
-
-            // const optionPattern = /[A-D]\.\s*/; // 用正規表達式來標記 'A.', 'B.', 'C.', 'D.'
-            // const options = question.options.split(optionPattern).filter(Boolean);
-
-            // // .trim是為了移除選項結尾的空格
-            // question.optionA = options[0]?.trim() || '';
-            // question.optionB = options[1]?.trim() || '';
-            // question.optionC = options[2]?.trim() || '';
-            // question.optionD = options[3]?.trim() || '';
 
         }
 
@@ -692,7 +711,8 @@
     const quesForm_value = ref(
         {
             question_id: null,
-            concept_id: null,
+            concept_ids: null,
+            concept_names: null,
             degree: null,
             question_type: '選擇題', // 表單預設類型為選擇題
             exam_type: null,
@@ -798,7 +818,7 @@
                                 params: {
                                     question_type: quesForm_value.value.question_type,
                                     degree: quesForm_value.value.degree,
-                                    concept_id: quesForm_value.value.concept_id,
+                                    concept_ids: quesForm_value.value.concept_ids,
                                     exam_type: quesForm_value.value.exam_type,
                                     content: quesForm_value.value.content,
                                     option1: quesForm_value.value.option1,
@@ -833,7 +853,7 @@
                                 params: {
 
                                     question_id: quesForm_value.value.question_id,
-                                    concept_id: quesForm_value.value.concept_id,
+                                    concept_ids: quesForm_value.value.concept_ids,
                                     degree: quesForm_value.value.degree,
                                     question_type: quesForm_value.value.question_type,
                                     exam_type: quesForm_value.value.exam_type,
@@ -1266,7 +1286,7 @@
             return [
                 { type: 'selection'},
                 { title: "測驗類型", key: "exam_type"},
-                { title: "概念", key: "concept_name"},
+                { title: "概念", key: "concept_names"},
                 { title: "難易度", key: "degree"},
                 { title: "內容", key: "content"}, 
                 { title: "選項A", key: "option1"},
@@ -1281,7 +1301,7 @@
             return [
                 { type: 'selection'},
                 { title: "測驗類型", key: "exam_type"},
-                { title: "概念", key: "concept_name"},
+                { title: "概念", key: "concept_names"},
                 { title: "難易度", key: "degree"},
                 { title: "內容", key: "content"}, 
                 { title: "答案", key: "answer"}
@@ -1296,7 +1316,7 @@
                     {
                         key: index + 1,             // 自增 key
                         exam_type: row[0],          // 測驗類型
-                        concept_name: row[1],       // 概念
+                        concept_names: row[1],      // 概念
                         degree: row[2],             // 難易度
                         content: row[3],            // 題目內容
                         option1: row[4],            // 選項 A
@@ -1327,7 +1347,7 @@
                     {
                         key: index + 1,             // 自增 key
                         exam_type: row[0],          // 測驗類型
-                        concept_name: row[1],       // 概念
+                        concept_names: row[1],      // 概念
                         degree: row[2],             // 難易度
                         content: row[3],            // 題目內容
                         answer: row[4],             // 答案
@@ -1382,16 +1402,14 @@
                 return axios.post(
                     GetConceptIdByNameAPI, {
                         params: {
-                            concept_name: question.concept_name
+                            concept_names: question.concept_names
                         },
                         withCredentials: true
                     }
                 )
                 .then(
                     response => {
-                        // 將回傳的concept_id替換掉concept_name
-                        question.concept_id = response.data[0].concept_id;
-                        delete question.concept_name;
+                        question.concept_ids = response.data;
                     }
                 )
                 .catch(
@@ -1408,23 +1426,8 @@
             .then(
                 () => {
 
-                    // if(question_type == '選擇題') { // 如果是選擇題就把options拆成ABCD 4個選項
-                    //     selected_questions.forEach(
-                    //         question => {
-                    //             const optionPattern = /[A-D]\.\s*/; // 用正規表達式來標記 'A.', 'B.', 'C.', 'D.'
-                    //             const options = question.options.split(optionPattern).filter(Boolean);
-
-                    //             // .trim是為了移除選項結尾的空格
-                    //             question.optionA = options[0]?.trim() || '';
-                    //             question.optionB = options[1]?.trim() || '';
-                    //             question.optionC = options[2]?.trim() || '';
-                    //             question.optionD = options[3]?.trim() || '';
-
-                    //             delete question.options;
-                    //         }
-                    //     )
-                    // }
-
+                    console.log(selected_questions);
+                    
                     // 呼叫addQuestionAPI寫入處理完的題目資料
                     axios.post(
                         addQuestionByCsvAPI, {
@@ -1490,16 +1493,21 @@
         if(currentTable.value === 'choiceQues') {
 
             data = choiceQuesTable_data.value.map(
-                ( { question_id, ...rest} ) => rest  // 過濾掉question_id欄位
+                ( { question_id, concept_names, concept_ids, ...rest} ) => (
+                    {
+                        ...rest,
+                        concept_names: concept_names.join(',') // 使用逗號連接concept_names陣列中的值
+                    }
+                )
             );
-            
+
             // 創建選擇題的工作表
             worksheet = XLSX.utils.json_to_sheet(
                 data,
                 {
                     header: [
                         "exam_type",
-                        "concept_name",
+                        "concept_names",
                         "degree", "content",
                         "option1", "option2",
                         "option3", "option4",
@@ -1513,7 +1521,12 @@
         else if(currentTable.value === 'shortAnsQues') {
             
             data = shortAnsQuesTable_data.value.map(
-                ( { question_id, ...rest} ) => rest  // 過濾掉question_id欄位
+                ( { question_id, concept_names, concept_ids, ...rest} ) => (
+                    {
+                        ...rest,
+                        concept_names: concept_names.join(',') // 使用逗號連接concept_names陣列中的值
+                    }
+                )
             );
             
             // 創建簡答題的工作表
@@ -1522,7 +1535,7 @@
                 {
                     header: [
                         "exam_type",
-                        "concept_name",
+                        "concept_names",
                         "degree",
                         "content",
                         "answer"

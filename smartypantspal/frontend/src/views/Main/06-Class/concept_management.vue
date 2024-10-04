@@ -133,7 +133,7 @@
     function create_weekTable_columns( {modify, clearAll} ) {
         return [
             { title: "周次", key: "week", align: "center"},
-            { 
+            {
                 title: "概念",
                 key: "concepts",
                 align: "center",
@@ -249,8 +249,8 @@
                     {
                         title: "確定要刪除嗎？",
                         content: "刪除概念會連帶影響使用此概念的所有題目",
-                        positiveText: "一併刪除",
-                        negativeText: "只刪除概念",
+                        positiveText: "確認",
+                        negativeText: "取消",
                         
                         onPositiveClick: () => {
                             
@@ -278,26 +278,26 @@
                         },
                         onNegativeClick: () => {
 
-                            axios.get(
-                                removeConceptOnlyAPI, {
-                                    params: {
-                                        concept_id: row.concept_id
-                                    },
-                                    withCredentials: true,
-                                }
-                            )
-                            .then(
-                                response => {
-                                    get_allConcept(); // 刪除成功後重新獲取概念
-                                    get_allWeekConcept(); // 刪除成功後重新獲取週次概念
-                                    message.success("概念刪除成功")
-                                }
-                            )
-                            .catch(
-                                error => {
-                                    message.error('錯誤！概念刪除失敗')
-                                }
-                            )
+                            // axios.get(
+                            //     removeConceptOnlyAPI, {
+                            //         params: {
+                            //             concept_id: row.concept_id
+                            //         },
+                            //         withCredentials: true,
+                            //     }
+                            // )
+                            // .then(
+                            //     response => {
+                            //         get_allConcept(); // 刪除成功後重新獲取概念
+                            //         get_allWeekConcept(); // 刪除成功後重新獲取週次概念
+                            //         message.success("概念刪除成功")
+                            //     }
+                            // )
+                            // .catch(
+                            //     error => {
+                            //         message.error('錯誤！概念刪除失敗')
+                            //     }
+                            // )
 
                         }
                     }
