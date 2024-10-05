@@ -76,6 +76,11 @@ var GetAllRegistryAPI = BaseRoute + "/api/get_allRegistry"
 var addUserToRegistry = BaseRoute + "/api/add_userToRegistry"
 // 辰翰 9/12 根據ID刪除註冊表中學號
 var removeUserFromRegistryAPI = BaseRoute + "/api/remove_userFromRegistry"
+// 辰翰 10/4 輸入一概念集，若其中概念沒有在資料表中則新增
+var addConceptIfNotExistAPI = BaseRoute + "/api/add_conceptIfNotExist"
+
+
+
 
 export {
     BaseRoute,
@@ -126,5 +131,6 @@ export {
     CheckPasswordAPI,
     GetAllRegistryAPI, // 辰翰 9/12
     addUserToRegistry, // 辰翰 9/12
-    removeUserFromRegistryAPI // 辰翰 9/12
+    removeUserFromRegistryAPI, // 辰翰 9/12
+    addConceptIfNotExistAPI // 辰翰 10/5
  }

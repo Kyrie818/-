@@ -73,5 +73,7 @@ router.get('/get_allRegistry', articleCtrl.articlGetAllRegistry);
 router.post('/add_userToRegistry', articleCtrl.articlAddUserToRegistry);
 // 辰翰 9/12 根據ID刪除註冊表中學號
 router.post('/remove_userFromRegistry', articleCtrl.articlRemoveUserFromRegistry);
+// 辰翰 9/12 根據ID刪除註冊表中學號
+router.post('/add_conceptIfNotExist', articleCtrl.articlAddConceptIfNotExist);
 
 module.exports = router;

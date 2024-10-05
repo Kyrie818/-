@@ -271,7 +271,7 @@
     import { NButton, NEllipsis, useMessage, useDialog } from "naive-ui";
     import { onMounted, ref } from 'vue';
     import axios from 'axios';
-    import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI, GetConceptIdByNameAPI, addQuestionByCsvAPI } from'@/config/ApiRoutes';
+    import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI, GetConceptIdByNameAPI, addQuestionByCsvAPI, addConceptIfNotExistAPI  } from'@/config/ApiRoutes';
     import { Trash } from '@vicons/ionicons5'
     import * as XLSX from 'xlsx';
     import { NTag } from 'naive-ui';
@@ -1377,12 +1377,21 @@
 
         // 過濾勾選題目
         // 並且把過濾結果先轉為JSON格式再回傳，避免修改到quesFormImportCSV_value(因為javascript是call by reference)
-        const selected_questions = JSON.parse(
+        let selected_questions = JSON.parse(
             JSON.stringify(
                 quesFormImportCSV_data.value.filter(
                     item => quesFormImportCSV_value.value.selectedQues.includes(item.key)
                 )
             ) 
+        );
+
+        selected_questions = selected_questions.map(
+            ( { concept_names, ...rest } ) => (
+                {
+                    ...rest,
+                    concept_names: concept_names.split(',').map(name => name.trim()) // 將字串轉換為陣列
+                }
+            )
         );
 
         if(quesFormImportCSV_quesType.value == '選擇題') {
@@ -1396,71 +1405,111 @@
 
     function add_questionByCsv(question_type, selected_questions) {
 
-        const promises = selected_questions.map(
+        let concept_sets = new Set();
+
+        selected_questions.map(
             question => {
-
-                return axios.post(
-                    GetConceptIdByNameAPI, {
-                        params: {
-                            concept_names: question.concept_names
-                        },
-                        withCredentials: true
+                question.concept_names.map(
+                    concept_name => {
+                        concept_sets.add(concept_name)
                     }
                 )
-                .then(
-                    response => {
-                        question.concept_ids = response.data;
-                    }
-                )
-                .catch(
-                    error => {
-                        console.error("錯誤！概念獲取失敗", error);
-                    }
-                );
-
             }
-        );
+        )
 
-        // 等待所有 Promise 均完成後再執行後續邏輯
-        Promise.all(promises)
-            .then(
-                () => {
+        concept_sets = Array.from(concept_sets); // 把concept_sets從set轉成array
 
-                    console.log(selected_questions);
-                    
-                    // 呼叫addQuestionAPI寫入處理完的題目資料
-                    axios.post(
-                        addQuestionByCsvAPI, {
+        axios.post(
+            addConceptIfNotExistAPI, {
+                params: {
+                    concept_sets: concept_sets
+                },
+                withCredentials: true,
+            }
+        )
+        .then(
+            response => {
+                add_questions()
+            }
+        )
+        .catch(
+            error => {
+                message.error("錯誤！");
+            }
+        )
+
+
+
+        function add_questions() {
+
+            const promises = selected_questions.map(
+                question => {
+
+                    return axios.post(
+                        GetConceptIdByNameAPI, {
                             params: {
-
-                                question_type: question_type,
-                                selected_questions: selected_questions
-
+                                concept_names: question.concept_names
                             },
-                            withCredentials: true,
+                            withCredentials: true
                         }
                     )
                     .then(
                         response => {
-                            get_allQuestion();   // 成功新增後重新獲取question_lib內容
-                            show_quesFormImportCSV.value = false;
-                            message.success("CSV匯入成功！")
+                            question.concept_ids = response.data;
                         }
                     )
                     .catch(
                         error => {
-                            message.error("錯誤！CSV匯入失敗");
+                            console.error("錯誤！概念獲取失敗", error);
                         }
-                    )
-                    
-                }
-            )
-            .catch(
-                error => {
-                    console.error("錯誤！處理過程中發生問題", error);
+                    );
+
                 }
             );
-            
+
+            // 等待所有 Promise 均完成後再執行後續邏輯
+            Promise.all(promises)
+                .then(
+                    () => {
+
+                        console.log(selected_questions);
+                        
+                        // 呼叫addQuestionAPI寫入處理完的題目資料
+                        axios.post(
+                            addQuestionByCsvAPI, {
+                                params: {
+
+                                    question_type: question_type,
+                                    selected_questions: selected_questions
+
+                                },
+                                withCredentials: true,
+                            }
+                        )
+                        .then(
+                            response => {
+                                get_allQuestion();  // 成功新增後重新獲取question_lib內容
+                                get_allConcept();   // 成功新增後重新獲取concept_lib內容
+                                show_quesFormImportCSV.value = false;
+                                message.success("CSV匯入成功！")
+                            }
+                        )
+                        .catch(
+                            error => {
+                                message.error("錯誤！CSV匯入失敗");
+                            }
+                        )
+                        
+                    }
+                )
+                .catch(
+                    error => {
+                        console.error("錯誤！處理過程中發生問題", error);
+                    }
+                );
+
+        }
+
     }
 
     const options_exportCSV = ref(

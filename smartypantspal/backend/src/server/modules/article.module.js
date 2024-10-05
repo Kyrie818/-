@@ -1035,9 +1035,7 @@ const GetAllConcept = () => {
 }
 
 // 辰翰 8/13 新增概念
-const addConcept = (inputValues) => {
-
-  const concept_name = inputValues.concept_name;
+const addConcept = (concept_name) => {
 
   return new Promise(
     (resolve, reject) => {
@@ -1531,7 +1529,7 @@ const removeQuestion = (inputValues) => {
               question_id => {
 
                 return new Promise(
-                  (removeResolve, removeReject) => {
+                  (addResolve, addReject) => {
 
                     let mysqlbody = `
                       DELETE FROM
@@ -1543,10 +1541,10 @@ const removeQuestion = (inputValues) => {
                       mysqlbody,
                       (removeError) => {
                         if(removeError) {
-                          removeReject(removeError);
+                          addReject(removeError);
                         }
                         else {
-                          removeResolve();
+                          addResolve();
                         }
                       }
                     )
@@ -2543,7 +2541,7 @@ const removeStudentByIdFromClassStudent = (inputValues) => {
               login_id => {
 
                 return new Promise(
-                  (removeResolve, removeReject) => {
+                  (addResolve, addReject) => {
 
                     let mysqlbody = `
                       DELETE FROM
@@ -2556,10 +2554,10 @@ const removeStudentByIdFromClassStudent = (inputValues) => {
                       mysqlbody,
                       (removeError) => {
                         if(removeError) {
-                          removeReject(removeError);
+                          addReject(removeError);
                         }
                         else {
-                          removeResolve();
+                          addResolve();
                         }
                       }
                     )
@@ -2617,12 +2615,12 @@ const addQuestionByCsv = (inputValues) => {
                 question => {
   
                   return new Promise(
-                    (removeResolve, removeReject) => {
+                    (addResolve, addReject) => {
                       
                       conn.beginTransaction(
                         err => {
                           if(err) {
-                            removeReject(err);
+                            addReject(err);
                           }
                           else {
         
@@ -2634,10 +2632,16 @@ const addQuestionByCsv = (inputValues) => {
                             conn.query (
                               mysqlbody,
                               (error, result) => {
+                                
                                 if(error) {
-                                  console.log('幹SQL錯誤！', error);
-                                  removeReject(error);
+                                  conn.rollback( // 如果這裡出錯就撤回前一個SQL請求
+                                    () => {
+                                      console.log('幹SQL錯誤！', error);
+                                      addReject(error);
+                                    }
+                                  )
                                 }
+
                                 else {
         
                                   const lastQuestionId = result.insertId;
@@ -2655,7 +2659,8 @@ const addQuestionByCsv = (inputValues) => {
                                       if (error) {
                                         conn.rollback( // 如果這裡出錯就撤回前一個SQL請求
                                           () => {
-                                            removeReject(error);
+                                            console.log('幹SQL錯誤！', error);
+                                            addReject(error);
                                           }
                                         )
                                       }
@@ -2712,8 +2717,7 @@ const addQuestionByCsv = (inputValues) => {
                                                   }
                                                   else {
                                                     console.log('SQL終於成功了喔！');
-                                                    conn.release();
-                                                    resolve();
+                                                    addResolve();
                                                   }
                                                 }
                                               );
@@ -2764,36 +2768,99 @@ const addQuestionByCsv = (inputValues) => {
                 question => {
   
                   return new Promise(
-                    (removeResolve, removeReject) => {
-  
+                    (addResolve, addReject) => {
 
+                      conn.beginTransaction(
+                        err => {
 
+                          const handleError = (err) => {
+                            conn.rollback(
+                              () => {
+                                conn.release();
+                                addReject(err);
+                              }
+                            );
+                          };
 
-
-                      let mysqlbody = 
-                        `
-                          INSERT INTO question_lib (question_type, exam_type, degree, concept_id, content, answer)
-                          VALUES ('簡答題', '${question.exam_type}', '${question.degree}', '${question.concept_id}', '${question.content}', '${question.answer}');
-                        `
-
-                      conn.query (
-                        mysqlbody,
-                        (error, result) => {
-                          if(error) {
-                            console.log('幹簡答題CSV匯入錯誤！', error);
-                            removeReject(error);
+                          if(err) {
+                            addReject(err);
                           }
                           else {
-                            removeResolve(result);
+
+                            let mysqlbody = `
+                              INSERT INTO question_lib
+                                (question_type, exam_type, degree, content, answer)
+                              VALUES
+                                ('簡答題', '${question.exam_type}', '${question.degree}', '${question.content}', '${question.answer}');
+                            `
+
+                            conn.query (
+                              mysqlbody,
+                              (error, result) => {
+                                if(error) {
+                                  console.log('幹簡答題CSV匯入錯誤！', error);
+                                  conn.release();
+                                  addReject(error);
+                                }
+                                else {
+
+                                  const lastQuestionId = result.insertId;
+
+                                  const insertPromises = question.concept_ids.map(
+                                    concept_id => {
+                                      return new Promise(
+                                        (insertResolve, insertReject) => {
+          
+                                          let insertQuery = `
+                                            INSERT INTO question_concept
+                                              (question_id, concept_id)
+                                            VALUES
+                                              (${lastQuestionId}, ${concept_id})`;
+          
+                                          conn.query(
+                                            insertQuery,
+                                            (insertError) => {
+                                              if (insertError) {
+                                                insertReject(insertError);
+                                              }
+                                              else {
+                                                insertResolve();
+                                              }
+                                            }
+                                          );
+          
+                                        }
+                                      );
+                                    }
+                                  )
+
+                                  Promise.all(insertPromises)
+                                    .then(
+                                      () => {
+                                        conn.commit(
+                                          commitError => {
+                                            if (commitError) {
+                                              handleError(commitError);
+                                            }
+                                            else {
+                                              console.log('SQL終於成功了喔！');
+                                              addResolve(result);
+                                            }
+                                          }
+                                        );
+                                      }
+                                    )
+                                    .catch(handleError);
+
+                                }
+                                
+                              }
+                            )
+
                           }
-                          conn.release();
                         }
                       )
-
-
-
-
-  
+                      
                     }
                   )
   
@@ -2837,105 +2904,26 @@ const getConceptIdByName = (concept_name) => {
           }
           else {
 
-            const handleError = (err) => {
-              conn.rollback(
-                () => {
-                  conn.release();
-                  reject(err);
-                }
-              );
-            };
-            
-            conn.beginTransaction(
-              err => {
+            let mysqlbody = `
+              SELECT
+                concept_id
+              FROM
+                concept_lib
+              WHERE
+                concept_name = '${concept_name}';
+            `
 
-                if(err) {
-                  reject(err);
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
                 }
                 else {
-
-                  let mysqlbody = `
-                    SELECT
-                      concept_id
-                    FROM
-                      concept_lib
-                    WHERE
-                      concept_name = '${concept_name}';
-                  `
-
-                  conn.query (
-                    mysqlbody,
-                    (error, result) => {
-                      if(error) {
-                        console.log('幹SQQQL錯誤!!!!!!!!!!!', error);
-                        reject(error);
-                      }
-                      else {
-      
-                        // 若無此概念名稱，則新增概念並回傳concept_id
-                        if (result.length == 0) {
-                          
-                          mysqlbody = `
-                            INSERT INTO concept_lib
-                              (concept_name)
-                            VALUES
-                              ('${concept_name}');
-                          `
-
-                          conn.query (
-                            mysqlbody,
-                            (error, result) => {
-                              if(error) {
-                                console.log('幹SQQQL錯誤!!!!!!!!!!!-----------------', error, '-----------------');
-
-                                if(error.sqlState == 23000 || error.sqlState == 40001) { // deadlock或是duplicate就遞迴呼叫
-                                  return resolve(
-                                    getConceptIdByName(concept_name) // 遞迴呼叫 getConceptIdByName 自動重試
-                                  );
-                                }
-                                
-                                reject(error);
-                              }
-                              else {
-
-                                conn.commit(
-                                  commitError => {
-                                    if (commitError) {
-                                      handleError(commitError);
-                                    }
-                                    else {
-                                      resolve(result.insertId);
-                                    }
-                                    conn.release();
-                                  }
-                                );
-
-                              }
-                            }
-                          )
-
-                        }
-
-                        else {
-                          conn.commit(
-                            commitError => {
-                              if (commitError) {
-                                handleError(commitError);
-                              }
-                              else {
-                                resolve(result[0].concept_id);
-                              }
-                              conn.release();
-                            }
-                          );
-                        }
-
-                      }
-                    }
-                  )
-
+                  resolve(result[0].concept_id);
                 }
-
+                conn.release();
               }
             )
 
@@ -3219,7 +3207,7 @@ const addUserToRegistry = (inputValues) => {
                   successCount++;
 
                   return new Promise(
-                    (removeResolve, removeReject) => {
+                    (addResolve, addReject) => {
                       
                       let mysqlbody = 
                         `
@@ -3232,10 +3220,10 @@ const addUserToRegistry = (inputValues) => {
                         (error, result) => {
                           if(error) {
                             console.log('幹註冊表excel匯入錯誤！', error);
-                            removeReject(error);
+                            addReject(error);
                           }
                           else {
-                            removeResolve(result);
+                            addResolve(result);
                           }
                           conn.release();
                         }
@@ -3296,7 +3284,7 @@ const removeUserFromRegistry = (inputValues) => {
               registry_id => {
           
                 return new Promise(
-                  (removeResolve, removeReject) => {
+                  (addResolve, addReject) => {
 
                     let mysqlbody = `
                       DELETE FROM
@@ -3309,10 +3297,10 @@ const removeUserFromRegistry = (inputValues) => {
                       (error, result) => {
                         if(error) {
                           console.log('幹刪除錯誤！', error);
-                          removeReject(error);
+                          addReject(error);
                         }
                         else {
-                          removeResolve(result);
+                          addResolve(result);
                         }
                         conn.release();
                       }
@@ -3494,7 +3482,6 @@ const addDefaultConcept = (question_ids) => {
   )
 
 }
-
 
 
 

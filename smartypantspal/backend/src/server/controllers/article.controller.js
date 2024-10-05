@@ -189,9 +189,9 @@ const articlGetAllConcept = (req, res) => {
 // 辰翰 8/13 新增概念
 const articlAddConcept = (req, res) => {
 
-  const inputValues = req.query;
+  const concept_name = req.query.concept_name;
 
-  articleModule.addConcept(inputValues)
+  articleModule.addConcept(concept_name)
     .then(
       (result) => {
         res.send(result);
@@ -228,6 +228,9 @@ const articlRemoveConcept = (req, res) => {
         )
       );
 
+      console.log(questionWithoutConcept);
+      
+
       // 為沒有概念的題目加上default概念
       articleModule.addDefaultConcept(questionWithoutConcept)
         .then(
@@ -249,7 +252,6 @@ const articlRemoveConcept = (req, res) => {
   articleModule.removeConcept(inputValues)
     .then(
       (result) => {
-        // res.send(result);
         check_queryFinished();
       } 
     )
@@ -540,7 +542,6 @@ const articlAddQuestionByCsv = (req, res) => {
 const articlGetConceptIdByName = (req, res) => {
 
   let concept_names = req.body.params.concept_names;
-  concept_names = concept_names.split(',');
   
   // 對每個概念都取得對應的concept_id，若沒有，則新增
   const promises = concept_names.map (
@@ -697,6 +698,63 @@ const articlRemoveUserFromRegistry = (req, res) => {
   
 }
 
+// 辰翰 10/4 輸入一概念集，若其中概念沒有在資料表中則新增
+const articlAddConceptIfNotExist = (req, res) => {
+
+  const concept_names = req.body.params.concept_sets;
+  let origin_concept_names;
+
+  let remainingQueries = 1;
+
+  const check_queryFinished = () => {
+
+    remainingQueries--;
+
+    if(remainingQueries == 0) {
+
+      // 把SQL的結果整理成array
+      origin_concept_names = origin_concept_names.map(item => item.concept_name);
+      // 過濾出欲新增的概念
+      const conceptsToBeAdd = concept_names.filter(concept => !origin_concept_names.includes(concept));
+
+      const promises = conceptsToBeAdd.map(
+        concept_name => {
+          return articleModule.addConcept(concept_name)
+        }
+      )
+
+      Promise.all(promises)
+      .then(
+        (result) => {
+          res.send(result);
+        }
+      )
+      .catch(
+        (error) => {
+          res.send(error);
+        }
+      );
+
+    }
+
+  }
+  
+  // 獲取question_lib中所有question_id
+  articleModule.GetAllConcept()
+    .then(
+      (result) => {
+        origin_concept_names = result;
+        check_queryFinished();
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
 module.exports.articleGetStudentTable = articleGetStudentTable;
@@ -765,3 +823,5 @@ module.exports.articlGetAllRegistry = articlGetAllRegistry
 module.exports.articlAddUserToRegistry = articlAddUserToRegistry
 // 辰翰 9/12 根據ID刪除註冊表中學號
 module.exports.articlRemoveUserFromRegistry = articlRemoveUserFromRegistry
+// 辰翰 10/4 輸入一概念集，若其中概念沒有在資料表中則新增
+module.exports.articlAddConceptIfNotExist = articlAddConceptIfNotExist
