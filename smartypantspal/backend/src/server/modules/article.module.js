@@ -13,6 +13,42 @@ const pool = mariadb.createPool({
   connectionLimit: con.connectionLimit //連線池限制
 });
 
+
+
+const GetTestTime = (SearchValues) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        let class_id = SearchValues.class_id;
+        let week = SearchValues.week;
+        let sql = 'SELECT start_time, end_time FROM exam_lib JOIN class_lib on exam_lib.class_id = class_lib.class_id WHERE week in (?) AND exam_lib.class_id = ?';
+        conn.query(sql, [week, class_id], (result, error) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            if(result && result.length > 0){
+              let start_time = new Date(result[0].start_time);
+              let end_time = new Date(result[0].end_time);
+              resolve(result);
+            }
+            else{
+              reject('exam_lib error');
+              console.log('exam_lib error');
+            }
+            conn.release();
+          }
+        });
+      }
+    });
+  });
+}
+
+
+
 /*  8/17   */
 const GetQuestion = (SearchValues) => {
   return new Promise((resolve, reject) => {
@@ -28,97 +64,89 @@ const GetQuestion = (SearchValues) => {
         console.log(class_id);
         console.log(exam_type);
         console.log(week);
-        let sql = 'SELECT start_time, end_time FROM exam_lib JOIN class_lib on exam_lib.class_id = class_lib.class_id WHERE week in (?) AND exam_type = ?';
-        conn.query(sql, [week, exam_type], (error, result) => {
+        sql = 'SELECT DISTINCT question_concept.question_id FROM question_concept \
+               JOIN week_concept on question_concept.concept_id = week_concept.concept_id \
+               JOIN question_lib ON question_concept.question_id = question_lib.question_id \
+               WHERE week in (?) AND class_id = ? AND exam_type = ?';
+        conn.query(sql, [week, class_id, exam_type], async (error, result) => {
           if(error){
             reject(error);
           }
           else{
+            resolve(result);
+          }
+          conn.release();
+        });
+
+      }
+    });
+  });
+};
+
+
+const GetQuestionDetail = (question_id) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        console.log(connectionError);
+        reject(connectionError);
+      }
+      else{
+        let sql = 'SELECT question_id, content, question_type, degree FROM question_lib WHERE question_id in (?)';
+        conn.query(sql, [question_id], async(error, result) => {
+          if(error){
+            console.log(error);
+            reject(error);
+          }
+          else{
+            console.log('*******/*/*');
             console.log(result);
             let allQuestion = [];
             if(result && result.length > 0){
-              let start_time = new Date(result[0].start_time);
-              let end_time = new Date(result[0].end_time);
-              sql = 'SELECT DISTINCT question_id, content, question_type, degree FROM question_lib JOIN week_concept on question_lib.concept_id = week_concept.concept_id WHERE week in (?) AND exam_type = ? AND class_id = ?';
-              conn.query(sql, [week, exam_type, class_id], async (error, result) => {
-                if(error){
-                  reject(error);
-                }
-                else{
-                  console.log(result);
-                  console.log(result.length);
-                  function getRandom(numberRange){
-                    const randomNumberArray = [];
-                    let selectNum = numberRange;
-                    if(numberRange > 5){
-                      selectNum = 5;
-                    }
-                    for(let i = 0; i < selectNum; i++){
-                      let randomNumber = Math.floor(Math.random() * (numberRange));
-                      while(randomNumberArray.includes(randomNumber)){
-                        randomNumber = Math.floor(Math.random() * (numberRange));
+              console.log(result.length);
+              for (let i = 0; i < result.length; i++){
+                let questionInfo = new Object();
+                questionInfo.question_id = result[i].question_id;
+                questionInfo.question_type = result[i].question_type;
+                questionInfo.degree = result[i].degree;
+                // questionInfo.start_time = start_time;
+                // questionInfo.end_time = end_time;
+                questionInfo.content = result[i].content;
+                console.log(questionInfo.content);
+                if(result[i].question_type == "選擇題"){
+                  let options = await new Promise((resolve, reject) => {
+                    sql = 'SELECT option1, option2, option3, option4 FROM choicequestion_detail where question_id = ?';
+                    conn.query(sql, result[i].question_id, (error, result) => {
+                      if(error){
+                        reject(error);
                       }
-                      randomNumberArray.push(randomNumber);
-                    }
-                    return randomNumberArray;
-                  }
-                  questionIdArray = getRandom(result.length);
-                  console.log(questionIdArray);
-                  let currentIndex = 0;
-                  if(result && result.length > 0){
-                    console.log(result.length);
-                    for (let i = 0; i < result.length; i++){
-                      if(questionIdArray.includes(i)){
-                        let questionInfo = new Object();
-                        questionInfo.question_id = result[i].question_id;
-                        questionInfo.question_type = result[i].question_type;
-                        questionInfo.degree = result[i].degree;
-                        questionInfo.start_time = start_time;
-                        questionInfo.end_time = end_time;
-                        questionInfo.content = result[i].content;
-                        console.log(questionInfo.content);
-                        if(result[i].question_type == "選擇題"){
-                          let options = await new Promise((resolve, reject) => {
-                            sql = 'SELECT option1, option2, option3, option4 FROM choicequestion_detail where question_id = ?';
-                            conn.query(sql, result[i].question_id, (error, result) => {
-                              if(error){
-                                reject(error);
-                              }
-                              else{
-                                resolve(result);
-                              }
-                              conn.release();
-                            });
-                          });
-                          questionInfo.option1 = options[0].option1;
-                          questionInfo.option2 = options[0].option2;
-                          questionInfo.option3 = options[0].option3;
-                          questionInfo.option4 = options[0].option4;
-                        }
-                        allQuestion[currentIndex] = questionInfo;
-                        currentIndex++;
-                        console.log(i);
+                      else{
+                        resolve(result);
                       }
-                    }
-                  }
-                  console.log("allQuestion: " + allQuestion);
-                  resolve(allQuestion);
+                      conn.release();
+                    });
+                  });
+                  questionInfo.option1 = options[0].option1;
+                  questionInfo.option2 = options[0].option2;
+                  questionInfo.option3 = options[0].option3;
+                  questionInfo.option4 = options[0].option4;
                 }
-                conn.release();
-              });
+                allQuestion[i] = questionInfo;
+                // currentIndex++;
+                console.log(i);
+              }
             }
-            else{
-              console.log("沒題目");
-              resolve(allQuestion);
-            }
-            conn.release();
+            console.log(allQuestion);
+            resolve(allQuestion);
           }
           conn.release();
         });
       }
     });
   });
-};
+}
+
+
 
 /* POST 關鍵字 */
 const upload_student_table = (insertValues) => {
@@ -3485,7 +3513,9 @@ const addDefaultConcept = (question_ids) => {
 
 
 
+module.exports.GetTestTime = GetTestTime;
 module.exports.GetQuestion = GetQuestion;
+module.exports.GetQuestionDetail = GetQuestionDetail;
 module.exports.upload_student_table = upload_student_table;
 module.exports.GetStudentTable = GetStudentTable;
 module.exports.CatchStudentTable = CatchStudentTable;

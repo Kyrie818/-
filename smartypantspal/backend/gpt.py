@@ -62,7 +62,7 @@ def shortAnswerQuestionExplain(question_content, correct_answer, student_answer)
 
     # 准备请求的数据
     data = {
-        "model": "gpt-4-turbo",  # 指定模型
+        "model": "gpt-4o-2024-05-13",  # 指定模型
         "messages": [
             {"role": "user", "content": content}
         ],

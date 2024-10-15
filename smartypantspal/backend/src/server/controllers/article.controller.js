@@ -1,13 +1,60 @@
 var articleModule = require('../modules/article.module');
 
+
+//在給定的範圍內隨機挑選
+function getRandom(question_id){
+  let randomQuestionArray = [];    //儲存被挑選到的question_id
+  let selectLength = question_id.length;      
+  let maxLength = 2;          //預設值
+
+  //確保題目數量不會超過最大值
+  if(selectLength > maxLength){
+    selectLength = maxLength;
+  }
+  for(let i = 0; i < selectLength; i++){
+    let randomNumber = Math.floor(Math.random() * (question_id.length));
+    //確認不會有重複的值
+    while(randomQuestionArray.includes(question_id[randomNumber].question_id)){
+      randomNumber = Math.floor(Math.random() * (question_id.length));
+    }
+    randomQuestionArray.push(question_id[randomNumber].question_id);
+  }
+  return randomQuestionArray;
+}
+
 /* GET 取得 */
-const articlGetQuestion = (req, res) => {
+const articlGetQuestion = async (req, res) => {
   const SearchValues = req.query;
-  console.log(SearchValues, '@@@')
+  console.log(SearchValues, '@@@');
+  let start_time;
+  let end_time;
+  if(SearchValues.type_option === '測驗'){
+    await articleModule.GetTestTime(SearchValues).then((result) => {
+      start_time = new Date(result[0].start_time);
+      end_time = new Date(result[0].end_time);
+    }).catch((error) => {
+      console.log(error);
+      res.send(error);
+    });
+  }
   articleModule.GetQuestion(SearchValues).then((result) => {
-    res.send(result); // 成功回傳result結果
-  }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
+    console.log(result);
+    let id_array = getRandom(result);
+    articleModule.GetQuestionDetail(id_array).then((result) => {
+      console.log(result);
+      res.send(result);
+    }).catch((error) => {
+      console.log(error);
+      res.send(error);
+    });
+
+  }).catch((error) => {
+    console.log(error);
+    res.send(error);
+  });
 };
+
+
 /* GET 取得 */
 const articleGetStudentTable = (req, res) => {
   const SearchValues = req.query;
