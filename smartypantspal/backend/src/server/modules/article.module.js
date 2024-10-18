@@ -1041,7 +1041,18 @@ const GetAllConcept = () => {
             reject(connError);
           }
           else {
-            let mysqlbody = `SELECT * FROM concept_lib`
+            let mysqlbody = `
+              SELECT
+                concept_lib.concept_id,
+                concept_lib.concept_name,
+                COUNT(question_concept.question_id) AS ques_count
+              FROM
+                concept_lib
+              LEFT JOIN
+                question_concept ON concept_lib.concept_id = question_concept.concept_id
+              GROUP BY
+                concept_lib.concept_id, concept_lib.concept_name;
+            `
             conn.query (
               mysqlbody,
               (error, result) => {
