@@ -55,7 +55,7 @@
                         v-model="formData.reportContent"
                         type="textarea"
                         placeholder="請輸入問題描述..."
-                        rows="5"
+                        rows="10"
                     />
                 </n-form-item>
             </n-form>
