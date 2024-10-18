@@ -1,128 +1,89 @@
 <!-- 01-Home.vue -->
 <template>
-    <!-- <n-scrollbar style="height: 93vh;" :style="{ fontSize: fontSize + 'px' }"> -->
-        <div class="page">
-            <div class="Main" :style="{ fontSize: fontSize + 'px' }"  >
-                <n-grid cols="1 1380:5 1835:5" :x-gap="12" :y-gap="12">
-                    <n-gi span="1">
-                        <n-grid cols="1" :x-gap="12" :y-gap="12">
-                            <n-gi span="1">
-                                <n-card tag="div" class="announce">
-                                    <h2>公告</h2>
-                                    <!-- Infinite scroll for announcements -->
-                                    <!-- <n-scroll style="height: 250px" :distance="10" @load="handleLoad"> -->
-                                        <!-- <div v-for="i in 3" :key="i" class="item">公告訊息{{ i }}</div> -->
-                                    <!-- </n-scroll> -->
-                                    <!-- <n-badge :value="2" dot :offset="[2, 10]"> -->
-                                        <!-- <n-button type="info" @click="goToRoute('announce')">查看所有公告</n-button> -->
-                                    <!-- </n-badge> -->
-                                </n-card>
-                            </n-gi>
-                            <n-gi span="1">
-                                <n-card tag="div" class="announce">
-                                    <h2>成績預警</h2>
-                                    <!-- Infinite scroll for grade warnings -->
-                                    <!-- <n-scroll style="height: 130px" :distance="10" @load="handleLoad">
-                                        <div v-for="i in 2" :key="i" class="item">您在課目{{ i }}已被列為預警對象</div>
-                                    </n-scroll>
-                                    <n-button type="info" @click="goToRoute('scoreWarning')">查看詳情</n-button> -->
-                                </n-card>
-                            </n-gi>
-                        </n-grid>
-                    </n-gi>
-                    <n-gi span="1 800:3">
-                        <n-flex justify="space-around" size="large">
-                            <n-grid cols="1 800:1" :x-gap="12" :y-gap="12">
-                                <!-- <n-gi>
-                                    <n-card tag="div" class="section activity">
-                                        <h2>總結報告</h2>
-                                        <p>查看最近的學習記錄和成果</p>
-                                        <n-progress :percentage="100" />
-                                        <n-button type="warning" :disabled="progress < 100" @click="showSummaryReport = true">生成</n-button>
-                                    </n-card>
-                                </n-gi> -->
-                                <n-gi>
-                                    <n-card tag="div" class="section exams">
-                                        <h2>即將到來的考試</h2>
-                                        <p>下一次考試：電腦視覺</p>
-                                        <n-button type="primary" @click="goToRoute('record')" >準備考試</n-button>
-                                    </n-card>
-                                </n-gi>
-                            </n-grid>
-                            <n-card tag="div" class="section progress">
-                                <h2>課程進度</h2>
-                                <n-progress :percentage="0"></n-progress>
-                                <p>完成了 0% 的課程內容。</p>
-                            </n-card>
-                        </n-flex>
-                    </n-gi>
-                    <n-gi span="1 400:1 600:1 800:1">
-                        <n-card tag="div" class="calendar" >
-                            <h2>測驗系統行事曆</h2>
-                            <n-flex>
-                                <!-- <n-timeline>
-                                    <n-timeline-item
-                                        type="error"
-                                        title="已逾期"
-                                        content="電腦視覺-1"
-                                        time="2024-07-25 23:59"
-                                    />
-                                    <n-timeline-item
-                                        type="warning"
-                                        title="即將截止"
-                                        content="電腦視覺-2"
-                                        time="2024-07-27 23:59"
-                                    />
-                                    <n-timeline-item
-                                        type="success"
-                                        title="已發佈"
-                                        content="電腦視覺-HW3"
-                                        time="2024-08-01 23:59"
-                                    />
-                                    <n-timeline-item
-                                        type="success"
-                                        title="已發佈"
-                                        content="電腦視覺-HW4"
-                                        time="2024-08-02 23:59"
-                                    />
-                                    <n-timeline-item
-                                        type="success"
-                                        title="已發佈"
-                                        content="電腦視覺-HW5"
-                                        time="2024-08-03 23:59"
-                                    />
-                                    <n-timeline-item
-                                        type="success"
-                                        title="已發佈"
-                                        content="電腦視覺-HW6"
-                                        time="2024-08-04 23:59"
-                                    />
-                                </n-timeline> -->
-                            </n-flex>
-                        </n-card>
-                    </n-gi>
-                </n-grid>
-            </div>
-            <!-- Summary Report Modal -->
-            <SummaryReport :show="showSummaryReport" />
+    <div class="page">
+        <div class="Main" :style="{ fontSize: fontSize + 'px' }">
+            <n-grid cols="1 1380:4 1835:2" :x-gap="12" :y-gap="12">
+                <!-- 公告區 -->
+                <n-gi span="2">
+                    <n-card tag="div" class="announce" style="height: 600px; border-radius: 10px;">
+                        <h2 style="font-size: 24px; margin-top: 20px;">公告</h2>
+                        <!-- Infinite scroll for announcements -->
+                        <n-scroll style="height: 300px;" :distance="10" @load="handleLoad">
+                            <div v-for="i in 5" :key="i" class="item" style="font-size: 16px; height: 65px;">公告訊息{{ i }}</div>
+                        </n-scroll>
+                        <div style="position: absolute; bottom: 50px; ">
+                            <n-badge :value="2" dot :offset="[2, 10]">
+                                <n-button type="info" @click="goToRoute('announce')" block>查看所有公告</n-button>
+                            </n-badge>
+                        </div>
+                    </n-card>
+                </n-gi>
+                <n-gi span="2">
+                    <n-card tag="div" class="section activity" style="height: 600px;">
+                        <h2 style="font-size: 24px;">訊息</h2>
+                        <n-scroll style="height: 500px;">
+                            <div v-for="(message, index) in messages" :key="index" class="message-item" 
+                            @mouseenter="hover = index" @mouseleave="hover = null" 
+                            :style="{ boxShadow: hover === index ? '0 4px 8px rgba(0, 0, 0, 0.2)' : 'none'}">
+                                <n-space align="center" justify="space-between" style="padding: 10px;">
+                                    <!-- <n-checkbox v-model="message.selected"></n-checkbox> -->
+                                    <div style="flex-grow: 1; cursor: pointer; font-size: 16px; position: relative; margin-left: 200px" @click="openModal(message.subject)">
+                                        <n-icon v-if="message.important" size="20"><star-icon /></n-icon>
+                                        <span>{{ message.subject }}</span>
+                                        <div style="font-size: 16px; color: #999; position: absolute; margin-left: 300px; bottom: 0; width: 50px;">{{ "10/18" }}</div>
+                                    </div>
+                                    <!-- <n-icon :component="message.important ? starred : unstar" size="20" @click.stop="toggleImportant(message)" /> -->
+                                </n-space>
+                            </div>
+                        </n-scroll>
+                        <div style="position: absolute; bottom: 50px;">
+                            <n-button type="info" @click="showForm = true" block>
+                                問題回報
+                            </n-button>
+                        </div>
+                    </n-card>
+                </n-gi>
+            </n-grid>
         </div>
-    <!-- </n-scrollbar> -->
+    </div>
+        <!-- Mail Modal -->
+        <Mail :show="showMail" @after-leave="handleAfterLeave"/>
+        <n-modal v-model:show="showForm" class="custom-card" preset="card" style="width: 600px; height: 400px;" title="問題回報" size="small" :bordered="false" :segmented="segmented">
+            <n-form :model="formData" ref="formRef" :rules="rules">
+                <n-form-item  path="reportContent">
+                    <n-input
+                        v-model="formData.reportContent"
+                        type="textarea"
+                        placeholder="請輸入問題描述..."
+                        rows="5"
+                    />
+                </n-form-item>
+            </n-form>
+            <template #footer>
+                <n-space justify="end">
+                    <n-button type="primary" @click="submitReport">提交</n-button>
+                    <n-button @click="closeForm">取消</n-button>
+                </n-space>
+            </template>
+        </n-modal>
 </template>
 
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMessage } from 'naive-ui';
-import SummaryReport from '@/components/Home/summary.vue';
+import Mail from '@/components/Home/mail.vue';
 import { addRecordAPI } from'@/config/ApiRoutes';
+import { StarOutline as unstar, Star as starred } from '@vicons/ionicons5';
 import axios from 'axios';
 
 // Initialize refs for container and router
 const container = ref(null);
 const router = useRouter();
 const message = useMessage();
-const showSummaryReport = ref(false);
-
+const showMail = ref(false);
+const selectedMessageContent = ref('');
+const showForm = ref(false);
 const fontSize = inject('fontSize');
 
 const count = ref();
@@ -131,20 +92,45 @@ const handleLoad = () => {
     count.value += 1;
 };
 
+const hover = ref(null);
+const messages = ref([
+    { subject: '歡迎加入', important: false, selected: false },
+    { subject: '系統維護通知', important: false, selected: false },
+    { subject: '回復您的信件', important: false, selected: false },
+]);
+
+const openModal = (subject) => {
+    selectedMessageContent.value = subject;
+    showMail.value = true;
+};
+const handleAfterLeave = () => {
+    showMail.value = false;
+};
+const toggleImportant = (message) => {
+    message.important = !message.important;
+};
+
+const formData = ref({
+    reportContent: '',
+});
+
+const rules = {
+
+};
+const submitReport = () => {
+    showForm.value = false;
+    formData.value.reportContent = '';
+};
+const closeForm = () => {
+    showForm.value = false;
+    formData.value.reportContent = '';
+};
+
 // Function to navigate to different routes
 const goToRoute = (name) => {
     if (name == 'announce') {
         message.warning('頁面建置中');
-
-        // 紀錄查看公告行為
         add_record('查看所有公告');
-
-    }
-    else if(name == 'scoreWarning') {
-        message.warning('頁面建置中');
-
-        // 紀錄查看成績預警行為
-        add_record('查看成績預警');
 
     }
     else if(name == 'history') {
@@ -199,7 +185,7 @@ onMounted(() => {
 
 <style scoped>
 :root {
-    --global-font-size: 16px; /* 初始值，將由 Vue 的 fontSize ref 動態更新 */
+    --global-font-size: 16px;
 }
 
 .item, .section, h2, p, .n-button, .n-card_content, .n-card, .n-timeline {
@@ -226,24 +212,25 @@ onMounted(() => {
     padding: 20px;
     border-radius: 10px;
 }
-.announce{
+
+.message-item {
+    display: flex;
+    transition: box-shadow 0.3s ease;
     padding: 10px;
-    border-radius: 10px;
-    height: 250px;
+    background-color: rgba(2, 172, 223, 0.045);
+    margin-bottom: 10px;
 }
-.calendar{
-    padding: 10px;
-    border-radius: 10px;
-    height: 500px;
+.message-item:hover {
+    cursor: pointer;
 }
 
 h2 {
     margin-top: 0;
 }
-
-/* .section .n-button {
-    margin-top: 10px;
-} */
+.n-button {
+    height: 40px;
+    width: 100%;
+}
 .item {
     display: flex;
     align-items: center;
