@@ -96,7 +96,10 @@ function formatDateTime(date) {
     const year = d.getFullYear();
     const month = `0${d.getMonth() + 1}`.slice(-2);
     const day = `0${d.getDate()}`.slice(-2);
-    return `${year}-${month}-${day}`;
+    const hour = `0${d.getHours()}`.slice(-2);
+    const minute = `0${d.getMinutes()}`.slice(-2);
+    const second = `0${d.getSeconds()}`.slice(-2);
+    return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
 }
 
 // Navigate to the detail page
@@ -135,7 +138,7 @@ const columns = [
         }
     },
     {
-        title: '成績',
+        title: '答對題數',
         key: 'score',
         sorter: 'default', // Enable sorting
         render(row) {

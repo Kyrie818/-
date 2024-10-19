@@ -61,9 +61,10 @@ let answer_value = defineModel('AnswerObj');
 const class_option = defineModel('class_options');
 const type_option = defineModel('type_options');
 const message = useMessage();
-const lock_commit_answer = ref(false)
+const lock_commit_answer = inject('lock_commit_answer');
 const endLock = ref(true);
 const fontSize = inject('fontSize');
+const correctQuestion = inject('correctQuestion');
 
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
@@ -177,6 +178,7 @@ const endPractice = async () => {
     let id = items.value.findIndex(function(item) {
       return item.original_id === questionId;
     });
+    calCorrectQuestion(response.data[0].answer, id);
     items.value[id].explain = response.data[0].explain;
     let answer = response.data[0].answer;
     console.log(answer);
@@ -194,6 +196,14 @@ const endPractice = async () => {
     message.error("處理過程發生錯誤:答案資訊獲取失敗");
   });
 };
+
+const calCorrectQuestion = (answer, id) => {
+  console.log(answer);
+  console.log(items.value[id]);
+  if((items.value[id].selectedOption === answer) || (answer === '完全正確')){
+    correctQuestion.value += 1;
+  }
+}
 
 const logUserInputs = () => {
     lock_commit_answer.value = true;

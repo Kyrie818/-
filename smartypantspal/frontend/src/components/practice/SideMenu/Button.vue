@@ -30,6 +30,8 @@ const router = useRouter();
 const route = useRoute();
 const dialog = useDialog();  
 
+const lock_commit_answer = inject('lock_commit_answer');
+const correctQuestion = inject('correctQuestion');
 // Define properties passed to this component
 const props = defineProps(['NewPermissions']);
 // Define models for data binding
@@ -52,8 +54,15 @@ onMounted(() => {
     }
 });
 
+
+let questionLength = 0;
 // Handler for starting the quiz 
 const practice = async () => {
+    if(route.path.includes('/question')){
+        updateRecord();
+    }
+    correctQuestion.value = 0;
+    lock_commit_answer.value = false;
     let date = new Date();
     start_time.value = date;
     try {
@@ -85,6 +94,7 @@ const practice = async () => {
 
         // 处理 getQuestionResponse
         console.log(getQuestionResponse.data);
+        questionLength = getQuestionResponse.data.length;
         question_array = getQuestionResponse.data;
 
         // 上傳 practice questions
@@ -151,7 +161,7 @@ function updateRecord(){
     console.log(question_array);
     axios.post(UpdatePracticeRecordAPI, {
         params: {
-            score: 75,
+            score: correctQuestion.value + "/" + questionLength,
             practice_id: practice_id.value,
         },
         withCredentials: true,
@@ -170,7 +180,10 @@ function formatDateTime(date) {
     const year = d.getFullYear();
     const month = `0${d.getMonth() + 1}`.slice(-2);
     const day = `0${d.getDate()}`.slice(-2);
-    return `${year}-${month}-${day}`;
+    const hour = `0${d.getHours()}`.slice(-2);
+    const minute = `0${d.getMinutes()}`.slice(-2);
+    const second = `0${d.getSeconds()}`.slice(-2);
+    return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
 }
 
 // Reactive flag for button click

@@ -5,7 +5,7 @@ var articleModule = require('../modules/article.module');
 function getRandom(question_id){
   let randomQuestionArray = [];    //儲存被挑選到的question_id
   let selectLength = question_id.length;      
-  let maxLength = 2;          //預設值
+  let maxLength = 10;          //預設值
 
   //確保題目數量不會超過最大值
   if(selectLength > maxLength){
