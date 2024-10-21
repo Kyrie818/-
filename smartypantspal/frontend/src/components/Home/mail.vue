@@ -1,6 +1,6 @@
 <!-- src/components/Home/SummaryReport.vue -->
 <template>
-    <n-modal v-model:show="showSummaryReport" preset="card" title="總結報告" show-icon style="width: 600px; height: 400px">
+    <n-modal v-model:show="showMail" preset="card" title="信件" show-icon style="width: 500px; height: 500px">
         <n-card> 内容。 </n-card>
     </n-modal>
 </template>
@@ -12,12 +12,12 @@ const props = defineProps({
     show: Boolean,
 });
 
-const showSummaryReport = ref(props.show);
+const showMail = ref(props.show);
 
 watch(
     () => props.show,
     (newVal) => {
-        showSummaryReport.value = newVal;
+        showMail.value = newVal;
     },
 );
 </script>
