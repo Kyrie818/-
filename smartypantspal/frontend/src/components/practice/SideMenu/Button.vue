@@ -75,7 +75,7 @@ const practice = async() => {
             },
             withCredentials: true,
         });
-        console.log(getQuestionResponse);
+        // console.log(getQuestionResponse);
         if(getQuestionResponse.data.length === 0){
             // message.success('題目已做完')
             router.push({

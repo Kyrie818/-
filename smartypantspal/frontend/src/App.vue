@@ -67,7 +67,7 @@ const UpdatePermissions = (value) => {
             username: value.name
         }
     }).then((result) => {
-        console.log(result.data);
+        // console.log(result.data);
         let permission = result.data;
         localStorage.setItem('permissions', permission);
         localStorage.setItem('UseraName', value.name);

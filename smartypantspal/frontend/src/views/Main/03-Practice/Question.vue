@@ -129,7 +129,7 @@ function transformData(QuestionObj) {
           id: index + 1, // ID may not reflect original order due to shuffling
           question_title: item.content,
           //degree: degreeMap[item.degree],
-          explain: "",
+          // explain: "",
           answer: "",
           question_type: typeMap[item.question_type],
       };
@@ -188,7 +188,7 @@ const getAnswer = (questionId, practiceTime) => {
     });
 
     let isCorrect = checkAnswer(response.data[0].answer, id);
-    items.value[id].explain = response.data[0].explain;
+    // items.value[id].explain = response.data[0].explain;
     let answer = response.data[0].answer;
     // console.log(answer);
     // if(answer === null){

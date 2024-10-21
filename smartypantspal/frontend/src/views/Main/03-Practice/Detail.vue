@@ -144,7 +144,7 @@ function transformData(questionObj) {
             original_id: item.question_id,
             id: index + 1, // ID may not reflect original order due to shuffling
             question_title: item.content,
-            explain: item.explain,
+            // explain: item.explain,
             answer: item.answer,
             selectedOption: item.student_answer,
             question_type: typeMap[item.question_type],
