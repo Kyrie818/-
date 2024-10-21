@@ -183,7 +183,7 @@ CREATE TABLE IF NOT EXISTS `practice_lib` (
   `practice_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `class` int(10) DEFAULT NULL,
   `student` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `score` int(10) unsigned DEFAULT NULL,
+  `score` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'N/A',
   `practice_date` date DEFAULT NULL,
   PRIMARY KEY (`practice_id`),
   KEY `FK_practice_lib_class_lib` (`class`),
@@ -207,6 +207,7 @@ CREATE TABLE IF NOT EXISTS `practice_answer` (
   `question_id` int(11) DEFAULT NULL,
   `student_answer` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `answer_time` float unsigned DEFAULT NULL,
+  `isCorrect` tinyint(3) unsigned DEFAULT NULL,
   `practice_id` int(11) unsigned DEFAULT NULL,
   PRIMARY KEY (`answer_id`) USING BTREE,
   KEY `FK_practice_answer_practice_lib` (`practice_id`),
@@ -262,51 +263,22 @@ REPLACE INTO `login` (`login_id`, `email`, `password`, `username`, `isboss`, `se
 -- 建立資料(原gpt_database) END --
 
 
-
-
-
 -- 建立資料(教師系統)
 
 REPLACE INTO `class_lib` (`class_id`, `class_name`) VALUES
 	(1, '電腦視覺');
 
 REPLACE INTO `concept_lib` (`concept_id`, `concept_name`) VALUES
-	(1, 'default'),
-	(2, '概念2'),
-	(3, '概念3'),
-	(4, '概念4'),
-	(5, '概念5'),
-	(6, '概念6'),
-	(7, '概念7'),
-	(8, '概念8'),
-	(9, '概念9'),
-	(10, '概念10');
+	(1, 'default');
 
-
-REPLACE INTO `week_concept` (`week_concept_id`, `week`, `class_id`, `concept_id`) VALUES
-	(1, 1, 1, 2),
-	(2, 3, 1, 3);
-
-REPLACE INTO `class_student` (`class_student_id`,  `class_id`, `login_id`) VALUES
-	(1, 1, 1),
-	(2, 1, 3),
-	(3, 1, 4),
-	(4, 2, 4);
 
 REPLACE INTO `exam_lib` (`exam_id`, `exam_type`, `start_time`, `end_time`, `week`, `class_id`) VALUES
 	(1, '練習', '2024-08-23 16:52:29', '2024-09-30 16:52:32', 1, 1),
-    (2, '練習', '2024-08-25 15:58:21', '2024-09-30 15:58:23', 2, 1),
-    (3, '練習', '2024-08-26 11:44:04', '2024-09-30 11:44:05', 3, 1),
-    (4, '練習', '2024-09-05 20:55:28', '2024-09-30 20:55:29', 4, 1),
-	(5, '練習', '2024-08-26 11:44:04', '2024-09-30 11:44:05', 5, 1);
+  (2, '練習', '2024-08-25 15:58:21', '2024-09-30 15:58:23', 2, 1),
+  (3, '練習', '2024-08-26 11:44:04', '2024-09-30 11:44:05', 3, 1),
+  (4, '練習', '2024-09-05 20:55:28', '2024-09-30 20:55:29', 4, 1),
+	(5, '練習', '2024-08-26 11:44:04', '2024-09-30 11:44:05', 5, 1),
+  (6, '練習', '2024-08-26 11:44:04', '2024-09-30 11:44:05', 6, 1);
 
 
 -- 建立資料(教師系統) END --  
-
-
-
-
--- 建立資料(題目、選項、答案) --  
-
-
--- 建立資料(題目、選項、答案) END --  
