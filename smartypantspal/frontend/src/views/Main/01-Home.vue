@@ -9,10 +9,11 @@
                         <h2 style="font-size: 24px; margin-top: 20px;">公告</h2>
                         <!-- Infinite scroll for announcements -->
                         <n-scroll style="height: 300px;" :distance="10" @load="handleLoad">
-                            <div v-for="i in 5" :key="i" class="item" style="font-size: 16px; height: 65px;">公告訊息{{ i }}</div>
+                            <!-- <div v-for="i in 5" :key="i" class="item" style="font-size: 16px; height: 65px;">公告訊息{{ i }}</div> -->
+                            <div  :key="i" class="item" style="font-size: 16px; height: 65px;">暫無公告</div>
                         </n-scroll>
                         <div style="position: absolute; bottom: 50px; ">
-                            <n-badge :value="2" dot :offset="[2, 10]">
+                            <n-badge :value="2" dot :offset="[0, 1]">
                                 <n-button type="info" @click="goToRoute('announce')" block>查看所有公告</n-button>
                             </n-badge>
                         </div>

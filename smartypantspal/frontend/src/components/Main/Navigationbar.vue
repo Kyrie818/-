@@ -90,6 +90,7 @@ const menuOptions = ref([
       { default: () => '首頁' }
     ),
     key: 'Home',
+    show: false, 
     icon: renderIcon(HomeIcon)
   },
   {
