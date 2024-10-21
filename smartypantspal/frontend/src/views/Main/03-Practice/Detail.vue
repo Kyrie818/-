@@ -85,12 +85,12 @@ const validateAccess = async () => {
     //驗證當前頁面路由參數與組件內資料是否匹配
     const { id, practice_id } = route.params;
     const idMatches = id === props.NewPermissions.name.value.toString();
-    console.log(idMatches);
+    // console.log(idMatches);
     if (!idMatches) {
         router.replace('/403');
     } else {
         try {
-            console.log('enter');
+            // console.log('enter');
             let question; 
             await axios.get(GetPracticeQuestionIdAPI, {
                 params: {
@@ -102,16 +102,16 @@ const validateAccess = async () => {
             }).catch((error) => {
                 console.log(error);
             });
-            console.log(question);
+            // console.log(question);
             let question_array = question.map(question => question.question_id);
-            console.log(question_array);
+            // console.log(question_array);
             let questionResponse = await axios.get(GetQuestionInformationAPI, {
                 params: {
                     practice_id: practice_id,
                     question: question_array
                 }
             });
-            console.log(questionResponse);    
+            // console.log(questionResponse);    
             questionObj.value = questionResponse.data;
             updateItems();
 
@@ -136,9 +136,9 @@ function transformData(questionObj) {
         message.error('處理過程發生錯誤：資料格式異常');
         return [];
     }
-    console.log(questionObj);
+    // console.log(questionObj);
     return questionObj.map((item, index) => {
-        console.log(item);
+        // console.log(item);
         const typeMap = { 選擇題: 'radio', 簡答題: 'text' };
         let newItem = {
             original_id: item.question_id,
@@ -149,7 +149,7 @@ function transformData(questionObj) {
             selectedOption: item.student_answer,
             question_type: typeMap[item.question_type],
         };
-        console.log(item.explain);
+        // console.log(item.explain);
         if (item.question_type === '選擇題') {
             let options = [];
             for(let i = 0; i < 4; i++){
@@ -159,7 +159,7 @@ function transformData(questionObj) {
                 question.label = item[index];
                 options.push(question);
             }
-            console.log(options);
+            // console.log(options);
             //options = shuffleArray(options); // Shuffle options
             newItem.options = options;
         } 
