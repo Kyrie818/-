@@ -282,8 +282,8 @@
     function create_choiceQuesTable_columns( {modify, remove} ) {
         return [
             { type: 'selection'},
-            { title: "題目ID", key: "question_id", align: "center"},
-            { title: "測驗類型", key: "exam_type", align: "center"},
+            // { title: "題目ID", key: "question_id", align: "center"},
+            // { title: "測驗類型", key: "exam_type", align: "center"},
             {
                 title: "概念",
                 key: "concept_names",

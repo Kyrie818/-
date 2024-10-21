@@ -192,8 +192,8 @@
 
     function create_conceptTable_columns( {modify, remove} ) {
         return [
-            { title: "概念ID", key: "concept_id", align: "center"},
             { title: "概念名稱", key: "concept_name", align: "center"},
+            { title: "題目數量", key: "ques_count", align: "center"},
             {
                 title: "功能",
                 key: "actions",
