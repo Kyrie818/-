@@ -67,7 +67,7 @@ const GetQuestinFrequency = (username) => {
           else{
             let frequency = [];
             if(result && result.length > 0){
-              let max = 3;
+              let max = 2;
               result.forEach((question) => {
                 if(question.question_frequency >= max){
                   frequency.push(question.question_id);

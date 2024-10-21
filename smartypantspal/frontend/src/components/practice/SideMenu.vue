@@ -25,7 +25,7 @@
                 <Timer v-if="showTimer" @countdown-finished="handleCountdownFinished" :active="active" class="side_content" style="justify-content: center"></Timer>
 
                 <!-- Score component that shows based on the showScore condition -->
-                <Score v-if="showScore" class="side_content" v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions"></Score>
+                <!-- <Score v-if="showScore" class="side_content" v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions"></Score> -->
             </n-flex>
         </div>
     </div>

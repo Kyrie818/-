@@ -4,7 +4,7 @@ var articleModule = require('../modules/article.module');
 //在給定的範圍內隨機挑選
 function getRandom(question_id, freq){
   let randomQuestionArray = [];    //儲存被挑選到的question_id      
-  let maxLength = 10;          //預設值
+  let maxLength = 5;          //預設值
 
   //把太常出現的題目刪掉
   question_id = question_id.filter((question) => {
