@@ -89,16 +89,16 @@ watch(
 const getButtonStyle = (optionValue, questionId, selectedOption, correctAnswer) => {
     //用來判斷正確答案顯示綠框,學生選錯的顯示紅框
 
-    console.log(correctAnswer);          //該題的正確答案
-    console.log(optionValue);            //該次輪到哪個選項
-    console.log(selectedOption);         //該次選到的選項
-    console.log(gpt_results.value);
+    // console.log(correctAnswer);          //該題的正確答案
+    // console.log(optionValue);            //該次輪到哪個選項
+    // console.log(selectedOption);         //該次選到的選項
+    // console.log(gpt_results.value);
     let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
-    console.log(route.path);
+    // console.log(route.path);
     
     //&& route.path.includes('/detail')
     if (correctAnswer) {
-        console.log("enter");
+        // console.log("enter");
         // If the current option is the correct answer
         if (correctAnswer === optionValue) {
             return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #90ee90; border-width: 2px;'; // Green border
@@ -131,7 +131,7 @@ const getTextareaStyle = (index) => {
     if (route.path.includes('/detail')) {
         if (gpt_results.value && index < gpt_results.value.length) {
             const result = gpt_results.value[index];
-            console.log(result);
+            // console.log(result);
 
             if (result === '正確') {
                 return { 'border-color': '#90ee90', 'border-width': '2px', 'border-style': 'solid' };
@@ -145,14 +145,14 @@ const getTextareaStyle = (index) => {
 };
 
 function assignAnswersToItems(items, choice_question_answers) {
-    console.log(choice_question.value);
+    // console.log(choice_question.value);
 
     let answerIndex = 0;
     // Traverse the items.value array and assign the answer corresponding to the selectedOption attribute of each item
     items.value.forEach((item) => {
         if (item.question_type === 'radio' && answerIndex < choice_question_answers.value.length) {
             item.selectedOption = choice_question_answers.value[answerIndex]; // Assign corresponding answers to questions
-            console.log('Assigned:', item.selectedOption, 'to text question ID:', item.id);
+            // console.log('Assigned:', item.selectedOption, 'to text question ID:', item.id);
             answerIndex++; // Move to next answer
         }
     });
@@ -204,7 +204,7 @@ function updateTextAnswers(items, text_question_answer) {
 }
 
 onMounted(() => {
-    console.log(item.value);
+    // console.log(item.value);
     // Check if the route contains 'detail' and call the function
     if (route.fullPath.includes('detail')) {
         //extractQuestionIds();

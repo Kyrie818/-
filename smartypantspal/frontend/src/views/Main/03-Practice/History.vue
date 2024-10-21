@@ -41,7 +41,7 @@ function add_record(action) {
         params: { action: action },
         withCredentials: true,
     }).then(() => {
-        console.log("紀錄成功");
+        // console.log("紀錄成功");
     }).catch(() => {
         console.log("紀錄錯誤");
     });

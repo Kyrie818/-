@@ -46,7 +46,7 @@ import {
     UploadGPTresAPI,
     UploadstdTableAPI,
     GetAnswerAPI,
-    UploadPracticeTable
+    UploadPracticeTableAPI
   } from'@/config/ApiRoutes';
 
 const router = useRouter();
@@ -121,7 +121,7 @@ function transformData(QuestionObj) {
     const shuffledValue = shuffleArray(QuestionObj);
 
     return shuffledValue.map((item, index) => {
-      console.log(item);
+      // console.log(item);
       const degreeMap = { 簡單: 'easy', 普通: 'median', 困難: 'hard' };
       const typeMap = { 選擇題: 'radio', 簡答題: 'text' };
       let newItem = {
@@ -143,7 +143,7 @@ function transformData(QuestionObj) {
             question.label = item[index];
             options.push(question);
           }
-          console.log(options);
+          // console.log(options);
           options = shuffleArray(options); // Shuffle options
           newItem.options = options;
       } else if (item.question_type === '簡答題') {
@@ -160,49 +160,63 @@ const answeredQuestions = inject('answeredQuestions');
 
 let startTime = inject('start_time');
 let practice_id = inject('practice_id');
-console.log(practice_id.value);
+// console.log(practice_id.value);
 
 const endPractice = async () => {
   let endTime = new Date();
   let practiceTime = parseInt(endTime - startTime.value) / 1000; 
   let questionId = logUserInputs();
   answeredQuestions.value.add(items.value[currentIndex.value].original_id);
-  console.log(items.value[currentIndex.value].question_type);
+  if(items.value[currentIndex.value].question_type === 'text'){
+    uploadTextAnswer(questionId, studentShortAnwser[textindex], practiceTime, practice_id);
+  }
+  getAnswer(questionId, practiceTime);
+};
+
+
+const getAnswer = (questionId, practiceTime) => {
   axios.get(GetAnswerAPI, {
     params: {
       question_id : questionId,
+      practice_id: practice_id.value
     },
     withCredentials: true,
   }).then(response => {
-    console.log(response.data);
+    // console.log(response.data);
     let id = items.value.findIndex(function(item) {
       return item.original_id === questionId;
     });
-    calCorrectQuestion(response.data[0].answer, id);
+
+    let isCorrect = checkAnswer(response.data[0].answer, id);
     items.value[id].explain = response.data[0].explain;
     let answer = response.data[0].answer;
-    console.log(answer);
+    // console.log(answer);
+    // if(answer === null){
+    //   setTimeout(() => {
+    //     getAnswer(questionId, practiceTime);
+    //   }, 5000);
+    // }
     items.value[id].answer = answer;
     answer_value.value = response.data;
     if(items.value[currentIndex.value].question_type === 'radio'){
-      uploadRadioAnswer(questionId, student_answer[index], practiceTime, practice_id);
-    }
-    else{
-      console.log(studentShortAnwser[textindex]);
-      uploadTextAnswer(questionId, studentShortAnwser[textindex], practiceTime, practice_id);
+      uploadRadioAnswer(questionId, student_answer[index], practiceTime, practice_id, isCorrect);
     }
   }).catch(error => {
     console.log(error)
     message.error("處理過程發生錯誤:答案資訊獲取失敗");
   });
-};
+}
 
-const calCorrectQuestion = (answer, id) => {
-  console.log(answer);
-  console.log(items.value[id]);
+
+//檢查是否正確並計算答對題數
+const checkAnswer = (answer, id) => {
+  // console.log(answer);
+  // console.log(items.value[id]);
   if((items.value[id].selectedOption === answer) || (answer === '完全正確')){
     correctQuestion.value += 1;
+    return 1;
   }
+  return 0;
 }
 
 const logUserInputs = () => {
@@ -217,15 +231,15 @@ const logUserInputs = () => {
         const selectedOption = currentItem.options.find((option) => option.value === currentItem.selectedOption);
         // Add the selected option value to the student answer array, if no option is selected add 'None selected'
         student_answer.push(selectedOption ? selectedOption.value : 'None selected');
-        console.log(student_answer); // Print student answer
+        // console.log(student_answer); // Print student answer
     } else if (currentItem.question_type === 'text') {
         studentShortAnwser.push(currentItem.value ? currentItem.value : 'Unfilled');
         //student_answer.push(currentItem.value ? currentItem.value : 'Unfilled');
-        console.log(student_answer);
+        // console.log(student_answer);
     }
 
   // 输出 question_ID 和 student_answer 数组
-  console.log(question_ID, student_answer);
+  // console.log(question_ID, student_answer);
   return currentItem.original_id;
 };
 
@@ -253,7 +267,7 @@ const uploadTextAnswer = async (question_id, student_answer, practiceTime, pract
     if(currentIndex == items.length-1){
       endLock.value = false;
     }
-    console.log(response);
+    // console.log(response);
   }).catch(error => {
     console.log(error);
     message.error("儲存作答紀錄失敗");
@@ -295,21 +309,22 @@ const correctAnswers = () => {
 };
 
 // Upload student answers
-const uploadRadioAnswer = async (question_id, student_answer, practiceTime, practice_id) => {
+const uploadRadioAnswer = async (question_id, student_answer, practiceTime, practice_id, isCorrect) => {
   index++;
-  await axios.post(UploadPracticeTable, {
+  await axios.post(UploadPracticeTableAPI, {
     params: {
       question_id: question_id, 
       student_answer: student_answer,
       answer_time: practiceTime,
-      practice_id: practice_id.value
+      practice_id: practice_id.value,
+      isCorrect: isCorrect
     },
     withCredentials: true
   }).then((response) => {
     if(currentIndex == items.length-1){
       endLock.value = false;
     }
-    console.log(response);
+    // console.log(response);
   }).catch(error => {
     console.log(error);
     message.error("儲存作答紀錄失敗");

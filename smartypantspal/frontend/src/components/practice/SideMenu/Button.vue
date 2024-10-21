@@ -45,7 +45,7 @@ const bothSelected = inject('bothSelected');
 const isDisabled = computed(() => route.path !== '/main/practice/question' );
 let start_time = inject('start_time');
 let practice_id = inject('practice_id');
-console.log(practice_id.value);   
+// console.log(practice_id.value);   
 let question_array;
 
 onMounted(() => {
@@ -57,7 +57,7 @@ onMounted(() => {
 
 let questionLength = 0;
 // Handler for starting the quiz 
-const practice = async () => {
+const practice = async() => {
     if(route.path.includes('/question')){
         updateRecord();
     }
@@ -89,36 +89,67 @@ const practice = async () => {
             getQuestion
         ]);
         
-        console.log(uploadPracticeRecordResponse.data.insertId);
+        // console.log(uploadPracticeRecordResponse.data.insertId);
         practice_id.value = uploadPracticeRecordResponse.data.insertId;
 
         // 处理 getQuestionResponse
-        console.log(getQuestionResponse.data);
-        questionLength = getQuestionResponse.data.length;
-        question_array = getQuestionResponse.data;
-
-        // 上傳 practice questions
-        await axios.post(UploadPracticeQuestionAPI, {
-            params: {
-                practice_id: practice_id.value,
-                question_array: getQuestionResponse.data,
-            },
-            withCredentials: true,
-        });
-
-        console.log(question_array);
-        Question.value = getQuestionResponse.data; // Update Question object with response data
-
-        if (currentIndex) {
-            console.log('currentIndex:', currentIndex);
-            currentIndex.value = 0; // Set currentIndex to 0
-            answeredQuestions.value.clear();
+        if(getQuestionResponse.length === 0){
+            message.success('沒題目了');
         }
+        else{
+            // console.log(getQuestionResponse.data);
+            questionLength = getQuestionResponse.data.length;
+            question_array = getQuestionResponse.data;
 
-        button1Clicked.value = true;
-        router.push({
-            name: 'quiz', // Navigate to the 'quiz' route
-        });
+            // 上傳 practice questions
+            axios.post(UploadPracticeQuestionAPI, {
+                params: {
+                    practice_id: practice_id.value,
+                    question_array: getQuestionResponse.data,
+                },
+                withCredentials: true,
+            });
+
+            // console.log(question_array);
+            Question.value = getQuestionResponse.data; // Update Question object with response data
+
+            if (currentIndex) {
+                // console.log('currentIndex:', currentIndex);
+                currentIndex.value = 0; // Set currentIndex to 0
+                answeredQuestions.value.clear();
+            }
+
+            button1Clicked.value = true;
+            router.push({
+                name: 'quiz', // Navigate to the 'quiz' route
+            });
+        }
+        // console.log(getQuestionResponse.data);
+        // questionLength = getQuestionResponse.data.length;
+        // question_array = getQuestionResponse.data;
+
+        // // 上傳 practice questions
+        // axios.post(UploadPracticeQuestionAPI, {
+        //     params: {
+        //         practice_id: practice_id.value,
+        //         question_array: getQuestionResponse.data,
+        //     },
+        //     withCredentials: true,
+        // });
+
+        // console.log(question_array);
+        // Question.value = getQuestionResponse.data; // Update Question object with response data
+
+        // if (currentIndex) {
+        //     console.log('currentIndex:', currentIndex);
+        //     currentIndex.value = 0; // Set currentIndex to 0
+        //     answeredQuestions.value.clear();
+        // }
+
+        // button1Clicked.value = true;
+        // router.push({
+        //     name: 'quiz', // Navigate to the 'quiz' route
+        // });
 
     } catch (error) {
         console.error(error); // Log error to the console
@@ -158,7 +189,7 @@ const exit = () => {
 };
 
 function updateRecord(){
-    console.log(question_array);
+    // console.log(question_array);
     axios.post(UpdatePracticeRecordAPI, {
         params: {
             score: correctQuestion.value + "/" + questionLength,
@@ -166,7 +197,7 @@ function updateRecord(){
         },
         withCredentials: true,
     }).then((response) => {
-        console.log(response);
+        // console.log(response);
         router.push({
             name: 'record', 
         });

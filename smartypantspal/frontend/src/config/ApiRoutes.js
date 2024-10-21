@@ -12,7 +12,7 @@ var GetGPTjudgeAPI = BaseRoute + "/api/get_gpt_judge"
 var CatchStudentTableAPI = BaseRoute + "/api/catch_student_table"
 var UploadGPTresAPI = BaseRoute + "/api/upload_gpt_response_table"
 var UploadstdTableAPI = BaseRoute + "/api/upload_student_table"
-var UploadPracticeTable = BaseRoute + "/api//upload_practice_table";
+var UploadPracticeTableAPI = BaseRoute + "/api//upload_practice_table";
 var getPermissionAPI = BaseRoute + "/api/get_permission";
 var getWeekAPI = BaseRoute + "/api/get_week";
 var getClassAPI = BaseRoute + "/api/get_class";
@@ -96,7 +96,7 @@ export {
     CatchStudentTableAPI,
     UploadGPTresAPI,
     UploadstdTableAPI,
-    UploadPracticeTable,
+    UploadPracticeTableAPI,
     getPermissionAPI,
     getWeekAPI,
     getClassAPI,

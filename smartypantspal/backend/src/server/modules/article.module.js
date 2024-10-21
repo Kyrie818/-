@@ -49,6 +49,42 @@ const GetTestTime = (SearchValues) => {
 
 
 
+const GetQuestinFrequency = (username) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        let radio_sql = 'SELECT practice_answer.question_id, count(question_id) AS question_frequency \
+                         FROM practice_answer JOIN practice_lib ON practice_answer.practice_id = practice_lib.practice_id \
+                         WHERE student = ? AND isCorrect = 1 \
+                         GROUP BY practice_answer.question_id';
+        conn.query(radio_sql, username, (error, result) => {
+          if(error){
+            console.log(error);
+          }
+          else{
+            let frequency = [];
+            if(result && result.length > 0){
+              let max = 3;
+              result.forEach((question) => {
+                if(question.question_frequency >= max){
+                  frequency.push(question.question_id);
+                }
+              });
+            }
+            resolve(frequency);
+            conn.release();
+          }
+        });
+        
+      }
+    })
+  })
+}
+
+
 /*  8/17   */
 const GetQuestion = (SearchValues) => {
   return new Promise((resolve, reject) => {
@@ -192,12 +228,13 @@ const upload_practice_table = (insertValues) => {
         //let studentId = insertValues.studentId;
         let question_id = insertValues.question_id;
         let student_anwser = insertValues.student_answer;
+        let isCorrect = insertValues.isCorrect;
         console.log(student_anwser);
         let answer_time = insertValues.answer_time;
         //let answer_date = insertValues.answer_date;
         let practice_id = insertValues.practice_id;
-        sql = "insert into practice_answer(question_id, student_answer, answer_time, practice_id) values(?, ?, ?, ?)";
-        conn.query(sql, [question_id, student_anwser, answer_time, practice_id], (error, result) => {
+        sql = "insert into practice_answer(question_id, student_answer, answer_time, practice_id, isCorrect) values(?, ?, ?, ?, ?)";
+        conn.query(sql, [question_id, student_anwser, answer_time, practice_id, isCorrect], (error, result) => {
           if(error){
             reject(error);
           }
@@ -281,6 +318,8 @@ const CatchStudentTable = (SearchValues) => {//history顯示的
     });
   });
 };
+
+
 const GetAnswer = (SearchValues) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => { 
@@ -288,7 +327,10 @@ const GetAnswer = (SearchValues) => {
         reject(connectionError);
       } 
       else {
+        let practice_id = SearchValues.practice_id;
+        console.log(practice_id);
         let question_id = SearchValues.question_id;
+        console.log(question_id);
         let sql = 'SELECT question_id, question_type, answer FROM question_lib WHERE question_id in (?)';
         conn.query(sql, [question_id], (error, result) => {
           if(error){
@@ -296,12 +338,9 @@ const GetAnswer = (SearchValues) => {
           }
           else{
             let answerInfo;
-            if(result && result.length > 0){
-              console.log('enter');
+            if(result && result.length > 0){;
               answerInfo = Promise.all(result.map((question) => {
-                //console.log(id);
                 return new Promise((resolve, reject) => {
-                  console.log(question);
                   if(question.question_type === '選擇題'){
                     let index = question.answer.charCodeAt(0) - 64;
                     index = 'option' + index;
@@ -319,20 +358,31 @@ const GetAnswer = (SearchValues) => {
                         console.log(question.explain);
                       }
                       resolve(question);
-                      conn.release();
                     });
                   }
-                  else{
-                    question.explain = null;
-                    resolve(question);
+                  else if(question.question_type === '簡答題'){
+                    question.answer = null;
+                    sql = 'SELECT student_answer, gpt_answer, gpt_explain FROM practice_text_answer WHERE practice_id = ? AND question_id = ?';
+                    conn.query(sql, [practice_id, question_id], (error, result) => {
+                      if(error){
+                        reject(error);
+                      }
+                      else{
+                        if(result && result.length > 0){
+                          question.explain = result[0].gpt_explain;
+                          question.answer = result[0].gpt_answer;
+                          }
+                        else{
+                          console.log('text answer error');
+                        }
+                        resolve(question);
+                      }
+                    });
                   }
                 });
               }));
+              resolve(answerInfo);
             }
-            else{
-              console.log('************************');
-            }
-            resolve(answerInfo);
             conn.release();
           }
         });
@@ -340,6 +390,8 @@ const GetAnswer = (SearchValues) => {
     });
   });
 };
+
+
 
 /* POST 簡答題 */
 const uploadPracticeTextAnswer = (insertValues) => {
@@ -350,6 +402,9 @@ const uploadPracticeTextAnswer = (insertValues) => {
       } else { // Article資料表修改指定id一筆資料
         console.log(insertValues,'asdasdads','@#@##@')
         insertValues = insertValues.params;
+        console.log('66666666666666666666666666666666666')
+        console.log(insertValues);
+        console.log('66666666666666666666666666666666666')
         // let short_anwser = insertValues.short_anwser_question
         
         // insertValues['short_anwser_request_array[]'] = [insertValues['short_anwser_request_array[]']];
@@ -3532,6 +3587,7 @@ module.exports.UpdatePracticeRecord = UpdatePracticeRecord;
 module.exports.GetPracticeQuestionId = GetPracticeQuestionId;
 module.exports.UplocadPracticeQuestion = UplocadPracticeQuestion;
 module.exports.GetQuestionInformation = GetQuestionInformation;
+module.exports.GetQuestinFrequency = GetQuestinFrequency;
 
 // 辰翰 8/4
 module.exports.GetAllQuestion = GetAllQuestion;

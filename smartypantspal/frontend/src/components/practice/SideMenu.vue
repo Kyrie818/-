@@ -70,7 +70,7 @@ const options1 = ref([]);
 function get_class() {
     axios.get(getClassAPI).then(
         response => {
-            console.log(response.data);
+            // console.log(response.data);
             options1.value = response.data
         }
     ).catch(
@@ -90,7 +90,7 @@ watch(class_options, () => {
 
 
 function get_week() {
-    console.log(class_options.value)
+    // console.log(class_options.value);
     axios.get(getWeekAPI,{
         params: {
             class_id: class_options.value,
@@ -98,7 +98,7 @@ function get_week() {
         }
     }).then(
         response => {
-            console.log(response.data);
+            // console.log(response.data);
             options2.value = response.data
         }
     ).catch(
