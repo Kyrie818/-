@@ -66,16 +66,8 @@ const practice = async() => {
     let date = new Date();
     start_time.value = date;
     try {
-        const uploadPracticeRecord = axios.post(UploadPracticeRecordAPI, {
-            params: {
-                class_option: class_option.value,
-                class_range: type_option.value,
-                date: formatDateTime(date),
-            },
-            withCredentials: true,
-        });
 
-        const getQuestion = axios.get(GetQuestionAPI, {
+        const getQuestionResponse = await axios.get(GetQuestionAPI, {
             params: {
                 class_option: class_option.value,
                 type_option: '練習', 
@@ -83,21 +75,32 @@ const practice = async() => {
             },
             withCredentials: true,
         });
-
-        const [uploadPracticeRecordResponse, getQuestionResponse] = await Promise.all([
-            uploadPracticeRecord,
-            getQuestion
-        ]);
-        
-        // console.log(uploadPracticeRecordResponse.data.insertId);
-        practice_id.value = uploadPracticeRecordResponse.data.insertId;
-
-        // 处理 getQuestionResponse
-        if(getQuestionResponse.length === 0){
-            message.success('沒題目了');
+        console.log(getQuestionResponse);
+        if(getQuestionResponse.data.length === 0){
+            // message.success('題目已做完')
+            router.push({
+                name: 'record', // Navigate to the 'quiz' route
+            });
+            message.success('題目已做完');
         }
         else{
-            // console.log(getQuestionResponse.data);
+            const uploadPracticeRecord = axios.post(UploadPracticeRecordAPI, {
+                params: {
+                    class_option: class_option.value,
+                    class_range: type_option.value,
+                    date: formatDateTime(date),
+                },
+                withCredentials: true,
+            });
+
+            const [uploadPracticeRecordResponse] = await Promise.all([
+                uploadPracticeRecord,
+            ]);
+            
+            // console.log(uploadPracticeRecordResponse.data.insertId);
+            practice_id.value = uploadPracticeRecordResponse.data.insertId;
+
+            // 处理 getQuestionResponse
             questionLength = getQuestionResponse.data.length;
             question_array = getQuestionResponse.data;
 
@@ -124,32 +127,6 @@ const practice = async() => {
                 name: 'quiz', // Navigate to the 'quiz' route
             });
         }
-        // console.log(getQuestionResponse.data);
-        // questionLength = getQuestionResponse.data.length;
-        // question_array = getQuestionResponse.data;
-
-        // // 上傳 practice questions
-        // axios.post(UploadPracticeQuestionAPI, {
-        //     params: {
-        //         practice_id: practice_id.value,
-        //         question_array: getQuestionResponse.data,
-        //     },
-        //     withCredentials: true,
-        // });
-
-        // console.log(question_array);
-        // Question.value = getQuestionResponse.data; // Update Question object with response data
-
-        // if (currentIndex) {
-        //     console.log('currentIndex:', currentIndex);
-        //     currentIndex.value = 0; // Set currentIndex to 0
-        //     answeredQuestions.value.clear();
-        // }
-
-        // button1Clicked.value = true;
-        // router.push({
-        //     name: 'quiz', // Navigate to the 'quiz' route
-        // });
 
     } catch (error) {
         console.error(error); // Log error to the console

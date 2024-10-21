@@ -42,17 +42,22 @@ const articlGetQuestion = async (req, res) => {
     articleModule.GetQuestion(SearchValues)
   ]).then(([questionFrequency, questionList]) => {
     if(questionList){
-      console.log('44: enter');
+      console.log('44: enter', questionList);
       //經過隨機挑選出來的題號
       let id_array = getRandom(questionList, questionFrequency);
 
-      //根據題目去抓選項
-      articleModule.GetQuestionDetail(id_array).then((result) => {
-        res.send(result);
-      }).catch((error) => {
-        console.log(error);
-        res.send(error);
-      });
+      if(id_array && id_array.length > 0){
+        //根據題目去抓選項
+        articleModule.GetQuestionDetail(id_array).then((result) => {
+          res.send(result);
+        }).catch((error) => {
+          console.log(error);
+          res.send(error);
+        });
+      }
+      else{
+        res.send([]);
+      }
     }
   }).catch((error) => {
     console.log(error);
