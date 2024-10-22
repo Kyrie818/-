@@ -1472,7 +1472,7 @@
                 .then(
                     () => {
 
-                        console.log(selected_questions);
+                        
                         
                         // 呼叫addQuestionAPI寫入處理完的題目資料
                         axios.post(

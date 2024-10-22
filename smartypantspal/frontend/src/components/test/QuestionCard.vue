@@ -84,7 +84,6 @@ watch(
 const getButtonStyle = (optionValue, questionId, selectedOption, choice_question_answer, value) => {
     //用來判斷正確答案顯示綠框,學生選錯的顯示紅框
 
-    console.log(gpt_results.value);
     let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
     const answer = answer_value.value.find((answer) => answer.question_id === questionId);
 
@@ -124,7 +123,6 @@ const getTextareaStyle = (index) => {
     if (route.path.includes('/detail')) {
         if (gpt_results.value && index < gpt_results.value.length) {
             const result = gpt_results.value[index];
-            console.log(result);
 
             if (result === '正確') {
                 return { 'border-color': '#90ee90', 'border-width': '2px', 'border-style': 'solid' };
@@ -138,14 +136,12 @@ const getTextareaStyle = (index) => {
 };
 
 function assignAnswersToItems(items, choice_question_answers) {
-    console.log(choice_question.value);
 
     let answerIndex = 0;
     // Traverse the items.value array and assign the answer corresponding to the selectedOption attribute of each item
     items.value.forEach((item) => {
         if (item.question_type === 'radio' && answerIndex < choice_question_answers.value.length) {
             item.selectedOption = choice_question_answers.value[answerIndex]; // Assign corresponding answers to questions
-            console.log('Assigned:', item.selectedOption, 'to text question ID:', item.id);
             answerIndex++; // Move to next answer
         }
     });

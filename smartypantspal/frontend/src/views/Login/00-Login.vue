@@ -333,7 +333,6 @@ function get_allRegistry() {
                         return rest;
                     }
                 );
-                console.log(registryUsername.value)
             }
         )
         .catch(
