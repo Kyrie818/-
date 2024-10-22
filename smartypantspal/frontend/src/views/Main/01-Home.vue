@@ -150,7 +150,7 @@ function add_record(action) {
     )
     .then(
         response => {
-            console.log("紀錄成功");
+
         }
     )
     .catch(

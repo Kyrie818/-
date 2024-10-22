@@ -3056,7 +3056,9 @@ const addRecord = (inputValues) => {
 
   }
 
-  const formattedDateTime = formatDateTime( new Date() );
+  const date = new Date();
+  const taipeiTime = new Date(date.toLocaleString( 'en-US', { timeZone: 'Asia/Taipei' } ));
+  const formattedDateTime = formatDateTime( taipeiTime );
 
   const record_date = formattedDateTime.formattedDate;
   const record_time = formattedDateTime.formattedTime;

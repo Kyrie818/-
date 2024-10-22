@@ -140,7 +140,6 @@ const confirm = async () => {
     }
     try {
         const checkPasswordResponse = await axios.post(CheckPasswordAPI, {params:{newPassword:newPassword.value}, withCredentials: true});
-        console.log(checkPasswordResponse);
         
         if (checkPasswordResponse.data.isSamePassword) {
             message.warning('新密碼不能與舊密碼相同');

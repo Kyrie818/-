@@ -14,7 +14,7 @@ export function useTerminal(customCommands = {}) {
         },
         '/list': () => {
             const commandList = Object.keys(commands).join(', ');
-            console.log(commandList);
+            // console.log(commandList);
             message.info(`Available commands: ${commandList}`, { duration: 5e3, showIcon: false });
         },
         ...customCommands, // 合併自定義命令
