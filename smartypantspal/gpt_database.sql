@@ -184,7 +184,7 @@ CREATE TABLE IF NOT EXISTS `practice_lib` (
   `class` int(10) DEFAULT NULL,
   `student` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `score` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'N/A',
-  `practice_date` datetime DEFAULT NULL,
+  `practice_date` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`practice_id`),
   KEY `FK_practice_lib_class_lib` (`class`),
   CONSTRAINT `FK_practice_lib_class_lib` FOREIGN KEY (`class`) REFERENCES `class_lib` (`class_id`) ON DELETE NO ACTION ON UPDATE NO ACTION
