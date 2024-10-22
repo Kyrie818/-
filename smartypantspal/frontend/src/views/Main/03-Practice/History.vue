@@ -150,7 +150,7 @@ const columns = [
         title: '日期',
         key: 'practice_date',
         render(row) {
-            return formatDateTime(row.practice_date);
+            return row.practice_date
         }
     },
     {
