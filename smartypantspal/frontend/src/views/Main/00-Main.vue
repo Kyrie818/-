@@ -156,6 +156,7 @@ const router = useRouter();
 // Dynamic theming support
 const theme = inject('theme');
 const props = defineProps(['NewPermissions']);
+
 const placement = inject('placement');
 const ModStatus = inject('ModStatus');
 const windowWidth = ref(window.innerWidth);

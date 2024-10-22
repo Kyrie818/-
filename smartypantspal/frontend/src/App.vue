@@ -29,6 +29,7 @@ import { getPermissionAPI } from './config/ApiRoutes';
 const newtheme = ref(); // Holds the new theme value
 const theme = ref(darkTheme); // Default theme set to dark
 const PermissionsRef = { isboss: ref(false), name: ref() }; // Holds user permissions and name
+provide('PermissionsRef', PermissionsRef)
 const placement = ref('top'); // Position of global message notifications
 const timeobj = ref([
     {

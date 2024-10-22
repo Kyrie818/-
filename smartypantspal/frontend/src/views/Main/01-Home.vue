@@ -77,11 +77,16 @@ import Mail from '@/components/Home/mail.vue';
 import { addRecordAPI } from'@/config/ApiRoutes';
 import { StarOutline as unstar, Star as starred } from '@vicons/ionicons5';
 import axios from 'axios';
-
-// Initialize refs for container and router
-const container = ref(null);
-const router = useRouter();
+const PermissionsRef = inject('PermissionsRef')
 const message = useMessage();
+const router = useRouter();
+if(!PermissionsRef.isboss.value){
+    router.replace('/main/practice/record')
+    message.warning('權限不足')
+}
+// Initialize refs for container and router
+const container = ref(null); 
+
 const showMail = ref(false);
 const selectedMessageContent = ref('');
 const showForm = ref(false);

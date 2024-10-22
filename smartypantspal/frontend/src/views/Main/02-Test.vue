@@ -34,10 +34,21 @@ the main content area support scrolling to reveal more content. Page functions i
 <script setup>
 import SideMenu from '@/components/test/SideMenu.vue';
 import { ref, onBeforeUnmount, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 const QuestionObj = ref([]);
 const AnswerObj = ref([]);
 const class_options = ref();
 const type_options = ref();
+import { useMessage } from 'naive-ui';
+    const router = useRouter();
+    const message = useMessage()
+    const PermissionsRef = inject('PermissionsRef')
+    if(!PermissionsRef.isboss.value){
+        router.replace('/main/practice/record')
+        message.warning('權限不足')
+    }
+
+
 let totalScoreForChoiceQuestions = ref('');
 const handleScoreUpdate = (newScore) => {
     totalScoreForChoiceQuestions.value = newScore;

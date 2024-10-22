@@ -37,6 +37,7 @@
 
 <script setup>
     import { inject, watch, onMounted, ref } from 'vue';
+    import { useRouter } from 'vue-router';
     import records from './06-Class/records.vue'
     import student_management from './06-Class/student_management.vue'
     import ques_management from './06-Class/ques_management.vue'
@@ -44,7 +45,14 @@
     import test_management from './06-Class/test_management.vue'
     import concept_management from './06-Class/concept_management.vue'
     import registry_management from './06-Class/registry_management.vue'
-
+    import { useMessage } from 'naive-ui';
+    const router = useRouter();
+    const message = useMessage()
+    const PermissionsRef = inject('PermissionsRef')
+    if(!PermissionsRef.isboss.value){
+        router.replace('/main/practice/record')
+        message.warning('權限不足')
+    }
     const fontSize = inject('fontSize');
     watch(fontSize, (newSize) => {
         document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
