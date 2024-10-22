@@ -79,14 +79,14 @@
                     <component :is="Component" />
                 </router-view>
 
-                <div class="floatingButtonWrapper">
+                <div  v-if=false class="floatingButtonWrapper">
                     <n-float-button type="primary" @click="showModal = true" width="70px" height="70px">
                         <n-icon size="30px">
                             <Icon />
                         </n-icon>
                     </n-float-button>
                 </div>
-
+                
                 <transition name="fade">
                     <n-card
                         v-if="showModal"
