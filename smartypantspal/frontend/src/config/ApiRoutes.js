@@ -24,8 +24,6 @@ var UploadPracticeQuestionAPI = BaseRoute + '/api/upload_practice_question';
 var GetQuestionInformationAPI = BaseRoute + '/api/get_question_information';
 var sql = `${BaseRoute}/api/sql`
 
-
-
 // 辰翰 8/4 獲取question_lib所有資料
 var GetAllQuestionAPI = BaseRoute + "/api/get_allQuestion"
 // 辰翰 8/11 獲取concept_lib所有資料
@@ -78,9 +76,6 @@ var addUserToRegistry = BaseRoute + "/api/add_userToRegistry"
 var removeUserFromRegistryAPI = BaseRoute + "/api/remove_userFromRegistry"
 // 辰翰 10/4 輸入一概念集，若其中概念沒有在資料表中則新增
 var addConceptIfNotExistAPI = BaseRoute + "/api/add_conceptIfNotExist"
-
-
-
 
 export {
     BaseRoute,

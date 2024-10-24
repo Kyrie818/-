@@ -1,7 +1,7 @@
 <!-- 00-Main.vue -->
 <template>
     <n-layout class="body" :style="{ fontSize: fontSize + 'px'}" > 
-        <n-layout-header position="fixed">
+        <n-layout-header position="fixed" bordered>
             <!-- Navigation bar section -->
             <n-flex class="nav_bar" justify="space-around" size="large">
                 <!-- Application title -->
@@ -20,7 +20,7 @@
                 <User :NewPermissions="props.NewPermissions" />
             </n-flex>
         </n-layout-header>
-        <n-layout-content :style="{ overflowY: 'auto', height: 'calc(100vh - 52.8px)' }" :native-scrollbar="false">
+        <n-layout-content :style="{ overflowY: 'auto', height: 'calc(100vh - 53.4px)' }" :native-scrollbar="false">
             <!-- Main content area where router views are displayed -->
             <div>
                 <loading v-if="theme" v-model:active="isLoading" :can-cancel="false" :is-full-page="false" background-color="rgba(255, 255, 255, 1)" :opacity="1" transition="none">
@@ -79,7 +79,7 @@
                     <component :is="Component" />
                 </router-view>
 
-                <div class="floatingButtonWrapper">
+                <!-- <div class="floatingButtonWrapper">
                     <n-float-button type="primary" @click="showModal = true" width="70px" height="70px">
                         <n-icon size="30px">
                             <Icon />
@@ -116,9 +116,9 @@
                                             :ref="el => setMessageRef(el, index)"
                                             class="message"
                                             :class="msg.arrowDirection"
-                                        >
+                                        > -->
                                         <!-- <div v-for="msg in messages" :key="msg.id" ref="messageRefs" :ref="index === messages.length - 1 ? 'lastMessage' : null" class="message" :class="msg.arrowDirection"> -->
-                                            <div class="message-content">{{ msg.text }}</div>
+                                            <!-- <div class="message-content">{{ msg.text }}</div>
                                         </div>
                                     </div>
                                 </n-scrollbar>
@@ -129,7 +129,7 @@
                             </div>
                         </div>
                     </n-card>
-            </transition>
+            </transition> -->
             </div>
         </n-layout-content>
     </n-layout>
