@@ -103,7 +103,7 @@ const GetQuestion = (SearchValues) => {
         sql = 'SELECT DISTINCT question_concept.question_id FROM question_concept \
                JOIN week_concept on question_concept.concept_id = week_concept.concept_id \
                JOIN question_lib ON question_concept.question_id = question_lib.question_id \
-               WHERE week in (?) AND class_id = ? AND exam_type = ?';
+               WHERE week in (?) AND class_id = ? AND exam_type = ? AND isVerified = 1';
         conn.query(sql, [week, class_id, exam_type], async (error, result) => {
           if(error){
             reject(error);
