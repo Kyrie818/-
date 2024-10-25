@@ -75,5 +75,7 @@ router.post('/add_userToRegistry', articleCtrl.articlAddUserToRegistry);
 router.post('/remove_userFromRegistry', articleCtrl.articlRemoveUserFromRegistry);
 // 辰翰 9/12 根據ID刪除註冊表中學號
 router.post('/add_conceptIfNotExist', articleCtrl.articlAddConceptIfNotExist);
+// 辰翰 10/25 輸入0或1，更改題目之驗證狀態
+router.post('/modify_quesVerification', articleCtrl.articlModifyQuesVerification);
 
 module.exports = router;

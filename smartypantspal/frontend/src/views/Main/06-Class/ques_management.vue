@@ -190,15 +190,34 @@
             </n-icon>
             &nbsp;一鍵刪除
         </n-button>
+        <div>
+            <n-button-group  v-if="show_quesTypeButtonGroup">
+                <n-button round @click="button_showChoiceQuesTable">
+                    顯示選擇題
+                </n-button>
+                <n-button round @click="button_showShortAnsQuesTable">
+                    顯示簡答題
+                </n-button>
+            </n-button-group>
 
-        <n-button-group style="margin-right: 20px;" v-if="show_quesTypeButtonGroup">
-            <n-button round @click="button_showChoiceQuesTable">
-                顯示選擇題
-            </n-button>
-            <n-button round @click="button_showShortAnsQuesTable">
-                顯示簡答題
-            </n-button>
-        </n-button-group>
+
+            <n-switch
+                size="large"
+                style="margin: 5px; margin-left: 10px; height: auto;"
+                v-model:value="isVerified"
+                @update:value="isVerified_handleChange"
+                v-if="buttonIsVerify_show"
+            >
+                <template #checked>
+                    已驗證
+                </template>
+                <template #unchecked>
+                    未驗證
+                </template>
+            </n-switch>
+        </div>
+
+        
 
         <n-button-group v-if="show_quesTypeButtonGroup">
 
@@ -271,7 +290,7 @@
     import { NButton, NEllipsis, useMessage, useDialog } from "naive-ui";
     import { onMounted, ref } from 'vue';
     import axios from 'axios';
-    import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI, GetConceptIdByNameAPI, addQuestionByCsvAPI, addConceptIfNotExistAPI  } from'@/config/ApiRoutes';
+    import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI, GetConceptIdByNameAPI, addQuestionByCsvAPI, addConceptIfNotExistAPI, modifyQuesVerificationAPI } from'@/config/ApiRoutes';
     import { Trash } from '@vicons/ionicons5'
     import * as XLSX from 'xlsx';
     import { NTag } from 'naive-ui';
@@ -279,7 +298,7 @@
     const message = useMessage();
     const dialog = useDialog();
 
-    function create_choiceQuesTable_columns( {modify, remove} ) {
+    function create_choiceQuesTable_columns( {modify, remove, invalidate, verify} ) {
         return [
             { type: 'selection'},
             // { title: "題目ID", key: "question_id", align: "center"},
@@ -310,7 +329,7 @@
 
 
             },
-            { title: "難易度", key: "degree", align: "center"},
+            { title: "難易度", key: "degree", align: "center", width: 70},
             {
                 title: "內容", key: "content", align: "center",
                 render(row) {
@@ -349,7 +368,7 @@
                 ]
             },
 
-            { title: "答案", key: "answer", align: "center"},
+            { title: "答案", key: "answer", align: "center", width: 60},
             {
                 title: "解釋", key: "answer_explain", align: "center",
                 render(row) {
@@ -384,15 +403,59 @@
                         ]
                     );
                 }
+            },
+            {
+                title: "驗證",
+                key: "actions",
+                align: "center",
+                width: 90,
+                render(row) {
+
+                    if(isVerified.value == true) {
+                        return h(
+                            'div', [
+                                h(
+                                    NButton, {
+                                        type: "error",
+                                        style: { margin: '5px' },
+                                        tertiary: false,
+                                        disabled: invalidateButton_isDisable.value,
+                                        onClick: () => invalidate(row)
+                                    },
+                                    { default: () => "取消" }
+                                )
+                            ]
+                        );
+                    }
+                    else {
+                        return h(
+                            'div', [
+                                h(
+                                    NButton, {
+                                        type: "primary",
+                                        style: { margin: '5px' },
+                                        tertiary: false,
+                                        disabled: verifyButton_isDisable.value,
+                                        onClick: () => verify(row)
+                                    },
+                                    { default: () => "確認" }
+                                )
+                            ]
+                        );
+                    }
+
+                }
             }
         ]
     }
 
-    function create_shortAnsQuesTable_columns( {modify, remove} ) {
+
+
+    function create_shortAnsQuesTable_columns( {modify, remove, invalidate, verify} ) {
         return [
             { type: 'selection', align: "center"},
-            { title: "題目ID", key: "question_id", align: "center"},
-            { title: "測驗類型", key: "exam_type", align: "center"},
+            // { title: "題目ID", key: "question_id", align: "center"},
+            // { title: "測驗類型", key: "exam_type", align: "center"},
             
             {
                 title: "概念",
@@ -417,7 +480,6 @@
                     );
                     return concept_names;
                 }
-
 
             },
 
@@ -460,6 +522,48 @@
                         ]
                     );
                 }
+            },
+            {
+                title: "驗證",
+                key: "actions",
+                align: "center",
+                width: 90,
+                render(row) {
+
+                    if(isVerified.value == true) {
+                        return h(
+                            'div', [
+                                h(
+                                    NButton, {
+                                        type: "error",
+                                        style: { margin: '5px' },
+                                        tertiary: false,
+                                        disabled: invalidateButton_isDisable.value,
+                                        onClick: () => invalidate(row)
+                                    },
+                                    { default: () => "取消" }
+                                )
+                            ]
+                        );
+                    }
+                    else {
+                        return h(
+                            'div', [
+                                h(
+                                    NButton, {
+                                        type: "primary",
+                                        style: { margin: '5px' },
+                                        tertiary: false,
+                                        disabled: verifyButton_isDisable.value,
+                                        onClick: () => verify(row)
+                                    },
+                                    { default: () => "確認" }
+                                )
+                            ]
+                        );
+                    }
+
+                }
             }
         ]
     }
@@ -471,7 +575,14 @@
             },
             remove(row) {
                 button_removeQues(row);
+            },
+            invalidate(row) {
+                button_invalidateQues(row);
+            },
+            verify(row) {
+                button_verifyQues(row);
             }
+
         }
     );
 
@@ -482,6 +593,12 @@
             },
             remove(row) {
                 button_removeQues(row);
+            },
+            invalidate(row) {
+                button_invalidateQues(row);
+            },
+            verify(row) {
+                button_verifyQues(row);
             }
         }
     );
@@ -539,7 +656,14 @@
     };
 
     const get_allQuestion = () => {
-        axios.get(GetAllQuestionAPI)
+        axios.get(GetAllQuestionAPI,
+            {
+                params: {
+                    isVerified: isVerified.value
+                },
+                withCredentials: true
+            }
+        )
             .then(
                 response => {
                     choiceQuesTable_data.value = response.data.choiceQues_array;
@@ -893,6 +1017,9 @@
 
     const modifyButton_isDisable = ref(false);
     const removeButton_isDisable = ref(false);
+    const invalidateButton_isDisable = ref(false);
+    const verifyButton_isDisable = ref(false);
+    const buttonIsVerify_show = ref(true);
 
     function switch_normalOrBatch(mode) {
         if(mode == 'normal') {
@@ -902,9 +1029,14 @@
             // 開啟table上方功能按鈕
             show_quesTypeButtonGroup.value = true;
             show_buttonAddQues.value = true;
-            // 開啟table中修改、刪除按鈕
+            // 開啟table中修改、刪除、驗證、取消驗證按鈕
             modifyButton_isDisable.value = false;
             removeButton_isDisable.value = false;
+            invalidateButton_isDisable.value = false;
+            verifyButton_isDisable.value = false;
+
+            // 開啟切換驗證/未驗證按鈕
+            buttonIsVerify_show.value = true;
 
         }
         else if(mode == 'batch') {
@@ -914,9 +1046,15 @@
             // 關閉table上方功能按鈕
             show_quesTypeButtonGroup.value = false;
             show_buttonAddQues.value = false;
-            // 關閉table中修改、刪除按鈕
+            // 關閉table中修改、刪除、驗證、取消驗證按鈕
             modifyButton_isDisable.value = true;
             removeButton_isDisable.value = true;
+            invalidateButton_isDisable.value = true;
+            verifyButton_isDisable.value = true;
+            verifyButton_isDisable.value = true;
+
+            // 關閉切換驗證/未驗證按鈕
+            buttonIsVerify_show.value = false;
 
         }
     }
@@ -1492,6 +1630,10 @@
                                 get_allConcept();   // 成功新增後重新獲取concept_lib內容
                                 show_quesFormImportCSV.value = false;
                                 message.success("CSV匯入成功！")
+
+                                // 匯入成功後切回顯示未驗證題目
+                                isVerified.value = false;
+                                isVerified_handleChange();
                             }
                         )
                         .catch(
@@ -1603,14 +1745,43 @@
 
     }
 
+    const isVerified = ref(true);
+    
+    function isVerified_handleChange() {
+        get_allQuestion();
+    }
 
+    function button_invalidateQues(row) {
+        // console.log('invalidate: ', row.question_id);
+        modify_quesVerification(0, row.question_id);
+    }
 
+    function button_verifyQues(row) {
+        // console.log('verify: ', row.question_id);
+        modify_quesVerification(1, row.question_id);
+    }
 
-
-
-
-
-
+    function modify_quesVerification(is_verified, question_id) {
+        axios.post(
+            modifyQuesVerificationAPI, {
+                params: {
+                    isVerified: is_verified,
+                    question_id: question_id
+                },
+                withCredentials: true,
+            }
+        )
+        .then(
+            response => {
+                get_allQuestion();
+            }
+        )
+        .catch(
+            error => {
+                message.error("錯誤！");
+            }
+        )
+    }
 
 
 

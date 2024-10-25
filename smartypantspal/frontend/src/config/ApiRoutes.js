@@ -78,6 +78,8 @@ var addUserToRegistry = BaseRoute + "/api/add_userToRegistry"
 var removeUserFromRegistryAPI = BaseRoute + "/api/remove_userFromRegistry"
 // 辰翰 10/4 輸入一概念集，若其中概念沒有在資料表中則新增
 var addConceptIfNotExistAPI = BaseRoute + "/api/add_conceptIfNotExist"
+// 辰翰 10/25 輸入0或1，更改題目之驗證狀態
+var modifyQuesVerificationAPI= BaseRoute + "/api/modify_quesVerification"
 
 
 
@@ -132,5 +134,6 @@ export {
     GetAllRegistryAPI, // 辰翰 9/12
     addUserToRegistry, // 辰翰 9/12
     removeUserFromRegistryAPI, // 辰翰 9/12
-    addConceptIfNotExistAPI // 辰翰 10/5
+    addConceptIfNotExistAPI,  // 辰翰 10/5
+    modifyQuesVerificationAPI // 辰翰 10/25
  }

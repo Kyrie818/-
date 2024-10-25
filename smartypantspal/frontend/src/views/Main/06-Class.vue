@@ -18,13 +18,13 @@
                 <ques_management />
             </n-tab-pane>
 
-            <n-tab-pane name="test_management" tab="測驗管理" class="tabPane_style ">
+            <!-- <n-tab-pane name="test_management" tab="測驗管理" class="tabPane_style ">
                 <test_management />
-            </n-tab-pane>
+            </n-tab-pane> -->
 
-            <n-tab-pane name="materials_upload" tab="教材上傳" class="tabPane_style">
+            <!-- <n-tab-pane name="materials_upload" tab="教材上傳" class="tabPane_style">
                 <materials_upload />
-            </n-tab-pane>
+            </n-tab-pane> -->
 
             <n-tab-pane name="records" tab="使用紀錄" class="tabPane_style">
                 <records />
@@ -46,9 +46,11 @@
     import concept_management from './06-Class/concept_management.vue'
     import registry_management from './06-Class/registry_management.vue'
     import { useMessage } from 'naive-ui';
+
     const router = useRouter();
     const message = useMessage()
     const PermissionsRef = inject('PermissionsRef')
+
     if(!PermissionsRef.isboss.value){
         router.replace('/main/practice/record')
         message.warning('權限不足')

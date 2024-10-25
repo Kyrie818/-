@@ -89,6 +89,7 @@ CREATE TABLE question_lib
   question_type text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   answer text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   degree text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  isVerified TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (question_id)
 );
 

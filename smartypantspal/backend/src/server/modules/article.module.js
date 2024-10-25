@@ -928,7 +928,8 @@ const GetQuestionInformation = (SearchValues) => {
 
 
 // 辰翰 8/4 獲取question_lib所有資料
-const GetAllQuestion = () => {
+const GetAllQuestion = (isVerified) => {
+
   return new Promise(
     (resolve, reject) => {
       pool.getConnection(
@@ -986,7 +987,8 @@ const GetAllQuestion = () => {
                 JOIN 
                   choicequestion_detail ON question_lib.question_id = choicequestion_detail.question_id
                 WHERE
-                  question_lib.question_type = '選擇題'
+                  question_lib.question_type = '選擇題' AND
+                  question_lib.isVerified = ${isVerified}
                 GROUP BY 
                   question_lib.question_id
                 ORDER BY
@@ -1040,7 +1042,8 @@ const GetAllQuestion = () => {
                 JOIN 
                   concept_lib ON question_concept.concept_id = concept_lib.concept_id
                 WHERE
-                  question_lib.question_type = '簡答題'
+                  question_lib.question_type = '簡答題' AND
+                  question_lib.isVerified = ${isVerified}
                 GROUP BY 
                   question_lib.question_id
                 ORDER BY
@@ -3579,6 +3582,50 @@ const addDefaultConcept = (question_ids) => {
 
 }
 
+// 辰翰 10/25 輸入0或1，更改題目之驗證狀態
+const modifyQuesVerification = (isVerified, question_id) => {
+
+  console.log(isVerified);
+  console.log(question_id);
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              UPDATE
+                question_lib
+              SET
+                isVerified = '${isVerified}'
+              WHERE
+                question_id = ${question_id};`
+
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+          }
+        }
+      )
+    }
+  )
+
+}
 
 
 module.exports.GetTestTime = GetTestTime;
@@ -3658,3 +3705,5 @@ module.exports.getAllQuestionIdFromQuestionLib = getAllQuestionIdFromQuestionLib
 module.exports.getAllQuestionIdFromQuestionConcept = getAllQuestionIdFromQuestionConcept;
 // 辰翰 10/4
 module.exports.addDefaultConcept = addDefaultConcept;
+// 辰翰 10/25
+module.exports.modifyQuesVerification = modifyQuesVerification;

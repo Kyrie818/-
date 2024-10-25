@@ -217,7 +217,11 @@ const articleUploadPracticeQuestion = (req, res) => {
 
 // 辰翰 8/4 獲取question_lib所有資料
 const articlGetAllQuestion = (req, res) => {
-  articleModule.GetAllQuestion()
+
+  let isVerified = req.query.isVerified;
+  isVerified = isVerified=='true' ? 1 : 0;
+  
+  articleModule.GetAllQuestion(isVerified)
     .then(
       (result) => {
         res.send(result);
@@ -814,6 +818,26 @@ const articlAddConceptIfNotExist = (req, res) => {
   
 }
 
+// 辰翰 10/25 輸入0或1，更改題目之驗證狀態
+const articlModifyQuesVerification = (req, res) => {
+
+  const isVerified = req.body.params.isVerified;
+  const question_id = req.body.params.question_id;
+
+  articleModule.modifyQuesVerification(isVerified, question_id)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
+
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
 module.exports.articleGetStudentTable = articleGetStudentTable;
@@ -884,3 +908,5 @@ module.exports.articlAddUserToRegistry = articlAddUserToRegistry
 module.exports.articlRemoveUserFromRegistry = articlRemoveUserFromRegistry
 // 辰翰 10/4 輸入一概念集，若其中概念沒有在資料表中則新增
 module.exports.articlAddConceptIfNotExist = articlAddConceptIfNotExist
+// 辰翰 10/25 輸入0或1，更改題目之驗證狀態
+module.exports.articlModifyQuesVerification = articlModifyQuesVerification
