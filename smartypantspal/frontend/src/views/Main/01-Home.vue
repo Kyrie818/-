@@ -122,8 +122,6 @@ if(!PermissionsRef.isboss.value){
 }
 // Initialize refs for container and router
 const container = ref(null);
-const router = useRouter();
-const message = useMessage();
 const showMessage = ref(false);
 const showForm = ref(false);
 const selectedMessageContent = ref('');
