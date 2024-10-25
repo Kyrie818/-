@@ -3117,7 +3117,14 @@ const GetAllRecord = () => {
 
 
 
-            let mysqlbody = `SELECT * FROM record_lib`
+            let mysqlbody = `
+              SELECT
+                *
+              FROM
+                record_lib
+              ORDER BY 
+                record_id DESC;`
+            
             conn.query (
               mysqlbody,
               (error, result) => {
