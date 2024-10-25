@@ -24,8 +24,6 @@ var UploadPracticeQuestionAPI = BaseRoute + '/api/upload_practice_question';
 var GetQuestionInformationAPI = BaseRoute + '/api/get_question_information';
 var sql = `${BaseRoute}/api/sql`
 
-
-
 // 辰翰 8/4 獲取question_lib所有資料
 var GetAllQuestionAPI = BaseRoute + "/api/get_allQuestion"
 // 辰翰 8/11 獲取concept_lib所有資料
@@ -80,9 +78,6 @@ var removeUserFromRegistryAPI = BaseRoute + "/api/remove_userFromRegistry"
 var addConceptIfNotExistAPI = BaseRoute + "/api/add_conceptIfNotExist"
 // 辰翰 10/25 輸入0或1，更改題目之驗證狀態
 var modifyQuesVerificationAPI= BaseRoute + "/api/modify_quesVerification"
-
-
-
 
 export {
     BaseRoute,
