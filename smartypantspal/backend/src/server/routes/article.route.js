@@ -77,5 +77,11 @@ router.post('/remove_userFromRegistry', articleCtrl.articlRemoveUserFromRegistry
 router.post('/add_conceptIfNotExist', articleCtrl.articlAddConceptIfNotExist);
 // 辰翰 10/25 輸入0或1，更改題目之驗證狀態
 router.post('/modify_quesVerification', articleCtrl.articlModifyQuesVerification);
+// 嘉盛 11/11 上傳小幫手用戶的query
+router.post('/upload_user_query', articleCtrl.articlUploadUserQuery);
+// 嘉盛 11/12 得到小幫手用戶的query
+router.post('/get_user_query', articleCtrl.articlGetUserResponse);
+// 嘉盛 11/12 把用戶的query傳給gpt並得到回應
+router.post('/get_gpt_response', articleCtrl.articlGetGptResponse);
 
 module.exports = router;

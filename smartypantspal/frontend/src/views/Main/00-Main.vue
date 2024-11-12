@@ -1,139 +1,137 @@
 <!-- 00-Main.vue -->
 <template>
-    <n-layout class="body" :style="{ fontSize: fontSize + 'px'}" > 
-        <n-layout-header position="fixed" bordered>
-            <!-- Navigation bar section -->
-            <n-flex class="nav_bar" justify="space-around" size="large">
-                <!-- Application title -->
-                <div class="title">SmartyPantsPal</div>
-                <!-- Custom navigation bar component -->
-                <n-flex vertical justify="center">
-                    <navigationbar :NewPermissions="props.NewPermissions" />
-                </n-flex>
-                <!-- User component to handle user related functionalities -->
-                <n-flex class="font-adjust-buttons" align="center" v-if="isMenuVisible">
-                    <n-button-group>
-                        <n-button @click="smallFont" :disabled="fontSize <= 11">小</n-button>
-                        <n-button @click="largeFont" :disabled="fontSize >= 19">大</n-button>
-                    </n-button-group>
-                </n-flex>
-                <User :NewPermissions="props.NewPermissions" />
-            </n-flex>
-        </n-layout-header>
-        <n-layout-content :style="{ overflowY: 'auto', height: 'calc(100vh - 53.4px)' }" :native-scrollbar="false">
-            <!-- Main content area where router views are displayed -->
-            <div>
-                <loading v-if="theme" v-model:active="isLoading" :can-cancel="false" :is-full-page="false" background-color="rgba(255, 255, 255, 1)" :opacity="1" transition="none">
-                    <div class="loadingio-spinner-spinner-2by998twmg8">
-                        <div class="ldio-yzaezf3dcmj">
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                        </div>
-                    </div>
-                    <div class="loading-text">Loading</div>
-                </loading>
-
-                <loading v-else-if="!theme" v-model:active="isLoading" :can-cancel="false" :is-full-page="false" background-color="rgba(26, 43, 52, 1)" :opacity="1" transition="none">
-                    <div class="loadingio-spinner-spinner-2by998twmg8">
-                        <div class="ldio-yzaezf3dcmj">
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                        </div>
-                    </div>
-                    <div class="loading-text">Loading</div>
-                </loading>
-
-                <router-view  v-slot="{ Component }" :NewPermissions="props.NewPermissions" v-model="theme">
-                    <!-- <transition
-              :name="transitionName"
-              mode="out-in"
-              :duration="500"
-            > -->
-                    <!-- <transition
-              name="fade"
-              mode="out-in"
-              :duration="300"
-            >
-              <component :is="Component" />
-            </transition> -->
-                    <component :is="Component" />
-                </router-view>
-
-                <!-- <div class="floatingButtonWrapper">
-                    <n-float-button type="primary" @click="showModal = true" width="70px" height="70px">
-                        <n-icon size="30px">
-                            <Icon />
-                        </n-icon>
-                    </n-float-button>
-                </div>
-                
-                <transition name="fade">
+    <n-layout class="body" :style="{ fontSize: fontSize + 'px' }"> 
+      <!-- 頁面頂部導航欄 -->
+      <n-layout-header position="fixed" bordered>
+        <n-flex class="nav_bar" justify="space-around" size="large">
+          <!-- 應用標題 -->
+          <div class="title">SmartyPantsPal</div>
+          <!-- 自定義導航欄組件 -->
+          <n-flex vertical justify="center">
+            <navigationbar :NewPermissions="props.NewPermissions" />
+          </n-flex>
+          <!-- 用戶功能 -->
+          <n-flex class="font-adjust-buttons" align="center" v-if="isMenuVisible">
+            <n-button-group>
+              <n-button @click="smallFont" :disabled="fontSize <= 11">小</n-button>
+              <n-button @click="largeFont" :disabled="fontSize >= 19">大</n-button>
+            </n-button-group>
+          </n-flex>
+          <User :NewPermissions="props.NewPermissions" />
+        </n-flex>
+      </n-layout-header>
+  
+      <!-- 內容區域 -->
+      <n-layout-content :style="{ overflowY: 'auto', height: 'calc(100vh - 53.4px)' }" :native-scrollbar="false">
+        <div>
+          <!-- 加載動畫 -->
+          <loading
+            v-if="theme"
+            v-model:active="isLoading"
+            :can-cancel="false"
+            :is-full-page="false"
+            background-color="rgba(255, 255, 255, 1)"
+            :opacity="1"
+            transition="none"
+          >
+            <div class="loadingio-spinner-spinner-2by998twmg8">
+              <div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div>
+              </div>
+            </div>
+            <div class="loading-text">Loading</div>
+          </loading>
+  
+          <loading
+            v-else-if="!theme"
+            v-model:active="isLoading"
+            :can-cancel="false"
+            :is-full-page="false"
+            background-color="rgba(26, 43, 52, 1)"
+            :opacity="1"
+            transition="none"
+          >
+            <div class="loadingio-spinner-spinner-2by998twmg8">
+              <div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div>
+              </div>
+            </div>
+            <div class="loading-text">Loading</div>
+          </loading>
+  
+          <!-- Router 視圖 -->
+          <router-view v-slot="{ Component }">
+            <transition name="fade" mode="out-in" :duration="300">
+              <component :is="Component" :NewPermissions="props.NewPermissions" />
+            </transition>
+          </router-view>
+  
+          <!-- 浮動按鈕 -->
+          <div class="floatingButtonWrapper">
+            <n-float-button type="primary" @click="showModal = true" width="70px" height="70px">
+              <n-icon size="30px">
+                <Icon />
+              </n-icon>
+            </n-float-button>
+          </div>
+          
+          <!-- 彈出卡片 -->
+          <transition name="fade">
                     <n-card
                         v-if="showModal"
                         title="小幫手"
                         closable
                         @close="handleClose"
                         :class="{ lightheme: theme, darktheme: !theme }"
-                        style="position: fixed; "
+                        :style="{ width: cardWidth + 'px', height: cardHeight + 'px', top: cardTop + 'px', left: cardLeft + 'px', position: 'fixed' }"
                     >
-                        <template #header>
-                            <div class="header">
-                                <n-icon @click="showModal = false" size="20px" class="close-icon">
-                                    <Icon name="close" />
-                                </n-icon>
-                                <span>小幫手</span>
-                            </div>
-                        </template>
-                        <div class="chat-container">
-                            <div class="chat" >
-                                <n-scrollbar  ref="scrolldown" style="height: 355px" trigger="none" >
-                                    <n-scrollbar  ref="scrolldown" class="scrollbar" trigger="none" >
-                                    <div class="messages" >
-                                        <div
-                                            v-for="(msg, index) in messages"
-                                            :key="msg.id"
+                        <!-- 左上角可調整大小的手柄 -->
+                        <div class="resize-handle" @mousedown="startResizing"></div>
 
-                                            :ref="el => setMessageRef(el, index)"
-                                            class="message"
-                                            :class="msg.arrowDirection"
-                                        > -->
-                                        <!-- <div v-for="msg in messages" :key="msg.id" ref="messageRefs" :ref="index === messages.length - 1 ? 'lastMessage' : null" class="message" :class="msg.arrowDirection"> -->
-                                            <!-- <div class="message-content">{{ msg.text }}</div>
-                                        </div>
-                                    </div>
-                                </n-scrollbar>
-                                </n-scrollbar>
-                                <div class="input-wrapper">
-                                    <input v-model="newMessage" @keydown.enter="sendMessage" placeholder="Type a message..." class="input"/>
-                                </div>
+                        <template #header>
+                        <div class="header">
+                            <n-icon @click="showModal = false" size="20px" class="close-icon">
+                            <Icon name="close" />
+                            </n-icon>
+                            <span>小幫手</span>
+                        </div>
+                        </template>
+
+                        <!-- 聊天內容區域 -->
+                        <div class="chat-container">
+                        <n-scrollbar ref="scrolldown" style="height: 355px" trigger="none">
+                            <div class="messages">
+                            <div
+                                v-for="(msg, index) in messages"
+                                :key="msg.id"
+                                class="message"
+                                :class="msg.arrowDirection"
+                            >
+                                <div class="message-content">{{ msg.text }}</div>
                             </div>
+                            </div>
+                        </n-scrollbar>
+                        <div class="input-wrapper">
+                            <input
+                            v-model="newMessage"
+                            @keydown.enter="sendMessage"
+                            placeholder="Type a message..."
+                            class="input"
+                            />
+                        </div>
                         </div>
                     </n-card>
-            </transition> -->
-            </div>
-        </n-layout-content>
+                    </transition>
+
+        </div>
+      </n-layout-content>
     </n-layout>
-</template>
+  </template>
+  
 
 <script setup>
 import { inject, onMounted, onUnmounted, provide, ref, nextTick } from 'vue';
@@ -147,7 +145,7 @@ import { logoutAPI } from '@/config/ApiRoutes';
 import Loading from 'vue-loading-overlay';
 import 'vue-loading-overlay/dist/css/index.css';
 import { ChatbubbleEllipsesSharp as Icon } from '@vicons/ionicons5';
-
+import { UploadUserQueryAPI,GetGptResponseAPI } from '@/config/ApiRoutes';
 // Hook initialization for dialog, message, and router functionalities
 const dialog = useDialog();
 const message = useMessage();
@@ -367,17 +365,63 @@ const newMessage = ref('');
 const scrolldown = ref(null);
 const messageRefs = ref([]);
 
-const sendMessage = () => {
+const sendMessage = async () => {
+    // 1. 檢查用戶輸入是否為空
     if (newMessage.value.trim()) {
-        messages.value.push({ id: Date.now(), text: newMessage.value, arrowDirection: 'right-arrow' });
+        const messageContent = newMessage.value;
+        const userQueryTime = new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+        // 2. 將用戶訊息加入到聊天記錄中
+        messages.value.push({ 
+            id: Date.now(), 
+            text: messageContent, 
+            arrowDirection: 'right-arrow' 
+        });
+
+        // 3. 清空輸入框
         newMessage.value = '';
 
-        // 模擬回應訊息
-        setTimeout(() => {
-            messages.value.push({ id: Date.now() + 1, text: '₍₍ (ง ˘ω˘ )ว ⁾⁾ ', arrowDirection: 'left-arrow' });
-        }, 380);
+        try {
+            // 4. 上傳用戶訊息到資料庫
+            await axios.post(UploadUserQueryAPI, {
+                params: {
+                    user_id: props.NewPermissions.name.value,
+                    user_query: messageContent,
+                    user_query_time: userQueryTime
+                }
+            });
+            console.log('User message saved to database successfully');
+
+            // 5. 調用後端 API 獲取 GPT 回應
+            const response = await axios.post(GetGptResponseAPI, {
+                params: {
+                    user_id: props.NewPermissions.name.value,
+                    user_query: messageContent,
+                    user_query_time: userQueryTime
+                }
+            });
+            
+            // 6. 將 GPT 回應加入聊天記錄
+            const gptResponse = response.data;
+            messages.value.push({ 
+                id: Date.now() + 1, 
+                text: gptResponse, 
+                arrowDirection: 'left-arrow' 
+            });
+
+        } catch (error) {
+            console.error('Failed to handle user message or get GPT response:', error);
+            // 顯示錯誤訊息
+            messages.value.push({ 
+                id: Date.now() + 2, 
+                text: 'Sorry, something went wrong. Please try again later.', 
+                arrowDirection: 'left-arrow' 
+            });
+        }
     }
 };
+
+
 
 // 監聽 messages 的變化
 watch(messages, async () => {
@@ -392,6 +436,19 @@ watch(messages, async () => {
 const setMessageRef = (el, index) => {
     messageRefs.value[index] = el;
 };
+
+function formatDateTime(date) {
+    const d = new Date(date);
+    const taipeiTime = new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+    const year = taipeiTime.getFullYear();
+    const month = `0${taipeiTime.getMonth() + 1}`.slice(-2);
+    const day = `0${taipeiTime.getDate()}`.slice(-2);
+    const hour = `0${taipeiTime.getHours()}`.slice(-2);
+    const minute = `0${taipeiTime.getMinutes()}`.slice(-2);
+    const second = `0${taipeiTime.getSeconds()}`.slice(-2);
+    return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+}
+
 </script>
 
 <style scoped>

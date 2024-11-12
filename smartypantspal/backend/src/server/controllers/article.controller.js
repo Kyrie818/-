@@ -837,6 +837,58 @@ const articlModifyQuesVerification = (req, res) => {
     )
   
 }
+// 嘉盛 11/11 上傳小幫手用戶的query
+const articlUploadUserQuery = (req, res) => {
+  const insertValues = req.body;
+  articleModule.UploadUserQuery(insertValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+
+
+// 嘉盛 11/12 把用戶的query傳給gpt並得到回應
+const articlGetGptResponse = (req, res) => {
+  const user_id = req.body.params.user_id;
+  const user_query = req.body.params.user_query;
+  const user_query_time = req.body.params.user_query_time; 
+  console.log(user_id)
+  console.log(user_query)
+  console.log(user_query_time)
+
+  articleModule.GetGptResponse(user_id, user_query,user_query_time)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+}
+
+//嘉盛 11/12 module未寫
+const articlGetUserResponse = (req, res) => {//module未寫
+
+  const inputValues = req.query;
+
+  articleModule.GetUserResponse(inputValues)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+  
+}
 
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
@@ -910,3 +962,9 @@ module.exports.articlRemoveUserFromRegistry = articlRemoveUserFromRegistry
 module.exports.articlAddConceptIfNotExist = articlAddConceptIfNotExist
 // 辰翰 10/25 輸入0或1，更改題目之驗證狀態
 module.exports.articlModifyQuesVerification = articlModifyQuesVerification
+// 嘉盛 11/11 上傳小幫手用戶的query
+module.exports.articlUploadUserQuery = articlUploadUserQuery
+// 嘉盛 11/12 得到小幫手用戶的query
+module.exports.articlGetUserResponse = articlGetUserResponse
+// 嘉盛 11/12 把用戶的query傳給gpt並得到回應
+module.exports.articlGetGptResponse = articlGetGptResponse
