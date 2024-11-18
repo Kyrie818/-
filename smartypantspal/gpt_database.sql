@@ -260,8 +260,8 @@ CREATE TABLE inquiry_lib
 	title text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
 	content text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
 	createTime text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-	student_isRead TINYINT(1) NOT NULL DEFAULT NULL,
-	admin_isRead TINYINT(1) NOT NULL DEFAULT NULL,
+	student_isRead TINYINT(1) DEFAULT NULL,
+	admin_isRead TINYINT(1) DEFAULT NULL,
 
 	login_id INT NOT NULL,
 
@@ -274,7 +274,7 @@ CREATE TABLE inquiry_response
 	response_id INT NOT NULL AUTO_INCREMENT,
 	content text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
 	responseTime text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-	isAdmin TINYINT(1) NOT NULL DEFAULT NULL, -- 用於檢查該resonpse是管理員還是學生所回
+	isAdmin TINYINT(1) DEFAULT NULL, -- 用於檢查該resonpse是管理員還是學生所回
 	
 	login_id INT NOT NULL,
 	inquiry_id INT NOT NULL,
