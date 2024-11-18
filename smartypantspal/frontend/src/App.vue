@@ -20,8 +20,8 @@
 <script setup>
 import { provide, ref, onMounted, watchEffect } from 'vue';
 import { darkTheme } from 'naive-ui';
-import darkthemeOverrides from './assets/naive-ui-dark-theme-overrides.json';
-import lightthemeOverrides from './assets/naive-ui-light-theme-overrides.json'; // Currently not using customized light, the one using is default by Naive UI
+import darkthemeOverrides from './styles/themes/naive-ui-dark-theme-overrides.json';
+import lightthemeOverrides from './styles/themes/naive-ui-light-theme-overrides.json'; // Currently not using customized light, the one using is default by Naive UI
 import axios from 'axios';
 import { getPermissionAPI } from './config/ApiRoutes';
 

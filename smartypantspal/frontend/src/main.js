@@ -5,7 +5,7 @@ import store from './store';
 import App from './App.vue';
 import router from './router';
 import naive from 'naive-ui';
-import './assets/style.css';
+import './styles/style.css';
 import axios from 'axios';
 import { LoadingPlugin } from 'vue-loading-overlay';
 import 'vue-loading-overlay/dist/css/index.css';
