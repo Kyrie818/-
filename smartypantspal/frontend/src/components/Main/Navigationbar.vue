@@ -127,11 +127,11 @@ const menuOptions = ref([
       RouterLink,
       
       { to: { name: "manage" } },
-      { default: () => 'Backend System' }
+      { default: () => '後臺系統' }
     ),
     key: 'manage',
     // show: props.NewPermissions.isboss.value,
-    show: false, 
+    show: true, 
     icon: renderIcon(Terminal)
   },
   {

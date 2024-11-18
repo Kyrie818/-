@@ -252,6 +252,42 @@ CREATE TABLE IF NOT EXISTS `practice_question` (
 
 
 
+-- 後臺系統資料表 --
+
+CREATE TABLE inquiry_lib
+(
+	inquiry_id INT NOT NULL AUTO_INCREMENT,
+	title text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+	content text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+	createTime text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+	student_isRead TINYINT(1) NOT NULL DEFAULT NULL,
+	admin_isRead TINYINT(1) NOT NULL DEFAULT NULL,
+
+	login_id INT NOT NULL,
+
+	PRIMARY KEY (inquiry_id),
+	FOREIGN KEY (login_id) REFERENCES login(login_id) ON DELETE CASCADE
+);
+
+CREATE TABLE inquiry_response
+(
+	response_id INT NOT NULL AUTO_INCREMENT,
+	content text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+	responseTime text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+	isAdmin TINYINT(1) NOT NULL DEFAULT NULL, -- 用於檢查該resonpse是管理員還是學生所回
+	
+	login_id INT NOT NULL,
+	inquiry_id INT NOT NULL,
+
+	PRIMARY KEY (response_id),
+	FOREIGN KEY (login_id) REFERENCES login(login_id) ON DELETE CASCADE,
+	FOREIGN KEY (inquiry_id) REFERENCES inquiry_lib(inquiry_id) ON DELETE CASCADE
+);
+
+
+
+
+
 -- 建立資料(原gpt_database) --
 
 REPLACE INTO `login` (`login_id`, `email`, `password`, `username`, `isboss`, `session_id`) VALUES
@@ -451,3 +487,13 @@ REPLACE INTO `question_concept` (`question_concept_id`, `question_id`, `concept_
 	(7, 5, 7);
 
 -- 建立資料(題目、選項、答案) END --  
+
+
+
+
+
+-- 建立資料(後臺系統) --
+
+
+
+-- 建立資料(後臺系統) END --
