@@ -62,6 +62,7 @@ router.post('/get_ConceptIdByName', articleCtrl.articlGetConceptIdByName);
 router.get('/add_record', articleCtrl.articlAddRecord);
 // 辰翰 9/10 獲取所有使用紀錄
 router.get('/get_allRecord', articleCtrl.articlGetAllRecord);
+
 // 羽喬 9/11 更新使用者密碼
 router.post('/ChangePassword', articleCtrl.articlChangePassword);
 // 羽喬 9/13 抓舊密碼
@@ -77,5 +78,7 @@ router.post('/remove_userFromRegistry', articleCtrl.articlRemoveUserFromRegistry
 router.post('/add_conceptIfNotExist', articleCtrl.articlAddConceptIfNotExist);
 // 辰翰 10/25 輸入0或1，更改題目之驗證狀態
 router.post('/modify_quesVerification', articleCtrl.articlModifyQuesVerification);
+// 辰翰 11/18 根據現有題目及選項內容重新生成選項
+router.post('/option_regenerate', articleCtrl.articlOptionRegenerate);
 
 module.exports = router;

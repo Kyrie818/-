@@ -63,13 +63,21 @@
                     </n-form-item>
                     
                     <n-form-item label="選項A" path="option1" v-if="show_quesFormOptions">
-                        <n-input
-                            v-model:value="quesForm_value.option1"
-                            type="textarea"
-                            placeholder="請輸入選項內容"
-                            :autosize="{minRows: 1}"
-                            style="width: calc(100% - 30px);"
-                        />
+                        <n-input-group>
+                            <n-input
+                                v-model:value="quesForm_value.option1"
+                                type="textarea"
+                                placeholder="請輸入選項內容"
+                                :autosize="{minRows: 1}"
+                                :disabled="quesForm_option1_input_isDisable"
+                                style="width: calc(100% - 120px); margin-right: 5px;"
+                            />
+
+                            <n-button type="primary" size="medium" :disabled="quesForm_option1_button_isDisable" @click="button_optionRegenerate('A')">
+                                生成
+                            </n-button>
+                        </n-input-group>
+                        
                     </n-form-item>
 
                     <n-form-item label="選項B" path="option2" v-if="show_quesFormOptions">
@@ -291,6 +299,7 @@
     import { onMounted, ref } from 'vue';
     import axios from 'axios';
     import { GetAllQuestionAPI, GetAllConceptAPI, addQuestionAPI, removeQuesAPI, modifyQuesAPI, GetConceptIdByNameAPI, addQuestionByCsvAPI, addConceptIfNotExistAPI, modifyQuesVerificationAPI } from'@/config/ApiRoutes';
+    import { option_regenerate } from "./classAPI";
     import { Trash } from '@vicons/ionicons5'
     import * as XLSX from 'xlsx';
     import { NTag } from 'naive-ui';
@@ -1616,10 +1625,10 @@
                         axios.post(
                             addQuestionByCsvAPI, {
                                 params: {
-
+                                
                                     question_type: question_type,
                                     selected_questions: selected_questions
-
+                                
                                 },
                                 withCredentials: true,
                             }
@@ -1781,6 +1790,37 @@
                 message.error("錯誤！");
             }
         )
+    }
+
+    const quesForm_option1_input_isDisable = ref(false);
+    const quesForm_option1_button_isDisable = ref(false);
+
+    async function button_optionRegenerate(option) {
+
+        const messageInstance = message.loading("載入中，請稍候...");
+        quesForm_option1_input_isDisable.value = true;
+        quesForm_option1_button_isDisable.value = true;
+        
+        setTimeout(
+            async() => {
+                
+                const result = await option_regenerate(quesForm_value.value, option)
+                console.log(result);
+
+                quesForm_option1_input_isDisable.value = false;
+                quesForm_option1_button_isDisable.value = false;
+
+
+                quesForm_value.value.option1 = result.revised_option
+                quesForm_value.value.answer = result.revised_answer
+                
+                messageInstance.destroy(); // 掛載完成後關閉 loading
+            },
+            1e3 // 至少1000毫秒(1秒)
+        );
+
+
+
     }
 
 

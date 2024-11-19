@@ -78,6 +78,8 @@ var removeUserFromRegistryAPI = BaseRoute + "/api/remove_userFromRegistry"
 var addConceptIfNotExistAPI = BaseRoute + "/api/add_conceptIfNotExist"
 // 辰翰 10/25 輸入0或1，更改題目之驗證狀態
 var modifyQuesVerificationAPI= BaseRoute + "/api/modify_quesVerification"
+// 辰翰 11/18 根據現有題目及選項內容重新生成選項
+var optionRegenerateAPI = BaseRoute + "/api/option_regenerate"
 
 export {
     BaseRoute,
@@ -130,5 +132,6 @@ export {
     addUserToRegistry, // 辰翰 9/12
     removeUserFromRegistryAPI, // 辰翰 9/12
     addConceptIfNotExistAPI,  // 辰翰 10/5
-    modifyQuesVerificationAPI // 辰翰 10/25
+    modifyQuesVerificationAPI, // 辰翰 10/25
+    optionRegenerateAPI // 辰翰 11/18
  }
