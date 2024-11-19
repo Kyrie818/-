@@ -16,7 +16,7 @@
             </n-grid>
         </n-radio-group>
         <!-- If the question type is short answer -->
-        <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(textIndices[item.id])" />
+        <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(item)" />
         <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
         <template #footer>
             <div>
@@ -97,7 +97,7 @@ const getButtonStyle = (optionValue, questionId, selectedOption, correctAnswer) 
     // console.log(route.path);
     
     //&& route.path.includes('/detail')
-    if (correctAnswer) {
+    if (correctAnswer && selectedOption !== 'None selected' && selectedOption) {
         // console.log("enter");
         // If the current option is the correct answer
         if (correctAnswer === optionValue) {
@@ -127,18 +127,12 @@ const textIndices = computed(() => {
     return indices;
 });
 
-const getTextareaStyle = (index) => {
-    if (route.path.includes('/detail')) {
-        if (gpt_results.value && index < gpt_results.value.length) {
-            const result = gpt_results.value[index];
-            // console.log(result);
-
-            if (result === '正確') {
-                return { 'border-color': '#90ee90', 'border-width': '2px', 'border-style': 'solid' };
-            } else if (result === '錯誤') {
-                return { 'border-color': '#ff6347', 'border-width': '2px', 'border-style': 'solid' };
-            }
-        }
+const getTextareaStyle = (answerInfo) => {
+    if(answerInfo.answer === '完全正確'){
+        return { 'border-color': '#90ee90', 'border-width': '2px', 'border-style': 'solid' };
+    }
+    else if(answerInfo.answer === '無作答' || answerInfo.answer === '部分正確'){
+        return { 'border-color': '#ff6347', 'border-width': '2px', 'border-style': 'solid' };
     }
     // If the result does not exist or has no answer status, return the default style
     return;

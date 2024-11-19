@@ -170,7 +170,9 @@ const endPractice = async () => {
   if(items.value[currentIndex.value].question_type === 'text'){
     uploadTextAnswer(questionId, studentShortAnwser[textindex], practiceTime, practice_id);
   }
-  getAnswer(questionId, practiceTime);
+  else{
+    getAnswer(questionId, practiceTime);
+  }
 };
 
 
@@ -190,17 +192,9 @@ const getAnswer = (questionId, practiceTime) => {
     let isCorrect = checkAnswer(response.data[0].answer, id);
     // items.value[id].explain = response.data[0].explain;
     let answer = response.data[0].answer;
-    // console.log(answer);
-    // if(answer === null){
-    //   setTimeout(() => {
-    //     getAnswer(questionId, practiceTime);
-    //   }, 5000);
-    // }
     items.value[id].answer = answer;
     answer_value.value = response.data;
-    if(items.value[currentIndex.value].question_type === 'radio'){
-      uploadRadioAnswer(questionId, student_answer[index], practiceTime, practice_id, isCorrect);
-    }
+    uploadRadioAnswer(questionId, student_answer[index], practiceTime, practice_id, isCorrect);
   }).catch(error => {
     console.log(error)
     message.error("處理過程發生錯誤:答案資訊獲取失敗");
@@ -252,26 +246,32 @@ function ExtractAnswer() {
     return answers;
 }
 
+
 // Upload short answer data
 const uploadTextAnswer = async (question_id, student_answer, practiceTime, practice_id) => {
   textindex++;
-  await axios.post(UploadGPTresAPI, {
-    params: {
-      question_id: question_id, 
-      student_answer: student_answer,
-      answer_time: practiceTime,
-      practice_id: practice_id.value
-    },
-    withCredentials: true
-  }).then((response) => {
-    if(currentIndex == items.length-1){
-      endLock.value = false;
-    }
-    // console.log(response);
-  }).catch(error => {
+  try{
+    let textAnswer = await axios.post(UploadGPTresAPI, {
+      params: {
+        question_id: question_id, 
+        student_answer: student_answer,
+        answer_time: practiceTime,
+        practice_id: practice_id.value
+      },
+      withCredentials: true
+    });
+    let id = items.value.findIndex(function(item) {
+      return item.original_id === question_id;
+    });
+    let gpt_answer = textAnswer.data.gpt_answer;
+    items.value[id].answer = gpt_answer
+    answer_value.value = textAnswer
+
+  }
+  catch(error){
     console.log(error);
     message.error("儲存作答紀錄失敗");
-  });
+  }
 };
 
 // Calculate and check answers

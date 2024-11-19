@@ -360,25 +360,6 @@ const GetAnswer = (SearchValues) => {
                       resolve(question);
                     });
                   }
-                  else if(question.question_type === '簡答題'){
-                    question.answer = null;
-                    sql = 'SELECT student_answer, gpt_answer, gpt_explain FROM practice_text_answer WHERE practice_id = ? AND question_id = ?';
-                    conn.query(sql, [practice_id, question_id], (error, result) => {
-                      if(error){
-                        reject(error);
-                      }
-                      else{
-                        if(result && result.length > 0){
-                          question.explain = result[0].gpt_explain;
-                          question.answer = result[0].gpt_answer;
-                          }
-                        else{
-                          console.log('text answer error');
-                        }
-                        resolve(question);
-                      }
-                    });
-                  }
                 });
               }));
               resolve(answerInfo);
@@ -391,96 +372,6 @@ const GetAnswer = (SearchValues) => {
   });
 };
 
-
-
-/* POST 簡答題 */
-const uploadPracticeTextAnswer = (insertValues) => {
-  return new Promise((resolve, reject) => {
-    pool.getConnection((connectionError, conn) => { // 資料庫連線
-      if (connectionError) {
-        reject(connectionError); // 若連線有問題回傳錯誤
-      } else { // Article資料表修改指定id一筆資料
-        console.log(insertValues,'asdasdads','@#@##@')
-        insertValues = insertValues.params;
-        console.log('66666666666666666666666666666666666')
-        console.log(insertValues);
-        console.log('66666666666666666666666666666666666')
-        // let short_anwser = insertValues.short_anwser_question
-        
-        // insertValues['short_anwser_request_array[]'] = [insertValues['short_anwser_request_array[]']];
-        //let short_answer_request_string = insertValues['short_anwser_request_array'].join(',');
-        //此行以上的join寫法是舊版的以下的join寫法是vue的
-        // let short_answer_request_string = insertValues['short_anwser_request_array[]'].value.join(',');
-        //console.log(short_answer_request_string,'#@$@@$$@@@@@@@@@@@@@@@@@@@@@@@@@@')
-
-        // insertValues['short_question_arr[]'] = [insertValues['short_question_arr[]']];
-        // let short_question_request_string = insertValues['short_question_arr'].join(',');
-        // console.log(short_question_request_string,'#@$@$@$@@@@@@@@@@@@@@@@@@@@@@@@@@')
-
-        conn.query('INSERT INTO practice_text_answer(question_id, student_answer, answer_time, practice_id) values(?, ?, ?, ?)', 
-        [insertValues.question_id, insertValues.student_answer, insertValues.answer_time, insertValues.practice_id], (error, result) => {
-          if (error) {
-            console.error('SQL error: ', error);// 寫入資料庫有問題時回傳錯誤
-            reject(error);
-          } 
-          else  {
-
-            console.log('*************');
-            // //pythonProcess product version
-            // const pythonProcess = exec('/usr/src/app/venv/bin/python gpt.py', (error, stdout, stderr) => {
-            //   if (error) {
-            //     console.error(`exec error: ${error}`);
-            //     return;
-            //   }
-            //   console.log(`Python output: ${stdout}`);
-            // }); // 替换 'your_script.py', 'arg1', 'arg2' 为实际的 Python 脚本路径和参数
-
-            // //pythonProcess dev version
-            const pythonProcess = spawn('python', ['gpt.py']);
-
-            // let gpt_id 
-            pythonProcess.stdout.on('data', (data) => {
-              console.log(`stdout: ${data}`);
-              resolve(data)
-              // gpt_id = data
-            });
-
-            pythonProcess.stderr.on('data', (data) => {
-              console.error(`stderr: ${data}`);
-            });
-
-            pythonProcess.on('close', (code) => {
-              console.log(`subprocess exited with exit code ${code}`);
-              conn.release(); // Python 脚本执行完成，释放数据库连接
-              if (code === 0) {
-                // let mysqlbody = `SELECT * FROM gpt_judge where gpt_id = ?`
-                // conn.query(mysqlbody,[gpt_id], (error, result) => {  // Article撈取所有欄位的值組
-                //   console.log(result)
-                //   if (error) {
-                //     console.error('SQL error: ', error);
-                //     reject(error); // 寫入資料庫有問題時回傳錯誤
-                //   } else {
-                //     resolve(result); // 撈取成功回傳 JSON 資料
-                //     console.log("搜尋")
-                //   }
-                //   conn.release();
-                // }
-                // );
-                // resolve(result); 
-                console.log(code)
-                resolve(result); // 如果 Python 脚本成功执行，解析 Promise
-              } 
-              else {
-                reject(new Error(`Python 脚本执行失败，退出码 ${code}`)); // 如果 Python 脚本执行失败，拒绝 Promise
-              }
-            });
-          }
-          conn.release();
-        });
-      }
-    });
-  });
-};
 
 /*  Article GET 取得  */
 const GetGptJudge = (SearchValues) => {
@@ -3642,7 +3533,6 @@ module.exports.upload_student_table = upload_student_table;
 module.exports.GetStudentTable = GetStudentTable;
 module.exports.CatchStudentTable = CatchStudentTable;
 module.exports.GetAnswer = GetAnswer;
-module.exports.uploadPracticeTextAnswer = uploadPracticeTextAnswer;
 module.exports.GetGptJudge = GetGptJudge;
 module.exports.upload_practice_table = upload_practice_table;
 module.exports.GetWeek = GetWeek;
