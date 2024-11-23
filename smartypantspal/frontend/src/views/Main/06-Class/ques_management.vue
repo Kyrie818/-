@@ -81,33 +81,52 @@
                     </n-form-item>
 
                     <n-form-item label="選項B" path="option2" v-if="show_quesFormOptions">
-                        <n-input
-                            v-model:value="quesForm_value.option2"
-                            type="textarea"
-                            placeholder="請輸入選項內容"
-                            :autosize="{minRows: 1}"
-                            style="width: calc(100% - 30px);"
-                        />
+                        <n-input-group>
+                            <n-input
+                                v-model:value="quesForm_value.option2"
+                                type="textarea"
+                                placeholder="請輸入選項內容"
+                                :autosize="{minRows: 1}"
+                                :disabled="quesForm_option2_input_isDisable"
+                                style="width: calc(100% - 120px); margin-right: 5px;"
+                            />
+                            <n-button type="primary" size="medium" :disabled="quesForm_option2_button_isDisable" @click="button_optionRegenerate('B')">
+                                生成
+                            </n-button>
+                        </n-input-group>
                     </n-form-item>
 
                     <n-form-item label="選項C" path="option3" v-if="show_quesFormOptions">
-                        <n-input
-                            v-model:value="quesForm_value.option3"
-                            type="textarea"
-                            placeholder="請輸入選項內容"
-                            :autosize="{minRows: 1}"
-                            style="width: calc(100% - 30px);"
-                        />
+                        <n-input-group>
+                            <n-input
+                                v-model:value="quesForm_value.option3"
+                                type="textarea"
+                                placeholder="請輸入選項內容"
+                                :autosize="{minRows: 1}"
+                                :disabled="quesForm_option3_input_isDisable"
+                                style="width: calc(100% - 120px); margin-right: 5px;"
+                            />
+                            <n-button type="primary" size="medium" :disabled="quesForm_option3_button_isDisable" @click="button_optionRegenerate('C')">
+                                生成
+                            </n-button>
+                        </n-input-group>
+                        
                     </n-form-item>
 
                     <n-form-item label="選項D" path="option4" v-if="show_quesFormOptions">
-                        <n-input
-                            v-model:value="quesForm_value.option4"
-                            type="textarea"
-                            placeholder="請輸入選項內容"
-                            :autosize="{minRows: 1}"
-                            style="width: calc(100% - 30px);"
-                        />
+                        <n-input-group>
+                            <n-input
+                                v-model:value="quesForm_value.option4"
+                                type="textarea"
+                                placeholder="請輸入選項內容"
+                                :autosize="{minRows: 1}"
+                                style="width: calc(100% - 120px); margin-right: 5px;"
+                            />
+                            <n-button type="primary" size="medium" :disabled="quesForm_option4_button_isDisable" @click="button_optionRegenerate('D')">
+                                生成
+                            </n-button>
+                        </n-input-group>
+                        
                     </n-form-item>
 
                     <n-form-item label="答案" path="answer" v-if="show_quesFormAns">
@@ -1795,23 +1814,63 @@
     const quesForm_option1_input_isDisable = ref(false);
     const quesForm_option1_button_isDisable = ref(false);
 
+    const quesForm_option2_input_isDisable = ref(false);
+    const quesForm_option2_button_isDisable = ref(false);
+
+    const quesForm_option3_input_isDisable = ref(false);
+    const quesForm_option3_button_isDisable = ref(false);
+
+    const quesForm_option4_input_isDisable = ref(false);
+    const quesForm_option4_button_isDisable = ref(false);
+
     async function button_optionRegenerate(option) {
 
         const messageInstance = message.loading("載入中，請稍候...");
-        quesForm_option1_input_isDisable.value = true;
-        quesForm_option1_button_isDisable.value = true;
-        
+
+        if(option == 'A') {
+            quesForm_option1_input_isDisable.value = true;
+            quesForm_option1_button_isDisable.value = true;
+        }
+        else if(option == 'B') {
+            quesForm_option2_input_isDisable.value = true;
+            quesForm_option2_button_isDisable.value = true;
+        }
+        else if(option == 'C') {
+            quesForm_option3_input_isDisable.value = true;
+            quesForm_option3_button_isDisable.value = true;
+        }
+        else if(option == 'D') {
+            quesForm_option4_input_isDisable.value = true;
+            quesForm_option4_button_isDisable.value = true;
+        }
+
         setTimeout(
             async() => {
                 
                 const result = await option_regenerate(quesForm_value.value, option)
                 console.log(result);
 
-                quesForm_option1_input_isDisable.value = false;
-                quesForm_option1_button_isDisable.value = false;
-
-
-                quesForm_value.value.option1 = result.revised_option
+                if(option == 'A') {
+                    quesForm_option1_input_isDisable.value = false;
+                    quesForm_option1_button_isDisable.value = false;
+                    quesForm_value.value.option1 = result.revised_option
+                }
+                else if(option == 'B') {
+                    quesForm_option2_input_isDisable.value = false;
+                    quesForm_option2_button_isDisable.value = false;
+                    quesForm_value.value.option2 = result.revised_option
+                }
+                else if(option == 'C') {
+                    quesForm_option3_input_isDisable.value = false;
+                    quesForm_option3_button_isDisable.value = false;
+                    quesForm_value.value.option3 = result.revised_option
+                }
+                else if(option == 'D') {
+                    quesForm_option4_input_isDisable.value = false;
+                    quesForm_option4_button_isDisable.value = false;
+                    quesForm_value.value.option4 = result.revised_option
+                }
+                
                 quesForm_value.value.answer = result.revised_answer
                 
                 messageInstance.destroy(); // 掛載完成後關閉 loading
