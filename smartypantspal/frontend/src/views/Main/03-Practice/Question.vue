@@ -266,7 +266,7 @@ const uploadTextAnswer = async (question_id, student_answer, practiceTime, pract
     let gpt_answer = textAnswer.data.gpt_answer;
     items.value[id].answer = gpt_answer
     answer_value.value = textAnswer
-
+    checkAnswer(gpt_answer, id);
   }
   catch(error){
     console.log(error);
