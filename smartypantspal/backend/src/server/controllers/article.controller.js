@@ -1,4 +1,7 @@
 var articleModule = require('../modules/article.module');
+// const { exec } = require('child_process'); // product version
+const { spawn } = require('child_process'); // dev version
+
 
 
 //在給定的範圍內隨機挑選
@@ -838,6 +841,75 @@ const articlModifyQuesVerification = (req, res) => {
   
 }
 
+// 辰翰 11/18 根據現有題目及選項內容重新生成選項
+const articlOptionRegenerate = (req, res) => {
+
+  const question = req.body.params.question
+  const option = req.body.params.option
+  
+
+  let result_array = {
+    revised_option: '測試選項',
+    revised_answer: '測試答案'
+  }
+
+  const pythonProcess = spawn('python', ['./scripts/gpt_quesRegenerate.py', JSON.stringify(question), option])
+
+  let result = '';
+  
+  pythonProcess.stdout.on(
+    'data',
+    (data) => {
+      result += data.toString(); 
+    }
+  );
+  pythonProcess.stderr.on(
+    'data',
+    (data) => {
+      console.error(`Python 錯誤！！或是測試！！: ${data}`);
+    }
+  );
+
+  pythonProcess.on(
+    'close',
+    async (code) => {
+
+      // 退出 code = 0 代表正常退出，所以如果非 0 就表示有錯誤
+      if (code !== 0) {
+        res.send('Python 錯誤了！');
+      }
+
+      try {
+
+        // 解析 Python 腳本的輸出
+        const responseJson = JSON.parse(result);
+        let gpt_response = responseJson.response;
+
+        // 去掉GPT回應中markdown語法的部分
+        gpt_response = gpt_response.replace(/```json/g, '').replace(/```/g, '');
+        // string轉json
+        gpt_response = JSON.parse(gpt_response);
+
+        result_array.revised_option = gpt_response['修改後選項內容']
+        result_array.revised_answer = gpt_response['正確答案']
+        console.log(result_array);
+        
+        res.send(result_array)
+        
+      }
+      catch (error) {
+        console.log('controller錯誤了!，錯誤訊息: ', error);
+        res.send(error);
+      }
+      
+    }
+  );
+  
+
+  
+  
+}
+
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
 module.exports.articleGetStudentTable = articleGetStudentTable;
@@ -910,3 +982,5 @@ module.exports.articlRemoveUserFromRegistry = articlRemoveUserFromRegistry
 module.exports.articlAddConceptIfNotExist = articlAddConceptIfNotExist
 // 辰翰 10/25 輸入0或1，更改題目之驗證狀態
 module.exports.articlModifyQuesVerification = articlModifyQuesVerification
+// 辰翰 11/18 根據現有題目及選項內容重新生成選項
+module.exports.articlOptionRegenerate = articlOptionRegenerate
