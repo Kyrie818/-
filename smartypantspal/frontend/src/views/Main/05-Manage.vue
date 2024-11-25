@@ -15,11 +15,16 @@
 
 <script setup>
 
-    import inquiry from './05-Manage/inquiry_Management.vue'
-
-
-
-
+import inquiry from './05-Manage/inquiry_Management.vue'
+import { useMessage } from 'naive-ui';
+import { useRouter } from 'vue-router';
+const router = useRouter();
+const message = useMessage()
+const PermissionsRef = inject('PermissionsRef')
+if(!PermissionsRef.isboss.value){
+    router.replace('/main/practice/record')
+    message.warning('權限不足')
+}
 
 
 </script>

@@ -89,7 +89,8 @@ const menuOptions = ref([
       { to: { name: "Home" } },
       { default: () => '首頁' }
     ),
-    key: 'Home', 
+    key: 'Home',
+    show: props.NewPermissions.isboss,
     icon: renderIcon(HomeIcon)
   },
   {
@@ -130,8 +131,7 @@ const menuOptions = ref([
       { default: () => '後臺系統' }
     ),
     key: 'manage',
-    // show: props.NewPermissions.isboss.value,
-    show: true, 
+    show: props.NewPermissions.isboss, 
     icon: renderIcon(Terminal)
   },
   {
