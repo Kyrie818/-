@@ -1,7 +1,5 @@
 var mariadb = require('mariadb/callback');
 var con = require('../../config/DBconfig');
-// const { exec } = require('child_process'); // product version
-const { spawn } = require('child_process'); // dev version
 const { readlink } = require('fs');
 const { resolve } = require('path');
 const pool = mariadb.createPool({

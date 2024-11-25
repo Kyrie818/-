@@ -1,5 +1,5 @@
 // const BaseRoute   = "//smartypantspal.com" //for product version
-const BaseRoute   = "//127.0.0.1:8000" //for dev and docker version
+// const BaseRoute   = "//127.0.0.1:8000" //for dev and docker version
 
 const API_BASE = `${BaseRoute}/api`;
 
