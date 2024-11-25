@@ -96,8 +96,19 @@ const switchTheme = (value) => {
     }
 };
 
+function handleBeforeUnload(event) {
+    console.log('handleBeforeUnload triggered')
+    // write code here
+ 
+    event.preventDefault();
+    event.returnValue = '';
+
+}
+
 // Lifecycle hook for actions on component mount
 onMounted(() => {
+    // window.addEventListener('beforeunload', handleBeforeUnload);//listening refresh and page leave
+    
     // Retrieve saved permissions and theme from local storage
     const savedPermissions = localStorage.getItem('permissions');
     const savedName = localStorage.getItem('UseraName');
@@ -124,6 +135,9 @@ onMounted(() => {
         }
     });
 });
+
+
+
 </script>
 
 <style>
