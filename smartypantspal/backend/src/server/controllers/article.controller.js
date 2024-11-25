@@ -1,6 +1,6 @@
 var articleModule = require('../modules/article.module');
-// const { exec } = require('child_process'); // product version
-const { spawn } = require('child_process'); // dev version
+const { exec } = require('child_process'); // product version
+// const { spawn } = require('child_process'); // dev version
 
 
 //在給定的範圍內隨機挑選
@@ -114,7 +114,18 @@ const articlGetAnswer = (req, res) => {
 const gpt_response_table = (req, res) => {
   // 取得修改參數
   const insertValues = req.body.params;
-  const pythonProcess = spawn('python', ['gpt.py', JSON.stringify(insertValues)]);
+
+  // product version
+  const pythonProcess = exec(`/usr/src/app/venv/bin/python gpt.py '${JSON.stringify(insertValues)}' `, (error, stdout, stderr) => {
+    if (error) {
+      console.error(`exec error: ${error}`);
+      return;
+    }
+    console.log(`Python output: ${stdout}`);
+  }); 
+
+  // dev version
+  // const pythonProcess = spawn('python', ['gpt.py', JSON.stringify(insertValues)]);
 
   pythonProcess.stdout.on('data', (data) => {
     console.log(`stdout: ${data}`);
@@ -867,7 +878,17 @@ const articlOptionRegenerate = (req, res) => {
     revised_answer: '測試答案'
   }
 
-  const pythonProcess = spawn('python', ['./scripts/gpt_quesRegenerate.py', JSON.stringify(question), option])
+  // product version
+  const pythonProcess = exec(`/usr/src/app/venv/bin/python ./scripts/gpt_quesRegenerate.py '${JSON.stringify(question)}' '${option}' `, (error, stdout, stderr) => {
+    if (error) {
+      console.error(`exec error: ${error}`);
+      return;
+    }
+    console.log(`Python output: ${stdout}`);
+  }); 
+
+  // dev version
+  // const pythonProcess = spawn('python', ['./scripts/gpt_quesRegenerate.py', JSON.stringify(question), option])
 
   let result = '';
   
