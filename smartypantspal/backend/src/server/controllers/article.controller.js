@@ -3,7 +3,6 @@ var articleModule = require('../modules/article.module');
 const { spawn } = require('child_process'); // dev version
 
 
-
 //在給定的範圍內隨機挑選
 function getRandom(question_id, freq){
   let randomQuestionArray = [];    //儲存被挑選到的question_id      
@@ -110,13 +109,28 @@ const articlGetAnswer = (req, res) => {
     res.send(result); // 成功回傳result結果
   }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
 };
+
 /*改變狀態 POST */
 const gpt_response_table = (req, res) => {
   // 取得修改參數
-  const insertValues = req.body;
-  articleModule.uploadPracticeTextAnswer(insertValues).then((result) => {
-    res.send(result); // 回傳修改成功訊息
-  }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
+  const insertValues = req.body.params;
+  const pythonProcess = spawn('python', ['gpt.py', JSON.stringify(insertValues)]);
+
+  pythonProcess.stdout.on('data', (data) => {
+    console.log(`stdout: ${data}`);
+    res.send(JSON.parse(data));
+  });
+
+  pythonProcess.stderr.on('data', (data) => {
+    console.error(`stderr: ${data}`);
+  });
+
+  pythonProcess.on('close', (code) => {
+    console.log(`subprocess exited with exit code ${code}`);
+    if (code !== 0) {
+      res.send(new Error(`Python 脚本执行失败，退出码 ${code}`));
+    } 
+  });
 };
 
 
