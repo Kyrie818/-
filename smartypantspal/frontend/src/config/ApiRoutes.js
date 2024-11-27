@@ -78,6 +78,10 @@ var removeUserFromRegistryAPI = BaseRoute + "/api/remove_userFromRegistry"
 var addConceptIfNotExistAPI = BaseRoute + "/api/add_conceptIfNotExist"
 // 辰翰 10/25 輸入0或1，更改題目之驗證狀態
 var modifyQuesVerificationAPI= BaseRoute + "/api/modify_quesVerification"
+// 嘉盛 11/11 上傳小幫手用戶的query
+var UploadUserQueryAPI= BaseRoute + "/api/upload_user_query"
+// 嘉盛 11/12 把用戶的query傳給gpt並得到回應
+var GetGptResponseAPI= BaseRoute + "/api/get_gpt_response"
 // 辰翰 11/18 根據現有題目及選項內容重新生成選項
 var optionRegenerateAPI = BaseRoute + "/api/option_regenerate"
 
@@ -133,5 +137,7 @@ export {
     removeUserFromRegistryAPI, // 辰翰 9/12
     addConceptIfNotExistAPI,  // 辰翰 10/5
     modifyQuesVerificationAPI, // 辰翰 10/25
+    UploadUserQueryAPI, //嘉盛 11/11
+    GetGptResponseAPI, //嘉盛 11/12
     optionRegenerateAPI // 辰翰 11/18
  }

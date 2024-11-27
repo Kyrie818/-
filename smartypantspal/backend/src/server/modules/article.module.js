@@ -3523,6 +3523,116 @@ const modifyQuesVerification = (isVerified, question_id) => {
 
 }
 
+const UploadUserQuery = (insertValues) => {
+  return new Promise((resolve, reject) => {
+    // 獲取資料庫連接
+    pool.getConnection((connectionError, conn) => {
+      if (connectionError) {
+        reject(connectionError);
+      } else {
+        console.log("Connecting to database...");
+        console.log(insertValues);
+
+        // 從 insertValues 中解構需要的欄位
+        const { user_id, user_query, user_query_time } = insertValues.params;
+
+        // 檢查輸入資料
+        if (!user_id || !user_query) {
+          conn.release();
+          return reject(new Error('Missing required fields: user_id or user_query'));
+        }
+
+        // SQL 插入語句
+        const sql = `
+          INSERT INTO helper_conversation_record (user_id, user_query, user_query_time)
+          VALUES (?, ?, ?)
+        `;
+
+        // 執行資料庫插入
+        conn.query(sql, [user_id, user_query, user_query_time], (error, result) => {
+          if (error) {
+            console.error("Error inserting data:", error);
+            reject(error);
+          } else {
+            console.log("Data inserted successfully");
+            resolve(result);
+          }
+          // 釋放資料庫連接
+          conn.release();
+        });
+      }
+    });
+  });
+};
+
+const GetGptResponse = (user_id, user_query, user_query_time) => {
+  return new Promise((resolve, reject) => {
+    console.log("Triggering Python script for GPT response...");
+    console.log(`Received parameters: user_id=${user_id}, user_query=${user_query}, user_query_time=${user_query_time}`);
+
+    // 1. 調用 Python 腳本來獲取 GPT 回應
+    const pythonProcess = spawn('python', ['gpt_response.py', user_query]);
+    let result = '';
+
+    // 2. 接收 Python 腳本的輸出
+    pythonProcess.stdout.on('data', (data) => {
+      result += data.toString();
+    });
+
+    pythonProcess.stderr.on('data', (data) => {
+      console.error(`Python error: ${data}`);
+    });
+
+    pythonProcess.on('close', async (code) => {
+      if (code !== 0) {
+        return reject(new Error('Python script failed'));
+      }
+
+      try {
+        // 3. 解析 Python 腳本的輸出
+        const responseJson = JSON.parse(result);
+        const gpt_response = responseJson.response;
+        const gpt_response_time = new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+        console.log("GPT response received:", gpt_response);
+
+        // 4. 更新資料庫中的 GPT 回應
+        pool.getConnection((connectionError, conn) => {
+          if (connectionError) {
+            return reject(connectionError);
+          }
+
+          const sql = `
+            UPDATE helper_conversation_record
+            SET gpt_response = ?, gpt_response_time = ?
+            WHERE user_id = ? AND user_query_time = ?
+          `;
+
+          conn.query(sql, [gpt_response, gpt_response_time, user_id, user_query_time], (error, result) => {
+            // 確保釋放資料庫連接
+            conn.release();
+
+            if (error) {
+              console.error("Error updating GPT response:", error);
+              return reject(error);
+            }
+
+            console.log("GPT response updated successfully in database");
+            
+            // 確保返回 GPT 回應
+            resolve(gpt_response);
+          });
+        });
+      } catch (error) {
+        console.error('Failed to parse Python script output:', error);
+        reject(error);
+      }
+    });
+  });
+};
+
+
+
 
 module.exports.GetTestTime = GetTestTime;
 module.exports.GetQuestion = GetQuestion;
@@ -3602,3 +3712,7 @@ module.exports.getAllQuestionIdFromQuestionConcept = getAllQuestionIdFromQuestio
 module.exports.addDefaultConcept = addDefaultConcept;
 // 辰翰 10/25
 module.exports.modifyQuesVerification = modifyQuesVerification;
+// 嘉盛 11/11
+module.exports.UploadUserQuery = UploadUserQuery;
+// 嘉盛 11/12
+module.exports.GetGptResponse = GetGptResponse;
