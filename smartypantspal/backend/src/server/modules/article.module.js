@@ -2,6 +2,8 @@ var mariadb = require('mariadb/callback');
 var con = require('../../config/DBconfig');
 const { readlink } = require('fs');
 const { resolve } = require('path');
+// const { exec } = require('child_process'); // product version
+const { spawn } = require('child_process'); // dev version
 const pool = mariadb.createPool({
   port: con.port, // 連接阜號
   host: con.host, // 主機名稱 
@@ -3570,8 +3572,21 @@ const GetGptResponse = (user_id, user_query, user_query_time) => {
     console.log("Triggering Python script for GPT response...");
     console.log(`Received parameters: user_id=${user_id}, user_query=${user_query}, user_query_time=${user_query_time}`);
 
+
     // 1. 調用 Python 腳本來獲取 GPT 回應
+
+    // product version
+    // const pythonProcess = exec(`/usr/src/app/venv/bin/python gpt_response.py '${user_query}' `, (error, stdout, stderr) => {
+    //   if (error) {
+    //     console.error(`exec error: ${error}`);
+    //     return;
+    //   }
+    //   console.log(`Python output: ${stdout}`);
+    // }); 
+
+    // dev version
     const pythonProcess = spawn('python', ['gpt_response.py', user_query]);
+    
     let result = '';
 
     // 2. 接收 Python 腳本的輸出
