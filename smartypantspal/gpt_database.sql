@@ -283,7 +283,20 @@ CREATE TABLE inquiry_response
 	FOREIGN KEY (login_id) REFERENCES login(login_id) ON DELETE CASCADE,
 	FOREIGN KEY (inquiry_id) REFERENCES inquiry_lib(inquiry_id) ON DELETE CASCADE
 );
+-- -- 
 
+
+-- 小幫手 --
+CREATE TABLE IF NOT EXISTS `helper_conversation_record` (
+  `conversation_id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` text DEFAULT NULL,
+  `user_query` text DEFAULT NULL,
+  `gpt_response` text DEFAULT NULL,
+  `user_query_time` datetime DEFAULT NULL,
+  `gpt_response_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`conversation_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+-- --
 
 
 
