@@ -72,7 +72,7 @@
   
           <!-- 浮動按鈕 -->
           <div class="floatingButtonWrapper">
-            <n-float-button type="primary" @click="showModal = true" width="70px" height="70px">
+            <n-float-button type="primary" @click="showModal = true" width="70px" height="70px" v-if="isPermitted()">
               <n-icon size="30px">
                 <Icon />
               </n-icon>
@@ -146,6 +146,7 @@ import Loading from 'vue-loading-overlay';
 import 'vue-loading-overlay/dist/css/index.css';
 import { ChatbubbleEllipsesSharp as Icon } from '@vicons/ionicons5';
 import { UploadUserQueryAPI,GetGptResponseAPI } from '@/config/ApiRoutes';
+const PermissionsRef = inject('PermissionsRef')
 // Hook initialization for dialog, message, and router functionalities
 const dialog = useDialog();
 const message = useMessage();
@@ -182,6 +183,15 @@ onMounted(() => {
 });
 provide('windowWidth', windowWidth);
 provide('isMenuVisible', isMenuVisible);
+
+const isPermitted = () =>{
+    if (!PermissionsRef.isboss.value){
+        return false;
+    }else{
+        return true;
+    }
+}
+
 
 const isLoading = ref(false);
 // const pageOrder = [
