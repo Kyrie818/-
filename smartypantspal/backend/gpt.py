@@ -122,17 +122,10 @@ if __name__ == '__main__':
 
         insertValue = sys.argv[1]
         insertValue = json.loads(insertValue)
-        # print('test', insertvalue)
-        # print('insertvalues', insertvalue['practice_id'])
-        # print('test:', practice_id)
-        # sql = "SELECT * FROM practice_text_answer where practice_id = %s"
-        # cursor.execute(sql, (practice_id))
-        # data = cursor.fetchall()
         question_id = insertValue['question_id']
         sql = "SELECT content, answer FROM question_lib WHERE question_id = %s"
         cursor.execute(sql, (question_id))
         questionInfo = cursor.fetchall()
-        # print(questionInfo)
         text_question = questionInfo[0]['content']
         correct_answer = questionInfo[0]['answer']
         student_answer = insertValue['student_answer']
@@ -145,141 +138,10 @@ if __name__ == '__main__':
         sql = "INSERT INTO practice_text_answer(question_id, student_answer, gpt_answer, gpt_explain, answer_time, practice_id) VALUES(%s ,%s, %s, %s, %s, %s)"
         cursor.execute(sql, (question_id, student_answer, gpt_answer, gpt_explain, answer_time, practice_id))
         db.commit()
-        # print(data)
-        # for i in range(len(data)):
-        #     if data[i]['gpt_explain'] and data[i]['gpt_answer']:
-        #         print('目前沒有題目修改')
-        #     else:
-        #         question_id = data[i]['question_id']
-        #         sql = "SELECT content, answer FROM question_lib WHERE question_id = %s"
-        #         cursor.execute(sql, (question_id))
-        #         questionInfo = cursor.fetchall()
-        #         text_question = questionInfo[0]['content']
-        #         student_answer = data[i]['student_answer']
-        #         correct_answer = questionInfo[0]['answer']
-        #         gpt_answer = checkshortAnswerQuestion(text_question, correct_answer, student_answer)
-        #         gpt_explain = shortAnswerQuestionExplain(text_question, correct_answer, student_answer)
-        #         print(gpt_answer)
-        #         answer_id = data[i]['answer_id']
-        #         sql = "UPDATE practice_text_answer SET gpt_explain = %s ,gpt_answer = %s WHERE answer_id = %s"
-        #         cursor.execute(sql, (gpt_explain, gpt_answer, answer_id))
-        #         db.commit()
-
-        # while True:
-        #     practice_id = sys.argv[1]
-        #     sql = "SELECT * FROM practice_text_answer where practice_id = %s"
-        #     cursor.execute(sql, (practice_id,))
-        #     data = cursor.fetchall()
-        #     # print(data)
-
-        #     for i in range(len(data)):
-        #         # print(i)
-        #         if data[i]['gpt_explain'] and data[i]['gpt_answer']:
-        #             # print('目前沒有題目修改')
-        #             time.sleep(5)  # 延迟5秒
-        #             pass
-        #         else:
-        #             # anwser_list = []
-        #             # explain_list = []
-        #             question_id = data[i]['question_id']
-        #             # print(question_id)
-        #             sql = "SELECT content, answer FROM question_lib WHERE question_id = %s"
-        #             cursor.execute(sql, (question_id))
-        #             questionInfo = cursor.fetchall()
-        #             text_question = questionInfo[0]['content']
-        #             student_answer = data[i]['student_answer']
-        #             correct_answer = questionInfo[0]['answer']
-        #             gpt_answer = checkshortAnswerQuestion(text_question, correct_answer, student_answer)
-        #             gpt_explain = shortAnswerQuestionExplain(text_question, correct_answer, student_answer)
-        #             print(gpt_answer)
-        #             # print(gpt_explain)
-        #             # 使用 split() 方法以逗号分割字符串
-        #             #split_list_short_question = short_question.split(',')
-        #             # 使用 split() 方法以逗号分割字符串
-        #             #split_list_short_anwser = short_anwser.split(',')
-        #             # 使用 for 循环按索引遍历列表
-        #             # for j in range(len(split_list_short_anwser)):
-        #             #     # print(split_list_short_question[i],split_list_short_anwser[i])
-        #             #     response = require_gpt(
-        #             #         split_list_short_question[j], split_list_short_anwser[j])
-        #             #     response_explain = require_explain_gpt(
-        #             #         split_list_short_question[j], split_list_short_anwser[j])
-        #             #     anwser_list.append(response)
-        #             #     explain_list.append(response_explain)
-        #             # list.append(response)
-        #             # 在循环内部，打印每个元素
-        #             # print(list)
-        #             # comma_separated_string_anwser = ','.join(anwser_list)
-        #             # comma_separated_string_explain = ','.join(explain_list)
-        #             # try:
-        #             #     print(comma_separated_string_anwser)
-        #             #     print(comma_separated_string_explain)
-        #             # except UnicodeEncodeError:
-        #             #     sys.stdout.buffer.write(
-        #             #         (comma_separated_string_anwser + '\n').encode('utf-8'))
-        #             #     sys.stdout.buffer.write(
-        #             #         (comma_separated_string_explain + '\n').encode('utf-8'))
-        #             # print(comma_separated_string_anwser,
-        #             #       comma_separated_string_explain)
-        #             answer_id = data[i]['answer_id']
-        #             # print(answer_id)
-        #             # # print(int(gpt_id))
-        #             # # db.commit() 執行像插入、更新或刪除這樣的操作之後，db.commit() 被用來對這些改變進行確認，使其成為資料庫中的永久變更
-        #             sql = "UPDATE practice_text_answer SET gpt_explain = %s ,gpt_answer = %s WHERE answer_id = %s"
-        #             # print(sql)
-        #             cursor.execute(sql, (gpt_explain, gpt_answer, answer_id))
-
-        #             # # 去抓這個學生student_anwser的選擇題分數和該次考試的總題數來算出簡答題分數再把總分傳到student_anwser
-        #             # student_id = data[i]['student']
-        #             # student_score_sql = "SELECT score, question_id_csv FROM student_anwser WHERE student = %s"
-        #             # cursor.execute(student_score_sql, (student_id,))
-        #             # student_data = cursor.fetchone()
-        #             # if student_data:
-        #             #     student_score = student_data['score']
-        #             #     question_id_csv = student_data['question_id_csv']
-        #             #     question_len = len(question_id_csv.split(','))
-        #             #     print(
-        #             #         f"Student ID: {student_id}, Score: {student_score}, Question Length: {question_len}")
-        #             #     # 每題的分數
-        #             #     score_per_question = 100 / question_len
-
-        #             #     # 計算正確的題數
-        #             #     correct_answers = comma_separated_string_anwser.split(
-        #             #         ',').count('正確')
-
-        #             #     # 計算總得分
-        #             #     total_score = student_score + correct_answers * score_per_question
-
-        #             #     print(
-        #             #         f"Student ID: {student_id}, Total Score: {total_score}")
-        #             #     update_score_sql = "UPDATE student_anwser SET total_score = %s WHERE student = %s"
-        #             #     cursor.execute(update_score_sql,
-        #             #                    (total_score, student_id))
-        #             # else:
-        #             #     student_score = None
-        #             #     question_len = None
-        #             #     print(
-        #             #         f"Student ID: {student_id} has no scores or question IDs recorded.")
-
-        #             # # time.sleep(5)  # 延迟5秒
-        #             db.commit()
-        #             # print(explain_list)
-        #     break
+        
     finally:
-        db.close()       # 使用 join() 方法將列表轉換為以逗號分隔的字符串sd
-        # global list
-        # execute SQL query using execute() method.
-        # cursor.execute("SELECT VERSION()")
-
-        # Fetch a single row using fetchone() method.
-        # data = cursor.fetchone()
-
-        # print("Database version : %s " % data)
-
-        # disconnect from server
-        # db.close()
-
-        # sql = "UPDATE tempdat SET tt1 = '%f' ,tdate = CURRENT_DATE(),ttime = '%s' " % (rt_temp_1,now_time)
+        db.close()      
+        
 
 # 设置你的API密钥
     # require_gpt(question_content)
