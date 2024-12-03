@@ -1,7 +1,7 @@
 var articleModule = require('../modules/article.module');
 // const { exec } = require('child_process'); // product version
 const { spawn } = require('child_process'); // dev version
-const {Encrypt, Decrypt} = require('../controllers/common.controller');
+const {Encrypt, Decrypt} = require('../controllers/crypto.controller');
 
 
 //在給定的範圍內隨機挑選
@@ -662,7 +662,7 @@ const articlGetConceptIdByName = (req, res) => {
 const articlAddRecord = (req, res) => {
 
   const inputValues = req.query;
-  inputValues.username = req.session.username;
+  inputValues.login_id = req.session.login_id;
 
   articleModule.addRecord(inputValues)
     .then(
@@ -876,8 +876,6 @@ const articlUploadUserQuery = (req, res) => {
   })
 }
 
-
-
 // 嘉盛 11/12 把用戶的query傳給gpt並得到回應
 const articlGetGptResponse = (req, res) => {
   const user_id = req.body.params.user_id;
@@ -998,6 +996,25 @@ const articlOptionRegenerate = (req, res) => {
   
 }
 
+// 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
+const articlGetRecordByClassid = (req, res) => {
+
+  const class_id = req.query.class_id;
+  
+  articleModule.getRecordByClassid(class_id)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
+
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
 module.exports.articleGetStudentTable = articleGetStudentTable;
@@ -1078,3 +1095,5 @@ module.exports.articlGetUserResponse = articlGetUserResponse
 module.exports.articlGetGptResponse = articlGetGptResponse
 // 辰翰 11/18 根據現有題目及選項內容重新生成選項
 module.exports.articlOptionRegenerate = articlOptionRegenerate
+// 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
+module.exports.articlGetRecordByClassid = articlGetRecordByClassid

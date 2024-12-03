@@ -2956,7 +2956,7 @@ const addRecord = (inputValues) => {
 
   const record_date = formattedDateTime.formattedDate;
   const record_time = formattedDateTime.formattedTime;
-  const username = inputValues.username;
+  const login_id = inputValues.login_id;
   const record_action = inputValues.action;
 
   return new Promise(
@@ -2969,9 +2969,9 @@ const addRecord = (inputValues) => {
           else {
             let mysqlbody = `
               INSERT INTO
-                record_lib (record_date, record_time, username, record_action)
+                record_lib (record_date, record_time, login_id, record_action)
               VALUES
-                ('${record_date}', '${record_time}', '${username}', '${record_action}');`
+                ('${record_date}', '${record_time}', '${login_id}', '${record_action}');`
             conn.query (
               mysqlbody,
               (error, result) => {
@@ -3646,6 +3646,58 @@ const GetGptResponse = (user_id, user_query, user_query_time) => {
   });
 };
 
+// 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
+const getRecordByClassid = (class_id) => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                record_date, record_time, record_action, login.username, login.login_id
+              FROM
+                class_student
+              JOIN
+                record_lib
+              ON
+                class_student.login_id = record_lib.login_id
+              JOIN
+                login
+              ON
+                class_student.login_id = login.login_id
+              WHERE
+                class_student.class_id = '${class_id}'
+            `
+
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log(result);
+                  
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+          }
+        }
+      )
+    }
+  )
+
+}
 
 
 
@@ -3731,3 +3783,5 @@ module.exports.modifyQuesVerification = modifyQuesVerification;
 module.exports.UploadUserQuery = UploadUserQuery;
 // 嘉盛 11/12
 module.exports.GetGptResponse = GetGptResponse;
+// 辰翰 12/3
+module.exports.getRecordByClassid = getRecordByClassid;
