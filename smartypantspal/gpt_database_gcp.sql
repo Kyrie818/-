@@ -183,12 +183,14 @@ CREATE TABLE IF NOT EXISTS `test_answer` (
 CREATE TABLE IF NOT EXISTS `practice_lib` (
   `practice_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `class` int(10) DEFAULT NULL,
-  `student` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `student` int(10) DEFAULT NULL,
   `score` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'N/A',
   `practice_date` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`practice_id`),
   KEY `FK_practice_lib_class_lib` (`class`),
-  CONSTRAINT `FK_practice_lib_class_lib` FOREIGN KEY (`class`) REFERENCES `class_lib` (`class_id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  KEY `FK_practice_lib_login` (`student`),
+  CONSTRAINT `FK_practice_lib_class_lib` FOREIGN KEY (`class`) REFERENCES `class_lib` (`class_id`) ON DELETE NO ACTION ON UPDATE SET NULL,
+  CONSTRAINT `FK_practice_lib_login` FOREIGN KEY (`student`) REFERENCES `login` (`login_id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 
