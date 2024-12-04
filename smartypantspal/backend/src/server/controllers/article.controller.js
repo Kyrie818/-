@@ -1,7 +1,7 @@
 var articleModule = require('../modules/article.module');
 // const { exec } = require('child_process'); // product version
 const { spawn } = require('child_process'); // dev version
-const {Encrypt, Decrypt} = require('../controllers/common.controller');
+const {Encrypt, Decrypt} = require('../controllers/crypto.controller');
 
 
 //在給定的範圍內隨機挑選
