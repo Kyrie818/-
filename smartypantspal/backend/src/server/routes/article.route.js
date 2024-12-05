@@ -5,17 +5,12 @@ var loginCrtl = require('../controllers/login.controller');
 
 
 
-router.post('/loginn', loginCrtl.login);
-router.post('/signup', loginCrtl.signup);
-router.get('/check_username', loginCrtl.checkUsername);
-router.get('/login_check', loginCrtl.loginCheck);
-router.post('/logout', loginCrtl.logout);
-router.get('/get_permission', loginCrtl.GetPermission);
-
-
-
-
-
+router.post('/loginn', loginCrtl.login);  //登入
+router.post('/signup', loginCrtl.signup);  //註冊
+router.post('/check_username', loginCrtl.checkUsername);  //檢查帳號是否重複
+router.get('/login_check', loginCrtl.loginCheck);  //登入頁面檢查
+router.post('/logout', loginCrtl.logout);  // 登出
+router.get('/get_permission', loginCrtl.GetPermission);  //取得權限
 router.get('/get_question',articleCtrl.articlGetQuestion);
 router.post('/upload_student_table',articleCtrl.articleupload_student_table); //更新上傳的TABLE
 router.get('/check_student_table',articleCtrl.articleGetStudentTable);//確認是否達過題

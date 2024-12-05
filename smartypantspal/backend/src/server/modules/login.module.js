@@ -1,6 +1,7 @@
 var mariadb = require('mariadb/callback');//引入mariadb
 var con = require('../../config/DBconfig');//引入剛剛創建的資料庫設定
-const {Encrypt, Decrypt} = require('../controllers/crypto.controller');
+const {Encrypt, Decrypt} = require('../controllers/crypto.controller');  //加解密函數
+
 
 
 //資料庫連線
@@ -15,10 +16,10 @@ const pool = mariadb.createPool({
 
 
 
-//2024/11/29 登入api
+// 2024/11/29 登入api
 const login = (loginValue) => {
   return new Promise((resolve, reject) => {
-    pool.getConnection((connectionError, conn) => {
+    pool.getConnection(async(connectionError, conn) => {
       if(connectionError){
         reject(connectionError);
       }
@@ -26,94 +27,37 @@ const login = (loginValue) => {
         let session_id = loginValue.sessionID;
         let username = loginValue.body.username;
         let password = loginValue.body.password;
-        console.log('username: ', username);
-        console.log('password: ', password);
-        console.log('session_id: ', session_id);
-        getAllUser().then(async(result) => {
-          if(result.length > 0 && result){
-            // console.log(result);
-            let loginInfo = result.map((user) => { 
-              return {username: Decrypt(user.username), password: user.password, isboss: user.isboss, cipherUsername: user.username};
-            });
-            // console.log(loginInfo);
-            let loginUser = loginInfo.filter((user) => {
-              return user.username === username && user.password === password;
-            });
-            // console.log('loginuser: ', loginUser);
-            let loggedin = false;
-            if(loginUser.length > 0 && loginUser){
-              console.log(loginUser);
+        if(username){
+          let user = await checkUser(username);
+          if(user && user.length > 0){
+            loginValue.session.loggedin = false;
+            if(user[0].password === password){ 
               let userInfo = {};
-              loggedin = true;
-              userInfo.username = loginUser[0].username;
-              userInfo.isboss = (loginUser[0].isboss === '使用者');
-              sql = 'UPDATE login SET session_id = ? WHERE username = ?';
-              await conn.query(sql, [session_id, loginUser[0].cipherUsername]);
-              resolve([loggedin, userInfo]);
+              userInfo.username = user[0].username;
+              userInfo.isboss = (user[0].isboss === '管理者');
+              loginValue.session.loggedin = true;
+              loginValue.session.authInfo = userInfo;
+              loginValue.session.login_id = user[0].login_id;
+              loginValue.session.username = username;
+              sql = 'UPDATE login SET session_id = ? WHERE login_id = ?';
+              await conn.query(sql, [session_id, user[0].login_id]);
+              conn.release();
+              let message = ["成功", loginValue.session.username, loginValue.session, loginValue.sessionID];
+              resolve(message);
             }
             else{
-              console.log('帳號密碼錯誤');
-              reject('帳號密碼錯誤');
+              console.log('51帳號密碼錯誤');
+              resolve('帳號密碼錯誤');
             }
-            conn.release();
           }
           else{
-            console.log('e04沒人');
-            reject('e04沒人');
+            console.log('56帳號密碼錯誤');
+            resolve('帳號密碼錯誤');
           }
-        });
-      }
-    });
-  });
-}
-
-
-
-//2024/12/1 check_username api => 檢查使用者帳戶是否有重複
-const checkUsername = (loginValue) => {
-  return new Promise((resolve, reject) => {
-    pool.getConnection((connectionError, conn) => {
-      if(connectionError){
-        reject(connectionError);
-      }
-      else{
-        let username = loginValue.username;
-        console.log('81:', username);
-        if(username){
-          console.log('enter');
-          let sql = 'SELECT username FROM login';
-          conn.query(sql, (error, result) => {
-            if(error){
-              reject(error);
-            }
-            else{
-              if(result.length > 0 && result){
-                allUser = result.map((user) => {
-                  return Decrypt(user.username);
-                });
-                console.log('username:', username);
-                console.log('alluser:', allUser);
-                if(allUser.includes(username)){
-                  console.log('用戶已存在');
-                  resolve('用戶已存在');
-                  // return;
-                }
-                else{
-                  console.log('沒重複');
-                  resolve('沒重複');
-                }
-              }
-              else{
-                console.log('e04沒人阿');
-                resolve('e04沒人阿');
-              }
-            }
-            conn.release();
-          });
         }
         else{
-          console.log('請輸入使用者名稱');
-          resolve('請輸入使用者名稱');
+          console.log('請輸入您的帳號密碼!')
+          resolve('請輸入您的帳號密碼!');
         }
       }
     });
@@ -122,93 +66,38 @@ const checkUsername = (loginValue) => {
 
 
 
-
-const loginCheck = (loginValue) => {
-  return new Promise((resolve, reject) => {
-    pool.getConnection((connectionError, conn) => {
-      if(connectionError){
-        reject(connectionError);
-      }
-      else{
-        let session_id = loginValue.sessionID;
-        let username = loginValue.session.username;
-        let loggedin = loginValue.session.loggedin;
-        console.log('135username', username);
-        if(username){
-          let allUser = getAllUser();
-          let loginInfo = allUser.map((user) => { 
-            return {username: Decrypt(user.username), isboss: user.isboss, session_id: user.session_id};
-          });
-          let loginUser = loginInfo.filter((user) => {
-            return user.username === username && user.password === password;
-          });
-          if(loginUser){
-            let sessionInfo = [loginUser[0].session_id, session_id, loginUser[0].username, loginUser[0].isboss, loggedin];
-            console.log(sessionInfo);
-            resolve(sessionInfo);
-          }
-          else{
-            resolve('e04');
-            console.log('e04');
-          }
-
-        }
-        else{
-          console('e04');
-          reject('e04');
-        }
-      }
-    });
-  });
-}
-
-
-
-//2024/11/30 註冊帳號api
+// 2024/11/30 註冊帳號api
 const signup = (loginValue) => {
   return new Promise((resolve, reject) => {
-    pool.getConnection((connectionError, conn) => {
-      if(connectionError) {
+    pool.getConnection(async(connectionError, conn) => {
+      if(connectionError){
+        console.log(connectionError);
         reject(connectionError);
       }
       else{
         let username = loginValue.username;
         let password = loginValue.password;
         console.log('username:', username);
-        let sql = 'SELECT username FROM login';
         if(username && password){
-          conn.query(sql, (error, result) => {
-            if(error){
-              console.log('e04', error);
-              reject(error);
-            }
-            else{
-              let allUser;
-              if(result.length > 0 && result){
-                allUser = result.map((user) => {
-                  return Decrypt(user.username);
-                });
-                console.log('alluser:', allUser);
-                if(allUser.includes(username)){
-                  console.log('用戶已存在');
-                  resolve('用戶已存在');
-                  return;
-                }
+          let user = await checkUser();
+          if(user && user.length > 0){
+            console.log('用戶已存在');
+            resolve('用戶已存在');
+            return;
+          }
+          else{
+            let sql = 'INSERT INTO login(username, password, isboss, session_id) VALUES(?, ?, ?, ?)';
+            conn.query(sql, [Encrypt(username), password, '使用者', 'NOT Login'], (result, error) => {
+              if(error){
+                reject(error);
               }
-              let sql = 'INSERT INTO login(username, password, isboss, session_id) VALUES(?, ?, ?, ?)';
-              conn.query(sql, [Encrypt(username), password, '使用者', 'NOT Login'], (result, error) => {
-                if(error){
-                  reject(error);
-                }
-                else if(result.affectedRows === 1){
-                  console.log('用戶新增成功');
-                  resolve('用戶新增成功');
-                }
-                conn.release();
-              });
-            }
-            conn.release();
-          });
+              else if(result.affectedRows === 1){
+                console.log('用戶新增成功');
+                resolve('用戶新增成功');
+              }
+              conn.release();
+            });
+          }
         }
         else{
           console.log('請輸入完整資料');
@@ -221,41 +110,29 @@ const signup = (loginValue) => {
 
 
 
-
+// 2024/12/5登出api
 const logout = (loginValue) => {
   return new Promise((resolve, reject) => {
     pool.getConnection(async(connectionError, conn) => {
       if(connectionError){
+        console.log(connectionError);
         reject(connectionError);
       }
       else{
-        let username = loginValue.username;
-        console.log('username:', username);
-        let alluser = await getAllUser();
-        let loginUser = alluser.map((user) => {
-          return {username: Decrypt(user.username), cipherUsername: user.username};
+        console.log(loginValue)
+        let login_id = loginValue.login_id;
+        let sql = 'UPDATE login SET session_id = ? WHERE login_id = ?'
+        conn.query(sql, [null, login_id], (error, result) => {
+          if(error){
+            console.log(error);
+            reject(error);
+          }
+          else{
+            console.log(result);
+            resolve('更新成功');
+          }
+          conn.release();
         });
-        console.log('loginUser:', loginUser);
-        let user = loginUser.filter((user) => {
-          return user.username === username;
-        });
-        console.log('user:', user);
-        if(user.length > 0 && user){
-          let cipherUsername = user[0].cipherUsername;
-          let sql = 'UPDATE login SET session_id = ? WHERE username = ?';
-          conn.query(sql, [null, cipherUsername], (error, result) => {
-            if(error){
-              reject(error);
-            }
-            else{
-              resolve(result);
-            }
-            conn.release();
-          });
-        }
-        else{
-          console.log('e04沒有這個人啊');
-        }
       }
     });
   });
@@ -263,53 +140,34 @@ const logout = (loginValue) => {
 
 
 
-
-const GetPermission = (loginValue) => {
-  return new Promise((resolve, reject) => {
-    pool.getConnection(async(connectionError, conn) => {
-      if(connectionError){
-        reject(connectionError);
-      }
-      else{
-        console.log('274value:', loginValue);
-        let username = loginValue.username;
-        console.log('276username', username);
-        let allUser = await getAllUser();
-        let loginUser = allUser.map((user) => {
-          console.log(Decrypt(user.username));
-          return {'username': Decrypt(user.username), 'isboss': user.isboss};
-        });
-        loginUser = loginUser.filter((user) => {
-          return user.username === username;
-        });
-        let permission = false;
-        console.log(loginUser)
-        if(loginUser && loginUser[0].isboss === '管理員'){
-          permission = true;
-        }
-        resolve(permission);
-      }
-    })
-  })
-}
-
-
-
-const getAllUser = (username) => {
-  console.log('*********************')
+// 2024/12/5 檢查使用者是否存在資料庫
+const checkUser = (username) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
       if(connectionError){
+        console.log(connectionError);
         reject(connectionError);
       }
       else{
         let sql = 'SELECT * FROM login';
         conn.query(sql, (error, result) => {
           if(error){
+            console.log(error);
             reject(error);
           }
           else{
-            resolve(result);
+            if(result && result.length > 0){
+              let allUser = result.map((user) => {
+                return {'login_id': user.login_id, 'username': Decrypt(user.username), 'password': user.password, 'isboss': user.isboss, 'session_id': user.session_id};
+              });
+              let loginUser = allUser.filter((user) => {
+                return user.username === username;
+              });
+              resolve(loginUser);
+            }
+            else{
+              resolve([]);
+            }
           }
           conn.release();
         });
@@ -322,4 +180,4 @@ const getAllUser = (username) => {
 
 
 
-module.exports = {login, loginCheck, signup, checkUsername, logout, GetPermission};
+module.exports = {login, signup, logout, checkUser};

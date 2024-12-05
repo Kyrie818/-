@@ -65,7 +65,7 @@ let themeOverrides = darkthemeOverrides;
 const UpdatePermissions = (value) => {
     axios.get(getPermissionAPI, {
         params: {
-            username: value.name
+            username: value.username
         }
     }).then((result) => {
         // console.log(result.data);
@@ -73,7 +73,7 @@ const UpdatePermissions = (value) => {
         localStorage.setItem('permissions', permission);
         localStorage.setItem('UseraName', value.name);
         PermissionsRef.isboss.value = permission;
-        PermissionsRef.name.value = value.name;
+        PermissionsRef.name.value = value.username;
     }).catch((error) => {
         console.log(error);
     });
