@@ -4,6 +4,7 @@ const { readlink } = require('fs');
 const { resolve } = require('path');
 // const { exec } = require('child_process'); // product version
 const { spawn } = require('child_process'); // dev version
+const {Encrypt, Decrypt} = require('../controllers/crypto.controller');
 const pool = mariadb.createPool({
   port: con.port, // 連接阜號
   host: con.host, // 主機名稱 
@@ -2319,9 +2320,7 @@ const getAllClassStudent = (inputValues) => {
                     studentTable_data: students
                   };
                 });
-            
-                console.log(result_final);
-            
+                
                 resolve(result_final);
                 conn.release();
 
@@ -3139,7 +3138,18 @@ const GetAllRegistry = () => {
                   reject(error);
                 }
                 else {
+                  
+                  result = result.map(
+                    item => {
+                      return {
+                          ...item,
+                          username: Decrypt(item.username)
+                      };
+                    }
+                  );
+
                   resolve(result);
+                  
                 }
                 conn.release();
               }
@@ -3202,6 +3212,7 @@ const addUserToRegistry = (inputValues) => {
                 if(isLegal == true) {
 
                   successCount++;
+                  const encrypted = Encrypt(user.username);
 
                   return new Promise(
                     (addResolve, addReject) => {
@@ -3209,7 +3220,7 @@ const addUserToRegistry = (inputValues) => {
                       let mysqlbody = 
                         `
                           INSERT INTO registry_lib (username)
-                          VALUES ('${user.username}');
+                          VALUES ('${encrypted}');
                         `
             
                       conn.query (
