@@ -129,5 +129,17 @@ const GetPermission = (req, res) => {
 
 
 
+// 更新使用者密碼
+const ChangePassword = (req, res) => {
+  loginModule.ChangePassword(req).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  });
+}
 
-module.exports = {login, loginCheck, signup, checkUsername, logout, GetPermission};
+
+
+
+
+module.exports = {login, loginCheck, signup, checkUsername, logout, GetPermission, ChangePassword};

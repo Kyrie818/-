@@ -11,6 +11,9 @@ router.post('/check_username', loginCrtl.checkUsername);  //檢查帳號是否�
 router.get('/login_check', loginCrtl.loginCheck);  //登入頁面檢查
 router.post('/logout', loginCrtl.logout);  // 登出
 router.get('/get_permission', loginCrtl.GetPermission);  //取得權限
+router.post('/ChangePassword', loginCrtl.ChangePassword);  //更新密碼
+
+
 router.get('/get_question',articleCtrl.articlGetQuestion);
 router.post('/upload_student_table',articleCtrl.articleupload_student_table); //更新上傳的TABLE
 router.get('/check_student_table',articleCtrl.articleGetStudentTable);//確認是否達過題
@@ -71,10 +74,10 @@ router.get('/add_record', articleCtrl.articlAddRecord);
 // 辰翰 9/10 獲取所有使用紀錄
 router.get('/get_allRecord', articleCtrl.articlGetAllRecord);
 
-// 羽喬 9/11 更新使用者密碼
-router.post('/ChangePassword', articleCtrl.articlChangePassword);
-// 羽喬 9/13 抓舊密碼
-router.post('/CheckPassword', articleCtrl.articlCheckPassword);
+// // 羽喬 9/11 更新使用者密碼
+// router.post('/ChangePassword', articleCtrl.articlChangePassword);
+// // 羽喬 9/13 抓舊密碼
+// router.post('/CheckPassword', articleCtrl.articlCheckPassword);
 
 // 辰翰 9/12 獲取註冊表資料
 router.get('/get_allRegistry', articleCtrl.articlGetAllRegistry);

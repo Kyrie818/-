@@ -140,6 +140,82 @@ const logout = (loginValue) => {
 
 
 
+
+const ChangePassword = (loginValue) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection(async(connectionError, conn) => {
+      if(connectionError){
+        console.log(connectionError);
+        reject(connectionError);
+      }
+      else{
+        let login_id = loginValue.session.login_id;
+        let password = loginValue.body.params.newPassword;
+        if(password){
+          let isSamePassword = await CheckPassword(login_id, password);
+          console.log(isSamePassword);
+          if(isSamePassword){
+            resolve({'check': false, 'message': '新密碼不能與舊密碼相同'});
+            conn.release();
+          }
+          else{
+            sql = 'UPDATE login SET password = ? WHERE login_id = ?';
+            conn.query(sql, [password, login_id], (error, result) => {
+              if(error){
+                console.log(error);
+                reject(error);
+              }
+              else{
+                console.log(result);
+                resolve({'check': true, 'message': '密碼更改成功'});
+              }
+              conn.release();
+            });
+          }
+        }
+        else{
+          console.log('未輸入密碼');
+          resolve({'check': false, 'message': '未輸入密碼'});
+          conn.release();
+        }
+      }
+    });
+  });
+}
+
+
+
+const CheckPassword = (login_id, password) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        console.log(connectionError);
+        reject(connectionError);
+      }
+      else{
+        let sql = 'SELECT password FROM login WHERE login_id = ?';
+        conn.query(sql, login_id, (error, result) => {
+          if(error){
+            console.log(error);
+            reject(error);
+          }
+          else{
+            let oldPassword = result[0].password;
+            if(oldPassword === password){
+              resolve(true);
+            }
+            else{
+              resolve(false);
+            }
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+}
+
+
 // 2024/12/5 檢查使用者是否存在資料庫
 const checkUser = (username) => {
   return new Promise((resolve, reject) => {
@@ -180,4 +256,4 @@ const checkUser = (username) => {
 
 
 
-module.exports = {login, signup, logout, checkUser};
+module.exports = {login, signup, logout, checkUser, ChangePassword};
