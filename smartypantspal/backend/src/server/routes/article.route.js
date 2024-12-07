@@ -2,6 +2,7 @@ var express = require('express');
 var router = express.Router();
 var articleCtrl = require('../controllers/article.controller');
 var loginCrtl = require('../controllers/login.controller');
+var practiceCrtl = require('../controllers/practice.controller');
 
 
 
@@ -14,22 +15,19 @@ router.get('/get_permission', loginCrtl.GetPermission);  //取得權限
 router.post('/ChangePassword', loginCrtl.ChangePassword);  //更新密碼
 
 
-router.get('/get_question',articleCtrl.articlGetQuestion);
-router.post('/upload_student_table',articleCtrl.articleupload_student_table); //更新上傳的TABLE
-router.get('/check_student_table',articleCtrl.articleGetStudentTable);//確認是否達過題
-router.get('/catch_student_table',articleCtrl.articleCatchStudentTable);//抓取先前答題成績
-router.get('/get_answer',articleCtrl.articlGetAnswer);//抓題目的答案
-router.post('/upload_gpt_response_table',articleCtrl.gpt_response_table); //更新上傳的TABLE
-router.get('/get_gpt_judge',articleCtrl.articlGetGptJudge);//抓題目的答案
-router.post('/upload_practice_table', articleCtrl.articlUploadPracticeTable);
-router.get('/get_week', articleCtrl.articleGetWeek);
-router.get('/get_class', articleCtrl.articleGetClass);
-router.post('/update_practice_record', articleCtrl.articleUpdatePracticeRecord);
-router.get('/get_practice_record', articleCtrl.articleGetPractiecRecord);
-router.post('/upload_practice_record', articleCtrl.articleUploadPracticeRecord);
-router.get('/get_question_information', articleCtrl.articleGetQuestionInformation);
-router.get('/get_practice_question_id', articleCtrl.articleGetPracticeQeuestionId);
-router.post('/upload_practice_question', articleCtrl.articleUploadPracticeQuestion);
+
+router.get('/get_question',practiceCrtl.practiceGetQuestion);
+router.get('/get_answer',practiceCrtl.practiceGetAnswer);//抓題目的答案
+router.post('/upload_gpt_response_table',practiceCrtl.gpt_response_table); //更新上傳的TABLE
+router.post('/upload_practice_table', practiceCrtl.practiceUploadPracticeTable);
+router.get('/get_week', practiceCrtl.practiceGetWeek);
+router.get('/get_class', practiceCrtl.practiceGetClass);
+router.post('/update_practice_record', practiceCrtl.practiceUpdatePracticeRecord);
+router.get('/get_practice_record', practiceCrtl.practiceGetPractiecRecord);
+router.post('/upload_practice_record', practiceCrtl.practiceUploadPracticeRecord);
+router.get('/get_question_information', practiceCrtl.practiceGetQuestionInformation);
+router.get('/get_practice_question_id', practiceCrtl.practiceGetPracticeQeuestionId);
+router.post('/upload_practice_question', practiceCrtl.practiceUploadPracticeQuestion);
 
 
 

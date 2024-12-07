@@ -4,6 +4,9 @@ var con = require('../../config/DBconfig');
 const { spawn } = require('child_process');
 const { readlink } = require('fs');
 const { resolve } = require('path');
+
+
+
 const pool = mariadb.createPool({
   port: con.port, // 連接阜號
   host: con.host, // 主機名稱 
@@ -35,7 +38,7 @@ const GetTestTime = (SearchValues) => {
               resolve(result);
             }
             else{
-              reject('exam_lib empty');
+              reject('exam_lib error');
               console.log('exam_lib error');
             }
             conn.release();
@@ -44,6 +47,44 @@ const GetTestTime = (SearchValues) => {
       }
     });
   });
+}
+
+
+
+// 改 ok
+const GetQuestinFrequency = (login_id) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        let radio_sql = 'SELECT practice_answer.question_id, count(question_id) AS question_frequency \
+                         FROM practice_answer JOIN practice_lib ON practice_answer.practice_id = practice_lib.practice_id \
+                         WHERE login_id = ? AND isCorrect = 1 \
+                         GROUP BY practice_answer.question_id';
+        conn.query(radio_sql, login_id, (error, result) => {
+          if(error){
+            console.log(error);
+          }
+          else{
+            let frequency = [];
+            if(result && result.length > 0){
+              let max = 2;
+              result.forEach((question) => {
+                if(question.question_frequency >= max){
+                  frequency.push(question.question_id);
+                }
+              });
+            }
+            resolve(frequency);
+            conn.release();
+          }
+        });
+        
+      }
+    })
+  })
 }
 
 
@@ -66,7 +107,7 @@ const GetQuestion = (SearchValues) => {
         sql = 'SELECT DISTINCT question_concept.question_id FROM question_concept \
                JOIN week_concept on question_concept.concept_id = week_concept.concept_id \
                JOIN question_lib ON question_concept.question_id = question_lib.question_id \
-               WHERE week in (?) AND class_id = ? AND exam_type = ?';
+               WHERE week in (?) AND class_id = ? AND exam_type = ? AND isVerified = 1';
         conn.query(sql, [week, class_id, exam_type], async (error, result) => {
           if(error){
             reject(error);
@@ -149,7 +190,7 @@ const GetQuestionDetail = (question_id) => {
 
 
 
-//
+// 
 const upload_practice_table = (insertValues) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
@@ -164,12 +205,13 @@ const upload_practice_table = (insertValues) => {
         //let studentId = insertValues.studentId;
         let question_id = insertValues.question_id;
         let student_anwser = insertValues.student_answer;
+        let isCorrect = insertValues.isCorrect;
         console.log(student_anwser);
         let answer_time = insertValues.answer_time;
         //let answer_date = insertValues.answer_date;
         let practice_id = insertValues.practice_id;
-        sql = "insert into practice_answer(question_id, student_answer, answer_time, practice_id) values(?, ?, ?, ?)";
-        conn.query(sql, [question_id, student_anwser, answer_time, practice_id], (error, result) => {
+        sql = "insert into practice_answer(question_id, student_answer, answer_time, practice_id, isCorrect) values(?, ?, ?, ?, ?)";
+        conn.query(sql, [question_id, student_anwser, answer_time, practice_id, isCorrect], (error, result) => {
           if(error){
             reject(error);
           }
@@ -194,7 +236,10 @@ const GetAnswer = (SearchValues) => {
         reject(connectionError);
       } 
       else {
+        let practice_id = SearchValues.practice_id;
+        console.log(practice_id);
         let question_id = SearchValues.question_id;
+        console.log(question_id);
         let sql = 'SELECT question_id, question_type, answer FROM question_lib WHERE question_id in (?)';
         conn.query(sql, [question_id], (error, result) => {
           if(error){
@@ -202,12 +247,9 @@ const GetAnswer = (SearchValues) => {
           }
           else{
             let answerInfo;
-            if(result && result.length > 0){
-              console.log('enter');
+            if(result && result.length > 0){;
               answerInfo = Promise.all(result.map((question) => {
-                //console.log(id);
                 return new Promise((resolve, reject) => {
-                  console.log(question);
                   if(question.question_type === '選擇題'){
                     let index = question.answer.charCodeAt(0) - 64;
                     index = 'option' + index;
@@ -225,20 +267,12 @@ const GetAnswer = (SearchValues) => {
                         console.log(question.explain);
                       }
                       resolve(question);
-                      conn.release();
                     });
-                  }
-                  else{
-                    question.explain = null;
-                    resolve(question);
                   }
                 });
               }));
+              resolve(answerInfo);
             }
-            else{
-              console.log('************************');
-            }
-            resolve(answerInfo);
             conn.release();
           }
         });
@@ -366,7 +400,7 @@ const UpdatePracticeRecord = (insertValues) => {
 
 
 
-//上傳練習紀錄
+//上傳練習紀錄  改 ok
 const UploadPracticeRecord = (insertValues) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
@@ -374,15 +408,15 @@ const UploadPracticeRecord = (insertValues) => {
         reject(connectionError);
       }
       else{
-        let student = insertValues.session.username;
+        let login_id = insertValues.session.login_id;
         insertValues = insertValues.body.params;
         let class_id = insertValues.class_option;
         //let score = insertValues.score;
         let date = insertValues.date;
         let week = insertValues.class_range; 
         console.log('****************:' + week);
-        let sql = 'INSERT INTO practice_lib(class, student, practice_date) VALUES (?, ?, ?)';
-        conn.query(sql, [class_id, student, date], (error, result) => {
+        let sql = 'INSERT INTO practice_lib(class, login_id, practice_date) VALUES (?, ?, ?)';
+        conn.query(sql, [class_id, login_id, date], (error, result) => {
           if(error){
             reject(error);
           }
@@ -406,7 +440,7 @@ const UploadPracticeRecord = (insertValues) => {
 
           }
           conn.release();
-        });
+        })
       }
     });
   });
@@ -414,18 +448,18 @@ const UploadPracticeRecord = (insertValues) => {
 
 
 
-//取得學生的所有練習紀錄
-const GetPracticeRecord = (SearchValues) => {
+//取得學生的所有練習紀錄  改
+const GetPracticeRecord = (login_id) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
       if(connectionError){
         reject(connectionError);
       }
       else{
-        let student = SearchValues.student;
+        // let login_id = login_id;
         //let student_id = SearchValues.session.username;
-        let sql = 'SELECT practice_lib.practice_id, class_name, score, practice_date, GROUP_CONCAT(week ORDER BY week ASC) AS weeks FROM practice_lib JOIN practice_week ON practice_lib.practice_id = practice_week.practice_id JOIN class_lib ON practice_lib.class = class_lib.class_id WHERE student = ?  GROUP BY practice_lib.practice_id ';
-        conn.query(sql, student, (error, result) => {
+        let sql = 'SELECT practice_lib.practice_id, class_name, score, practice_date, GROUP_CONCAT(week ORDER BY week ASC) AS weeks FROM practice_lib JOIN practice_week ON practice_lib.practice_id = practice_week.practice_id JOIN class_lib ON practice_lib.class = class_lib.class_id WHERE login_id = ?  GROUP BY practice_lib.practice_id ';
+        conn.query(sql, login_id, (error, result) => {
           if(error){
             console.log(error);
             reject(error);
@@ -656,7 +690,7 @@ module.exports.GetClass = GetClass;
 module.exports.UpdatePracticeRecord = UpdatePracticeRecord;
 module.exports.GetPracticeRecord = GetPracticeRecord;
 module.exports.UploadPracticeRecord = UploadPracticeRecord;
-module.exports.GetTestGetPracticeQuestionIdTime = GetPracticeQuestionId;
+module.exports.GetPracticeQuestionId = GetPracticeQuestionId;
 module.exports.UplocadPracticeQuestion = UplocadPracticeQuestion;
 module.exports.GetQuestionInformation = GetQuestionInformation;
-
+module.exports.GetQuestinFrequency = GetQuestinFrequency;
