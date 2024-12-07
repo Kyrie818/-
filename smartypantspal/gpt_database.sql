@@ -183,14 +183,14 @@ CREATE TABLE IF NOT EXISTS `test_answer` (
 CREATE TABLE IF NOT EXISTS `practice_lib` (
   `practice_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `class` int(10) DEFAULT NULL,
-  `student` int(10) DEFAULT NULL,
+  `login_id` int(10) DEFAULT NULL,
   `score` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'N/A',
   `practice_date` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`practice_id`),
   KEY `FK_practice_lib_class_lib` (`class`),
   KEY `FK_practice_lib_login` (`student`),
-  CONSTRAINT `FK_practice_lib_class_lib` FOREIGN KEY (`class`) REFERENCES `class_lib` (`class_id`) ON DELETE NO ACTION ON UPDATE SET NULL,
-  CONSTRAINT `FK_practice_lib_login` FOREIGN KEY (`student`) REFERENCES `login` (`login_id`) ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT `FK_practice_lib_class_lib` FOREIGN KEY (`class`) REFERENCES `class_lib` (`class_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `FK_practice_lib_login` FOREIGN KEY (`login_id`) REFERENCES `login` (`login_id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 
@@ -201,7 +201,7 @@ CREATE TABLE IF NOT EXISTS `practice_week` (
   `week` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY (`week_id`),
   KEY `FK_practice_week_practice_lib` (`practice_id`),
-  CONSTRAINT `FK_practice_week_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  CONSTRAINT `FK_practice_week_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=69 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- 傾印  資料表 gpt_database.practice_answer 結構
@@ -214,8 +214,8 @@ CREATE TABLE IF NOT EXISTS `practice_answer` (
   `practice_id` int(11) unsigned DEFAULT NULL,
   PRIMARY KEY (`answer_id`) USING BTREE,
   KEY `FK_practice_answer_practice_lib` (`practice_id`),
-  CONSTRAINT `FK_practice_answer_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT FK_practice_answer_question_lib FOREIGN KEY (question_id) REFERENCES question_lib (question_id) ON DELETE CASCADE
+  CONSTRAINT `FK_practice_answer_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT FK_practice_answer_question_lib FOREIGN KEY (question_id) REFERENCES question_lib (question_id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=253 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 
@@ -231,8 +231,8 @@ CREATE TABLE IF NOT EXISTS `practice_text_answer` (
   PRIMARY KEY (`answer_id`),
   KEY `FK_practice_text_answer_practice_lib` (`practice_id`),
   KEY `FK_practice_text_answer_question_lib` (`question_id`),
-  CONSTRAINT `FK_practice_text_answer_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `FK_practice_text_answer_question_lib` FOREIGN KEY (`question_id`) REFERENCES `question_lib` (`question_id`) ON DELETE CASCADE
+  CONSTRAINT `FK_practice_text_answer_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `FK_practice_text_answer_question_lib` FOREIGN KEY (`question_id`) REFERENCES `question_lib` (`question_id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=75 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 
@@ -244,8 +244,8 @@ CREATE TABLE IF NOT EXISTS `practice_question` (
   PRIMARY KEY (`id`),
   KEY `FK_practice_question_question_lib` (`question_id`),
   KEY `FK_practice_question_practice_lib` (`practice_id`),
-  CONSTRAINT `FK_practice_question_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `FK_practice_question_question_lib` FOREIGN KEY (`question_id`) REFERENCES `question_lib` (`question_id`) ON DELETE CASCADE
+  CONSTRAINT `FK_practice_question_practice_lib` FOREIGN KEY (`practice_id`) REFERENCES `practice_lib` (`practice_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `FK_practice_question_question_lib` FOREIGN KEY (`question_id`) REFERENCES `question_lib` (`question_id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=352 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- 練習WU(8/19) END --
