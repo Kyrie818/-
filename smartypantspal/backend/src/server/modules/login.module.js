@@ -1,10 +1,10 @@
-var mariadb = require('mariadb/callback');//引入mariadb
-var con = require('../../config/DBconfig');//引入剛剛創建的資料庫設定
+var mariadb = require('mariadb/callback');  // 引入mariadb
+var con = require('../../config/DBconfig');  // 引入資料庫設定
 const {Encrypt, Decrypt} = require('../controllers/crypto.controller');  //加解密函數
 
 
 
-//資料庫連線
+// 資料庫連線
 const pool = mariadb.createPool({
   port: con.port, // 連接阜號
   host: con.host, // 主機名稱 
@@ -16,7 +16,7 @@ const pool = mariadb.createPool({
 
 
 
-// 2024/11/29 登入api
+// 登入
 const login = (loginValue) => {
   return new Promise((resolve, reject) => {
     pool.getConnection(async(connectionError, conn) => {
@@ -46,12 +46,12 @@ const login = (loginValue) => {
               resolve(message);
             }
             else{
-              console.log('51帳號密碼錯誤');
+              console.log('帳號密碼錯誤');
               resolve('帳號密碼錯誤');
             }
           }
           else{
-            console.log('56帳號密碼錯誤');
+            console.log('帳號密碼錯誤');
             resolve('帳號密碼錯誤');
           }
         }
@@ -66,7 +66,7 @@ const login = (loginValue) => {
 
 
 
-// 2024/11/30 註冊帳號api
+// 註冊帳號
 const signup = (loginValue) => {
   return new Promise((resolve, reject) => {
     pool.getConnection(async(connectionError, conn) => {
@@ -110,8 +110,8 @@ const signup = (loginValue) => {
 
 
 
-// 2024/12/5登出api
-const logout = (loginValue) => {
+// 登出
+const logout = (login_id) => {
   return new Promise((resolve, reject) => {
     pool.getConnection(async(connectionError, conn) => {
       if(connectionError){
@@ -119,8 +119,7 @@ const logout = (loginValue) => {
         reject(connectionError);
       }
       else{
-        console.log(loginValue)
-        let login_id = loginValue.login_id;
+        console.log('122:', login_id)
         let sql = 'UPDATE login SET session_id = ? WHERE login_id = ?'
         conn.query(sql, [null, login_id], (error, result) => {
           if(error){
@@ -140,7 +139,60 @@ const logout = (loginValue) => {
 
 
 
+// 取得使用者權限
+const GetPermission = (login_id) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        console.log(connectionError);
+        reject(connectionError);
+      }
+      else{
+        let sql = 'SELECT isboss FROM login WHERE login_id = ?';
+        conn.query(sql, login_id, (error, result) => {
+          if(error){
+            console.log(error);
+            reject(error);
+          }
+          else{
+            resolve(result[0].isboss);
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+}
 
+
+
+// 切換頁面檢查身分
+const loginCheck = (login_id) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        let sql = 'SELECT login_id, username, isboss, session_id FROM login WHERE login_id = ?';
+        conn.query(sql, login_id, (error, result) => {
+          if(error){
+            console.log(error);
+            reject(error);
+          }
+          else{
+            resolve(result);
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+}
+
+
+
+// 更新密碼
 const ChangePassword = (loginValue) => {
   return new Promise((resolve, reject) => {
     pool.getConnection(async(connectionError, conn) => {
@@ -185,6 +237,7 @@ const ChangePassword = (loginValue) => {
 
 
 
+// 檢查新舊密碼是否重複
 const CheckPassword = (login_id, password) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
@@ -216,7 +269,8 @@ const CheckPassword = (login_id, password) => {
 }
 
 
-// 2024/12/5 檢查使用者是否存在資料庫
+
+// 檢查使用者是否存在資料庫
 const checkUser = (username) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
@@ -256,4 +310,11 @@ const checkUser = (username) => {
 
 
 
-module.exports = {login, signup, logout, checkUser, ChangePassword};
+module.exports.login = login;
+module.exports.loginCheck = loginCheck;
+module.exports.signup = signup;
+module.exports.checkUser = checkUser;
+module.exports.logout = logout;
+module.exports.GetPermission = GetPermission;
+module.exports.ChangePassword = ChangePassword;
+module.exports.CheckPassword = CheckPassword;

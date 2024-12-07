@@ -1,4 +1,5 @@
 var loginModule = require('../modules/login.module');
+const {Encrypt, Decrypt} = require('../controllers/crypto.controller');  //加解密函數
 
 
 
@@ -16,12 +17,18 @@ const login = (req, res) => {
 // 切換頁面檢查身分
 const loginCheck = (req, res) => {
   let session_id = req.sessionID;
-  let username = req.session.username;
   let loggedin = req.session.loggedin;
-  if(username){
-    loginModule.checkUser(username).then((result) => {
-      let sessionInfo = [result[0].session_id, session_id, result[0].username, result[0].isboss, loggedin, result[0].login_id];
-      res.send(sessionInfo);
+  let login_id = req.session.login_id;
+  if(login_id){
+    loginModule.loginCheck(login_id).then((result) => {
+      if(result && result.length > 0){
+        let sessionInfo = [result[0].session_id, session_id, Decrypt(result[0].username), result[0].isboss, loggedin, result[0].login_id];
+        res.send(sessionInfo);
+      }
+      else{
+        console.log('e04');
+        res.send('e04');
+      }
     }).catch((error) => {
       console.log(error);
       res.send(error);
@@ -49,12 +56,9 @@ const signup = (req, res) => {
 
 // 檢查使用者帳號是否有使用
 const checkUsername = (req, res) => {
-  console.log(req);
   let username = req.body.username;
-  console.log('49', username);
   if(username){
     loginModule.checkUser(username).then((result) => {
-      console.log('45:', result);
       if(result && result.length > 0){
         console.log('用戶已存在');
         res.send('用戶已存在');
@@ -78,8 +82,8 @@ const checkUsername = (req, res) => {
 
 // 登出
 const logout = (req, res) => {
-  const loginValue = req.session;
-  loginModule.logout(loginValue).then(async(result) => {
+  const login_id = req.session.login_id;
+  loginModule.logout(login_id).then(async(result) => {
     await new Promise((resolve, reject) => {
       req.session.destroy((error) => {
         if (error) {
@@ -104,13 +108,12 @@ const logout = (req, res) => {
 
 // 取得權限
 const GetPermission = (req, res) => {
-  console.log('req', req.query)
-  let username = req.query.username;
-  if(username){
-    loginModule.checkUser(username).then((result) => {
+  let login_id = req.session.login_id;
+  if(login_id){
+    loginModule.GetPermission(login_id).then((result) => {
       if(result && result.length > 0){
         console.log(result);
-        res.send(result[0].isboss === '管理員');
+        res.send(result === '管理員');
       }
       else{
         console.log('e04');
@@ -142,4 +145,10 @@ const ChangePassword = (req, res) => {
 
 
 
-module.exports = {login, loginCheck, signup, checkUsername, logout, GetPermission, ChangePassword};
+module.exports.login = login;
+module.exports.loginCheck = loginCheck;
+module.exports.signup = signup;
+module.exports.checkUsername = checkUsername;
+module.exports.logout = logout;
+module.exports.GetPermission = GetPermission;
+module.exports.ChangePassword = ChangePassword;
