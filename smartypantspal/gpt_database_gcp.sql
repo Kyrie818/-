@@ -188,7 +188,7 @@ CREATE TABLE IF NOT EXISTS `practice_lib` (
   `practice_date` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`practice_id`),
   KEY `FK_practice_lib_class_lib` (`class`),
-  KEY `FK_practice_lib_login` (`student`),
+  KEY `FK_practice_lib_login` (`login_id`),
   CONSTRAINT `FK_practice_lib_class_lib` FOREIGN KEY (`class`) REFERENCES `class_lib` (`class_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `FK_practice_lib_login` FOREIGN KEY (`login_id`) REFERENCES `login` (`login_id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;

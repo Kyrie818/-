@@ -284,7 +284,7 @@ const confirm = async () => {
         // if(response.data.result){
         //     message.success('密碼更改成功');
         // }
-        console.log(response);
+        // console.log(response);
         if(response.data.check !== true){
             message.warning(response.data.message);
             return;
