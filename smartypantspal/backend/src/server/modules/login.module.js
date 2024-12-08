@@ -35,6 +35,7 @@ const login = (loginValue) => {
               let userInfo = {};
               userInfo.username = user[0].username;
               userInfo.isboss = (user[0].isboss === '管理者');
+              userInfo.login_id = user[0].login_id;
               loginValue.session.loggedin = true;
               loginValue.session.authInfo = userInfo;
               loginValue.session.login_id = user[0].login_id;

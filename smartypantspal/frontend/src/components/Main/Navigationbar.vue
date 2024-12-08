@@ -274,15 +274,23 @@ const confirm = async () => {
         return;
     }
     try {
-        const checkPasswordResponse = await axios.post(CheckPasswordAPI, {params:{newPassword:newPassword.value}, withCredentials: true});
+        // const checkPasswordResponse = await axios.post(CheckPasswordAPI, {params:{newPassword:newPassword.value}, withCredentials: true});
         
-        if (checkPasswordResponse.data.isSamePassword) {
-            message.warning('新密碼不能與舊密碼相同');
+        // if (checkPasswordResponse.data.isSamePassword) {
+        //     message.warning('新密碼不能與舊密碼相同');
+        //     return;
+        // }
+        const response = await axios.post(ChangePasswordAPI, {params:{newPassword:newPassword.value}, withCredentials: true});
+        // if(response.data.result){
+        //     message.success('密碼更改成功');
+        // }
+        console.log(response);
+        if(response.data.check !== true){
+            message.warning(response.data.message);
             return;
         }
-        const response = await axios.post(ChangePasswordAPI, {params:{newPassword:newPassword.value}, withCredentials: true});
-        if(response.data.result){
-            message.success('密碼更改成功');
+        else{
+            message.success(response.data.message);
         }
         closePasswordModal();
     } 

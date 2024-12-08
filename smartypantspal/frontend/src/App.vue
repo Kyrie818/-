@@ -28,7 +28,7 @@ import { getPermissionAPI } from './config/ApiRoutes';
 // Reactive references for theming and permissions
 const newtheme = ref(); // Holds the new theme value
 const theme = ref(darkTheme); // Default theme set to dark
-const PermissionsRef = { isboss: ref(false), name: ref() }; // Holds user permissions and name
+const PermissionsRef = { isboss: ref(false), name: ref(), login_id: ref() }; // Holds user permissions and name
 provide('PermissionsRef', PermissionsRef)
 const placement = ref('top'); // Position of global message notifications
 const timeobj = ref([
@@ -64,16 +64,16 @@ let themeOverrides = darkthemeOverrides;
 // Function to update permissions based on new values, all user informatin is saved to local here.
 const UpdatePermissions = (value) => {
     axios.get(getPermissionAPI, {
-        params: {
-            username: value.username
-        }
+        withCredentials: true,
     }).then((result) => {
         // console.log(result.data);
         let permission = result.data;
         localStorage.setItem('permissions', permission);
         localStorage.setItem('UseraName', value.name);
+        localStorage.setItem('login_id', value.login_id);
         PermissionsRef.isboss.value = permission;
         PermissionsRef.name.value = value.username;
+        PermissionsRef.login_id.value = value.login_id;
     }).catch((error) => {
         console.log(error);
     });
@@ -112,9 +112,11 @@ onMounted(() => {
     // Retrieve saved permissions and theme from local storage
     const savedPermissions = localStorage.getItem('permissions');
     const savedName = localStorage.getItem('UseraName');
+    const saveLogin_id = localStorage.getItem('login_id');
     if (savedPermissions !== null && savedName !== null) {
         PermissionsRef.isboss.value = JSON.parse(savedPermissions);
         PermissionsRef.name.value = JSON.parse(savedName);
+        PermissionsRef.login_id.value = JSON.parse(saveLogin_id);
     }
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme !== undefined && savedTheme !== null) {
