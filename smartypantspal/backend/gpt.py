@@ -19,7 +19,7 @@ api_url = 'https://api.openai.com/v1/chat/completions'
 
 def checkshortAnswerQuestion(question_content, correct_answer, student_answer):
 
-    content = "請幫我批改簡答題，批改結果分成3種，完全正確、部分正確、無作答，請幫我按照我提供的標準答案進行批改，不須生成其餘文字，，問題：" + \
+    content = "請幫我批改簡答題，批改結果分成3種，完全正確、部分正確、無作答，請幫我按照我提供的標準答案進行批改，重要關鍵字有提到即可算正確，不須生成其餘文字，問題：" + \
         question_content + "正確答案是:" + correct_answer + "學生的答案是:" + student_answer
 
     # 准备请求的数据
