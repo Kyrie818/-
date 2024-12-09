@@ -84,6 +84,8 @@ var UploadUserQueryAPI= BaseRoute + "/api/upload_user_query"
 var GetGptResponseAPI= BaseRoute + "/api/get_gpt_response"
 // 辰翰 11/18 根據現有題目及選項內容重新生成選項
 var optionRegenerateAPI = BaseRoute + "/api/option_regenerate"
+// 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
+var GetRecordByClassidAPI = BaseRoute + "/api/get_recordByClassid"
 
 export {
     BaseRoute,
@@ -139,5 +141,6 @@ export {
     modifyQuesVerificationAPI, // 辰翰 10/25
     UploadUserQueryAPI, //嘉盛 11/11
     GetGptResponseAPI, //嘉盛 11/12
-    optionRegenerateAPI // 辰翰 11/18
+    optionRegenerateAPI, // 辰翰 11/18
+    GetRecordByClassidAPI // 辰翰 12/3
  }

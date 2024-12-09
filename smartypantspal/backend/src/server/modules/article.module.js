@@ -4,6 +4,7 @@ const { readlink } = require('fs');
 const { resolve } = require('path');
 // const { exec } = require('child_process'); // product version
 const { spawn } = require('child_process'); // dev version
+const {Encrypt, Decrypt} = require('../controllers/crypto.controller');
 const pool = mariadb.createPool({
   port: con.port, // 連接阜號
   host: con.host, // 主機名稱 
@@ -1517,9 +1518,7 @@ const getAllClassStudent = (inputValues) => {
                     studentTable_data: students
                   };
                 });
-            
-                console.log(result_final);
-            
+                
                 resolve(result_final);
                 conn.release();
 
@@ -2154,7 +2153,7 @@ const addRecord = (inputValues) => {
 
   const record_date = formattedDateTime.formattedDate;
   const record_time = formattedDateTime.formattedTime;
-  const username = inputValues.username;
+  const login_id = inputValues.login_id;
   const record_action = inputValues.action;
 
   return new Promise(
@@ -2167,9 +2166,9 @@ const addRecord = (inputValues) => {
           else {
             let mysqlbody = `
               INSERT INTO
-                record_lib (record_date, record_time, username, record_action)
+                record_lib (record_date, record_time, login_id, record_action)
               VALUES
-                ('${record_date}', '${record_time}', '${username}', '${record_action}');`
+                ('${record_date}', '${record_time}', '${login_id}', '${record_action}');`
             conn.query (
               mysqlbody,
               (error, result) => {
@@ -2337,7 +2336,18 @@ const GetAllRegistry = () => {
                   reject(error);
                 }
                 else {
+                  
+                  result = result.map(
+                    item => {
+                      return {
+                          ...item,
+                          username: Decrypt(item.username)
+                      };
+                    }
+                  );
+
                   resolve(result);
+                  
                 }
                 conn.release();
               }
@@ -2400,6 +2410,7 @@ const addUserToRegistry = (inputValues) => {
                 if(isLegal == true) {
 
                   successCount++;
+                  const encrypted = Encrypt(user.username);
 
                   return new Promise(
                     (addResolve, addReject) => {
@@ -2407,7 +2418,7 @@ const addUserToRegistry = (inputValues) => {
                       let mysqlbody = 
                         `
                           INSERT INTO registry_lib (username)
-                          VALUES ('${user.username}');
+                          VALUES ('${encrypted}');
                         `
             
                       conn.query (
@@ -2844,6 +2855,58 @@ const GetGptResponse = (user_id, user_query, user_query_time) => {
   });
 };
 
+// 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
+const getRecordByClassid = (class_id) => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if(connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                record_date, record_time, record_action, login.username, login.login_id
+              FROM
+                class_student
+              JOIN
+                record_lib
+              ON
+                class_student.login_id = record_lib.login_id
+              JOIN
+                login
+              ON
+                class_student.login_id = login.login_id
+              WHERE
+                class_student.class_id = '${class_id}'
+            `
+
+            conn.query (
+              mysqlbody,
+              (error, result) => {
+                if(error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  console.log(result);
+                  
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+          }
+        }
+      )
+    }
+  )
+
+}
 
 
 
@@ -2910,3 +2973,5 @@ module.exports.modifyQuesVerification = modifyQuesVerification;
 module.exports.UploadUserQuery = UploadUserQuery;
 // 嘉盛 11/12
 module.exports.GetGptResponse = GetGptResponse;
+// 辰翰 12/3
+module.exports.getRecordByClassid = getRecordByClassid;

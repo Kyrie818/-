@@ -4,6 +4,244 @@ const { spawn } = require('child_process'); // dev version
 const {Encrypt, Decrypt} = require('../controllers/crypto.controller');
 
 
+//在給定的範圍內隨機挑選
+function getRandom(question_id, freq){
+  let randomQuestionArray = [];    //儲存被挑選到的question_id      
+  let maxLength = 5;          //預設值
+
+  //把太常出現的題目刪掉
+  question_id = question_id.filter((question) => {
+    return !freq.includes(question.question_id);
+  });
+  let selectLength = question_id.length;
+
+  console.log('13' + question_id);
+  //確保題目數量不會超過最大值
+  if(selectLength > maxLength){
+    selectLength = maxLength;
+  }
+
+  //隨機出題
+  for(let i = 0; i < selectLength; i++){
+    let randomNumber = Math.floor(Math.random() * (question_id.length));
+    //確認不會有重複的值
+    while(randomQuestionArray.includes(question_id[randomNumber].question_id)){
+      randomNumber = Math.floor(Math.random() * (question_id.length));
+    }
+    randomQuestionArray.push(question_id[randomNumber].question_id);
+  }
+  return randomQuestionArray;
+}
+
+/* GET 取得題目 */
+const articlGetQuestion = async (req, res) => {
+  const username = req.session.username;
+  const SearchValues = req.query;
+  console.log(SearchValues);
+
+  //抓出太常出現的題目id以及題目列表
+  Promise.all([
+    articleModule.GetQuestinFrequency(username),
+    articleModule.GetQuestion(SearchValues)
+  ]).then(([questionFrequency, questionList]) => {
+    if(questionList){
+      console.log('44: enter', questionList);
+      //經過隨機挑選出來的題號
+      let id_array = getRandom(questionList, questionFrequency);
+
+      if(id_array && id_array.length > 0){
+        //根據題目去抓選項
+        articleModule.GetQuestionDetail(id_array).then((result) => {
+          res.send(result);
+        }).catch((error) => {
+          console.log(error);
+          res.send(error);
+        });
+      }
+      else{
+        res.send([]);
+      }
+    }
+  }).catch((error) => {
+    console.log(error);
+    res.send(error);
+  })
+  
+};
+
+
+/* GET 取得 */
+const articleGetStudentTable = (req, res) => {
+  const SearchValues = req.query;
+  // console.log(SearchValues,'@@@')
+  articleModule.GetStudentTable(SearchValues).then((result) => {
+    res.send(result); // 成功回傳result結果
+  }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
+};
+/* GET 取得 */
+const articleCatchStudentTable = (req, res) => {
+  const SearchValues = req.query;
+  // console.log(SearchValues,'@@@')
+  articleModule.CatchStudentTable(SearchValues)
+  .then(
+    (result) => {
+      res.send(result); // 成功回傳result結果
+    }
+  )
+  .catch(
+    (err) => {
+      return res.send(err);
+    }
+  ); // 失敗回傳錯誤訊息
+};
+/*改變狀態 POST */
+const articleupload_student_table = (req, res) => {
+  // 取得修改參數
+  const insertValues = req.body;
+  articleModule.upload_student_table(insertValues).then((result) => {
+    res.send(result); // 回傳修改成功訊息
+  }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
+};
+
+const articlGetAnswer = (req, res) => {
+  const SearchValues = req.query;
+  console.log(SearchValues, '@@@')
+  articleModule.GetAnswer(SearchValues).then((result) => {
+    res.send(result); // 成功回傳result結果
+  }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
+};
+
+/*改變狀態 POST */
+const gpt_response_table = (req, res) => {
+  // 取得修改參數
+  const insertValues = req.body.params;
+
+  // product version
+  // const pythonProcess = exec(`/usr/src/app/venv/bin/python gpt.py '${JSON.stringify(insertValues)}' `, (error, stdout, stderr) => {
+  //   if (error) {
+  //     console.error(`exec error: ${error}`);
+  //     return;
+  //   }
+  //   console.log(`Python output: ${stdout}`);
+  // }); 
+
+  // dev version
+  const pythonProcess = spawn('python', ['gpt.py', JSON.stringify(insertValues)]);
+
+  pythonProcess.stdout.on('data', (data) => {
+    console.log(`stdout: ${data}`);
+    res.send(JSON.parse(data));
+  });
+
+  pythonProcess.stderr.on('data', (data) => {
+    console.error(`stderr: ${data}`);
+  });
+
+  pythonProcess.on('close', (code) => {
+    console.log(`subprocess exited with exit code ${code}`);
+    if (code !== 0) {
+      res.send(new Error(`Python 脚本执行失败，退出码 ${code}`));
+    } 
+  });
+};
+
+
+const articlGetGptJudge = (req, res) => {
+  const SearchValues = req.query;
+  // console.log(SearchValues,'@@@')
+  articleModule.GetGptJudge(SearchValues).then((result) => {
+    res.send(result); // 成功回傳result結果
+  }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
+};
+
+const articlUploadPracticeTable = (req, res) => {
+  const insertValues = req.body;
+  articleModule.upload_practice_table(insertValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleGetPermission = (req, res) => {
+  const SearchValues = req.query;
+  articleModule.GetPermission(SearchValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleGetWeek = (req, res) => {
+  const SearchValues = req.query;
+  articleModule.GetWeek(SearchValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleGetClass = (req, res) => {
+  articleModule.GetClass().then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleUpdatePracticeRecord = (req, res) => {
+  const insertValues = req.body;
+  articleModule.UpdatePracticeRecord(insertValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleGetPractiecRecord = (req, res) => {
+  const SearchValues = req.query;
+  articleModule.GetPracticeRecord(SearchValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleGetQuestionInformation = (req, res) => {
+  let SearchValues = req.query;
+  articleModule.GetQuestionInformation(SearchValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleUploadPracticeRecord = (req, res) => {
+  //let insertValues = req.body;
+  articleModule.UploadPracticeRecord(req).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleGetPracticeQeuestionId = (req, res) => {
+  let SearchValues = req.query;
+  articleModule.GetPracticeQuestionId(SearchValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
+
+const articleUploadPracticeQuestion = (req, res) => {
+  let insertValues = req.body;
+  articleModule.UplocadPracticeQuestion(insertValues).then((result) => {
+    res.send(result);
+  }).catch((error) => {
+    res.send(error);
+  })
+}
 
 
 // 辰翰 8/4 獲取question_lib所有資料
@@ -424,7 +662,7 @@ const articlGetConceptIdByName = (req, res) => {
 const articlAddRecord = (req, res) => {
 
   const inputValues = req.query;
-  inputValues.username = req.session.username;
+  inputValues.login_id = req.session.login_id;
 
   articleModule.addRecord(inputValues)
     .then(
@@ -638,8 +876,6 @@ const articlUploadUserQuery = (req, res) => {
   })
 }
 
-
-
 // 嘉盛 11/12 把用戶的query傳給gpt並得到回應
 const articlGetGptResponse = (req, res) => {
   const user_id = req.body.params.user_id;
@@ -760,6 +996,46 @@ const articlOptionRegenerate = (req, res) => {
   
 }
 
+// 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
+const articlGetRecordByClassid = (req, res) => {
+
+  const class_id = req.query.class_id;
+  
+  articleModule.getRecordByClassid(class_id)
+    .then(
+      (result) => {
+        res.send(result);
+      } 
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
+
+
+module.exports.articlGetQuestion = articlGetQuestion;
+module.exports.articleupload_student_table = articleupload_student_table;
+module.exports.articleGetStudentTable = articleGetStudentTable;
+module.exports.articleCatchStudentTable = articleCatchStudentTable;
+module.exports.articlGetAnswer = articlGetAnswer;
+module.exports.gpt_response_table = gpt_response_table;
+module.exports.articlGetGptJudge = articlGetGptJudge;
+module.exports.articlUploadPracticeTable = articlUploadPracticeTable;
+module.exports.articleGetPermission = articleGetPermission;
+module.exports.articleGetWeek = articleGetWeek;
+module.exports.articleGetClass = articleGetClass;
+module.exports.articleUpdatePracticeRecord = articleUpdatePracticeRecord;
+module.exports.articleGetPractiecRecord = articleGetPractiecRecord;
+module.exports.articleUploadPracticeRecord = articleUploadPracticeRecord;
+module.exports.articleGetQuestionInformation = articleGetQuestionInformation;
+module.exports.articleGetPracticeQeuestionId = articleGetPracticeQeuestionId;
+module.exports.articleUploadPracticeQuestion = articleUploadPracticeQuestion;
+
+
+
 
 
 // 辰翰 8/4 獲取pred_question所有資料
@@ -824,3 +1100,5 @@ module.exports.articlGetUserResponse = articlGetUserResponse
 module.exports.articlGetGptResponse = articlGetGptResponse
 // 辰翰 11/18 根據現有題目及選項內容重新生成選項
 module.exports.articlOptionRegenerate = articlOptionRegenerate
+// 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
+module.exports.articlGetRecordByClassid = articlGetRecordByClassid

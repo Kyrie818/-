@@ -95,5 +95,7 @@ router.post('/get_user_query', articleCtrl.articlGetUserResponse);
 router.post('/get_gpt_response', articleCtrl.articlGetGptResponse);
 // 辰翰 11/18 根據現有題目及選項內容重新生成選項
 router.post('/option_regenerate', articleCtrl.articlOptionRegenerate);
+// 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
+router.get('/get_recordByClassid', articleCtrl.articlGetRecordByClassid);
 
 module.exports = router;
