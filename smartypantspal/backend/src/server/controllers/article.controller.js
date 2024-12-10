@@ -922,12 +922,6 @@ const articlOptionRegenerate = (req, res) => {
 
   const question = req.body.params.question
   const option = req.body.params.option
-  
-
-  let result_array = {
-    revised_option: '測試選項',
-    revised_answer: '測試答案'
-  }
 
   // product version
   // const pythonProcess = exec(`/usr/src/app/venv/bin/python ./scripts/gpt_quesRegenerate.py '${JSON.stringify(question)}' '${option}' `, (error, stdout, stderr) => {
@@ -971,16 +965,19 @@ const articlOptionRegenerate = (req, res) => {
         const responseJson = JSON.parse(result);
         let gpt_response = responseJson.response;
 
-        // 去掉GPT回應中markdown語法的部分
-        gpt_response = gpt_response.replace(/```json/g, '').replace(/```/g, '');
-        // string轉json
-        gpt_response = JSON.parse(gpt_response);
-
-        result_array.revised_option = gpt_response['修改後選項內容']
-        result_array.revised_answer = gpt_response['正確答案']
-        console.log(result_array);
+        gpt_response = gpt_response.replace("content: ", ""); // 去掉'content: ' 
+        console.log(gpt_response);
         
-        res.send(result_array)
+        // // 去掉GPT回應中markdown語法的部分
+        // gpt_response = gpt_response.replace(/```json/g, '').replace(/```/g, '');
+        // // string轉json
+        // gpt_response = JSON.parse(gpt_response);
+
+        // result_array.revised_option = gpt_response['修改後選項內容']
+        // result_array.revised_answer = gpt_response['正確答案']
+        // console.log(result_array);
+        
+        res.send(gpt_response)
         
       }
       catch (error) {

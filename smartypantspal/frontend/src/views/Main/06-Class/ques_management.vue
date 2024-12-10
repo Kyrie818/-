@@ -1848,30 +1848,27 @@
             async() => {
                 
                 const result = await option_regenerate(quesForm_value.value, option)
-                console.log(result);
 
                 if(option == 'A') {
                     quesForm_option1_input_isDisable.value = false;
                     quesForm_option1_button_isDisable.value = false;
-                    quesForm_value.value.option1 = result.revised_option
+                    quesForm_value.value.option1 = result
                 }
                 else if(option == 'B') {
                     quesForm_option2_input_isDisable.value = false;
                     quesForm_option2_button_isDisable.value = false;
-                    quesForm_value.value.option2 = result.revised_option
+                    quesForm_value.value.option2 = result
                 }
                 else if(option == 'C') {
                     quesForm_option3_input_isDisable.value = false;
                     quesForm_option3_button_isDisable.value = false;
-                    quesForm_value.value.option3 = result.revised_option
+                    quesForm_value.value.option3 = result
                 }
                 else if(option == 'D') {
                     quesForm_option4_input_isDisable.value = false;
                     quesForm_option4_button_isDisable.value = false;
-                    quesForm_value.value.option4 = result.revised_option
+                    quesForm_value.value.option4 = result
                 }
-                
-                quesForm_value.value.answer = result.revised_answer
                 
                 messageInstance.destroy(); // 掛載完成後關閉 loading
             },
