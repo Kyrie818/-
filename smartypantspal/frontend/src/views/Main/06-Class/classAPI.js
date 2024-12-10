@@ -20,12 +20,7 @@ export const option_regenerate = async (question, option) => {
             }
         );
 
-        console.log(response.data);
-
-        return {
-            revised_option: response.data.revised_option,
-            revised_answer: response.data.revised_answer
-        };
+        return response.data;
 
     }
     catch (error) {

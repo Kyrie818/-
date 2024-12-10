@@ -23,8 +23,8 @@ def fetch_gpt_response(question, option):
     prompt = f"""
         以下我會給你一個題目的資訊，
         題目內容: '{question['content']} (A){question['option1']} (B){question['option2']} (C){question['option3']} (D){question['option4']}'，
-        正確答案為{question['answer']}，我覺得這題的{option}選項不太合適，可以幫我重新生成一個嗎，並且如果答案有更改到的話也幫我一併更改，
-        結果輸出為json給我，輸出結果只要有{option}選項的內容跟正確答案就好，答案用ABCD表示，格式為'修改後選項內容: '範例選項內容', 正確答案: '範例答案''
+        正確答案為{question['answer']}，我覺得這題的{option}選項內容不太合適，請你幫我重新生成，並且注意重新生成的內容不要影響到原本的答案，
+        結果直接輸出重新生成後的{option}選項內容給我就好，格式為'content: 範例選項內容'
     """
 
     # 使用stderr測試，因為印在stdout會影響解析輸出內容(print也會，因為print也是輸出在stdout)
