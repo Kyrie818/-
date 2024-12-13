@@ -4,6 +4,7 @@ const { readlink } = require('fs');
 const { resolve } = require('path');
 // const { exec } = require('child_process'); // product version
 const { spawn } = require('child_process'); // dev version
+const { log } = require('console');
 const pool = mariadb.createPool({
   port: con.port, // 連接阜號
   host: con.host, // 主機名稱 
@@ -3524,7 +3525,7 @@ const modifyQuesVerification = (isVerified, question_id) => {
   )
 
 }
-
+// 嘉盛 11/11 上傳小幫手用戶的query
 const UploadUserQuery = (insertValues) => {
   return new Promise((resolve, reject) => {
     // 獲取資料庫連接
@@ -3566,85 +3567,111 @@ const UploadUserQuery = (insertValues) => {
     });
   });
 };
-
+// 嘉盛 11/12 把用戶的query傳給gpt並得到回應
 const GetGptResponse = (user_id, user_query, user_query_time) => {
-  return new Promise((resolve, reject) => {
-    console.log("Triggering Python script for GPT response...");
+  return new Promise(async (resolve, reject) => {
+    console.log("Triggering GPT response process...");
     console.log(`Received parameters: user_id=${user_id}, user_query=${user_query}, user_query_time=${user_query_time}`);
 
+    try {
+      // Step 1: 查詢最近3筆歷史對話，排除當前最新問題
+      const sql = `
+        SELECT user_query, gpt_response, user_query_time
+        FROM helper_conversation_record
+        WHERE user_id = ?
+          AND user_query_time < ? -- 排除最新的這筆紀錄
+        ORDER BY user_query_time DESC
+        LIMIT 3
+      `;
 
-    // 1. 調用 Python 腳本來獲取 GPT 回應
+      const historyResults = await new Promise((resolve, reject) => {
+        pool.getConnection((connError, conn) => {
+          if (connError) {
+            return reject(connError);
+          }
+          conn.query(sql, [user_id, user_query_time], (error, results) => {
+            conn.release();
+            if (error) {
+              return reject(error);
+            }
+            resolve(results);
+          });
+        });
+      });
 
-    // product version
-    // const pythonProcess = exec(`/usr/src/app/venv/bin/python gpt_response.py '${user_query}' `, (error, stdout, stderr) => {
-    //   if (error) {
-    //     console.error(`exec error: ${error}`);
-    //     return;
-    //   }
-    //   console.log(`Python output: ${stdout}`);
-    // }); 
+      console.log('History Results:', historyResults);
 
-    // dev version
-    const pythonProcess = spawn('python', ['gpt_response.py', user_query]);
-    
-    let result = '';
-
-    // 2. 接收 Python 腳本的輸出
-    pythonProcess.stdout.on('data', (data) => {
-      result += data.toString();
-    });
-
-    pythonProcess.stderr.on('data', (data) => {
-      console.error(`Python error: ${data}`);
-    });
-
-    pythonProcess.on('close', async (code) => {
-      if (code !== 0) {
-        return reject(new Error('Python script failed'));
+      // 格式化對話歷史
+      let conversationHistory = '';
+      for (let i = historyResults.length - 1; i >= 0; i--) {
+        const record = historyResults[i];
+        conversationHistory += `User: ${record.user_query}\nAssistant: ${record.gpt_response}\n`;
       }
 
-      try {
-        // 3. 解析 Python 腳本的輸出
-        const responseJson = JSON.parse(result);
-        const gpt_response = responseJson.response;
-        const gpt_response_time = new Date().toISOString().slice(0, 19).replace('T', ' ');
+      console.log('Conversation History:', conversationHistory);
 
-        console.log("GPT response received:", gpt_response);
+      // Step 2: 呼叫 Python 腳本
+      const pythonProcess = spawn('python', ['gpt_response.py', user_query, conversationHistory]);
+      let result = '';
 
-        // 4. 更新資料庫中的 GPT 回應
-        pool.getConnection((connectionError, conn) => {
-          if (connectionError) {
-            return reject(connectionError);
-          }
+      pythonProcess.stdout.on('data', (data) => {
+        result += data.toString();
+      });
 
-          const sql = `
+      pythonProcess.stderr.on('data', (data) => {
+        console.error(`Python error: ${data}`);
+      });
+
+      pythonProcess.on('close', async (code) => {
+        if (code !== 0) {
+          return reject(new Error('Python script failed'));
+        }
+
+        try {
+          // Step 3: 處理 GPT 回應
+          const responseJson = JSON.parse(result);
+          const gpt_response = responseJson.response;
+          const retrieved_docs = responseJson.retrieved_docs
+          const gpt_response_time = new Date().toISOString().slice(0, 19).replace('T', ' ');
+          console.log("檢索到的文檔:", retrieved_docs);
+          console.log("GPT response received:", gpt_response);
+
+          // Step 4: 更新資料庫
+          const updateSql = `
             UPDATE helper_conversation_record
             SET gpt_response = ?, gpt_response_time = ?
             WHERE user_id = ? AND user_query_time = ?
           `;
 
-          conn.query(sql, [gpt_response, gpt_response_time, user_id, user_query_time], (error, result) => {
-            // 確保釋放資料庫連接
-            conn.release();
-
-            if (error) {
-              console.error("Error updating GPT response:", error);
-              return reject(error);
-            }
-
-            console.log("GPT response updated successfully in database");
-            
-            // 確保返回 GPT 回應
-            resolve(gpt_response);
+          await new Promise((resolve, reject) => {
+            pool.getConnection((connError, conn) => {
+              if (connError) {
+                return reject(connError);
+              }
+              conn.query(updateSql, [gpt_response, gpt_response_time, user_id, user_query_time], (error, result) => {
+                conn.release();
+                if (error) {
+                  return reject(error);
+                }
+                resolve(result);
+              });
+            });
           });
-        });
-      } catch (error) {
-        console.error('Failed to parse Python script output:', error);
-        reject(error);
-      }
-    });
+
+          // 回傳結果
+          resolve(gpt_response);
+        } catch (error) {
+          console.error('Failed to parse Python script output:', error);
+          reject(error);
+        }
+      });
+    } catch (err) {
+      reject(err);
+    }
   });
 };
+
+
 
 
 

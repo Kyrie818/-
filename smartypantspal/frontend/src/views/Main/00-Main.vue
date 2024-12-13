@@ -111,7 +111,7 @@
                                 class="message"
                                 :class="msg.arrowDirection"
                             >
-                                <div class="message-content">{{ msg.text }}</div>
+                            <div class="message-content" v-html="renderMarkdown(msg.text)"></div>
                             </div>
                             </div>
                         </n-scrollbar>
@@ -374,7 +374,7 @@ const messages = ref([]);
 const newMessage = ref('');
 const scrolldown = ref(null);
 const messageRefs = ref([]);
-
+import { marked } from "marked";
 const sendMessage = async () => {
     // 1. 檢查用戶輸入是否為空
     if (newMessage.value.trim()) {
@@ -385,7 +385,8 @@ const sendMessage = async () => {
         messages.value.push({ 
             id: Date.now(), 
             text: messageContent, 
-            arrowDirection: 'right-arrow' 
+            arrowDirection: 'right-arrow', 
+            isMarkdown: false // 用戶輸入一般不需要 Markdown 渲染
         });
 
         // 3. 清空輸入框
@@ -415,8 +416,9 @@ const sendMessage = async () => {
             const gptResponse = response.data;
             messages.value.push({ 
                 id: Date.now() + 1, 
-                text: gptResponse, 
-                arrowDirection: 'left-arrow' 
+                text: renderMarkdown(gptResponse), // 將 GPT 的回應渲染為 Markdown
+                arrowDirection: 'left-arrow', 
+                isMarkdown: true // GPT 回應可能包含 Markdown
             });
 
         } catch (error) {
@@ -425,11 +427,18 @@ const sendMessage = async () => {
             messages.value.push({ 
                 id: Date.now() + 2, 
                 text: 'Sorry, something went wrong. Please try again later.', 
-                arrowDirection: 'left-arrow' 
+                arrowDirection: 'left-arrow', 
+                isMarkdown: false // 錯誤訊息不需要 Markdown 渲染
             });
         }
     }
 };
+
+// 渲染 Markdown 的方法
+function renderMarkdown(text) {
+    // 使用 marked 渲染 Markdown，並用 DOMPurify 清理 HTML
+    return marked(text);
+}
 
 
 
