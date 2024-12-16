@@ -379,7 +379,7 @@ const sendMessage = async () => {
     // 1. 檢查用戶輸入是否為空
     if (newMessage.value.trim()) {
         const messageContent = newMessage.value;
-        const userQueryTime = new Date().toISOString().slice(0, 19).replace('T', ' ');
+        let date = new Date()
 
         // 2. 將用戶訊息加入到聊天記錄中
         messages.value.push({ 
@@ -398,7 +398,7 @@ const sendMessage = async () => {
                 params: {
                     user_id: props.NewPermissions.name.value,
                     user_query: messageContent,
-                    user_query_time: userQueryTime
+                    user_query_time: formatDateTime(date)
                 }
             });
             console.log('User message saved to database successfully');
@@ -408,7 +408,7 @@ const sendMessage = async () => {
                 params: {
                     user_id: props.NewPermissions.name.value,
                     user_query: messageContent,
-                    user_query_time: userQueryTime
+                    user_query_time: formatDateTime(date)
                 }
             });
             

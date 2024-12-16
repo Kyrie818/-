@@ -3632,7 +3632,8 @@ const GetGptResponse = (user_id, user_query, user_query_time) => {
           const responseJson = JSON.parse(result);
           const gpt_response = responseJson.response;
           const retrieved_docs = responseJson.retrieved_docs
-          const gpt_response_time = new Date().toISOString().slice(0, 19).replace('T', ' ');
+          let date = new Date()
+          const gpt_response_time = formatDateTime(date)
           console.log("檢索到的文檔:", retrieved_docs);
           console.log("GPT response received:", gpt_response);
 
@@ -3668,6 +3669,17 @@ const GetGptResponse = (user_id, user_query, user_query_time) => {
     } catch (err) {
       reject(err);
     }
+    function formatDateTime(date) {
+      const d = new Date(date);
+      const taipeiTime = new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+      const year = taipeiTime.getFullYear();
+      const month = `0${taipeiTime.getMonth() + 1}`.slice(-2);
+      const day = `0${taipeiTime.getDate()}`.slice(-2);
+      const hour = `0${taipeiTime.getHours()}`.slice(-2);
+      const minute = `0${taipeiTime.getMinutes()}`.slice(-2);
+      const second = `0${taipeiTime.getSeconds()}`.slice(-2);
+      return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+  }
   });
 };
 
