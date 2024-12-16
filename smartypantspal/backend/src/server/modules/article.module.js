@@ -3612,6 +3612,14 @@ const GetGptResponse = (user_id, user_query, user_query_time) => {
 
       // Step 2: 呼叫 Python 腳本
       const pythonProcess = spawn('python', ['gpt_response.py', user_query, conversationHistory]);
+      // product version
+      // const pythonProcess = exec(`/usr/src/app/venv/bin/python gpt_response.py '${user_query}' '${conversationHistory}' `, (error, stdout, stderr) => {
+      //   if (error) {
+      //     console.error(`exec error: ${error}`);
+      //     return;
+      //   }
+      //   console.log(`Python output: ${stdout}`);
+      // }); 
       let result = '';
 
       pythonProcess.stdout.on('data', (data) => {
