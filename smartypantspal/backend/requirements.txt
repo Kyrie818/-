@@ -1,2 +1,4 @@
 requests
 pymysql
+langchain-openai
+langchain-community

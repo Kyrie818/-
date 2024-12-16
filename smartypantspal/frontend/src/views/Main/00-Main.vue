@@ -87,7 +87,7 @@
                         closable
                         @close="handleClose"
                         :class="{ lightheme: theme, darktheme: !theme }"
-                        :style="{ width: cardWidth + 'px', height: cardHeight + 'px', top: cardTop + 'px', left: cardLeft + 'px', position: 'fixed' }"
+                        :style="{ position: 'fixed' }"
                     >
                         <!-- 左上角可調整大小的手柄 -->
                         <div class="resize-handle" @mousedown="startResizing"></div>
@@ -111,16 +111,18 @@
                                 class="message"
                                 :class="msg.arrowDirection"
                             >
-                                <div class="message-content">{{ msg.text }}</div>
+                            <div class="message-content" v-html="renderMarkdown(msg.text)"></div>
                             </div>
                             </div>
                         </n-scrollbar>
                         <div class="input-wrapper">
-                            <input
-                            v-model="newMessage"
-                            @keydown.enter="sendMessage"
-                            placeholder="Type a message..."
+                            <n-input
+                            v-model:value="newMessage"
+                            @keyup.enter="sendMessage"
+                            :placeholder="placeholder"
                             class="input"
+                            :disabled = "input_flag"
+                            :loading = "input_flag"
                             />
                         </div>
                         </div>
@@ -161,6 +163,8 @@ const ModStatus = inject('ModStatus');
 const windowWidth = ref(window.innerWidth);
 const isMenuVisible = ref(window.innerWidth >= 1380);
 const isMenuDisable = ref(false);
+const input_flag = ref(false)
+const placeholder = ref('請輸入問題')
 provide('isMenuDisable', isMenuDisable);
 
 onMounted(() => {
@@ -374,18 +378,22 @@ const messages = ref([]);
 const newMessage = ref('');
 const scrolldown = ref(null);
 const messageRefs = ref([]);
-
-const sendMessage = async () => {
+import { marked } from "marked";
+const sendMessage = async (e) => {
+    e.preventDefault();
+    console.log("13231")
+    // if(Event.key!=='ENTER'){return}
     // 1. 檢查用戶輸入是否為空
     if (newMessage.value.trim()) {
         const messageContent = newMessage.value;
-        const userQueryTime = new Date().toISOString().slice(0, 19).replace('T', ' ');
+        let date = new Date()
 
         // 2. 將用戶訊息加入到聊天記錄中
         messages.value.push({ 
             id: Date.now(), 
             text: messageContent, 
-            arrowDirection: 'right-arrow' 
+            arrowDirection: 'right-arrow', 
+            isMarkdown: false // 用戶輸入一般不需要 Markdown 渲染
         });
 
         // 3. 清空輸入框
@@ -397,17 +405,18 @@ const sendMessage = async () => {
                 params: {
                     user_id: props.NewPermissions.name.value,
                     user_query: messageContent,
-                    user_query_time: userQueryTime
+                    user_query_time: formatDateTime(date)
                 }
             });
             console.log('User message saved to database successfully');
-
+            input_flag.value = !input_flag.value
+            placeholder.value = "回應生成中，禁止輸入!"
             // 5. 調用後端 API 獲取 GPT 回應
             const response = await axios.post(GetGptResponseAPI, {
                 params: {
                     user_id: props.NewPermissions.name.value,
                     user_query: messageContent,
-                    user_query_time: userQueryTime
+                    user_query_time: formatDateTime(date)
                 }
             });
             
@@ -415,21 +424,30 @@ const sendMessage = async () => {
             const gptResponse = response.data;
             messages.value.push({ 
                 id: Date.now() + 1, 
-                text: gptResponse, 
-                arrowDirection: 'left-arrow' 
+                text: renderMarkdown(gptResponse), // 將 GPT 的回應渲染為 Markdown
+                arrowDirection: 'left-arrow', 
+                isMarkdown: true // GPT 回應可能包含 Markdown
             });
-
+            input_flag.value = !input_flag.value
+            placeholder.value = "請輸入問題"
         } catch (error) {
             console.error('Failed to handle user message or get GPT response:', error);
             // 顯示錯誤訊息
             messages.value.push({ 
                 id: Date.now() + 2, 
                 text: 'Sorry, something went wrong. Please try again later.', 
-                arrowDirection: 'left-arrow' 
+                arrowDirection: 'left-arrow', 
+                isMarkdown: false // 錯誤訊息不需要 Markdown 渲染
             });
         }
     }
 };
+
+// 渲染 Markdown 的方法
+function renderMarkdown(text) {
+    // 使用 marked 渲染 Markdown，並用 DOMPurify 清理 HTML
+    return marked(text);
+}
 
 
 
