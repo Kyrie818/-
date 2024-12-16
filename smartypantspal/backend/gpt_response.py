@@ -3,7 +3,7 @@ import sys
 import io
 import json
 import requests
-from dotenv import load_dotenv
+
 from langchain_openai import OpenAIEmbeddings
 from langchain_community.vectorstores import FAISS
 
@@ -11,7 +11,7 @@ from langchain_community.vectorstores import FAISS
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 # 載入環境變數以取得 API 金鑰
-load_dotenv()
+
 API_KEY = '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'
 
 if not API_KEY:

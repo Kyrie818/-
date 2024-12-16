@@ -87,7 +87,7 @@
                         closable
                         @close="handleClose"
                         :class="{ lightheme: theme, darktheme: !theme }"
-                        :style="{ width: cardWidth + 'px', height: cardHeight + 'px', top: cardTop + 'px', left: cardLeft + 'px', position: 'fixed' }"
+                        :style="{ position: 'fixed' }"
                     >
                         <!-- 左上角可調整大小的手柄 -->
                         <div class="resize-handle" @mousedown="startResizing"></div>
@@ -116,11 +116,13 @@
                             </div>
                         </n-scrollbar>
                         <div class="input-wrapper">
-                            <input
-                            v-model="newMessage"
-                            @keydown.enter="sendMessage"
-                            placeholder="Type a message..."
+                            <n-input
+                            v-model:value="newMessage"
+                            @keyup.enter="sendMessage"
+                            :placeholder="placeholder"
                             class="input"
+                            :disabled = "input_flag"
+                            :loading = "input_flag"
                             />
                         </div>
                         </div>
@@ -161,6 +163,8 @@ const ModStatus = inject('ModStatus');
 const windowWidth = ref(window.innerWidth);
 const isMenuVisible = ref(window.innerWidth >= 1380);
 const isMenuDisable = ref(false);
+const input_flag = ref(false)
+const placeholder = ref('請輸入問題')
 provide('isMenuDisable', isMenuDisable);
 
 onMounted(() => {
@@ -375,7 +379,10 @@ const newMessage = ref('');
 const scrolldown = ref(null);
 const messageRefs = ref([]);
 import { marked } from "marked";
-const sendMessage = async () => {
+const sendMessage = async (e) => {
+    e.preventDefault();
+    console.log("13231")
+    // if(Event.key!=='ENTER'){return}
     // 1. 檢查用戶輸入是否為空
     if (newMessage.value.trim()) {
         const messageContent = newMessage.value;
@@ -402,7 +409,8 @@ const sendMessage = async () => {
                 }
             });
             console.log('User message saved to database successfully');
-
+            input_flag.value = !input_flag.value
+            placeholder.value = "回應生成中，禁止輸入!"
             // 5. 調用後端 API 獲取 GPT 回應
             const response = await axios.post(GetGptResponseAPI, {
                 params: {
@@ -420,7 +428,8 @@ const sendMessage = async () => {
                 arrowDirection: 'left-arrow', 
                 isMarkdown: true // GPT 回應可能包含 Markdown
             });
-
+            input_flag.value = !input_flag.value
+            placeholder.value = "請輸入問題"
         } catch (error) {
             console.error('Failed to handle user message or get GPT response:', error);
             // 顯示錯誤訊息
