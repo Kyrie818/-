@@ -30,6 +30,13 @@
                         <span>解析：{{ item.explain }}</span>
                     </div>
                 </div>
+                <n-collapse>
+                    <div v-if="item.question_type === 'text' && item.answer">
+                        <n-collapse-item title="correctAnswer" name="1">
+                            <div>{{ item.answer }}</div>
+                        </n-collapse-item>
+                    </div>
+                </n-collapse>
             </div>
         </template>
     </n-card>

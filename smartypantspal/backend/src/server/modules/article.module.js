@@ -779,7 +779,7 @@ const GetQuestionInformation = (SearchValues) => {
             }
             else{
               let gpt_response = await new Promise((resolve, reject) => {
-                sql = 'SELECT gpt_answer, gpt_explain FROM practice_text_answer where question_id = ? AND practice_id = ?';
+                sql = 'SELECT gpt_answer, gpt_explain, answer FROM practice_text_answer JOIN question_lib ON practice_text_answer.question_id = question_lib.question_id where question_lib.question_id = ? AND practice_id = ?';
                 conn.query(sql, [question[i].question_id, practice_id], (error, result) => {
                   if(error){
                     reject(error);
@@ -792,7 +792,7 @@ const GetQuestionInformation = (SearchValues) => {
               });
               
               if(gpt_response && gpt_response.length > 0){
-                questionInfo.answer = gpt_response[0].gpt_answer;
+                questionInfo.answer = gpt_response[0].answer;
                 answer_explain = gpt_response[0].gpt_explain;
               }
               if(textId.includes(question[i].question_id)){
