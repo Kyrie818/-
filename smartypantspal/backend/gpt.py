@@ -138,7 +138,7 @@ if __name__ == '__main__':
         student_answer = insertValue['student_answer']
         gpt_answer = checkshortAnswerQuestion(text_question, correct_answer, student_answer)
         gpt_explain = shortAnswerQuestionExplain(text_question, correct_answer, student_answer)
-        answerInfo = {"gpt_answer": gpt_answer, "gpt_explain": gpt_explain}
+        answerInfo = {"gpt_answer": gpt_answer, "gpt_explain": gpt_explain, "correct_answer": correct_answer}
         print(json.dumps(answerInfo))
         practice_id = insertValue['practice_id']
         answer_time = insertValue['answer_time']

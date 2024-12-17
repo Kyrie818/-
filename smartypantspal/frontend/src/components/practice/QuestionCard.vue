@@ -16,7 +16,8 @@
             </n-grid>
         </n-radio-group>
         <!-- If the question type is short answer -->
-        <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(item)" />
+        <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" />
+        <!-- <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(item)"/> -->
         <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
         <template #footer>
             <div>

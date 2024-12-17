@@ -129,7 +129,7 @@ function transformData(QuestionObj) {
           id: index + 1, // ID may not reflect original order due to shuffling
           question_title: item.content,
           //degree: degreeMap[item.degree],
-          // explain: "",
+          explain: "",
           answer: "",
           question_type: typeMap[item.question_type],
       };
@@ -147,7 +147,7 @@ function transformData(QuestionObj) {
           options = shuffleArray(options); // Shuffle options
           newItem.options = options;
       } else if (item.question_type === '簡答題') {
-          have_text_question = true;
+        have_text_question = true;
       }
 
       return newItem;
@@ -264,7 +264,14 @@ const uploadTextAnswer = async (question_id, student_answer, practiceTime, pract
       return item.original_id === question_id;
     });
     let gpt_answer = textAnswer.data.gpt_answer;
+    let gpt_explain = textAnswer.data.gpt_explain;
+    let correct_answer = textAnswer.data.correct_answer;
+    console.log(correct_answer);
+    console.log(gpt_explain);
     items.value[id].answer = gpt_answer
+    items.value[id].explain = gpt_explain
+    items.value[id].correct_answer = correct_answer
+    console.log(items.value[id]);
     answer_value.value = textAnswer
     checkAnswer(gpt_answer, id);
   }

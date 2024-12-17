@@ -164,7 +164,11 @@ function transformData(questionObj) {
             newItem.options = options;
         } 
         else if (item.question_type === '簡答題') {
+            console.log(newItem)
+            newItem.explain = item.explain,
             newItem.value = item.student_answer;
+            console.log(item);
+            newItem.correct_answer = item.correct_answer;
             //have_text_question = true;
         }
 
@@ -174,6 +178,7 @@ function transformData(questionObj) {
 
 // Function to update items
 function updateItems() {
+    console.log(questionObj.value);
     items.value = transformData(questionObj.value); // Use transformData function to transform data
 }
 
