@@ -430,14 +430,14 @@ const GetWeek = (SearchValues) => {
             else{
               console.log(result);
               if(result && result.length > 0){
-                for(let i = 0; i < result.length; i++){
+                for(let i = 0; i < 18; i++){
                   let week = new Object();
-                  week.label = "week" + (result[i].week);
+                  week.label = "week" + (i + 1);
                   week.value = (i + 1);
-                  week.disabled = false;
+                  week.disabled = !result.some(item => item.week === (i + 1));
                   weekArray[i] = week;
                 }
-                // console.log(weekArray);
+                console.log(weekArray);
                 resolve(weekArray);
               }
               else{
