@@ -90,7 +90,7 @@ if __name__ == "__main__":
             vectorstore = load_vectorstore(VECTORSTORE_PATH)
             retriever = vectorstore.as_retriever()
             retriever.search_kwargs["k"] = 10
-            retrieved_docs = retriever.get_relevant_documents(user_query)
+            retrieved_docs = retriever.invoke(user_query)
 
             # 構建 retrieved_content
             retrieved_content = [
