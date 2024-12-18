@@ -993,15 +993,18 @@ const GetAllConcept = () => {
           else {
             let mysqlbody = `
               SELECT
-                concept_lib.concept_id,
-                concept_lib.concept_name,
-                COUNT(question_concept.question_id) AS ques_count
+                  concept_lib.concept_id,
+                  concept_lib.concept_name,
+                  COUNT(question_lib.question_id) AS ques_count
               FROM
-                concept_lib
-              LEFT JOIN
-                question_concept ON concept_lib.concept_id = question_concept.concept_id
+                  concept_lib
+              LEFT JOIN question_concept
+                ON concept_lib.concept_id = question_concept.concept_id
+              LEFT JOIN question_lib
+                ON question_concept.question_id = question_lib.question_id AND question_lib.isVerified = 1
               GROUP BY
-                concept_lib.concept_id, concept_lib.concept_name;
+                  concept_lib.concept_id,
+                  concept_lib.concept_name;
             `
             conn.query (
               mysqlbody,
