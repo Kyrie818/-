@@ -57,7 +57,7 @@ def checkshortAnswerQuestion(question_content, correct_answer, student_answer):
 
 def shortAnswerQuestionExplain(question_content, correct_answer, student_answer):
 
-    content = "請幫我按照我提供的標準答案進行批改，重要關鍵字有提到即可算正確，批改結果請直接以跟學生講解的口吻來描述。題目是:" + \
+    content = "請幫我按照我提供的標準答案進行批改，重要關鍵字有提到即可算正確，批改結果請直接以跟學生講解的口吻來描述，請盡量簡短回復字數。題目是:" + \
         question_content + "正確答案是:" + correct_answer + "學生的答案是:" + student_answer
 
     # 准备请求的数据

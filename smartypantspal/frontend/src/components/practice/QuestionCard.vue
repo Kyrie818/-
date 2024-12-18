@@ -32,7 +32,7 @@
                 </div>
                 <n-collapse>
                     <div v-if="item.question_type === 'text' && item.answer">
-                        <n-collapse-item title="correctAnswer" name="1">
+                        <n-collapse-item title="正確答案" name="1">
                             <div>{{ item.answer }}</div>
                         </n-collapse-item>
                     </div>
