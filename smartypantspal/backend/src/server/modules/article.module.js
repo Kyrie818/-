@@ -421,20 +421,20 @@ const GetWeek = (SearchValues) => {
         let exam_type = SearchValues.exam_type;
         console.log(class_id);
         console.log(exam_type);
-        let sql = 'SELECT week from exam_lib WHERE class_id = ? AND exam_type = ?';
+        let sql = 'SELECT week from exam_lib WHERE class_id = ? AND exam_type = ? ORDER BY week';
         if(class_id && exam_type){
           conn.query(sql, [class_id, exam_type], (error, result) => {
             if(error){
               reject(error);
             }
             else{
-              console.log(result);
+              // console.log(result);
               if(result && result.length > 0){
-                for(let i = 0; i < 18; i++){
+                for(let i = 0; i < result.length; i++){
                   let week = new Object();
-                  week.label = "week" + (i + 1);
-                  week.value = (i + 1);
-                  week.disabled = !result.some(item => item.week === (i + 1));
+                  week.label = "week" + result[i].week;
+                  week.value = result[i].week;
+                  week.disabled = false;
                   weekArray[i] = week;
                 }
                 console.log(weekArray);
