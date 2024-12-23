@@ -3,7 +3,7 @@
 
 const API_BASE = `${BaseRoute}/api`;
 
-const AuthAPI = {
+const Auth = {
     loginAPI: `${API_BASE}/loginn`,
     loggedinAPI: `${API_BASE}/login_check`,
     logoutAPI: `${API_BASE}/logout`,
