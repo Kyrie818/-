@@ -110,8 +110,7 @@ const validateAccess = async () => {
                     practice_id: practice_id,
                     question: question_array
                 }
-            });
-            // console.log(questionResponse);    
+            });   
             questionObj.value = questionResponse.data;
             updateItems();
 
@@ -164,6 +163,7 @@ function transformData(questionObj) {
             newItem.options = options;
         } 
         else if (item.question_type === '簡答題') {
+            newItem.explain = item.explain,
             newItem.value = item.student_answer;
             //have_text_question = true;
         }

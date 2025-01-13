@@ -1,11 +1,11 @@
 var articleModule = require('../modules/article.module');
 // const { exec } = require('child_process'); // product version
 const { spawn } = require('child_process'); // dev version
-const {Encrypt, Decrypt} = require('../controllers/crypto.controller');
+const { Encrypt, Decrypt } = require('../controllers/crypto.controller');
 
 
 //在給定的範圍內隨機挑選
-function getRandom(question_id, freq){
+function getRandom(question_id, freq) {
   let randomQuestionArray = [];    //儲存被挑選到的question_id      
   let maxLength = 5;          //預設值
 
@@ -17,15 +17,15 @@ function getRandom(question_id, freq){
 
   console.log('13' + question_id);
   //確保題目數量不會超過最大值
-  if(selectLength > maxLength){
+  if (selectLength > maxLength) {
     selectLength = maxLength;
   }
 
   //隨機出題
-  for(let i = 0; i < selectLength; i++){
+  for (let i = 0; i < selectLength; i++) {
     let randomNumber = Math.floor(Math.random() * (question_id.length));
     //確認不會有重複的值
-    while(randomQuestionArray.includes(question_id[randomNumber].question_id)){
+    while (randomQuestionArray.includes(question_id[randomNumber].question_id)) {
       randomNumber = Math.floor(Math.random() * (question_id.length));
     }
     randomQuestionArray.push(question_id[randomNumber].question_id);
@@ -44,12 +44,12 @@ const articlGetQuestion = async (req, res) => {
     articleModule.GetQuestinFrequency(username),
     articleModule.GetQuestion(SearchValues)
   ]).then(([questionFrequency, questionList]) => {
-    if(questionList){
+    if (questionList) {
       console.log('44: enter', questionList);
       //經過隨機挑選出來的題號
       let id_array = getRandom(questionList, questionFrequency);
 
-      if(id_array && id_array.length > 0){
+      if (id_array && id_array.length > 0) {
         //根據題目去抓選項
         articleModule.GetQuestionDetail(id_array).then((result) => {
           res.send(result);
@@ -58,7 +58,7 @@ const articlGetQuestion = async (req, res) => {
           res.send(error);
         });
       }
-      else{
+      else {
         res.send([]);
       }
     }
@@ -66,7 +66,7 @@ const articlGetQuestion = async (req, res) => {
     console.log(error);
     res.send(error);
   })
-  
+
 };
 
 
@@ -83,16 +83,16 @@ const articleCatchStudentTable = (req, res) => {
   const SearchValues = req.query;
   // console.log(SearchValues,'@@@')
   articleModule.CatchStudentTable(SearchValues)
-  .then(
-    (result) => {
-      res.send(result); // 成功回傳result結果
-    }
-  )
-  .catch(
-    (err) => {
-      return res.send(err);
-    }
-  ); // 失敗回傳錯誤訊息
+    .then(
+      (result) => {
+        res.send(result); // 成功回傳result結果
+      }
+    )
+    .catch(
+      (err) => {
+        return res.send(err);
+      }
+    ); // 失敗回傳錯誤訊息
 };
 /*改變狀態 POST */
 const articleupload_student_table = (req, res) => {
@@ -130,7 +130,15 @@ const gpt_response_table = (req, res) => {
 
   pythonProcess.stdout.on('data', (data) => {
     console.log(`stdout: ${data}`);
-    res.send(JSON.parse(data));
+    parsed_data = JSON.parse(data)
+    console.log(parsed_data)
+    if (parsed_data.gpt_explain.includes("Prompt injection detected")) {
+      console.log("Warning: Prompt injection detected in the response.");
+      res.send("Prompt injection detected");
+    } else {
+      console.log("Response is clean.");
+      res.send(parsed_data);
+    }
   });
 
   pythonProcess.stderr.on('data', (data) => {
@@ -141,7 +149,7 @@ const gpt_response_table = (req, res) => {
     console.log(`subprocess exited with exit code ${code}`);
     if (code !== 0) {
       res.send(new Error(`Python 脚本执行失败，退出码 ${code}`));
-    } 
+    }
   });
 };
 
@@ -248,8 +256,8 @@ const articleUploadPracticeQuestion = (req, res) => {
 const articlGetAllQuestion = (req, res) => {
 
   let isVerified = req.query.isVerified;
-  isVerified = isVerified=='true' ? 1 : 0;
-  
+  isVerified = isVerified == 'true' ? 1 : 0;
+
   articleModule.GetAllQuestion(isVerified)
     .then(
       (result) => {
@@ -269,7 +277,7 @@ const articlGetAllConcept = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
@@ -287,7 +295,7 @@ const articlAddConcept = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
@@ -311,7 +319,7 @@ const articlRemoveConcept = (req, res) => {
 
     remainingQueries--;
 
-    if(remainingQueries == 0) {
+    if (remainingQueries == 0) {
 
       // 過濾出沒有概念的題目們
       const questionWithoutConcept = questionLib_question_ids.filter(
@@ -321,21 +329,21 @@ const articlRemoveConcept = (req, res) => {
       );
 
       console.log(questionWithoutConcept);
-      
+
 
       // 為沒有概念的題目加上default概念
       articleModule.addDefaultConcept(questionWithoutConcept)
         .then(
           (result) => {
             res.send(result);
-          } 
+          }
         )
         .catch(
           (err) => {
             res.send(err);
           }
         )
-      
+
     }
 
   }
@@ -345,14 +353,14 @@ const articlRemoveConcept = (req, res) => {
     .then(
       (result) => {
         check_queryFinished();
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
   // 獲取question_lib中所有question_id
   articleModule.getAllQuestionIdFromQuestionLib()
     .then(
@@ -367,8 +375,8 @@ const articlRemoveConcept = (req, res) => {
       }
     )
 
-    // 獲取question_concept所有question_id
-    articleModule.getAllQuestionIdFromQuestionConcept()
+  // 獲取question_concept所有question_id
+  articleModule.getAllQuestionIdFromQuestionConcept()
     .then(
       (result) => {
         questionConcept_question_ids = result;
@@ -380,7 +388,7 @@ const articlRemoveConcept = (req, res) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 8/13 修改概念
@@ -392,7 +400,7 @@ const articlModifyConcept = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
@@ -411,14 +419,14 @@ const articlAddQuestion = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 8/17 刪除概念(純刪除概念)
@@ -430,14 +438,14 @@ const articlRemoveConceptOnly = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 8/17 刪除題目
@@ -449,14 +457,14 @@ const articlRemoveQuestion = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 8/17 修改題目
@@ -468,14 +476,14 @@ const articlModifyQuestion = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 8/18 獲取所有課程
@@ -487,14 +495,14 @@ const articlGetAllClass = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 8/18 獲取所有週次概念
@@ -506,14 +514,14 @@ const articlGetAllWeekConcept = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 8/18 修改週次概念
@@ -525,14 +533,14 @@ const articlModifyWeekConcept = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 8/21 獲取所有學生
@@ -544,14 +552,14 @@ const articlGetAllStudent = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 8/22 獲取所有課程學生
@@ -563,14 +571,14 @@ const articlGetAllClassStudent = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 8/23 修改課程學生
@@ -582,14 +590,14 @@ const articlModifyClassStudent = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 8/23 透過login_id刪除課程學生
@@ -601,14 +609,14 @@ const articlRemoveStudentByIdFromClassStudent = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 9/2 透過CSV檔新增題目
@@ -620,23 +628,23 @@ const articlAddQuestionByCsv = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 9/2 根據概念名稱獲取概念ID
 const articlGetConceptIdByName = (req, res) => {
 
   let concept_names = req.body.params.concept_names;
-  
+
   // 對每個概念都取得對應的concept_id，若沒有，則新增
-  const promises = concept_names.map (
+  const promises = concept_names.map(
 
     concept_name => {
       return articleModule.getConceptIdByName(concept_name)
@@ -654,7 +662,7 @@ const articlGetConceptIdByName = (req, res) => {
       (error) => {
         res.send(error);
       }
-  );
+    );
 
 }
 
@@ -668,14 +676,14 @@ const articlAddRecord = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 9/10 獲取所有使用紀錄
@@ -685,21 +693,21 @@ const articlGetAllRecord = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 羽喬 9/13 抓舊密碼
 const articlCheckPassword = (req, res) => {
 
   const password = req.body.params.newPassword;
-  const username = req.session.username; 
+  const username = req.session.username;
 
   // console.log('接收到的用户名: ', username);
   // console.log('接收到的密码: ', password);
@@ -708,7 +716,7 @@ const articlCheckPassword = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
@@ -720,13 +728,13 @@ const articlCheckPassword = (req, res) => {
 // 羽喬 9/12 更改密碼
 const articlChangePassword = (req, res) => {
   const newPassword = req.body.params.newPassword;
-  const username = req.session.username; 
+  const username = req.session.username;
 
   articleModule.ChangePassword(username, newPassword)
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
@@ -742,14 +750,14 @@ const articlGetAllRegistry = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 9/12 新增學號到註冊表
@@ -761,14 +769,14 @@ const articlAddUserToRegistry = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 9/12 根據ID刪除註冊表中學號
@@ -780,14 +788,14 @@ const articlRemoveUserFromRegistry = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 10/4 輸入一概念集，若其中概念沒有在資料表中則新增
@@ -802,7 +810,7 @@ const articlAddConceptIfNotExist = (req, res) => {
 
     remainingQueries--;
 
-    if(remainingQueries == 0) {
+    if (remainingQueries == 0) {
 
       // 把SQL的結果整理成array
       origin_concept_names = origin_concept_names.map(item => item.concept_name);
@@ -816,21 +824,21 @@ const articlAddConceptIfNotExist = (req, res) => {
       )
 
       Promise.all(promises)
-      .then(
-        (result) => {
-          res.send(result);
-        }
-      )
-      .catch(
-        (error) => {
-          res.send(error);
-        }
-      );
+        .then(
+          (result) => {
+            res.send(result);
+          }
+        )
+        .catch(
+          (error) => {
+            res.send(error);
+          }
+        );
 
     }
 
   }
-  
+
   // 獲取question_lib中所有question_id
   articleModule.GetAllConcept()
     .then(
@@ -844,7 +852,7 @@ const articlAddConceptIfNotExist = (req, res) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 10/25 輸入0或1，更改題目之驗證狀態
@@ -857,14 +865,14 @@ const articlModifyQuesVerification = (req, res) => {
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 // 嘉盛 11/11 上傳小幫手用戶的query
 const articlUploadUserQuery = (req, res) => {
@@ -880,16 +888,16 @@ const articlUploadUserQuery = (req, res) => {
 const articlGetGptResponse = (req, res) => {
   const user_id = req.body.params.user_id;
   const user_query = req.body.params.user_query;
-  const user_query_time = req.body.params.user_query_time; 
+  const user_query_time = req.body.params.user_query_time;
   console.log(user_id)
   console.log(user_query)
   console.log(user_query_time)
 
-  articleModule.GetGptResponse(user_id, user_query,user_query_time)
+  articleModule.GetGptResponse(user_id, user_query, user_query_time)
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
@@ -907,14 +915,14 @@ const articlGetUserResponse = (req, res) => {//module未寫
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
         res.send(err);
       }
     )
-  
+
 }
 
 // 辰翰 11/18 根據現有題目及選項內容重新生成選項
@@ -922,6 +930,12 @@ const articlOptionRegenerate = (req, res) => {
 
   const question = req.body.params.question
   const option = req.body.params.option
+
+
+  let result_array = {
+    revised_option: '測試選項',
+    revised_answer: '測試答案'
+  }
 
   // product version
   // const pythonProcess = exec(`/usr/src/app/venv/bin/python ./scripts/gpt_quesRegenerate.py '${JSON.stringify(question)}' '${option}' `, (error, stdout, stderr) => {
@@ -936,11 +950,11 @@ const articlOptionRegenerate = (req, res) => {
   const pythonProcess = spawn('python', ['./scripts/gpt_quesRegenerate.py', JSON.stringify(question), option])
 
   let result = '';
-  
+
   pythonProcess.stdout.on(
     'data',
     (data) => {
-      result += data.toString(); 
+      result += data.toString();
     }
   );
   pythonProcess.stderr.on(
@@ -967,7 +981,7 @@ const articlOptionRegenerate = (req, res) => {
 
         gpt_response = gpt_response.replace("content: ", ""); // 去掉'content: ' 
         console.log(gpt_response);
-        
+
         // // 去掉GPT回應中markdown語法的部分
         // gpt_response = gpt_response.replace(/```json/g, '').replace(/```/g, '');
         // // string轉json
@@ -976,33 +990,34 @@ const articlOptionRegenerate = (req, res) => {
         // result_array.revised_option = gpt_response['修改後選項內容']
         // result_array.revised_answer = gpt_response['正確答案']
         // console.log(result_array);
-        
+
+        // res.send(result_array)
         res.send(gpt_response)
-        
+
       }
       catch (error) {
         console.log('controller錯誤了!，錯誤訊息: ', error);
         res.send(error);
       }
-      
+
     }
   );
-  
 
-  
-  
+
+
+
 }
 
 // 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
 const articlGetRecordByClassid = (req, res) => {
 
   const class_id = req.query.class_id;
-  
+
   articleModule.getRecordByClassid(class_id)
     .then(
       (result) => {
         res.send(result);
-      } 
+      }
     )
     .catch(
       (err) => {
