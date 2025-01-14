@@ -20,22 +20,22 @@
                     </n-form>
                 </div>
             </template>
-        </n-modal>
-            <n-dropdown trigger="click" :options="menuOptions" :show-arrow="false" placement="bottom-start">
-                <n-popover trigger="hover" placement="left-start" :disabled="!isMenuDisable">
-                    <template #trigger>
-                        <n-button :disabled="isMenuDisable">
-                            <template #icon>
-                                <n-icon>
-                                    <menus />
-                                </n-icon>
-                            </template>
-                            Menu
-                        </n-button>
-                    </template>
-                    <span v-if="isMenuDisable">載入中</span>
-                </n-popover>
-            </n-dropdown>
+          </n-modal>
+          <n-dropdown trigger="click" :options="menuOptions" :show-arrow="false" placement="bottom-start">
+              <n-popover trigger="hover" placement="left-start" :disabled="!isMenuDisable">
+                  <template #trigger>
+                      <n-button :disabled="isMenuDisable">
+                          <template #icon>
+                              <n-icon>
+                                  <menus />
+                              </n-icon>
+                          </template>
+                          Menu
+                      </n-button>
+                  </template>
+                  <span v-if="isMenuDisable">載入中</span>
+              </n-popover>
+          </n-dropdown>
         </div>
     </div>
 </template>

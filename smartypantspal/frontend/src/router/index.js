@@ -5,10 +5,9 @@ import { createRouter, createWebHistory } from 'vue-router';
 import main from '../views/Main/00-Main.vue';
 import Login from '../views/Login/00-Login.vue';
 import axios from 'axios';
-import { loggedinAPI, CheckStudentTableAPI } from '@/config/ApiRoutes';
+import { loggedinAPI} from '@/config/ApiRoutes';
 
-// for checking authentication
-const check = true;
+import { useUserStore } from '@/store';
 
 // Define route rules
 const routes = [
@@ -29,58 +28,57 @@ const routes = [
                 name: 'Home',
                 component: () => import('../views/Main/01-Home.vue'),
             },
-
-            {
-                path: 'test/',
-                name: 'test',
-                component: () => import('../views/Main/02-Test.vue'),
-                children: [
-                    // Define child routes for the 'test' page
-                    {
-                        path: 'history',
-                        name: 'history',
-                        component: () => import('../views/Main/02-Test/History.vue'),
-                    },
-                    {
-                        path: 'detail/:id/:class/:sessionRange',
-                        name: 'Detail',
-                        component: () => import('../views/Main/02-Test/Detail.vue'),
-                    },
-                    {
-                        path: 'question/:id/:class/:sessionRange', // Define route parameters
-                        name: 'question',
-                        component: () => import('../views/Main/02-Test/Question.vue'),
-                        meta: { fallback: '/main/test/history' }, // Define meta information
-                        beforeEnter: (to, from, next) => {
-                            // Check route parameters before entering the route
-                            if (!to.params.class || !to.params.sessionRange || !to.params.id) {
-                                next({ name: '403' } || to.meta.fallback || from.path); // Navigate to 403 page if parameters are missing
-                            } else {
-                                // Make an API request to validate the parameters
-                                axios
-                                    .get(CheckStudentTableAPI, {
-                                        params: {
-                                            class_option: to.params.class,
-                                            type_option: to.params.sessionRange,
-                                            student: to.params.id,
-                                        },
-                                        withCredentials: true,
-                                    })
-                                    .then((response) => {
-                                        if (response.data.length === 0) {
-                                            next(); // If validation passes, continue navigation
-                                        } else {
-                                            next({ name: 'history' } || to.meta.fallback || from.path); // Redirect to history if data exists
-                                        }
-                                    })
-                                    .catch((error) => {
-                                        next({ name: '403' } || to.meta.fallback || from.path); // Navigate to 403 page if API request fails
-                                    });
-                            }
-                        },
-                    },
-                ],
-            },
+            // {
+            //     path: 'test/', // 測驗系統
+            //     name: 'test',
+            //     component: () => import('../views/Main/02-Test.vue'),
+            //     children: [
+            //         // Define child routes for the 'test' page
+            //         {
+            //             path: 'history',
+            //             name: 'history',
+            //             component: () => import('../views/Main/02-Test/History.vue'),
+            //         },
+            //         {
+            //             path: 'detail/:id/:class/:sessionRange',
+            //             name: 'Detail',
+            //             component: () => import('../views/Main/02-Test/Detail.vue'),
+            //         },
+            //         {
+            //             path: 'question/:id/:class/:sessionRange', // Define route parameters
+            //             name: 'question',
+            //             component: () => import('../views/Main/02-Test/Question.vue'),
+            //             meta: { fallback: '/main/test/history' }, // Define meta information
+            //             beforeEnter: (to, from, next) => {
+            //                 // Check route parameters before entering the route
+            //                 if (!to.params.class || !to.params.sessionRange || !to.params.id) {
+            //                     next({ name: '403' } || to.meta.fallback || from.path); // Navigate to 403 page if parameters are missing
+            //                 } else {
+            //                     // Make an API request to validate the parameters
+            //                     axios
+            //                         .get(CheckStudentTableAPI, {
+            //                             params: {
+            //                                 class_option: to.params.class,
+            //                                 type_option: to.params.sessionRange,
+            //                                 student: to.params.id,
+            //                             },
+            //                             withCredentials: true,
+            //                         })
+            //                         .then((response) => {
+            //                             if (response.data.length === 0) {
+            //                                 next(); // If validation passes, continue navigation
+            //                             } else {
+            //                                 next({ name: 'history' } || to.meta.fallback || from.path); // Redirect to history if data exists
+            //                             }
+            //                         })
+            //                         .catch((error) => {
+            //                             next({ name: '403' } || to.meta.fallback || from.path); // Navigate to 403 page if API request fails
+            //                         });
+            //                 }
+            //             },
+            //         },
+            //     ],
+            // },
             {
                 path: 'practice/',
                 name: 'practice',
@@ -162,6 +160,9 @@ let flag = false;
 
 // Define authentication check function before route navigation
 const check_function = async (to, from, next) => {
+    // const pinia = createPinia();
+    // setActivePinia(pinia);
+    
     if (flag) {
         // Encountered 500 problems
         flag = false;
@@ -177,6 +178,9 @@ const check_function = async (to, from, next) => {
                 const response = await axios.get(loggedinAPI, { withCredentials: true });
                 flag = false;
                 if (response.data[4] == true) {
+                    const userStore = useUserStore();
+                    // console.log({response})
+                    userStore.setUserData({isboss: response.data[3]=="管理員"?true:false,name:response.data[2] })
                     // User is logged in
                     if (to.path === '/login') {
                         // User attempts to enter the login page

@@ -113,7 +113,7 @@ const GetPermission = (req, res) => {
     loginModule.GetPermission(login_id).then((result) => {
       if(result && result.length > 0){
         console.log(result);
-        res.send(result === '管理員');
+        res.send(result === '管理員'); // 如果得到的帳號為管理員則回傳 true ，反之 false
       }
       else{
         console.log('e04');

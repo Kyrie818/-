@@ -24,8 +24,9 @@ import darkthemeOverrides from './styles/themes/naive-ui-dark-theme-overrides.js
 import lightthemeOverrides from './styles/themes/naive-ui-light-theme-overrides.json'; // Currently not using customized light, the one using is default by Naive UI
 import axios from 'axios';
 import { getPermissionAPI } from './config/ApiRoutes';
-
+import { useUserStore } from '@/store';
 // Reactive references for theming and permissions
+const userStore = useUserStore();
 const newtheme = ref(); // Holds the new theme value
 const theme = ref(darkTheme); // Default theme set to dark
 const PermissionsRef = { isboss: ref(false), name: ref(), login_id: ref() }; // Holds user permissions and name
@@ -68,12 +69,16 @@ const UpdatePermissions = (value) => {
     }).then((result) => {
         // console.log(result.data);
         let permission = result.data;
-        localStorage.setItem('permissions', permission);
-        localStorage.setItem('UseraName', value.name);
-        localStorage.setItem('login_id', value.login_id);
+
+
+
+        // localStorage.setItem('permissions', permission);
+        // localStorage.setItem('UseraName', value.username);
+        // localStorage.setItem('login_id', value.login_id);
         PermissionsRef.isboss.value = permission;
         PermissionsRef.name.value = value.username;
-        PermissionsRef.login_id.value = value.login_id;
+
+        // PermissionsRef.login_id.value = value.login_id;
     }).catch((error) => {
         console.log(error);
     });
@@ -107,34 +112,48 @@ function handleBeforeUnload(event) {
 
 // Lifecycle hook for actions on component mount
 onMounted(() => {
+
+    watch(
+        userStore.$state,
+        (state) => { 
+            console.log(state.userData)
+            PermissionsRef.isboss.value = state.userData.isboss;
+            PermissionsRef.name.value = state.userData.name;
+        },
+        { deep: true, once: true }
+    ) 
     // window.addEventListener('beforeunload', handleBeforeUnload);//listening refresh and page leave
-    
     // Retrieve saved permissions and theme from local storage
-    const savedPermissions = localStorage.getItem('permissions');
-    const savedName = localStorage.getItem('UseraName');
-    const saveLogin_id = localStorage.getItem('login_id');
-    if (savedPermissions !== null && savedName !== null) {
-        PermissionsRef.isboss.value = JSON.parse(savedPermissions);
-        PermissionsRef.name.value = JSON.parse(savedName);
-        PermissionsRef.login_id.value = JSON.parse(saveLogin_id);
-    }
+    // const savedPermissions = localStorage.getItem('permissions');
+    // const savedName = localStorage.getItem('UseraName');
+    // const saveLogin_id = localStorage.getItem('login_id');
+    // if (savedPermissions !== null && savedName !== null) {
+    //     PermissionsRef.isboss.value = JSON.parse(savedPermissions);
+    //     PermissionsRef.name.value = JSON.parse(savedName);
+    //     // PermissionsRef.login_id.value = JSON.parse(saveLogin_id);
+    // }
+
+
+
+
+
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme !== undefined && savedTheme !== null) {
         newtheme.value = JSON.parse(savedTheme);
     }
-    const savedTime = localStorage.getItem('savedTime');
-    if (savedTime !== undefined && savedTime !== null) {
-        timeobj.value = JSON.parse(savedTime);
-    }
+    // const savedTime = localStorage.getItem('savedTime');
+    // if (savedTime !== undefined && savedTime !== null) {
+    //     timeobj.value = JSON.parse(savedTime);
+    // }
     watchEffect(() => {
         // Watch for theme changes updates
         if (newtheme.value != undefined) {
             switchTheme(newtheme.value);
         }
         //Watch for time changes update and save to local.
-        if (timeobj.value != undefined && timeobj.value !== null) {
-            localStorage.setItem('savedTime', JSON.stringify(timeobj.value));
-        }
+        // if (timeobj.value != undefined && timeobj.value !== null) {
+        //     localStorage.setItem('savedTime', JSON.stringify(timeobj.value));
+        // }
     });
 });
 

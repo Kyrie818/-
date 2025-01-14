@@ -1,19 +1,14 @@
-import { createStore } from 'vuex';
+import { defineStore } from 'pinia';
 
-export default createStore({
-    state() {
-        return {
-            message: '',
-        };
-    },
-    mutations: {
-        setMessage(state, message) {
-            state.message = message;
-        },
-    },
-    actions: {
-        updateMessage({ commit }, message) {
-            commit('setMessage', message);
-        },
-    },
+export const useUserStore = defineStore('user', {
+  state: () => ({
+    userData: {}
+  }),
+  actions: {
+    setUserData(data) {
+    //   console.log('Setting user data:', data); // 驗證這裡是否被調用
+      this.userData = data;
+      console.log('Setting user data:', this.userData); // 驗證這裡是否被調用
+    }
+  }
 });
