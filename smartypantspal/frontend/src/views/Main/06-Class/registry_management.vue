@@ -47,7 +47,7 @@
             >
             
                 <n-form-item label="學號" path="username">
-                    <n-input v-model:value="addUserForm_value.username" placeholder="請輸入概念名稱" />
+                    <n-input v-model:value="addUserForm_value.username" placeholder="請輸入學號" />
                 </n-form-item>
 
                 <n-form-item>
