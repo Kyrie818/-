@@ -1464,6 +1464,11 @@ const getAllStudent = () => {
                   reject(error);
                 }
                 else {
+                  result.forEach(
+                    student => {
+                      student.username = Decrypt(student.username); // 解密
+                    }
+                  );
                   resolve(result);
                 }
                 conn.release();
@@ -1505,22 +1510,30 @@ const getAllClassStudent = (inputValues) => {
 
                 const { result_class, result_classStudent } = result_array;
 
-                const result_final = result_class.map(classItem => {
-                  // 找到該課程的所有學生 login_id 和 username
-                  const students = result_classStudent
-                    .filter(student => student.class_id === classItem.class_id)
-                    .map(student => ({
-                      login_id: student.login_id,
-                      username: student.username
-                    }));
+                const result_final = result_class.map(
+                  classItem => {
 
-                  // 組裝結果格式
-                  return {
-                    class_id: classItem.class_id,
-                    class_name: classItem.class_name,
-                    studentTable_data: students
-                  };
-                });
+                    // 找到該課程的所有學生 login_id 和 username
+                    const students = result_classStudent
+                      .filter(student => student.class_id === classItem.class_id)
+                        .map(
+                          student => (
+                            {
+                              login_id: student.login_id,
+                              username: Decrypt(student.username)
+                            }
+                          )
+                        );
+
+                    // 組裝結果格式
+                    return {
+                      class_id: classItem.class_id,
+                      class_name: classItem.class_name,
+                      studentTable_data: students
+                    };
+
+                  }
+                );
 
                 resolve(result_final);
                 conn.release();
@@ -1551,13 +1564,13 @@ const getAllClassStudent = (inputValues) => {
             // 獲取class_student所有內容
             mysqlbody = `
               SELECT
-                  class_student.class_id,
-                  class_student.login_id,
-                  login.username
-                FROM 
-                  class_student
-                JOIN 
-                  login ON class_student.login_id = login.login_id;`
+                class_student.class_id,
+                class_student.login_id,
+                login.username
+              FROM
+                class_student
+              JOIN
+                login ON class_student.login_id = login.login_id;`
 
             conn.query(
               mysqlbody,
@@ -2942,6 +2955,13 @@ const getRecordByClassid = (class_id) => {
                   reject(error);
                 }
                 else {
+
+                  result.forEach(
+                    record => {
+                      record.username = Decrypt(record.username); // 解密
+                    }
+                  );
+
                   console.log(result);
 
                   resolve(result);
