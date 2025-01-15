@@ -116,7 +116,7 @@ onMounted(() => {
     watch(
         userStore.$state,
         (state) => { 
-            console.log(state.userData)
+            // console.log(state.userData)
             PermissionsRef.isboss.value = state.userData.isboss;
             PermissionsRef.name.value = state.userData.name;
         },
