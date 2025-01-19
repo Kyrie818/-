@@ -157,9 +157,17 @@ const classChange = (value) => {
 };
 
 const typeChange = (value) => {
-    typeChange.value = true;
+    if(value.length === 0){
+        typeChange.value = false;
+    }
+    else{
+        typeChange.value = true;
+    }
     if(classChange.value && typeChange.value){
         bothSelected.value = true;
+    }
+    else{
+        bothSelected.value = false;
     }
 };
 
