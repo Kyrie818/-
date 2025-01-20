@@ -102,12 +102,15 @@ const GetQuestion = (SearchValues) => {
         let week = SearchValues.class_range;
         let question_type = [];
 
-        if(SearchValues.question_type !== 'choice' && SearchValues.question_type !== 'shortAns'){
-          question_type.push('簡答題');
+        if(SearchValues.question_type === 'choice'){
           question_type.push('選擇題');
         }
+        else if(SearchValues.question_type === 'shortAns'){
+          question_type.push('簡答題');
+        }
         else{
-          question_type.push(SearchValues.question_type);
+          question_type.push('選擇題');
+          question_type.push('簡答題');
         }
 
         console.log('109', question_type);
