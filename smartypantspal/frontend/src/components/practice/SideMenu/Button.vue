@@ -37,6 +37,7 @@ const props = defineProps(['NewPermissions']);
 // Define models for data binding
 const class_option = defineModel('class_option');
 const type_option = defineModel('type_option');
+const question_type = defineModel('question_type');
 let Question = defineModel('QuestionObj');
 const currentIndex = inject('currentIndex');
 const answeredQuestions = inject('answeredQuestions');
@@ -72,6 +73,7 @@ const practice = async() => {
                 class_option: class_option.value,
                 type_option: '練習', 
                 class_range: type_option.value,
+                question_type: question_type.value
             },
             withCredentials: true,
         });

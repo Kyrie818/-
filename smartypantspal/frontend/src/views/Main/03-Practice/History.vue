@@ -149,6 +149,7 @@ const columns = [
     {
         title: '日期',
         key: 'practice_date',
+        sorter: 'default', // Enable sorting
         render(row) {
             return row.practice_date
         }

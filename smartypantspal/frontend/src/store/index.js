@@ -8,7 +8,7 @@ export const useUserStore = defineStore('user', {
     setUserData(data) {
     //   console.log('Setting user data:', data); // 驗證這裡是否被調用
       this.userData = data;
-      console.log('Setting user data:', this.userData); // 驗證這裡是否被調用
+      // console.log('Setting user data:', this.userData); // 驗證這裡是否被調用
     }
   }
 });

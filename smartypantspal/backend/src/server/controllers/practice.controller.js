@@ -173,7 +173,7 @@ const practiceUpdatePracticeRecord = (req, res) => {
 const practiceGetPractiecRecord = (req, res) => {
   let login_id = req.session.login_id;
   console.log(login_id);
-  const SearchValues = req.query;
+  // const SearchValues = req.query;
   practiceModule.GetPracticeRecord(login_id).then((result) => {
     res.send(result);
   }).catch((error) => {

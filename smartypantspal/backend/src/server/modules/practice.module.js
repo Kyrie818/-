@@ -100,15 +100,25 @@ const GetQuestion = (SearchValues) => {
         let class_id = SearchValues.class_option;
         let exam_type = SearchValues.type_option;
         let week = SearchValues.class_range;
+        let question_type = [];
 
+        if(SearchValues.question_type !== 'choice' && SearchValues.question_type !== 'shortAns'){
+          question_type.push('簡答題');
+          question_type.push('選擇題');
+        }
+        else{
+          question_type.push(SearchValues.question_type);
+        }
+
+        console.log('109', question_type);
         console.log(class_id);
         console.log(exam_type);
         console.log(week);
         sql = 'SELECT DISTINCT question_concept.question_id FROM question_concept \
                JOIN week_concept on question_concept.concept_id = week_concept.concept_id \
                JOIN question_lib ON question_concept.question_id = question_lib.question_id \
-               WHERE week in (?) AND class_id = ? AND exam_type = ? AND isVerified = 1';
-        conn.query(sql, [week, class_id, exam_type], async (error, result) => {
+               WHERE week in (?) AND class_id = ? AND exam_type = ? AND isVerified = 1 AND question_type IN (?)';
+        conn.query(sql, [week, class_id, exam_type, question_type], async (error, result) => {
           if(error){
             reject(error);
           }
@@ -458,7 +468,9 @@ const GetPracticeRecord = (login_id) => {
       else{
         // let login_id = login_id;
         //let student_id = SearchValues.session.username;
-        let sql = 'SELECT practice_lib.practice_id, class_name, score, practice_date, GROUP_CONCAT(week ORDER BY week ASC) AS weeks FROM practice_lib JOIN practice_week ON practice_lib.practice_id = practice_week.practice_id JOIN class_lib ON practice_lib.class = class_lib.class_id WHERE login_id = ?  GROUP BY practice_lib.practice_id ';
+        let sql = 'SELECT practice_lib.practice_id, class_name, score, practice_date, GROUP_CONCAT(week ORDER BY week ASC) AS weeks FROM practice_lib \
+                   JOIN practice_week ON practice_lib.practice_id = practice_week.practice_id JOIN class_lib ON practice_lib.class = class_lib.class_id \
+                   WHERE login_id = ?  GROUP BY practice_lib.practice_id ORDER BY practice_date DESC';
         conn.query(sql, login_id, (error, result) => {
           if(error){
             console.log(error);

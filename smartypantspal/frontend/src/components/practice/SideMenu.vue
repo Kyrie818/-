@@ -8,14 +8,17 @@
                 <!-- Select component for choosing the session; allows multiple selections -->
                 <n-select class="side_content" v-model:value="type_options" multiple :options="options2" placeholder="Select Session" @update:value="typeChange"/>
 
+                <n-select class="side_content" v-model:value="question_type" :options="options3" placeholder="題目類型" @update:value="questionType" default-value="both" />
+
                 <!-- Button component with events for starting and stopping the countdown -->
                 <Button
                     ref="countdown_finished"
-                    @start-countdown="active = true"
+                    @start-countdown="active = true"    
                     @stop-countdown="active = false"
                     class="side_content"
                     :class_option="class_options"
                     :type_option="type_options"
+                    :question_type="question_type"
                     v-model:QuestionObj="QuestionObj"
                     v-model:AnswerObj="AnswerObj"
                     :NewPermissions="props.NewPermissions"
@@ -50,6 +53,7 @@ const totalScoreForChoiceQuestions = defineModel('totalScoreForChoiceQuestions')
 const AnswerObj = defineModel('AnswerObj');
 const class_options = defineModel('class_options');
 const type_options = defineModel('type_options');
+const question_type = defineModel('question_type');
 const bothSelected = ref(false);
 provide('bothSelected',bothSelected);
 
@@ -63,7 +67,20 @@ const showTimer = computed(() => {
 
 // Define properties passed to this component
 const props = defineProps(['NewPermissions']);
-
+const options3 = ref([
+    {
+        label: '選擇 + 簡答',
+        value: 'both'
+    },
+    {
+        label: '選擇題',
+        value: 'choice'
+    },
+    {
+        label: '簡答題',
+        value: 'shortAns'
+    }
+]);
 
 const options1 = ref([]);
 
@@ -140,11 +157,27 @@ const classChange = (value) => {
 };
 
 const typeChange = (value) => {
-    typeChange.value = true;
+    if(value.length === 0){
+        typeChange.value = false;
+    }
+    else{
+        typeChange.value = true;
+    }
     if(classChange.value && typeChange.value){
         bothSelected.value = true;
     }
+    else{
+        bothSelected.value = false;
+    }
 };
+
+const questionType = (value) => {
+    questionType.value = true;
+    if(classChange.value && typeChange.value){
+        bothSelected.value = true;
+    }
+}
+
 // Computed property to show score based on route path
 const showScore = computed(() => route.path.includes('/detail'));
 
