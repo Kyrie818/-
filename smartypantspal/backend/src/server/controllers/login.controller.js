@@ -1,5 +1,6 @@
 var loginModule = require('../modules/login.module');
 const {Encrypt, Decrypt} = require('../controllers/crypto.controller');  //加解密函數
+const { addRecord } = require('../modules/article.module'); // 引用紀錄API
 
 
 
@@ -82,26 +83,70 @@ const checkUsername = (req, res) => {
 
 // 登出
 const logout = (req, res) => {
+  
+  let remainingQueries = 2;
   const login_id = req.session.login_id;
-  loginModule.logout(login_id).then(async(result) => {
-    await new Promise((resolve, reject) => {
-      req.session.destroy((error) => {
-        if (error) {
-          console.error('Session destroy error:', error);
-          reject(error);
-        } 
-        else {
-          console.log("Session is deleted");
-          resolve('刪除成功');
-        }
-      });
-    });
-    res.clearCookie('connect.sid');
-    res.send('登出成功');
-  }).catch((error) => {
-    console.log(error);
-    res.send('登出失敗');
-  });
+
+  const check_queryFinished = () => {
+
+    remainingQueries--;
+
+    if (remainingQueries == 0) {
+      res.send('登出成功');
+    }
+
+  }
+
+  loginModule.logout(login_id)
+    .then(
+      async(result) => {
+        await new Promise(
+          (resolve, reject) => {
+            req.session.destroy(
+              (error) => {
+
+                if (error) {
+                  console.error('Session destroy error:', error);
+                  reject(error);
+                }
+                else {
+                  console.log("Session is deleted");
+                  resolve('刪除成功');
+                }
+
+              }
+            );
+          }
+        );
+
+        res.clearCookie('connect.sid');
+        check_queryFinished();
+
+      }
+    )
+    .catch(
+      (error) => {
+        console.log(error);
+        res.send('登出失敗');
+      }
+    );
+
+  const record_action = '登出';
+
+  addRecord(login_id, record_action)
+    .then(
+      (result) => {
+        check_queryFinished();
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+
+
 }
 
 

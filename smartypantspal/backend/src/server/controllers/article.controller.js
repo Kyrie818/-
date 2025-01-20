@@ -669,10 +669,11 @@ const articlGetConceptIdByName = (req, res) => {
 // 辰翰 9/10 新增使用紀錄
 const articlAddRecord = (req, res) => {
 
-  const inputValues = req.query;
-  inputValues.login_id = req.session.login_id;
 
-  articleModule.addRecord(inputValues)
+  const record_action = req.query.action;
+  const login_id = req.session.login_id;
+
+  articleModule.addRecord(login_id, record_action)
     .then(
       (result) => {
         res.send(result);

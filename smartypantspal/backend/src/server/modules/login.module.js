@@ -1,6 +1,7 @@
 var mariadb = require('mariadb/callback');  // 引入mariadb
 var con = require('../../config/DBconfig');  // 引入資料庫設定
 const {Encrypt, Decrypt} = require('../controllers/crypto.controller');  //加解密函數
+const { addRecord } = require('./article.module'); // 引用紀錄API
 
 
 
@@ -44,7 +45,22 @@ const login = (loginValue) => {
               await conn.query(sql, [session_id, user[0].login_id]);
               conn.release();
               let message = ["成功", loginValue.session.username, loginValue.session, loginValue.sessionID];
-              resolve(message);
+
+              const record_action = '登入';
+
+              addRecord(userInfo.login_id, record_action)
+                .then(
+                  (result) => {
+                    resolve(message);
+                  }
+                )
+                .catch(
+                  (err) => {
+                    reject(err);
+                  }
+                )
+
+
             }
             else{
               console.log('帳號密碼錯誤');

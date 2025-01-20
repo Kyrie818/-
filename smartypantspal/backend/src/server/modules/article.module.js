@@ -2137,7 +2137,7 @@ const getConceptIdByName = (concept_name) => {
 }
 
 // 辰翰 9/10 新增使用紀錄
-const addRecord = (inputValues) => {
+const addRecord = (login_id, record_action) => {
 
   function formatDateTime(date) {
 
@@ -2169,8 +2169,6 @@ const addRecord = (inputValues) => {
 
   const record_date = formattedDateTime.formattedDate;
   const record_time = formattedDateTime.formattedTime;
-  const login_id = inputValues.login_id;
-  const record_action = inputValues.action;
 
   return new Promise(
     (resolve, reject) => {
