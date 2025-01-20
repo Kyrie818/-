@@ -164,6 +164,7 @@ const columns = [
             }, { default: () => h(EnterOutlineIcon, { style: { fontSize: '23px' } }) });
         },
         align: 'center',
+        width: 100
     }
 
 ];
@@ -176,9 +177,11 @@ const columns = [
     flex-direction: column;
 }
 .table {
-    width: 75vw;
+    width: 1000px;
+    margin-left: 20px;
     margin-top: 50px;
     margin-bottom: 50px;
+    margin-right: 20px;
     max-height: 1000px; /* Adjust the height as needed */
     overflow-y: auto; 
 }

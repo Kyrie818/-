@@ -5,7 +5,7 @@
         </template>
         <!-- If the question type is choice question -->
         <n-radio-group v-if="item.question_type === 'radio'" v-model:value="item.selectedOption" :name="`radiobuttongroup${item.id}`" :disabled="locked">
-            <n-grid :cols="2" style="gap: 10px" :style="{ fontSize: fontSize + 'px' }">
+            <n-grid :cols="1" style="gap: 10px" :style="{ fontSize: fontSize + 'px' }">
                 <n-grid-item v-for="(option, i) in item.options" :key="i" :style="{ display: option.label ? 'block' : 'none' }">
                     <div v-if="option.label">
                         <n-card class="card_body" :bordered="true" :style="getButtonStyle(option.value, item.original_id, item.selectedOption, item.answer)">
