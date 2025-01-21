@@ -4,19 +4,25 @@
             <span class="card_head">{{ item.id + '. ' + item.question_title }}</span>
         </template>
         <!-- If the question type is choice question -->
-        <n-radio-group v-if="item.question_type === 'radio'" v-model:value="item.selectedOption" :name="`radiobuttongroup${item.id}`" :disabled="locked">
-            <n-grid :cols="1" style="gap: 10px" :style="{ fontSize: fontSize + 'px' }">
-                <n-grid-item v-for="(option, i) in item.options" :key="i" :style="{ display: option.label ? 'block' : 'none' }">
+        <n-radio-group v-if="item.question_type === 'radio'" v-model:value="item.selectedOption"
+            :name="`radiobuttongroup${item.id}`" :disabled="locked" style="width: 100%;">
+            <n-grid cols="1" style="gap: 10px" :style="{ fontSize: fontSize + 'px' }" item-responsive
+                responsive="screen">
+                <n-grid-item v-for="(option, i) in item.options" :key="i"
+                    :style="{ display: option.label ? 'block' : 'none' }" span="1">
                     <div v-if="option.label">
-                        <n-card class="card_body" :bordered="true" :style="getButtonStyle(option.value, item.original_id, item.selectedOption, item.answer)">
-                            <n-radio :value="option.value" :disabled="option.disabled" :label="option.label" />
+                        <n-card class="card_body" :bordered="true"
+                            :style="getButtonStyle(option.value, item.original_id, item.selectedOption, item.answer)">
+                            <n-radio :value="option.value" :disabled="option.disabled" :label="option.label"
+                                size='large' style="height: 100%;" />
                         </n-card>
                     </div>
                 </n-grid-item>
             </n-grid>
         </n-radio-group>
         <!-- If the question type is short answer -->
-        <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" />
+        <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea"
+            :disabled="locked" />
         <!-- <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(item)"/> -->
         <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
         <template #footer>
@@ -93,27 +99,25 @@ watch(
         deep: true, // Listening for internal changes in objects or arrays
     },
 );
-
 const getButtonStyle = (optionValue, questionId, selectedOption, correctAnswer) => {
     //用來判斷正確答案顯示綠框,學生選錯的顯示紅框
-
     // console.log(correctAnswer);          //該題的正確答案
     // console.log(optionValue);            //該次輪到哪個選項
     // console.log(selectedOption);         //該次選到的選項
     // console.log(gpt_results.value);
-    let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
+    let style = `background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;`;
     // console.log(route.path);
-    
+
     //&& route.path.includes('/detail')
     if (correctAnswer && selectedOption !== 'None selected' && selectedOption) {
         // console.log("enter");
         // If the current option is the correct answer
         if (correctAnswer === optionValue) {
-            return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #90ee90; border-width: 2px;'; // Green border
+            return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #90ee90; border-width: 2px; '; // Green border
         }
         // If the current option is the one selected by the user, but not the correct answer
         else if (selectedOption === optionValue && correctAnswer !== selectedOption) {
-            return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // Red border
+            return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px; '; // Red border
         }
         // Check whether contains the current optionValue and is not the correct answer
     }
@@ -136,10 +140,10 @@ const textIndices = computed(() => {
 });
 
 const getTextareaStyle = (answerInfo) => {
-    if(answerInfo.answer === '完全正確'){
+    if (answerInfo.answer === '完全正確') {
         return { 'border-color': '#90ee90', 'border-width': '2px', 'border-style': 'solid' };
     }
-    else if(answerInfo.answer === '無作答' || answerInfo.answer === '部分正確'){
+    else if (answerInfo.answer === '無作答' || answerInfo.answer === '部分正確') {
         return { 'border-color': '#ff6347', 'border-width': '2px', 'border-style': 'solid' };
     }
     // If the result does not exist or has no answer status, return the default style
@@ -205,7 +209,7 @@ function updateTextAnswers(items, text_question_answer) {
     });
 }
 
-onMounted(() => {
+onMounted(async () => {
     // console.log(item.value);
     // Check if the route contains 'detail' and call the function
     if (route.fullPath.includes('detail')) {
@@ -302,14 +306,16 @@ onMounted(() => {
     background-color: hsla(194, 100%, 75%, 0.1);
 }
 
-.card_head, .card_body, .card_footer {
+.card_head,
+.card_body,
+.card_footer {
     font-size: 1.2rem;
 }
 
 .card_body {
     display: flex;
     justify-content: center;
-    /* height: 150px; */ 
+    /* height: 150px; */
 }
 
 .n-radio :deep() .n-radio__label {
@@ -321,7 +327,9 @@ onMounted(() => {
         width: 90%;
         margin: auto;
     }
-    .card_head, .card_body {
+
+    .card_head,
+    .card_body {
         font-size: 1rem;
     }
 }
@@ -339,11 +347,14 @@ onMounted(() => {
         font-size: 0.9rem;
     }
 }
+
 :root {
     --global-font-size: 16px;
 }
-.n-card, .n-radio-group, .n-grid {
+
+.n-card,
+.n-radio-group,
+.n-grid {
     font-size: var(--global-font-size);
 }
-
 </style>

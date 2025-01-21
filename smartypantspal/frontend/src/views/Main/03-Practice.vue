@@ -1,33 +1,28 @@
-// This page is the main interface of the practice system, including a side menu (used for navigation) and a main content area (displaying different content based on routing). // The side menu and
-main content area support scrolling to reveal more content. Page functions include viewing questions and answers, displaying scores, etc.
+// This page is the main interface of the practice system, including a side menu (used for navigation) and a main
+content area (displaying different content based on routing). // The side menu and
+main content area support scrolling to reveal more content. Page functions include viewing questions and answers,
+displaying scores, etc.
 
 <template>
     <div class="Main">
         <!-- Vertical spacing for layout -->
         <n-space vertical>
             <n-layout has-sider>
-                <n-layout-sider bordered collapse-mode="transform" :collapsed-width="0" :width="250" show-trigger class="Content" v-model:collapsed="isCollapsed">
+                <n-layout-sider bordered collapse-mode="transform" :collapsed-width="0" :width="250" show-trigger
+                    class="Content" v-model:collapsed="isCollapsed">
                     <!-- SideMenu component for navigation -->
-                    <SideMenu
-                        v-model:QuestionObj="QuestionObj"
-                        v-model:AnswerObj="AnswerObj"
+                    <SideMenu v-model:QuestionObj="QuestionObj" v-model:AnswerObj="AnswerObj"
                         v-model:totalScoreForChoiceQuestions="totalScoreForChoiceQuestions"
-                        v-model:class_options="class_options"
-                        v-model:type_options="type_options"
-                        :NewPermissions="props.NewPermissions"
-                    ></SideMenu>
+                        v-model:class_options="class_options" v-model:type_options="type_options"
+                        :NewPermissions="props.NewPermissions"></SideMenu>
                 </n-layout-sider>
                 <n-layout content-class="Content">
                     <!-- <n-scrollbar> -->
-                        <!-- RouterView for dynamic content based on routing -->
-                        <RouterView
-                            :NewPermissions="props.NewPermissions"
-                            v-model:QuestionObj="QuestionObj"
-                            v-model:AnswerObj="AnswerObj"
-                            v-model:class_options="class_options"
-                            v-model:type_options="type_options"
-                            @update:totalScoreForChoiceQuestions="handleScoreUpdate"
-                        ></RouterView>
+                    <!-- RouterView for dynamic content based on routing -->
+                    <RouterView :NewPermissions="props.NewPermissions" v-model:QuestionObj="QuestionObj"
+                        v-model:AnswerObj="AnswerObj" v-model:class_options="class_options"
+                        v-model:type_options="type_options" @update:totalScoreForChoiceQuestions="handleScoreUpdate">
+                    </RouterView>
                     <!-- </n-scrollbar> -->
                 </n-layout>
             </n-layout>
@@ -63,25 +58,25 @@ const props = defineProps(['NewPermissions']);
 
 // 檢測頁面寬度
 function updateSiderState() {
-  isCollapsed.value = window.innerWidth < 768 // 例如小於768的寬度自動關閉
+    isCollapsed.value = window.innerWidth < 768 // 例如小於768的寬度自動關閉
 }
 
 onMounted(() => {
-  updateSiderState()
-  // 監聽視窗大小變化
-  window.addEventListener('resize', updateSiderState)
+    updateSiderState()
+    // 監聽視窗大小變化
+    window.addEventListener('resize', updateSiderState)
 })
 // 移除監聽器避免資源泄漏
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateSiderState)
+    window.removeEventListener('resize', updateSiderState)
 })
 
 
 </script>
 
 <style scoped>
-.Main{
+.Main {
     height: calc(100vh - 52.8px);
-    
+
 }
 </style>
