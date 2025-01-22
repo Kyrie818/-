@@ -3,42 +3,45 @@ questions. // Other functions include: collecting answers, grading, uploading da
 (student records are uploaded to the server for storage), preventing cheating, navigation and feedback.
 
 <template>
-  <n-flex style="height: 93vh; display: flex;flex-direction: column; align-items: center; justify-content: center;"
-    :style="{ fontSize: fontSize + 'px' }">
-    <n-grid cols="1">
-      <n-grid-item span="1">
-        <div style="padding: 0px; display: flex; justify-content: center; align-items: center; height: 100%;">
-          <QuestionCard v-if="currentIndex < items.length" :item="items[currentIndex]"
-            :locked="inputsLocked || answeredQuestions.has(items[currentIndex]?.original_id)"
-            :isLocked="answeredQuestions.has(items[currentIndex]?.original_id)" v-model:QuestionObj="QuestionObj"
-            v-model:AnswerObj="answer_value" :key="currentIndex" />
-        </div>
-      </n-grid-item>
+  <n-scrollbar style="max-height: 100%">
+    <n-flex
+      style="margin-top:20px;margin-bottom:20px; display: flex;flex-direction: column; align-items: center; justify-content: center;"
+      :style="{ fontSize: fontSize + 'px' }" vertical>
+      <!-- <n-grid cols="1">
+        <n-grid-item span="1"> -->
+      <div style="padding: 0px; display: flex; justify-content: center; align-items: center; height: 100%;">
+        <QuestionCard v-if="currentIndex < items.length" :item="items[currentIndex]"
+          :locked="inputsLocked || answeredQuestions.has(items[currentIndex]?.original_id)"
+          :isLocked="answeredQuestions.has(items[currentIndex]?.original_id)" v-model:QuestionObj="QuestionObj"
+          v-model:AnswerObj="answer_value" :key="currentIndex" />
+      </div>
+      <!-- </n-grid-item>
+          
+          <n-grid-item span="1"> -->
+      <div class="button"
+        style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px; justify-content: center;">
+        <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一題</n-button>
+        <n-button @click="endPractice"
+          :disabled="lock_commit_answer || !items[currentIndex] || answeredQuestions.has(items[currentIndex].original_id)">
+          作答完畢
+        </n-button>
 
-      <n-grid-item span="1">
-        <div class="button"
-          style="display: flex; flex-direction: row; gap: 10px; margin-top: 10px; justify-content: center;">
-          <n-button @click="prevQuestion" :disabled="currentIndex <= 0">上一題</n-button>
-          <n-button @click="endPractice"
-            :disabled="lock_commit_answer || !items[currentIndex] || answeredQuestions.has(items[currentIndex].original_id)">
-            作答完畢
-          </n-button>
-
-          <n-button @click="nextQuestion" :disabled="currentIndex >= items.length - 1">下一題</n-button>
-        </div>
-        <div style="margin-top: 5vh; display: flex; justify-content: center;" class="progress">
-          <n-progress type="line" :percentage="progressPercentage" :show-indicator="false" processing
-            style="width: 50vh;" />
-        </div>
-      </n-grid-item>
-
-      <n-grid-item span="1">
-        <div style="display: flex; text-align: center; justify-content: center; margin-top: 15px;" class="progress">
-          {{ displayProgress }}
-        </div>
-      </n-grid-item>
-    </n-grid>
-  </n-flex>
+        <n-button @click="nextQuestion" :disabled="currentIndex >= items.length - 1">下一題</n-button>
+      </div>
+      <div style="margin-top: 5vh; display: flex; justify-content: center;" class="progress">
+        <n-progress type="line" :percentage="progressPercentage" :show-indicator="false" processing
+          style="width: 50vh;" />
+      </div>
+      <!-- </n-grid-item>
+          
+        <n-grid-item span="1"> -->
+      <div style="display: flex; text-align: center; justify-content: center; margin-top: 15px;" class="progress">
+        {{ displayProgress }}
+      </div>
+      <!-- </n-grid-item>
+      </n-grid> -->
+    </n-flex>
+  </n-scrollbar>
 </template>
 
 

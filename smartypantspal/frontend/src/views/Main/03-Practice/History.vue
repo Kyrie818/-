@@ -1,24 +1,17 @@
 <template>
     <n-flex class="body" vertical>
-    <!-- Scrollable container for the main content -->
-    <n-scrollbar style="flex: 1; overflow-y: auto;">
+        <!-- Scrollable container for the main content -->
+        <!-- <n-scrollbar style="max-height: 100%;"> -->
         <n-flex justify="space-around" size="large">
-            <n-flex vertical >
-                <!-- Data Table to display records --> 
-                <n-data-table
-                    class="table"
-                    :columns="columns"
-                    :data="sortedRecords"
-                    size="large"
-                    striped
-                    style="table-layout:fixed"
-                    max-height="500px"
-                /> 
+            <n-flex vertical>
+                <!-- Data Table to display records -->
+                <n-data-table class="table" :columns="columns" :data="sortedRecords" size="large" striped
+                    style="table-layout:fixed" max-height="500px" />
             </n-flex>
         </n-flex>
-    </n-scrollbar> 
+        <!-- </n-scrollbar> -->
     </n-flex>
- 
+
 </template>
 
 <script setup>
@@ -172,26 +165,32 @@ const columns = [
 
 <style scoped>
 .body {
-    height: 93vh;
     display: flex;
     flex-direction: column;
 }
+
 .table {
     width: 1000px;
     margin-left: 20px;
     margin-top: 50px;
     margin-bottom: 50px;
     margin-right: 20px;
-    max-height: 1000px; /* Adjust the height as needed */
-    overflow-y: auto; 
+    max-height: 1000px;
+    /* Adjust the height as needed */
+    overflow-y: auto;
 }
+
 .no-data {
     text-align: center;
     vertical-align: middle;
     font-size: 20px;
 }
-:deep().table td, .table th {
-    height: 80px; /* Adjust the row height as per your needs */
-    line-height: 80px; /* Center content vertically */
+
+:deep().table td,
+.table th {
+    height: 80px;
+    /* Adjust the row height as per your needs */
+    line-height: 80px;
+    /* Center content vertically */
 }
 </style>

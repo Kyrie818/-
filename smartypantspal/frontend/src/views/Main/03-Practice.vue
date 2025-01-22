@@ -8,7 +8,7 @@ displaying scores, etc.
         <!-- Vertical spacing for layout -->
         <n-space vertical>
             <n-layout has-sider>
-                <n-layout-sider bordered collapse-mode="transform" :collapsed-width="0" :width="250" show-trigger
+                <n-layout-sider bordered collapse-mode="transform" :collapsed-width="7" :width="250" show-trigger
                     class="Content" v-model:collapsed="isCollapsed">
                     <!-- SideMenu component for navigation -->
                     <SideMenu v-model:QuestionObj="QuestionObj" v-model:AnswerObj="AnswerObj"
@@ -16,7 +16,7 @@ displaying scores, etc.
                         v-model:class_options="class_options" v-model:type_options="type_options"
                         :NewPermissions="props.NewPermissions"></SideMenu>
                 </n-layout-sider>
-                <n-layout content-class="Content">
+                <n-layout content-class="Content" :style="{ height: 'calc(100vh - 54px)' }" :native-scrollbar="false">
                     <!-- <n-scrollbar> -->
                     <!-- RouterView for dynamic content based on routing -->
                     <RouterView :NewPermissions="props.NewPermissions" v-model:QuestionObj="QuestionObj"
@@ -73,10 +73,3 @@ onBeforeUnmount(() => {
 
 
 </script>
-
-<style scoped>
-.Main {
-    height: calc(100vh - 52.8px);
-
-}
-</style>
