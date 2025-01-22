@@ -1,5 +1,7 @@
-// This page is used to display student test results. Includes scrolling area (displaying test questions and answers), prompt button, using QuestionCard component to display multiple choice and short
-answer questions, data request (obtaining student answer records, questions, answers and GPT evaluation results through API), permission verification.
+// This page is used to display student test results. Includes scrolling area (displaying test questions and answers),
+prompt button, using QuestionCard component to display multiple choice and short
+answer questions, data request (obtaining student answer records, questions, answers and GPT evaluation results through
+API), permission verification.
 
 <template>
     <n-flex class="body" vertical>
@@ -8,9 +10,12 @@ answer questions, data request (obtaining student answer records, questions, ans
             <!-- Fixed button for displaying information message -->
             <div class="fixed-button">
                 <n-flex vertical>
-                    <n-button size="tiny" strong secondary circle @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項', { duration: 5e3 })">
+                    <n-button size="tiny" strong secondary circle
+                        @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項', { duration: 5e3 })">
                         <template #icon>
-                            <n-icon size="30px"><InfoIcon /></n-icon>
+                            <n-icon size="30px">
+                                <InfoIcon />
+                            </n-icon>
                         </template>
                     </n-button>
                     <!-- <n-button size="tiny" strong secondary circle @click="exit()"  >
@@ -26,27 +31,20 @@ answer questions, data request (obtaining student answer records, questions, ans
             <n-flex justify="space-around" size="large">
                 <n-flex class="table" vertical justify="space-around" style="margin: 20px">
                     <!-- Loop through items and render QuestionCard for each item -->
-                    <QuestionCard
-                        v-for="(item, index) in items"
-                        :key="index"
-                        :item="item"
-                        :locked="true"
-                        v-model:QuestionObj="questionObj"
-                        v-model:AnswerObj="answer_value"
-                        v-model:StudentAnswer="StudentAnswer"
-                        v-model:items="items"
-                        v-model:gpt_judge="gpt_judge"
-                        style="margin-top: 30px;"
-                        class="cards"
-                    />
-                    <div style="text-align: center; margin-top: 20px; font-size: 20px;">
-                        <n-button   @click="exit()"  >
-                        
-                        <template #icon>
-                            <n-icon size="30px"><ExitIcon /></n-icon>
-                        </template>
-                        &nbsp;返回
-                    </n-button>
+                    <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="true"
+                        v-model:QuestionObj="questionObj" v-model:AnswerObj="answer_value"
+                        v-model:StudentAnswer="StudentAnswer" v-model:items="items" v-model:gpt_judge="gpt_judge"
+                        style="margin-top: 30px;" class="cards" />
+                    <div style="text-align: center; margin-top: 20px; font-size: 20px; margin-bottom: 30px;">
+                        <n-button @click="exit()">
+
+                            <template #icon>
+                                <n-icon size="30px">
+                                    <ExitIcon />
+                                </n-icon>
+                            </template>
+                            &nbsp;返回
+                        </n-button>
                     </div>
                 </n-flex>
             </n-flex>
@@ -91,7 +89,7 @@ const validateAccess = async () => {
     } else {
         try {
             // console.log('enter');
-            let question; 
+            let question;
             await axios.get(GetPracticeQuestionIdAPI, {
                 params: {
                     practice_id: practice_id
@@ -110,7 +108,7 @@ const validateAccess = async () => {
                     practice_id: practice_id,
                     question: question_array
                 }
-            });   
+            });
             questionObj.value = questionResponse.data;
             updateItems();
 
@@ -151,7 +149,7 @@ function transformData(questionObj) {
         // console.log(item.explain);
         if (item.question_type === '選擇題') {
             let options = [];
-            for(let i = 0; i < 4; i++){
+            for (let i = 0; i < 4; i++) {
                 let index = 'option' + (i + 1);
                 let question = Object();
                 question.value = item[index];
@@ -161,10 +159,10 @@ function transformData(questionObj) {
             // console.log(options);
             //options = shuffleArray(options); // Shuffle options
             newItem.options = options;
-        } 
+        }
         else if (item.question_type === '簡答題') {
             newItem.explain = item.explain,
-            newItem.value = item.student_answer;
+                newItem.value = item.student_answer;
             //have_text_question = true;
         }
 
@@ -198,6 +196,7 @@ function exit() {
         flex-direction: column;
     }
 }
+
 @media (max-width: 1380px) {
     .cards {
         width: 90%;
@@ -224,15 +223,16 @@ function exit() {
     margin-top: 15px;
     margin-left: 5px;
     position: absolute;
-    z-index: 1000; /* Ensure the button is at the top layer */
+    z-index: 1000;
+    /* Ensure the button is at the top layer */
 }
+
 /* .n-button{
     margin-left: 1300px;
     margin-top: 20px;
 } */
-.exit{
+.exit {
     margin-left: 930px;
     margin-top: 663px;
 }
-
 </style>
