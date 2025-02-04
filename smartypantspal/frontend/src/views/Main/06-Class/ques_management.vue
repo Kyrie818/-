@@ -178,7 +178,7 @@
     />
 
     <n-modal v-model:show="show_quesFormImportCSV" :style="{ fontSize: fontSize + 'px' }">
-        <n-card style="width: 800px;">
+        <n-card style="width: 1500px;">
             <n-flex vertical>
 
                 <h2 style="text-align: center; margin-top: 0px">題目匯入</h2>
