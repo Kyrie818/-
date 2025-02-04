@@ -81,53 +81,76 @@
           
           <!-- 彈出卡片 -->
           <transition name="fade">
-                    <n-card
-                        v-if="showModal"
-                        title="小幫手"
-                        closable
-                        @close="handleClose"
-                        :class="{ lightheme: theme, darktheme: !theme }"
-                        :style="{ position: 'fixed' }"
-                    >
-                        <!-- 左上角可調整大小的手柄 -->
-                        <div class="resize-handle" @mousedown="startResizing"></div>
+            <div class="helper-style">
+                  <n-card
+                    v-if="showModal"
+                    title="小幫手"
+                    closable
+                    @close="handleClose"
+                    :class="{ lightheme: theme, darktheme: !theme }"
+                    :style="{
+                        position: 'fixed'
+                    }"
+                    content-style="display: flex; flex-direction: column;padding: 0; padding-left:20px"
+                    :segmented="{
+                        content: true,
+                        footer: 'soft',
+                    }"
+                >
+                    <!-- 左上角可調整大小的手柄 -->
+                    <!-- <div class="resize-handle" @mousedown="startResizing"></div> -->
 
-                        <template #header>
-                        <div class="header">
+                    <template #header> 
                             <n-icon @click="showModal = false" size="20px" class="close-icon">
                             <Icon name="close" />
                             </n-icon>
-                            <span>小幫手</span>
-                        </div>
-                        </template>
+                            <span style="display: flex; align-items: center">小幫手</span>
+           
 
+                        
+                    </template>
+
+                    <template #default>
                         <!-- 聊天內容區域 -->
-                        <div class="chat-container">
-                        <n-scrollbar ref="scrolldown" style="height: 355px" trigger="none">
-                            <div class="messages">
-                            <div
-                                v-for="(msg, index) in messages"
-                                :key="msg.id"
-                                class="message"
-                                :class="msg.arrowDirection"
-                            >
-                            <div class="message-content" v-html="renderMarkdown(msg.text)"></div>
-                            </div>
-                            </div>
-                        </n-scrollbar>
-                        <div class="input-wrapper">
+                        <!-- <div class="chat-container"> -->
+                            <n-scrollbar ref="scrolldown" style="height: 500px; flex-grow: 1;"  trigger="none">
+                                <div class="messages">
+                                    <div
+                                        v-for="(msg, index) in messages"
+                                        :key="msg.id"
+                                        class="message"
+                                        :class="msg.arrowDirection"
+                                    >
+                                    <div class="message-content" v-html="renderMarkdown(msg.text)"></div>
+                                    </div>
+                                </div>
+                            </n-scrollbar>
+                            <!-- <n-scrollbar style="height: 500px" trigger="none">
+                                <ul>
+                                    <li v-for="(item, index) in items" :key="index">{{ index }}</li>
+                                </ul>
+                            </n-scrollbar> -->
+
+                        <!-- </div> -->
+                    </template>
+
+                    <!-- </div> -->
+                    <template #action>
+                        <!-- <div class="footer"> -->
                             <n-input
                             v-model:value="newMessage"
                             @keyup.enter="sendMessage"
                             :placeholder="placeholder"
-                            class="input"
+                            style="display: flex; align-items: center"
                             :disabled = "input_flag"
                             :loading = "input_flag"
                             />
-                        </div>
-                        </div>
-                    </n-card>
-                    </transition>
+                        <!-- </div> -->
+                    </template>
+                </n-card>
+            </div>
+              
+            </transition>
 
         </div>
       </n-layout-content>
@@ -148,6 +171,10 @@ import Loading from 'vue-loading-overlay';
 import 'vue-loading-overlay/dist/css/index.css';
 import { ChatbubbleEllipsesSharp as Icon } from '@vicons/ionicons5';
 import { UploadUserQueryAPI,GetGptResponseAPI } from '@/config/ApiRoutes';
+
+ 
+const arr = new Array(50).fill({})
+const items = ref(arr)
 const PermissionsRef = inject('PermissionsRef')
 // Hook initialization for dialog, message, and router functionalities
 const dialog = useDialog();
@@ -653,8 +680,7 @@ function formatDateTime(date) {
     bottom: 20px;
 }
 .n-card{
-    width:280px; 
-    height: 500px;
+    width:1500px;  
     bottom: 110px;
     right: 10px; 
 }
@@ -663,11 +689,19 @@ function formatDateTime(date) {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px;
-    border-bottom: 1px solid #e0e0e0;
+    min-height: 50px;
+    max-height: 50px;
     background-color: #f5f5f5;
 }
 
+.footer{
+    flex-shrink: 0;
+    display: flex;
+    min-height: 20px;
+    max-height: 20px;
+    justify-content: space-between;
+    align-items: center; 
+}
 .close-icon {
     cursor: pointer;
     color: #000;
@@ -701,12 +735,12 @@ function formatDateTime(date) {
     .messages {
         font-size: 8.5px;
         /* height: 220px; */
-        /* overflow: hidden; */
+        /* overflow: hidden; */ 
     }
-    .chat-container {
+    /* .chat-container {
         height: 280px !important;
         width: 165px !important;
-    }
+    } */
     .input{
         padding: 5px;
         width: 80%;
@@ -722,8 +756,6 @@ function formatDateTime(date) {
     display: flex;
     flex-direction: column;
     height: 100%;
-    position: relative;
-    width: 105%;
 }
 
 .messages {
@@ -737,6 +769,7 @@ function formatDateTime(date) {
 .message {
     margin-bottom: 10px;
     display: flex;
+    flex-grow: 1;
     width: 100%;
     overflow-y: auto;
 }
@@ -799,5 +832,10 @@ input {
 }
 .n-button {
     font-size: var(--global-font-size);
+}
+.helper-style {
+  width:500px; /* 設置您需要的寬度 */
+  position: fixed;
+  z-index: 999;
 }
 </style>
