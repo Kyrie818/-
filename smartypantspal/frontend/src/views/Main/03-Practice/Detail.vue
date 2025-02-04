@@ -55,7 +55,7 @@ API), permission verification.
 <script setup>
 import { ref, computed, inject } from 'vue';
 import { InformationCircleOutline as InfoIcon, ExitOutline as ExitIcon } from '@vicons/ionicons5';
-import { onMounted, onUnmounted } from 'vue';
+import { onMounted, onBeforeUnmount } from 'vue';
 import QuestionCard from '@/components/practice/QuestionCard.vue';
 import { NButton, useMessage } from 'naive-ui';
 import axios from 'axios';
@@ -178,6 +178,23 @@ function updateItems() {
 function exit() {
     router.push({ name: 'record' });
 }
+
+// 檢測頁面寬度
+function updateSiderState() {
+    isCollapsed.value = window.innerWidth < 768 // 例如小於768的寬度自動關閉
+}
+
+onMounted(() => {
+    updateSiderState()
+    // 監聽視窗大小變化
+    window.addEventListener('resize', updateSiderState)
+})
+// 移除監聽器避免資源泄漏
+onBeforeUnmount(() => {
+    window.removeEventListener('resize', updateSiderState)
+})
+
+
 
 
 </script>
