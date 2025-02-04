@@ -95,8 +95,19 @@
 
     const fileUploadHandler = ( fileObj ) => {
 
+        const file = fileObj.file;
 
-        console.log(fileObj.file.name);
+        if (file.type !== "application/pdf") {
+            message.error("請上傳 PDF 文件！");
+            return;
+        }
+
+        console.log(file);
+
+        // const fileArrayBuffer = file.arrayBuffer();
+
+
+        // const pdfDoc = await pdfjsLib.getDocument(arrayBuffer).promise; // 使用 PDF.js 讀取 PDF 檔
         
         
     };
