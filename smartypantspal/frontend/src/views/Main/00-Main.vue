@@ -1,123 +1,156 @@
 <!-- 00-Main.vue -->
 <template>
-    <n-layout class="body" :style="{ fontSize: fontSize + 'px' }" :native-scrollbar="false">
-        <!-- 頁面頂部導航欄 -->
-        <n-layout-header position="fixed" bordered>
-            <n-flex class="nav_bar" justify="space-around" size="large">
-                <!-- 應用標題 -->
-                <div class="title">SmartyPantsPal</div>
-                <!-- 自定義導航欄組件 -->
-                <n-flex vertical justify="center">
-                    <navigationbar :NewPermissions="props.NewPermissions" />
-                </n-flex>
-                <!-- 用戶功能 -->
-                <n-flex class="font-adjust-buttons" align="center" v-if="isMenuVisible">
-                    <n-button-group>
-                        <n-button @click="smallFont" :disabled="fontSize <= 11">小</n-button>
-                        <n-button @click="largeFont" :disabled="fontSize >= 19">大</n-button>
-                    </n-button-group>
-                </n-flex>
-                <User :NewPermissions="props.NewPermissions" />
-            </n-flex>
-        </n-layout-header>
+    <n-layout class="body" :style="{ fontSize: fontSize + 'px' }" :native-scrollbar="false"> 
+      <!-- 頁面頂部導航欄 -->
+      <n-layout-header position="fixed" bordered>
+        <n-flex class="nav_bar" justify="space-around" size="large">
+          <!-- 應用標題 -->
+          <div class="title">SmartyPantsPal</div>
+          <!-- 自定義導航欄組件 -->
+          <n-flex vertical justify="center">
+            <navigationbar :NewPermissions="props.NewPermissions" />
+          </n-flex>
+          <!-- 用戶功能 -->
+          <n-flex class="font-adjust-buttons" align="center" v-if="isMenuVisible">
+            <n-button-group>
+              <n-button @click="smallFont" :disabled="fontSize <= 11">小</n-button>
+              <n-button @click="largeFont" :disabled="fontSize >= 19">大</n-button>
+            </n-button-group>
+          </n-flex>
+          <User :NewPermissions="props.NewPermissions" />
+        </n-flex>
+      </n-layout-header>
+  
+      <!-- 內容區域 -->
+      <n-layout-content :style="{ overflowY: 'auto', height: 'calc(100vh - 53.4px)' }" :native-scrollbar="false">
+        <div>
+          <!-- 加載動畫 -->
+          <loading
+            v-if="theme"
+            v-model:active="isLoading"
+            :can-cancel="false"
+            :is-full-page="false"
+            background-color="rgba(255, 255, 255, 1)"
+            :opacity="1"
+            transition="none"
+          >
+            <div class="loadingio-spinner-spinner-2by998twmg8">
+              <div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div>
+              </div>
+            </div>
+            <div class="loading-text">Loading</div>
+          </loading>
+  
+          <loading
+            v-else-if="!theme"
+            v-model:active="isLoading"
+            :can-cancel="false"
+            :is-full-page="false"
+            background-color="rgba(26, 43, 52, 1)"
+            :opacity="1"
+            transition="none"
+          >
+            <div class="loadingio-spinner-spinner-2by998twmg8">
+              <div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div>
+              </div>
+            </div>
+            <div class="loading-text">Loading</div>
+          </loading>
+  
+          <!-- Router 視圖 -->
+          <router-view v-slot="{ Component }">
+            <transition name="fade" mode="out-in" :duration="300">
+              <component :is="Component" :NewPermissions="props.NewPermissions" />
+            </transition>
+          </router-view>
+  
+          <!-- 浮動按鈕 -->
+          <div class="floatingButtonWrapper">
+            <n-float-button type="primary" @click="showModal = true" width="70px" height="70px" v-if="isPermitted()">
+              <n-icon size="30px">
+                <Icon />
+              </n-icon>
+            </n-float-button>
+          </div>
+          
+          <!-- 彈出卡片 -->
+          <transition name="fade">
+            <div class="helper-style">
+                  <n-card
+                    v-if="showModal"
+                    title="小幫手"
+                    closable
+                    @close="handleClose"
+                    :class="{ lightheme: theme, darktheme: !theme }"
+                    :style="{
+                        position: 'fixed'
+                    }"
+                    content-style="display: flex; flex-direction: column;padding: 0; padding-left:20px"
+                    :segmented="{
+                        content: true,
+                        footer: 'soft',
+                    }"
+                >
+                    <!-- 左上角可調整大小的手柄 -->
+                    <!-- <div class="resize-handle" @mousedown="startResizing"></div> -->
 
-        <!-- 內容區域 -->
-        <n-layout-content :style="{ overflowY: 'auto', height: 'calc(100vh - 54px)' }" :native-scrollbar="false">
-            <div>
-                <!-- 加載動畫 -->
-                <loading v-if="theme" v-model:active="isLoading" :can-cancel="false" :is-full-page="false"
-                    background-color="rgba(255, 255, 255, 1)" :opacity="1" transition="none">
-                    <div class="loadingio-spinner-spinner-2by998twmg8">
-                        <div class="ldio-yzaezf3dcmj">
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                        </div>
-                    </div>
-                    <div class="loading-text">Loading</div>
-                </loading>
+                    <template #header> 
+                            <n-icon @click="showModal = false" size="20px" class="close-icon">
+                            <Icon name="close" />
+                            </n-icon>
+                            <span style="display: flex; align-items: center">小幫手</span>
+           
 
-                <loading v-else-if="!theme" v-model:active="isLoading" :can-cancel="false" :is-full-page="false"
-                    background-color="rgba(26, 43, 52, 1)" :opacity="1" transition="none">
-                    <div class="loadingio-spinner-spinner-2by998twmg8">
-                        <div class="ldio-yzaezf3dcmj">
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                            <div></div>
-                        </div>
-                    </div>
-                    <div class="loading-text">Loading</div>
-                </loading>
+                        
+                    </template>
 
-                <!-- Router 視圖 -->
-                <router-view v-slot="{ Component }">
-                    <transition name="fade" mode="out-in" :duration="300">
-                        <component :is="Component" :NewPermissions="props.NewPermissions" />
-                    </transition>
-                </router-view>
-
-                <!-- 浮動按鈕 -->
-                <div class="floatingButtonWrapper">
-                    <n-float-button type="primary" @click="showModal = true" width="70px" height="70px"
-                        v-if="isPermitted()">
-                        <n-icon size="30px">
-                            <Icon />
-                        </n-icon>
-                    </n-float-button>
-                </div>
-
-                <!-- 彈出卡片 -->
-                <transition name="fade">
-                    <n-card v-if="showModal" title="小幫手" closable @close="handleClose"
-                        :class="{ lightheme: theme, darktheme: !theme }" :style="{ position: 'fixed' }">
-                        <!-- 左上角可調整大小的手柄 -->
-                        <div class="resize-handle" @mousedown="startResizing"></div>
-
-                        <template #header>
-                            <div class="header">
-                                <n-icon @click="showModal = false" size="20px" class="close-icon">
-                                    <Icon name="close" />
-                                </n-icon>
-                                <span>小幫手</span>
-                            </div>
-                        </template>
-
+                    <template #default>
                         <!-- 聊天內容區域 -->
-                        <div class="chat-container">
-                            <n-scrollbar ref="scrolldown" style="height: 355px" trigger="none">
+                        <!-- <div class="chat-container"> -->
+                            <n-scrollbar ref="scrolldown" style="height: 500px; flex-grow: 1;"  trigger="none">
                                 <div class="messages">
-                                    <div v-for="(msg, index) in messages" :key="msg.id" class="message"
-                                        :class="msg.arrowDirection">
-                                        <div class="message-content" v-html="renderMarkdown(msg.text)"></div>
+                                    <div
+                                        v-for="(msg, index) in messages"
+                                        :key="msg.id"
+                                        class="message"
+                                        :class="msg.arrowDirection"
+                                    >
+                                    <div class="message-content" v-html="renderMarkdown(msg.text)"></div>
                                     </div>
                                 </div>
                             </n-scrollbar>
-                            <div class="input-wrapper">
-                                <n-input v-model:value="newMessage" @keyup.enter="sendMessage"
-                                    :placeholder="placeholder" class="input" :disabled="input_flag"
-                                    :loading="input_flag" />
-                            </div>
-                        </div>
-                    </n-card>
-                </transition>
+                            <!-- <n-scrollbar style="height: 500px" trigger="none">
+                                <ul>
+                                    <li v-for="(item, index) in items" :key="index">{{ index }}</li>
+                                </ul>
+                            </n-scrollbar> -->
+
+                        <!-- </div> -->
+                    </template>
+
+                    <!-- </div> -->
+                    <template #action>
+                        <!-- <div class="footer"> -->
+                            <n-input
+                            v-model:value="newMessage"
+                            @keyup.enter="sendMessage"
+                            :placeholder="placeholder"
+                            style="display: flex; align-items: center"
+                            :disabled = "input_flag"
+                            :loading = "input_flag"
+                            />
+                        <!-- </div> -->
+                    </template>
+                </n-card>
+            </div>
+              
+            </transition>
 
             </div>
         </n-layout-content>
@@ -137,7 +170,11 @@ import { logoutAPI } from '@/config/ApiRoutes';
 import Loading from 'vue-loading-overlay';
 import 'vue-loading-overlay/dist/css/index.css';
 import { ChatbubbleEllipsesSharp as Icon } from '@vicons/ionicons5';
-import { UploadUserQueryAPI, GetGptResponseAPI } from '@/config/ApiRoutes';
+import { UploadUserQueryAPI,GetGptResponseAPI } from '@/config/ApiRoutes';
+
+ 
+const arr = new Array(50).fill({})
+const items = ref(arr)
 const PermissionsRef = inject('PermissionsRef')
 // Hook initialization for dialog, message, and router functionalities
 const dialog = useDialog();
@@ -672,10 +709,8 @@ function formatDateTime(date) {
     right: 20px;
     bottom: 20px;
 }
-
-.n-card {
-    width: 280px;
-    height: 500px;
+.n-card{
+    width:1500px;  
     bottom: 110px;
     right: 10px;
 }
@@ -684,11 +719,19 @@ function formatDateTime(date) {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px;
-    border-bottom: 1px solid #e0e0e0;
+    min-height: 50px;
+    max-height: 50px;
     background-color: #f5f5f5;
 }
 
+.footer{
+    flex-shrink: 0;
+    display: flex;
+    min-height: 20px;
+    max-height: 20px;
+    justify-content: space-between;
+    align-items: center; 
+}
 .close-icon {
     cursor: pointer;
     color: #000;
@@ -726,15 +769,13 @@ function formatDateTime(date) {
     .messages {
         font-size: 8.5px;
         /* height: 220px; */
-        /* overflow: hidden; */
+        /* overflow: hidden; */ 
     }
-
-    .chat-container {
+    /* .chat-container {
         height: 280px !important;
         width: 165px !important;
-    }
-
-    .input {
+    } */
+    .input{
         padding: 5px;
         width: 80%;
         margin-bottom: 15px;
@@ -751,8 +792,6 @@ function formatDateTime(date) {
     display: flex;
     flex-direction: column;
     height: 100%;
-    position: relative;
-    width: 105%;
 }
 
 .messages {
@@ -767,6 +806,7 @@ function formatDateTime(date) {
 .message {
     margin-bottom: 10px;
     display: flex;
+    flex-grow: 1;
     width: 100%;
     overflow-y: auto;
 }
@@ -833,5 +873,10 @@ input {
 
 .n-button {
     font-size: var(--global-font-size);
+}
+.helper-style {
+  width:500px; /* 設置您需要的寬度 */
+  position: fixed;
+  z-index: 999;
 }
 </style>
