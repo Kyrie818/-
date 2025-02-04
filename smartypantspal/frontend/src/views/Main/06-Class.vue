@@ -22,9 +22,9 @@
                 <test_management />
             </n-tab-pane> -->
 
-            <!-- <n-tab-pane name="materials_upload" tab="教材上傳" class="tabPane_style">
+            <n-tab-pane name="materials_upload" tab="教材上傳" class="tabPane_style">
                 <materials_upload />
-            </n-tab-pane> -->
+            </n-tab-pane>
 
             <n-tab-pane name="records" tab="使用紀錄" class="tabPane_style">
                 <records />
