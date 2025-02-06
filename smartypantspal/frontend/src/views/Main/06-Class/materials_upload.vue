@@ -31,7 +31,6 @@
 
     const message = useMessage();
     
-
     function create_materialTable_columns( {download, modify, remove} ) {
         return [
 
@@ -88,22 +87,11 @@
         {fileName: "w13_autoencoders_and_GAN", key: 1},
         {fileName: "w11_segmentation", key: 2}
     ];
-
-    const addFile = () => {
-        message.info('檔案上傳!!!!!!');
-    }
-
-
-
-
-
-
-
+    
     const fileUploadHandler = async (fileObj) => {
         
         GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
         
-
         const file = fileObj.file.file; // 取得上傳的檔案
 
         // 先確認檔案是 PDF
@@ -136,7 +124,7 @@
                     textContent += `Page ${pageNum}:\n${pageText}\n\n`;
                 }
 
-                console.log(textContent); // 輸出所有頁面的文字內容
+                // console.log(textContent); // 輸出所有頁面的文字內容
                 await textToVector(textContent); // 將文字內容轉為向量
 
             }
@@ -145,11 +133,6 @@
             }
 
         };
-
-        
-
-
-
 
     };
 

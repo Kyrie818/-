@@ -1032,11 +1032,64 @@ const articlGetRecordByClassid = (req, res) => {
 const articlTextToVector = (req, res) => {
 
   const content = req.body.params.content;
-  console.log(content);
 
+  // product version
+  // const pythonProcess = exec(
+  //   `/usr/src/app/venv/bin/python ./scripts/gpt_quesRegenerate.py '${JSON.stringify(question)}' '${option}' `,
+  //   (error, stdout, stderr) => {
+  //     if (error) {
+  //       console.error(`exec error: ${error}`);
+  //       return;
+  //     }
+  //     console.log(`Python output: ${stdout}`);
+  //   }
+  // );
 
+  // dev version
+  const pythonProcess = spawn(
+    'python',
+    ['./scripts/gpt_textToVector.py', content]
+  )
 
-  res.send('result');
+  let result = '';
+
+  pythonProcess.stdout.on(
+    'data',
+    (data) => {
+      result += data.toString();
+    }
+  );
+
+  pythonProcess.stderr.on(
+    'data',
+    (data) => {
+      console.error(`Python 錯誤！！或是測試！！: ${data}`);
+    }
+  );
+
+  pythonProcess.on(
+    'close',
+    async (code) => {
+
+      // 退出 code = 0 代表正常退出，所以如果非 0 就表示有錯誤
+      if (code !== 0) {
+        res.send('Python 錯誤了！');
+      }
+
+      try {
+
+        console.log(result);
+        res.send('向量儲存成功！！！！！')
+
+      }
+      catch (error) {
+        console.log('controller錯誤了!，錯誤訊息: ', error);
+        res.send('向量儲存失敗！！！！！')
+      }
+
+    }
+  );
+
 }
 
 // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念

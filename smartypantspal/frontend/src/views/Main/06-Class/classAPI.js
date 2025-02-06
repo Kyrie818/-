@@ -43,10 +43,10 @@ export const textToVector = async (content) => {
             }
         );
 
-        return response.data;
+        console.log(response.data);
+        
     }
     catch (error) {
-        console.log('錯誤！轉換向量失敗');
-        return [];
+        console.log('錯誤！轉換向量失敗，錯誤訊息為: ', error);
     }
 }
