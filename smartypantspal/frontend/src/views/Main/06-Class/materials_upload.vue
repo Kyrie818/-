@@ -26,6 +26,11 @@
 
     import { h, ref } from "vue";
     import { NButton, useMessage } from "naive-ui";
+    import { getDocument } from "pdfjs-dist";
+    import { GlobalWorkerOptions } from "pdfjs-dist";
+
+
+    GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
 
     const message = useMessage();
 
@@ -90,26 +95,62 @@
         message.info('檔案上傳!!!!!!');
     }
 
-
     const uploadRef = ref();
 
-    const fileUploadHandler = ( fileObj ) => {
 
-        const file = fileObj.file;
 
-        if (file.type !== "application/pdf") {
-            message.error("請上傳 PDF 文件！");
-            return;
-        }
+
+
+
+    const fileUploadHandler = async (fileObj) => {
+
+        
+        // console.log(fileObj);
+        
+
+
+
+        const file = fileObj.file.file; // 取得上傳的檔案
 
         console.log(file);
 
-        // const fileArrayBuffer = file.arrayBuffer();
+        // 確認檔案是 PDF
+        if (file.type !== "application/pdf") {
+            message.error("請上傳 PDF 檔案！");
+            return;
+        }
+
+        const fileReader = new FileReader();
+
+        fileReader.onload = async function() {
+            const typedarray = new Uint8Array(this.result); // 將檔案轉為 Uint8Array
+
+            try {
+                const pdf = await getDocument({ data: typedarray }).promise; // 讀取 PDF 檔案
+                let textContent = '';
+
+                // 逐頁提取文字
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const text = await page.getTextContent();
+
+                    // 合併文字
+                    const pageText = text.items.map(item => item.str).join(' ');
+                    textContent += `Page ${pageNum}:\n${pageText}\n\n`;
+                }
+
+                console.log(textContent); // 輸出所有頁面的文字內容到 console
+
+            } catch (error) {
+                message.error("讀取 PDF 發生錯誤：" + error.message);
+            }
+        };
+
+        fileReader.readAsArrayBuffer(file); // 以 ArrayBuffer 方式讀取檔案
 
 
-        // const pdfDoc = await pdfjsLib.getDocument(arrayBuffer).promise; // 使用 PDF.js 讀取 PDF 檔
-        
-        
+
+
     };
 
 
