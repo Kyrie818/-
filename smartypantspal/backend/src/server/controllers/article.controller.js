@@ -1028,6 +1028,25 @@ const articlGetRecordByClassid = (req, res) => {
 
 }
 
+// 辰翰 2025/2/06 將pdf讀取出的文字轉成向量
+const articlTextToVector = (req, res) => {
+
+  const content = req.body.params.content;
+  console.log(content);
+
+
+
+  res.send('result');
+}
+
+// 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
+const articlGetConceptByText = (req, res) => {
+  res.send('result');
+}
+
+
+
+
 
 module.exports.articlGetQuestion = articlGetQuestion;
 module.exports.articleupload_student_table = articleupload_student_table;
@@ -1115,3 +1134,7 @@ module.exports.articlGetGptResponse = articlGetGptResponse
 module.exports.articlOptionRegenerate = articlOptionRegenerate
 // 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
 module.exports.articlGetRecordByClassid = articlGetRecordByClassid
+// 辰翰 2025/2/06 將pdf讀取出的文字轉成向量
+module.exports.articlTextToVector = articlTextToVector
+// 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
+module.exports.articlGetConceptByText = articlGetConceptByText

@@ -1,10 +1,14 @@
 import axios from 'axios';
-import { optionRegenerateAPI } from'@/config/ApiRoutes';
+import {
+    optionRegenerateAPI,
+    textToVectorAPI,
+    GetConceptByTextAPI,
+} from '@/config/ApiRoutes';
 
 export const option_regenerate = async (question, option) => {
 
     try {
-        
+
         const response = await axios.post(
             optionRegenerateAPI,
             {
@@ -21,6 +25,28 @@ export const option_regenerate = async (question, option) => {
     }
     catch (error) {
         console.log('錯誤！重新生成失敗');
+        return [];
+    }
+}
+
+export const textToVector = async (content) => {
+
+    try {
+
+        const response = await axios.post(
+            textToVectorAPI,
+            {
+                params: {
+                    content: content
+                },
+                withCredentials: true
+            }
+        );
+
+        return response.data;
+    }
+    catch (error) {
+        console.log('錯誤！轉換向量失敗');
         return [];
     }
 }

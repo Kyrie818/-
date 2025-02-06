@@ -16,9 +16,9 @@ router.post('/ChangePassword', loginCrtl.ChangePassword);  //更新密碼
 
 
 
-router.get('/get_question',practiceCrtl.practiceGetQuestion);
-router.get('/get_answer',practiceCrtl.practiceGetAnswer);//抓題目的答案
-router.post('/upload_gpt_response_table',practiceCrtl.gpt_response_table); //更新上傳的TABLE
+router.get('/get_question', practiceCrtl.practiceGetQuestion);
+router.get('/get_answer', practiceCrtl.practiceGetAnswer);//抓題目的答案
+router.post('/upload_gpt_response_table', practiceCrtl.gpt_response_table); //更新上傳的TABLE
 router.post('/upload_practice_table', practiceCrtl.practiceUploadPracticeTable);
 router.get('/get_week', practiceCrtl.practiceGetWeek);
 router.get('/get_class', practiceCrtl.practiceGetClass);
@@ -97,5 +97,9 @@ router.post('/get_gpt_response', articleCtrl.articlGetGptResponse);
 router.post('/option_regenerate', articleCtrl.articlOptionRegenerate);
 // 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
 router.get('/get_recordByClassid', articleCtrl.articlGetRecordByClassid);
+// 辰翰 2025/2/06 將pdf讀取出的文字轉成向量
+router.post('/textToVector', articleCtrl.articlTextToVector);
+// 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
+router.post('/get_conceptByText', articleCtrl.articlGetConceptByText);
 
 module.exports = router;

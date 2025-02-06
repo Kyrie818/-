@@ -1,10 +1,10 @@
 // var BaseRoute   = "//smartypantspal.com" //for product version
-var BaseRoute   = "//127.0.0.1:8000" //for dev and docker version
-var loginAPI    = `${BaseRoute}/api/loginn`
+var BaseRoute = "//127.0.0.1:8000" //for dev and docker version
+var loginAPI = `${BaseRoute}/api/loginn`
 var loggedinAPI = `${BaseRoute}/api/login_check`
 var CheckNameAPI = `${BaseRoute}/api/check_username`
-var CheckStudentTableAPI= BaseRoute + "/api/check_student_table"
-var logoutAPI   = BaseRoute + "/api/logout"
+var CheckStudentTableAPI = BaseRoute + "/api/check_student_table"
+var logoutAPI = BaseRoute + "/api/logout"
 var GetQuestionAPI = BaseRoute + "/api/get_question"
 var GetAnswerAPI = BaseRoute + "/api/get_answer"
 var signupAPI = BaseRoute + "/api/signup"
@@ -65,9 +65,9 @@ var addRecordAPI = BaseRoute + "/api/add_record"
 // 辰翰 9/10 獲取所有使用紀錄
 var GetAllRecordAPI = BaseRoute + "/api/get_allRecord"
 // 羽喬 9/12 變更密碼
-var ChangePasswordAPI   = BaseRoute + "/api/ChangePassword"
+var ChangePasswordAPI = BaseRoute + "/api/ChangePassword"
 // 羽喬 9/13 抓舊密碼
-var CheckPasswordAPI   = BaseRoute + "/api/CheckPassword"
+var CheckPasswordAPI = BaseRoute + "/api/CheckPassword"
 // 辰翰 9/12 獲取註冊表資料
 var GetAllRegistryAPI = BaseRoute + "/api/get_allRegistry"
 // 辰翰 9/12 新增學號到註冊表
@@ -77,15 +77,19 @@ var removeUserFromRegistryAPI = BaseRoute + "/api/remove_userFromRegistry"
 // 辰翰 10/4 輸入一概念集，若其中概念沒有在資料表中則新增
 var addConceptIfNotExistAPI = BaseRoute + "/api/add_conceptIfNotExist"
 // 辰翰 10/25 輸入0或1，更改題目之驗證狀態
-var modifyQuesVerificationAPI= BaseRoute + "/api/modify_quesVerification"
+var modifyQuesVerificationAPI = BaseRoute + "/api/modify_quesVerification"
 // 嘉盛 11/11 上傳小幫手用戶的query
-var UploadUserQueryAPI= BaseRoute + "/api/upload_user_query"
+var UploadUserQueryAPI = BaseRoute + "/api/upload_user_query"
 // 嘉盛 11/12 把用戶的query傳給gpt並得到回應
-var GetGptResponseAPI= BaseRoute + "/api/get_gpt_response"
+var GetGptResponseAPI = BaseRoute + "/api/get_gpt_response"
 // 辰翰 11/18 根據現有題目及選項內容重新生成選項
 var optionRegenerateAPI = BaseRoute + "/api/option_regenerate"
 // 辰翰 12/3 根據class_id取得該課程對應的所有學生紀錄
 var GetRecordByClassidAPI = BaseRoute + "/api/get_recordByClassid"
+// 辰翰 2025/2/06 將pdf讀取出的文字轉成向量
+var textToVectorAPI = BaseRoute + "/api/textToVector"
+// 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
+var GetConceptByTextAPI = BaseRoute + "/api/get_conceptByText"
 
 export {
     BaseRoute,
@@ -142,5 +146,7 @@ export {
     UploadUserQueryAPI, //嘉盛 11/11
     GetGptResponseAPI, //嘉盛 11/12
     optionRegenerateAPI, // 辰翰 11/18
-    GetRecordByClassidAPI // 辰翰 12/3
- }
+    GetRecordByClassidAPI, // 辰翰 12/3
+    textToVectorAPI, // 辰翰 2025/2/06 將pdf讀取出的文字轉成向量
+    GetConceptByTextAPI, // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
+}

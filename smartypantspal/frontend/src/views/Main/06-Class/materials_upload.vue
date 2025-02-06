@@ -3,7 +3,6 @@
     <n-upload
         @change="fileUploadHandler"
         :show-file-list="false"
-        ref="uploadRef"
         class="upload_style"
     >
         <n-upload-dragger>
@@ -28,11 +27,10 @@
     import { NButton, useMessage } from "naive-ui";
     import { getDocument } from "pdfjs-dist";
     import { GlobalWorkerOptions } from "pdfjs-dist";
-
-
-    GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+    import { textToVector } from "./classAPI";
 
     const message = useMessage();
+    
 
     function create_materialTable_columns( {download, modify, remove} ) {
         return [
@@ -95,7 +93,6 @@
         message.info('檔案上傳!!!!!!');
     }
 
-    const uploadRef = ref();
 
 
 
@@ -103,30 +100,30 @@
 
 
     const fileUploadHandler = async (fileObj) => {
-
         
-        // console.log(fileObj);
+        GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
         
-
-
 
         const file = fileObj.file.file; // 取得上傳的檔案
 
-        console.log(file);
-
-        // 確認檔案是 PDF
+        // 先確認檔案是 PDF
         if (file.type !== "application/pdf") {
             message.error("請上傳 PDF 檔案！");
             return;
         }
 
         const fileReader = new FileReader();
+        fileReader.readAsArrayBuffer(file); // 以 ArrayBuffer 方式讀取檔案
 
+        // 當檔案讀取完成
         fileReader.onload = async function() {
+
             const typedarray = new Uint8Array(this.result); // 將檔案轉為 Uint8Array
 
             try {
-                const pdf = await getDocument({ data: typedarray }).promise; // 讀取 PDF 檔案
+                
+                const pdf = await getDocument( { data: typedarray } ).promise; // 讀取 PDF 檔案
+                
                 let textContent = '';
 
                 // 逐頁提取文字
@@ -139,14 +136,17 @@
                     textContent += `Page ${pageNum}:\n${pageText}\n\n`;
                 }
 
-                console.log(textContent); // 輸出所有頁面的文字內容到 console
+                console.log(textContent); // 輸出所有頁面的文字內容
+                await textToVector(textContent); // 將文字內容轉為向量
 
-            } catch (error) {
+            }
+            catch (error) {
                 message.error("讀取 PDF 發生錯誤：" + error.message);
             }
+
         };
 
-        fileReader.readAsArrayBuffer(file); // 以 ArrayBuffer 方式讀取檔案
+        
 
 
 
