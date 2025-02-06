@@ -8,7 +8,7 @@ displaying scores, etc.
         <!-- Vertical spacing for layout -->
         <n-space vertical>
             <n-layout has-sider>
-                <n-layout-sider bordered collapse-mode="transform" :collapsed-width="7" :width="250" show-trigger
+                <n-layout-sider ref="sider" bordered collapse-mode="transform" :collapsed-width="7" :width="250" show-trigger
                     class="Content" v-model:collapsed="isCollapsed">
                     <!-- SideMenu component for navigation -->
                     <SideMenu v-model:QuestionObj="QuestionObj" v-model:AnswerObj="AnswerObj"
@@ -33,7 +33,8 @@ displaying scores, etc.
 <script setup>
 import SideMenu from '@/components/practice/SideMenu.vue';
 import { ref, onBeforeUnmount, onMounted } from 'vue';
-
+// 新增側邊欄引用
+const sider = ref(null);
 const isCollapsed = ref(false)
 const QuestionObj = ref([]);
 const AnswerObj = ref([]);
@@ -53,8 +54,25 @@ const handleScoreUpdate = (newScore) => {
 // Define props to receive NewPermissions from parent component
 const props = defineProps(['NewPermissions']);
 
+// 點擊外部處理函數
+const handleClickOutside = (event) => {
+  // 如果側邊欄已折疊或在電腦端則不處理
+  if (isCollapsed.value || window.innerWidth >= 768) return
+  
+  // 獲取側邊欄容器元素（根據 Naive UI 的 DOM 結構可能需要調整）
+  const siderEl = sider.value.$el
+  
+  // 檢查點擊的元素是否在側邊欄內
+  const isInsideSider = siderEl.contains(event.target);
 
-
+  // 檢查點擊的元素是否是 n-select 內部的下拉選單
+  const isInsideDropdown = event.target.closest('.n-select-menu');
+  
+  // 如果在外部且側邊欄展開狀態，則折疊
+  if (!isInsideSider && !isInsideDropdown) {
+    isCollapsed.value = true;
+  }
+}
 
 // 檢測頁面寬度
 function updateSiderState() {
@@ -65,10 +83,12 @@ onMounted(() => {
     updateSiderState()
     // 監聽視窗大小變化
     window.addEventListener('resize', updateSiderState)
+    window.addEventListener('click', handleClickOutside)
 })
 // 移除監聽器避免資源泄漏
 onBeforeUnmount(() => {
     window.removeEventListener('resize', updateSiderState)
+    window.removeEventListener('click', handleClickOutside)
 })
 
 

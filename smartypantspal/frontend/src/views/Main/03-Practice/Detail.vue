@@ -72,7 +72,6 @@ const choice_question = ref([]);
 const items = ref([]);
 const gpt_judge = ref([]);
 const totalScoreForChoiceQuestions = 100;
-
 const props = defineProps({
     NewPermissions: Object, // Define the type of NewPermissions as Object
     totalScoreForChoiceQuestions: Number, // Define the type of totalScoreForChoiceQuestions as Number
@@ -178,22 +177,6 @@ function updateItems() {
 function exit() {
     router.push({ name: 'record' });
 }
-
-// 檢測頁面寬度
-function updateSiderState() {
-    isCollapsed.value = window.innerWidth < 768 // 例如小於768的寬度自動關閉
-}
-
-onMounted(() => {
-    updateSiderState()
-    // 監聽視窗大小變化
-    window.addEventListener('resize', updateSiderState)
-})
-// 移除監聽器避免資源泄漏
-onBeforeUnmount(() => {
-    window.removeEventListener('resize', updateSiderState)
-})
-
 
 
 
