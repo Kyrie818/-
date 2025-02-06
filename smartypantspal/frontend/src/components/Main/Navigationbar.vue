@@ -245,7 +245,7 @@ const logout = async () => {
         const response = await axios.post(logoutAPI, {}, { withCredentials: true });
         // Logic after API call completion and success
         const logstatus = false;
-        route.push({ name: 'Login' }); //direct to Login page
+        route.replace({ name: 'Login' }); //direct to Login page
     } catch (error) {
         // Handle error if request fails
         message.error('處理過程發生錯誤:登出失敗');

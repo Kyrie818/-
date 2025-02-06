@@ -114,7 +114,7 @@ const validateAccess = async () => {
         } catch (error) {
             console.error('Error fetching initial data:', error);
             message.error('處理過程發生錯誤:作答記錄獲取失敗');
-            router.push({ name: 'history' });
+            router.replace({ name: 'history' });
         }
     }
 };
@@ -175,7 +175,7 @@ function updateItems() {
 }
 
 function exit() {
-    router.push({ name: 'record' });
+    router.replace({ name: 'record' });
 }
 
 
