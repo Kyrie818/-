@@ -110,9 +110,22 @@ function handleBeforeUnload(event) {
 
 }
 
+
+const handleBackNavigation = () => {
+      // 1. 取得當前路由資訊
+      const currentPath = window.location.pathname;
+      
+      // 強制返回上一頁
+      window.history.go(-1);
+
+    //   // 清除下一頁的紀錄
+    //   window.history.replaceState(null, '', currentPath);
+};
+    
+
 // Lifecycle hook for actions on component mount
 onMounted(() => {
-
+    window.addEventListener('popstate', handleBackNavigation);
     watch(
         userStore.$state,
         (state) => { 
@@ -157,7 +170,10 @@ onMounted(() => {
     });
 });
 
-
+// 清除監聽事件
+onBeforeUnmount(() => {
+    window.removeEventListener('popstate', handleBackNavigation);
+});
 
 </script>
 
