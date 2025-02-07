@@ -35,7 +35,7 @@ API), permission verification.
                         v-model:QuestionObj="questionObj" v-model:AnswerObj="answer_value"
                         v-model:StudentAnswer="StudentAnswer" v-model:items="items" v-model:gpt_judge="gpt_judge"
                         style="margin-top: 30px;" class="cards" />
-                    <div style="text-align: center; margin-top: 20px; font-size: 20px; margin-bottom: 30px;">
+                    <div class="return-button" style="text-align: center; margin-top: 20px; font-size: 20px;">
                         <n-button @click="exit()">
 
                             <template #icon>
@@ -235,4 +235,20 @@ function exit() {
     margin-left: 930px;
     margin-top: 663px;
 }
+
+@media (max-width: 1380px) {
+    .return-button {
+        margin-bottom: 40px;
+    }
+}
+
+
+/* 讓小屏幕更適配 */
+@media (max-width: 768px) {
+    .return-button {
+        margin-bottom: 80px;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
 </style>
