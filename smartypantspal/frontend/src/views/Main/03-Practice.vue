@@ -16,7 +16,7 @@ displaying scores, etc.
                         v-model:class_options="class_options" v-model:type_options="type_options"
                         :NewPermissions="props.NewPermissions"></SideMenu>
                 </n-layout-sider>
-                <n-layout  content-class="Content" :style="{ height: 'calc(100vh - 54px)' }" :native-scrollbar="false">
+                <n-layout  content-class="Content" :style="{ height: 'calc(100vh - 54px)', overflowY: 'auto'}" :native-scrollbar="false" >
                     <n-button ref="btn" strong secondary v-if="isMobile" type="info" @click = "sidestrl"> 
                         <n-icon v-if="!isCollapsed">
                             <MenuIconClose />
@@ -92,7 +92,6 @@ const handleClickOutside = (event) => {
 
   // 如果在外部且側邊欄展開狀態，則折疊
   if (!isInsideSider && !isInsideDropdown && !isBtn  && !isCollapsed.value) {
-    console.log("trigger")
     isCollapsed.value = true;
   }
 }
@@ -107,12 +106,12 @@ onMounted(() => {
     updateSiderState()
     // 監聽視窗大小變化
     window.addEventListener('resize', updateSiderState)
-    window.addEventListener('click', handleClickOutside)
+    window.addEventListener('mousedown', handleClickOutside)
 })
 // 移除監聽器避免資源泄漏
 onBeforeUnmount(() => {
     window.removeEventListener('resize', updateSiderState)
-    window.removeEventListener('click', handleClickOutside)
+    window.removeEventListener('mousedown', handleClickOutside)
 })
 
 
