@@ -52,7 +52,8 @@ const handleScoreUpdate = (newScore) => {
 
 // Define props to receive NewPermissions from parent component
 const props = defineProps(['NewPermissions']);
-
+const recordData = ref(null);
+provide('recordData', recordData);
 
 
 

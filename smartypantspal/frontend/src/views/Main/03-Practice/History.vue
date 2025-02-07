@@ -27,6 +27,7 @@ const props = defineProps(['NewPermissions']);
 let records = ref([]);
 let sortType = ref('score');  // Default sorting by 'score'
 let isReverse = ref(false);
+const recordData = inject('recordData');
 
 // Function to record student activity
 function add_record(action) {
@@ -98,12 +99,13 @@ function formatDateTime(date) {
 
 // Navigate to the detail page
 function todetail(record) {
+    recordData.value = record.practice_id;
     router.push({
         name: 'Detail',
-        params: {
-            id: props.NewPermissions.name.value,
-            practice_id: record.practice_id,
-        },
+        // params: {
+        //     // id: props.NewPermissions.name.value,
+        //     // practice_id: record.practice_id,
+        // },
     });
 }
 

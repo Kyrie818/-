@@ -57,7 +57,7 @@ import { ref, computed, inject } from 'vue';
 import { InformationCircleOutline as InfoIcon, ExitOutline as ExitIcon } from '@vicons/ionicons5';
 import { onMounted, onBeforeUnmount } from 'vue';
 import QuestionCard from '@/components/practice/QuestionCard.vue';
-import { NButton, useMessage } from 'naive-ui';
+import { idID, NButton, useMessage } from 'naive-ui';
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
 import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI, GetGPTjudgeAPI, GetPracticeQuestionIdAPI, GetQuestionInformationAPI } from '@/config/ApiRoutes';
@@ -72,7 +72,7 @@ const choice_question = ref([]);
 const items = ref([]);
 const gpt_judge = ref([]);
 const totalScoreForChoiceQuestions = 100;
-
+const recordData = inject('recordData');
 const props = defineProps({
     NewPermissions: Object, // Define the type of NewPermissions as Object
     totalScoreForChoiceQuestions: Number, // Define the type of totalScoreForChoiceQuestions as Number
@@ -81,43 +81,40 @@ const class_option = defineModel('class_options');
 const type_option = defineModel('type_options');
 const validateAccess = async () => {
     //驗證當前頁面路由參數與組件內資料是否匹配
-    const { id, practice_id } = route.params;
-    const idMatches = id === props.NewPermissions.name.value.toString();
+    // const { id, practice_id } = route.params;
+    // const idMatches = id === props.NewPermissions.name.value.toString();
     // console.log(idMatches);
-    if (!idMatches) {
-        router.replace('/403');
-    } else {
-        try {
-            // console.log('enter');
-            let question;
-            await axios.get(GetPracticeQuestionIdAPI, {
-                params: {
-                    practice_id: practice_id
-                },
-                withCredentials: true
-            }).then((response) => {
-                question = response.data
-            }).catch((error) => {
-                console.log(error);
-            });
-            // console.log(question);
-            let question_array = question.map(question => question.question_id);
-            // console.log(question_array);
-            let questionResponse = await axios.get(GetQuestionInformationAPI, {
-                params: {
-                    practice_id: practice_id,
-                    question: question_array
-                }
-            });
-            questionObj.value = questionResponse.data;
-            updateItems();
+    try {
+        // console.log('enter');
+        let question;
+        await axios.get(GetPracticeQuestionIdAPI, {
+            params: {
+                practice_id: recordData.value
+            },
+            withCredentials: true
+        }).then((response) => {
+            question = response.data
+        }).catch((error) => {
+            console.log(error);
+        });
+        // console.log(question);
+        let question_array = question.map(question => question.question_id);
+        // console.log(question_array);
+        let questionResponse = await axios.get(GetQuestionInformationAPI, {
+            params: {
+                practice_id: recordData.value,
+                question: question_array
+            }
+        });
+        questionObj.value = questionResponse.data;
+        updateItems();
 
-        } catch (error) {
-            console.error('Error fetching initial data:', error);
-            message.error('處理過程發生錯誤:作答記錄獲取失敗');
-            router.push({ name: 'history' });
-        }
+    } catch (error) {
+        console.error('Error fetching initial data:', error);
+        message.error('處理過程發生錯誤:作答記錄獲取失敗');
+        router.push({ name: 'history' });
     }
+
 };
 
 // Call validateAccess to fetch and validate data
@@ -178,21 +175,6 @@ function updateItems() {
 function exit() {
     router.push({ name: 'record' });
 }
-
-// 檢測頁面寬度
-function updateSiderState() {
-    isCollapsed.value = window.innerWidth < 768 // 例如小於768的寬度自動關閉
-}
-
-onMounted(() => {
-    updateSiderState()
-    // 監聽視窗大小變化
-    window.addEventListener('resize', updateSiderState)
-})
-// 移除監聽器避免資源泄漏
-onBeforeUnmount(() => {
-    window.removeEventListener('resize', updateSiderState)
-})
 
 
 
