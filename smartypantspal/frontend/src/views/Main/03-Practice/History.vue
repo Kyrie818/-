@@ -2,11 +2,11 @@
     <n-flex class="body" vertical>
         <!-- Scrollable container for the main content -->
         <!-- <n-scrollbar style="max-height: 100%;"> -->
-        <n-flex justify="space-around" size="large">
+        <n-flex justify="space-around" size="large" style="overflow-x: auto;">
             <n-flex vertical>
                 <!-- Data Table to display records -->
                 <n-data-table class="table" :columns="columns" :data="sortedRecords" size="large" striped
-                    style="table-layout:fixed" max-height="500px" />
+                    style="table-layout:auto" max-height="500px" />
             </n-flex>
         </n-flex>
         <!-- </n-scrollbar> -->
