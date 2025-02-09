@@ -18,6 +18,31 @@
         
         class="table_style"
     />
+
+    <!-- 新增教材表單 -->
+    <n-modal v-model:show="show_materialForm">
+        <n-card style="width: 300px;">
+
+            <h2 style="text-align: center; margin-top: 0px">新增教材</h2>
+
+            <n-form
+                ref="materialForm_ref"
+                class="form_style"
+            >
+            
+                <n-form-item label="教材名稱" path="material_name">
+                    <n-input v-model:value="materialForm_value.material_name" placeholder="請輸入教材名稱" />
+                </n-form-item>
+
+                <n-form-item>
+                    <n-button @click="submit_materialForm">
+                        確認
+                    </n-button>
+                </n-form-item>
+
+            </n-form>
+        </n-card>
+    </n-modal>
     
 </template>
 
@@ -33,14 +58,12 @@
     
     function create_materialTable_columns( {download, modify, remove} ) {
         return [
-
             {
                 title: "檔名",
                 key: "fileName",
                 sorter: 'default',
                 align: "center"
             },
-
             {
                 title: "功能",
                 key: "actions",
@@ -69,7 +92,6 @@
                     );
                 }
             }
-
         ];
     }
 
@@ -87,12 +109,113 @@
         {fileName: "w13_autoencoders_and_GAN", key: 1},
         {fileName: "w11_segmentation", key: 2}
     ];
+
+    const show_materialForm = ref(false); // 是否顯示新增教材表單，預設為關閉
+
+    const materialForm_value = ref(
+        {
+            material_name: null
+        }
+    );
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // 獲取檔案中所有文字
+    function getTextFromFile(file) {
+        return new Promise(
+            (resolve, reject) => {
+                
+                // 設定 PDF.js 所使用的 Web Worker 的腳本路徑，這個腳本負責處理解析 PDF 檔的各種運算
+                // Web Worker 是瀏覽器提供的一種技術，可以讓 JavaScript 在背景執行而不會影響主執行緒
+                // 這個 Worker 會在背景中解析 PDF 檔案內容，並將結果回傳到主執行緒。
+                GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+
+                const fileReader = new FileReader();
+                fileReader.readAsArrayBuffer(file); // 以 ArrayBuffer 方式讀取檔案
+
+                let textContent = '';
+
+                // 當檔案讀取完成
+                fileReader.onload = async function() {
+
+                    const typedarray = new Uint8Array(this.result); // 將檔案轉為 Uint8Array
+
+                    try {
+                        
+                        const pdf = await getDocument( { data: typedarray } ).promise; // 讀取 PDF 檔案
+
+                        // 逐頁提取文字
+                        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                            const page = await pdf.getPage(pageNum);
+                            const text = await page.getTextContent();
+
+                            // 合併文字
+                            const pageText = text.items.map(item => item.str).join(' ');
+                            textContent += `Page ${pageNum}:\n${pageText}\n\n`;
+                        }
+
+                        resolve(textContent); // 回傳文字內容
+
+                    }
+                    catch (error) {
+                        message.error("讀取 PDF 發生錯誤：" + error.message);
+                    }
+
+                };
+
+            }
+        )
+    }
+
+    // 將檔名及所獲取之概念填入新增教材表單並顯示
+    function fillAndShowMaterialForm(fileName) {
+        
+        materialForm_value.value.material_name = fileName;
+
+
+
+
+        show_materialForm.value = true;
+
+    }
+
+    // 去除副檔名
+    function removeFileExtension(fileName) {
+
+        let lastDotIndex = fileName.lastIndexOf('.'); // 取得最後一個'.'的index
+
+        if(lastDotIndex == -1) { // 如果index = -1 表示檔名中沒有'.'(沒有副檔名)
+            return fileName
+        }
+        else{
+            return fileName.substring(0, lastDotIndex)
+        }
+
+    }
     
     const fileUploadHandler = async (fileObj) => {
         
-        GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
-        
-        const file = fileObj.file.file; // 取得上傳的檔案
+        const messageInstance = message.loading("正在寫入向量與獲取概念，請稍候..."); // 顯示 loading 訊息框
+
+        // 取得上傳的檔案及檔名
+        const file = fileObj.file.file;
+        const fileName = removeFileExtension(file.name)
 
         // 先確認檔案是 PDF
         if (file.type !== "application/pdf") {
@@ -100,43 +223,28 @@
             return;
         }
 
-        const fileReader = new FileReader();
-        fileReader.readAsArrayBuffer(file); // 以 ArrayBuffer 方式讀取檔案
+        // 獲取檔案中所有文字
+        const textContent = await getTextFromFile(file);
 
-        // 當檔案讀取完成
-        fileReader.onload = async function() {
+        // 將文字內容轉為向量
+        await textToVector(textContent, fileName);
 
-            const typedarray = new Uint8Array(this.result); // 將檔案轉為 Uint8Array
+        // 獲取教材所有概念
+        // statements
 
-            try {
-                
-                const pdf = await getDocument( { data: typedarray } ).promise; // 讀取 PDF 檔案
-                
-                let textContent = '';
+        // 將檔名及所獲取之概念填入新增教材表單並顯示
+        fillAndShowMaterialForm(fileName);
 
-                // 逐頁提取文字
-                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                    const page = await pdf.getPage(pageNum);
-                    const text = await page.getTextContent();
 
-                    // 合併文字
-                    const pageText = text.items.map(item => item.str).join(' ');
-                    textContent += `Page ${pageNum}:\n${pageText}\n\n`;
-                }
-
-                // console.log(textContent); // 輸出所有頁面的文字內容
-                await textToVector(textContent); // 將文字內容轉為向量
-
-            }
-            catch (error) {
-                message.error("讀取 PDF 發生錯誤：" + error.message);
-            }
-
-        };
+        
+        messageInstance.destroy(); // 關閉 loading 訊息框
+        message.success('向量寫入與概念擷取完成！！！！！')
 
     };
 
-
+    function submit_materialForm() {
+        message.info('submit')
+    }
 
 
 
