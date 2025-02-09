@@ -29,3 +29,7 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# 取消追蹤material_vector內的所有向量檔案，除了 readme 檔案
+material_vector/*
+!material_vector/readme.txt
