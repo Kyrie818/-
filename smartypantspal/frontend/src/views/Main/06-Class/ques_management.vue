@@ -1825,11 +1825,11 @@
 
     async function button_optionRegenerate(option) {
 
-        const messageInstance = message.loading("載入中，請稍候...");
+        const messageInstance = message.loading("載入中，請稍候..."); // 顯示 loading 訊息框
 
         if(option == 'A') {
-            quesForm_option1_input_isDisable.value = true;
-            quesForm_option1_button_isDisable.value = true;
+            quesForm_option1_input_isDisable.value = true; // 鎖定輸入框
+            quesForm_option1_button_isDisable.value = true; // 鎖定重新生成按鈕
         }
         else if(option == 'B') {
             quesForm_option2_input_isDisable.value = true;
@@ -1844,39 +1844,31 @@
             quesForm_option4_button_isDisable.value = true;
         }
 
-        setTimeout(
-            async() => {
-                
-                const result = await option_regenerate(quesForm_value.value, option)
+        // 重新生成選項內容，並且使用 async await 確保結果回傳後才執行後續操作(開啟輸入、重新生成按鈕及關閉訊息框)
+        const result = await option_regenerate(quesForm_value.value, option)
 
-                if(option == 'A') {
-                    quesForm_option1_input_isDisable.value = false;
-                    quesForm_option1_button_isDisable.value = false;
-                    quesForm_value.value.option1 = result
-                }
-                else if(option == 'B') {
-                    quesForm_option2_input_isDisable.value = false;
-                    quesForm_option2_button_isDisable.value = false;
-                    quesForm_value.value.option2 = result
-                }
-                else if(option == 'C') {
-                    quesForm_option3_input_isDisable.value = false;
-                    quesForm_option3_button_isDisable.value = false;
-                    quesForm_value.value.option3 = result
-                }
-                else if(option == 'D') {
-                    quesForm_option4_input_isDisable.value = false;
-                    quesForm_option4_button_isDisable.value = false;
-                    quesForm_value.value.option4 = result
-                }
-                
-                messageInstance.destroy(); // 掛載完成後關閉 loading
-            },
-            1e3 // 至少1000毫秒(1秒)
-        );
-
-
-
+        if(option == 'A') {
+            quesForm_option1_input_isDisable.value = false; // 開啟輸入框
+            quesForm_option1_button_isDisable.value = false; // 開啟重新生成按鈕
+            quesForm_value.value.option1 = result
+        }
+        else if(option == 'B') {
+            quesForm_option2_input_isDisable.value = false;
+            quesForm_option2_button_isDisable.value = false;
+            quesForm_value.value.option2 = result
+        }
+        else if(option == 'C') {
+            quesForm_option3_input_isDisable.value = false;
+            quesForm_option3_button_isDisable.value = false;
+            quesForm_value.value.option3 = result
+        }
+        else if(option == 'D') {
+            quesForm_option4_input_isDisable.value = false;
+            quesForm_option4_button_isDisable.value = false;
+            quesForm_value.value.option4 = result
+        }
+        
+        messageInstance.destroy(); // 關閉 loading 訊息框
     }
 
 
