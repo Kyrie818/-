@@ -156,6 +156,13 @@ CREATE TABLE question_concept
   FOREIGN KEY (concept_id) REFERENCES concept_lib(concept_id) ON DELETE CASCADE
 );
 
+CREATE TABLE material_lib
+(
+	material_id INT NOT NULL AUTO_INCREMENT,
+	material_name text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ,
+	PRIMARY KEY (material_id)
+);
+
 -- 教師系統資料表(8/19) END --
 
 

@@ -2976,6 +2976,44 @@ const getRecordByClassid = (class_id) => {
 
 }
 
+// 辰翰 2025/2/10 寫入教材
+const addMaterial = (material_name) => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              INSERT INTO material_lib
+                (material_name)
+              VALUES
+                ('${material_name}');`
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve();
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
 
 
 
@@ -3043,3 +3081,5 @@ module.exports.UploadUserQuery = UploadUserQuery;
 module.exports.GetGptResponse = GetGptResponse;
 // 辰翰 12/3
 module.exports.getRecordByClassid = getRecordByClassid;
+// 辰翰 2025/2/10
+module.exports.addMaterial = addMaterial;
