@@ -29,7 +29,7 @@ export const option_regenerate = async (question, option) => {
     }
 }
 
-export const textToVector = async (content) => {
+export const textToVector = async (content, fileName) => {
 
     try {
 
@@ -37,7 +37,8 @@ export const textToVector = async (content) => {
             textToVectorAPI,
             {
                 params: {
-                    content: content
+                    content: content,
+                    fileName: fileName
                 },
                 withCredentials: true
             }

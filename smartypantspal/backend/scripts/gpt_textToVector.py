@@ -1,5 +1,6 @@
 import sys
 import io
+import os
 
 from langchain_openai import OpenAIEmbeddings
 from langchain_community.vectorstores import FAISS
@@ -12,10 +13,10 @@ sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 # 設定 API key
 API_KEY = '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'
 
-def textToVector(content):
+def textToVector(content, fileName):
 
     # 設定向量儲存的位置
-    vectorPath = './material_vector'
+    vectorPath = os.path.join('./material_vector', fileName)
 
     # 設定embedding模型
     embeddings = OpenAIEmbeddings(
@@ -28,7 +29,9 @@ def textToVector(content):
     
     # 切割輸入文字
     split_texts = text_splitter.split_text(content)
-    # sys.stderr.write("\n-------------------------------------------------------------------------------------------------------------------------------------\n".join(split_texts))
+
+    # 顯示切割結果
+    # print("\n\n-------------------------------------------------------------------------------------------------------------------------------------\n\n".join(split_texts))
 
     try:
         vectors = FAISS.from_texts(split_texts, embeddings)
@@ -40,6 +43,7 @@ def textToVector(content):
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         content = sys.argv[1] # 文字內容
-        textToVector(content)
+        fileName = sys.argv[2] # 檔名
+        textToVector(content, fileName)
     else:
         print("未偵測到輸入！！！！！")

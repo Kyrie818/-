@@ -1031,8 +1031,9 @@ const articlGetRecordByClassid = (req, res) => {
 // 辰翰 2025/2/06 將pdf讀取出的文字轉成向量
 const articlTextToVector = (req, res) => {
 
+  const fileName = req.body.params.fileName;
   const content = req.body.params.content;
-
+  
   // product version
   // const pythonProcess = exec(
   //   `/usr/src/app/venv/bin/python ./scripts/gpt_quesRegenerate.py '${JSON.stringify(question)}' '${option}' `,
@@ -1048,7 +1049,7 @@ const articlTextToVector = (req, res) => {
   // dev version
   const pythonProcess = spawn(
     'python',
-    ['./scripts/gpt_textToVector.py', content]
+    ['./scripts/gpt_textToVector.py', content, fileName]
   )
 
   let result = '';
