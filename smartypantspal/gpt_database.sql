@@ -319,10 +319,10 @@ REPLACE INTO `login` (`login_id`, `email`, `password`, `username`, `isboss`, `se
 	-- id=2 => 7113056145
   -- id=3 => 7113056031
   -- id=4 => 7113056119
-	(1, NULL, '123456', 'MZqX/Z8fR/QF95iEsIKRTf2s2Ezz81RggCPO0N/0lrp8l9QC9lHbWh4CGmFDb7Un8SQ4tmruYq5y4dq9OflI8V13UycB4GopGiQjtYwZjO+8+FQtO8R6rsQ0kn6Zo1gtJD0voLVmfTFhhBOZ1ngWrsG5EDhnfd90JWmAKHFdr8bzblbT3um5qm5q6YVQg7Ou7TwwA1Cyd5+LCu9mwYm0Img8YdDFitkWgTSvs0h0qhceA9suMLkhUkIC97CoWFNE8s13W4rFnEcBUnG7GSCPLRd3xGeQyJ542UuDRTMncsC0B8qn1Y4qE2ZiV4kSsFn/o/22L4S/xYFHSgt3uMfn2Q==', '使用者', 'NOT Login'),
-  	(2, NULL, '111111', '0eAJHEj3Ew9v6rHi0Z0tuS/2EtAZ5wqBlq3iYaUOG4iWB7pG9X7oEQh99SF88oxkF0e3GwZ1xoqOwMI+grvhfBjVBDyNWjq5kLMW8MUxGpmyj88zqCFjBwU33Bz1JHVrH4Jkeahv49b3JFCzajVehutQYGnJ91cWzghA1lk9I29y42gOlQjjxNOEX678zar5rZOMYmWiRMj3EX8KLZ1pt3jYEDs7rjR3PkxKu4oqEilcc3sZP/NFECdgmaB1s/3Z0Rb/ieMecDRMMywAf/rpK9iMslg4+lPNXDd4GqrkHATIuWOwfS7sHk0KCputma138Dbq0yMSTD7eu5YEP98L6w==', '管理員', 'NOT Login'),
-  (3, NULL, 'zxcvbn', 'PU+FLjdO7moNSVFTlPfRKJTwo8NQIDIACtnSePiAZp5iuqonKhqCkRjWozMw4WjqJ8vf8jQGs+/jkS6ogWBidOQo7lqOSCN+Xcx+xdocS+UjTuxdWELB9vHBoovvOHdAlNKcK2MMndkvLoMg/1BOpJekYuieCuBVSs0+5uPBzC7DjBuB9DXNfmyS9hbm/xrqya85EbmtSDzlO9atWonY/zdbCcTaS0tZBnG3wc63yWty4sMLR8KOiEBbX9Khv1XmhfssNxLtCFoCXP+dzNMBe5ZZ5Bf2Il++3jlVp5kAm8zsIJVYLIJiM5Gdf80Roa/ii71tuJ/H6tJKIShdwgRuNA==', '管理員', 'NOT Login'),
-  (4, NULL, '111111', 'lMiIEzIwBj1HlzBH8ytSQCM93b6SmwFKPU7JCKgCoc2fpWVfzAsshuewAgRs02wnhLfrCqjdF98us4HgkhtWd/PbmKqLHc5K9UVYN/Hc6jGQB7WJi8t9rPdNui7DKoOKsOg0/P9puvPAnwjQ6XxpNpGRwoO9fJkUgKv11eFLbTtFR4lLihLXh6FxJy5hTCDBYP+ZRWhogAoJ+y0WFkDnQMhEsjtoWpSORRQxGeOrAnOJseuCUKMnzo7tDpIULq3ZPTL+Y+Elbty6OfeQ5FjwOazWANSp2mQW574xwQiz+/UIWHb1W0uitiWlmfFscehMyXYNWppTC3LPqsNAP4n4yg==', '管理員', 'NOT Login');
+	(1, NULL, '123456', 'opYgmOXNiVBkeTfEQstMqQ==', '使用者', 'NOT Login'),
+  	(2, NULL, '111111', 'yIf+GC10r/in0jXeN0MNCg==', '管理員', 'NOT Login'),
+  (3, NULL, '123456', 'K8SSo4uIsOCwJBcZnrhw3A==', '管理員', 'NOT Login'),
+  (4, NULL, '111111', 'EyMc6IgVmE4SuW6n3dGclQ==', '管理員', 'NOT Login');
 -- 建立資料(原gpt_database) END --
 
 

@@ -70,6 +70,8 @@ const sidestrl = () => {
 };
 // Define props to receive NewPermissions from parent component
 const props = defineProps(['NewPermissions']);
+const recordData = ref(null);
+provide('recordData', recordData);
 
 // 點擊外部處理函數
 const handleClickOutside = (event) => {

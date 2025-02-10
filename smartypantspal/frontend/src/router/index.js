@@ -90,7 +90,7 @@ const routes = [
                         component: () => import('../views/Main/03-Practice/History.vue'),
                     },
                     {
-                        path: 'detail/:id/:practice_id',
+                        path: 'detail',
                         name: 'Detail',
                         component: () => import('../views/Main/03-Practice/Detail.vue'),
                     },
