@@ -35,7 +35,7 @@ API), permission verification.
                         v-model:QuestionObj="questionObj" v-model:AnswerObj="answer_value"
                         v-model:StudentAnswer="StudentAnswer" v-model:items="items" v-model:gpt_judge="gpt_judge"
                         style="margin-top: 30px;" class="cards" />
-                    <div style="text-align: center; margin-top: 20px; font-size: 20px; margin-bottom: 30px;">
+                    <div class="return-button" style="text-align: center; margin-top: 20px; font-size: 20px;">
                         <n-button @click="exit()">
 
                             <template #icon>
@@ -72,7 +72,6 @@ const choice_question = ref([]);
 const items = ref([]);
 const gpt_judge = ref([]);
 const totalScoreForChoiceQuestions = 100;
-
 const props = defineProps({
     NewPermissions: Object, // Define the type of NewPermissions as Object
     totalScoreForChoiceQuestions: Number, // Define the type of totalScoreForChoiceQuestions as Number
@@ -115,7 +114,7 @@ const validateAccess = async () => {
         } catch (error) {
             console.error('Error fetching initial data:', error);
             message.error('處理過程發生錯誤:作答記錄獲取失敗');
-            router.push({ name: 'history' });
+            router.replace({ name: 'history' });
         }
     }
 };
@@ -176,24 +175,8 @@ function updateItems() {
 }
 
 function exit() {
-    router.push({ name: 'record' });
+    router.replace({ name: 'record' });
 }
-
-// 檢測頁面寬度
-function updateSiderState() {
-    isCollapsed.value = window.innerWidth < 768 // 例如小於768的寬度自動關閉
-}
-
-onMounted(() => {
-    updateSiderState()
-    // 監聽視窗大小變化
-    window.addEventListener('resize', updateSiderState)
-})
-// 移除監聽器避免資源泄漏
-onBeforeUnmount(() => {
-    window.removeEventListener('resize', updateSiderState)
-})
-
 
 
 
@@ -252,4 +235,20 @@ onBeforeUnmount(() => {
     margin-left: 930px;
     margin-top: 663px;
 }
+
+@media (max-width: 1380px) {
+    .return-button {
+        margin-bottom: 40px;
+    }
+}
+
+
+/* 讓小屏幕更適配 */
+@media (max-width: 768px) {
+    .return-button {
+        margin-bottom: 80px;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
 </style>

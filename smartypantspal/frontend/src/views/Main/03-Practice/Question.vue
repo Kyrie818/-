@@ -291,11 +291,12 @@ const uploadTextAnswer = async (question_id, student_answer, practiceTime, pract
     items.value[id].answer = correct_answer
     items.value[id].explain = gpt_explain
     try {
-      if (textAnswer.data.includes("Prompt injection detected")) {
-        console.log("Warning: Prompt injection detected in the response.");
-        message.error("Prompt injection detected")
-        logout()
-      }
+      // For detecting Prompt injection
+      // if (textAnswer.data.includes("Prompt injection detected")) {
+      //   console.log("Warning: Prompt injection detected in the response.");
+      //   message.error("Prompt injection detected")
+      //   logout()
+      // }
     } catch (error) {
 
     }

@@ -86,7 +86,7 @@ const menuOptions = ref([
   {
     label: () => h(
       RouterLink,
-      { to: { name: "Home" } },
+      { to: { name: "Home" }, replace: true },
       { default: () => '首頁' }
     ),
     key: 'Home',
@@ -96,7 +96,7 @@ const menuOptions = ref([
   {
     label: () => h(
       RouterLink,
-      { to: { name: "history" } },
+      { to: { name: "history" }, replace: true },
       { default: () => '測驗系統' }
     ),
     key: 'test',
@@ -106,7 +106,7 @@ const menuOptions = ref([
   {
     label: () => h(
       RouterLink,
-      { to: { name: "record" } },
+      { to: { name: "record" }, replace: true },
       { default: () => '練習系統' }
     ),
     key: 'practice',
@@ -116,7 +116,7 @@ const menuOptions = ref([
   {
     label: () => h(
       RouterLink,
-      { to: { name: "analize" } },
+      { to: { name: "analize" }, replace: true },
       { default: () => 'Data Analysis' }
     ),
     key: 'analize',
@@ -127,7 +127,7 @@ const menuOptions = ref([
     label: () => h(
       RouterLink,
       
-      { to: { name: "manage" } },
+      { to: { name: "manage" }, replace: true },
       { default: () => '後臺系統' }
     ),
     key: 'manage',
@@ -137,7 +137,7 @@ const menuOptions = ref([
   {
     label: () => h(
       RouterLink,
-      { to: { name: "class" } },
+      { to: { name: "class" }, replace: true },
       { default: () => '教師系統' }
     ),
     key: 'class',
@@ -245,7 +245,7 @@ const logout = async () => {
         const response = await axios.post(logoutAPI, {}, { withCredentials: true });
         // Logic after API call completion and success
         const logstatus = false;
-        route.push({ name: 'Login' }); //direct to Login page
+        route.replace({ name: 'Login' }); //direct to Login page
     } catch (error) {
         // Handle error if request fails
         message.error('處理過程發生錯誤:登出失敗');

@@ -51,7 +51,7 @@ let question_array;
 
 onMounted(() => {
     if (route.path === '/main/practice/question') {
-        router.push('/main/practice/record');
+        router.replace('/main/practice/record');
     }
 });
 
@@ -80,7 +80,7 @@ const practice = async() => {
         // console.log(getQuestionResponse);
         if(getQuestionResponse.data.length === 0){
             // message.success('題目已做完')
-            router.push({
+            router.replace({
                 name: 'record', // Navigate to the 'quiz' route
             });
             message.success('題目已做完');
@@ -125,7 +125,7 @@ const practice = async() => {
             }
 
             button1Clicked.value = true;
-            router.push({
+            router.replace({
                 name: 'quiz', // Navigate to the 'quiz' route
             });
         }
@@ -177,7 +177,7 @@ function updateRecord(){
         withCredentials: true,
     }).then((response) => {
         // console.log(response);
-        router.push({
+        router.replace({
             name: 'record', 
         });
     }).catch((error) => {
