@@ -1036,7 +1036,7 @@ const articlTextToVector = (req, res) => {
   
   // product version
   // const pythonProcess = exec(
-  //   `/usr/src/app/venv/bin/python ./scripts/gpt_quesRegenerate.py '${JSON.stringify(question)}' '${option}' `,
+  //   `/usr/src/app/venv/bin/python ./scripts/gpt_textToVector.py '${content}' '${fileName}' `,
   //   (error, stdout, stderr) => {
   //     if (error) {
   //       console.error(`exec error: ${error}`);
