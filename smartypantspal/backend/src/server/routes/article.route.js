@@ -100,6 +100,6 @@ router.get('/get_recordByClassid', articleCtrl.articlGetRecordByClassid);
 // 辰翰 2025/2/06 將pdf讀取出的文字轉成向量
 router.post('/textToVector', articleCtrl.articlTextToVector);
 // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
-router.post('/get_conceptByText', articleCtrl.articlGetConceptByText);
+router.post('/fetch_conceptFromText', articleCtrl.articlFetchConceptFromText);
 
 module.exports = router;

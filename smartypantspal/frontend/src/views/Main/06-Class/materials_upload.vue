@@ -52,7 +52,7 @@
     import { NButton, useMessage } from "naive-ui";
     import { getDocument } from "pdfjs-dist";
     import { GlobalWorkerOptions } from "pdfjs-dist";
-    import { textToVector } from "./classAPI";
+    import { textToVector, fetchConceptFromText } from "./classAPI";
 
     const message = useMessage();
     
@@ -226,11 +226,14 @@
         // 獲取檔案中所有文字
         const textContent = await getTextFromFile(file);
 
-        // 將文字內容轉為向量
-        await textToVector(textContent, fileName);
-
         // 獲取教材所有概念
         // statements
+        const concepts = await fetchConceptFromText(textContent);
+
+
+
+        // 將文字內容轉為向量
+        // await textToVector(textContent, fileName);
 
         // 將檔名及所獲取之概念填入新增教材表單並顯示
         fillAndShowMaterialForm(fileName);

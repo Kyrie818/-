@@ -1094,7 +1094,16 @@ const articlTextToVector = (req, res) => {
 }
 
 // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
-const articlGetConceptByText = (req, res) => {
+const articlFetchConceptFromText = (req, res) => {
+
+  const content = req.body.params.content;
+
+  console.log(content);
+  
+
+
+
+
   res.send('result');
 }
 
@@ -1191,4 +1200,4 @@ module.exports.articlGetRecordByClassid = articlGetRecordByClassid
 // 辰翰 2025/2/06 將pdf讀取出的文字轉成向量
 module.exports.articlTextToVector = articlTextToVector
 // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
-module.exports.articlGetConceptByText = articlGetConceptByText
+module.exports.articlFetchConceptFromText = articlFetchConceptFromText
