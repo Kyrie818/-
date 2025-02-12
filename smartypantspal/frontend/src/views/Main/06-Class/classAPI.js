@@ -2,7 +2,7 @@ import axios from 'axios';
 import {
     optionRegenerateAPI,
     textToVectorAPI,
-    GetConceptByTextAPI,
+    fetchConceptFromTextAPI,
 } from '@/config/ApiRoutes';
 
 export const option_regenerate = async (question, option) => {
@@ -51,3 +51,26 @@ export const textToVector = async (content, fileName) => {
         console.log('錯誤！轉換向量失敗，錯誤訊息為: ', error);
     }
 }
+
+export const fetchConceptFromText = async (content) => {
+
+    try {
+
+        const response = await axios.post(
+            fetchConceptFromTextAPI,
+            {
+                params: {
+                    content: content
+                },
+                withCredentials: true
+            }
+        );
+
+        return response.data;
+        
+    }
+    catch (error) {
+        console.log('錯誤！轉換向量失敗，錯誤訊息為: ', error);
+    }
+}
+

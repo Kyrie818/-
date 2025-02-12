@@ -89,7 +89,7 @@ var GetRecordByClassidAPI = BaseRoute + "/api/get_recordByClassid"
 // 辰翰 2025/2/06 將pdf讀取出的文字轉成向量
 var textToVectorAPI = BaseRoute + "/api/textToVector"
 // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
-var GetConceptByTextAPI = BaseRoute + "/api/get_conceptByText"
+var fetchConceptFromTextAPI = BaseRoute + "/api/fetch_conceptFromText"
 
 export {
     BaseRoute,
@@ -148,5 +148,5 @@ export {
     optionRegenerateAPI, // 辰翰 11/18
     GetRecordByClassidAPI, // 辰翰 12/3
     textToVectorAPI, // 辰翰 2025/2/06 將pdf讀取出的文字轉成向量
-    GetConceptByTextAPI, // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
+    fetchConceptFromTextAPI, // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
 }
