@@ -2,6 +2,7 @@
     <n-upload
         @change="fileUploadHandler"
         :show-file-list="false"
+        :disabled="upload_isDisable"
         class="upload_style"
     >
         <n-upload-dragger>
@@ -159,7 +160,7 @@
     const materialFormConcepts_columns = create_materialFormConcepts_columns();
     const materialFormConcepts_data = ref();
 
-
+    const upload_isDisable = ref(false);
 
 
 
@@ -236,6 +237,8 @@
     }
     
     const fileUploadHandler = async (fileObj) => {
+
+        upload_isDisable.value = true;
         
         // 顯示 loading 訊息框，並且使用await確保message組件渲染完成code才會繼續往下執行
         const messageInstance = await new Promise(
@@ -280,6 +283,7 @@
         fillAndShowMaterialForm(fileName, formattedConcepts);
 
         
+        upload_isDisable.value = false;
         messageInstance.destroy(); // 關閉 loading 訊息框
         message.success('概念擷取完成！！！！！')
 
