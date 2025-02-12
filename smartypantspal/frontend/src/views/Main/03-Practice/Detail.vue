@@ -110,9 +110,9 @@ const validateAccess = async () => {
         updateItems();
 
     } catch (error) {
-        console.error('Error fetching initial data:', error);
-        message.error('處理過程發生錯誤:作答記錄獲取失敗');
-        router.push({ name: 'history' });
+        // console.error('Error fetching initial data:', error);
+        // message.error('處理過程發生錯誤:作答記錄獲取失敗');
+        router.replace({ name: 'record' });
     }
 
 };

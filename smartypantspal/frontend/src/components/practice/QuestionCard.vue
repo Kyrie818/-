@@ -21,9 +21,9 @@
             </n-grid>
         </n-radio-group>
         <!-- If the question type is short answer -->
-        <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea"
-            :disabled="locked" />
-        <!-- <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(item)"/> -->
+        <!-- <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea"
+            :disabled="locked" /> -->
+        <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(item)"/>
         <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
         <template #footer>
             <div>
@@ -39,7 +39,7 @@
                 <n-collapse>
                     <div v-if="item.question_type === 'text' && item.answer">
                         <n-collapse-item title="正確答案" name="1">
-                            <div>{{ item.answer }}</div>
+                            <div>{{ item.correctAnswer }}</div>
                         </n-collapse-item>
                     </div>
                 </n-collapse>
@@ -143,8 +143,11 @@ const getTextareaStyle = (answerInfo) => {
     if (answerInfo.answer === '完全正確') {
         return { 'border-color': '#90ee90', 'border-width': '2px', 'border-style': 'solid' };
     }
-    else if (answerInfo.answer === '無作答' || answerInfo.answer === '部分正確') {
+    else if (answerInfo.answer === '完全錯誤') {
         return { 'border-color': '#ff6347', 'border-width': '2px', 'border-style': 'solid' };
+    }
+    else if(answerInfo.answer === '部分正確'){
+        return { 'border-color': '#ffc757', 'border-width': '2px', 'border-style': 'solid' };
     }
     // If the result does not exist or has no answer status, return the default style
     return;
