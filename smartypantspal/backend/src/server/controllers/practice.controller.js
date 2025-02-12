@@ -105,7 +105,13 @@ const gpt_response_table = (req, res) => {
 
   pythonProcess.stdout.on('data', (data) => {
     console.log(`stdout: ${data}`);
-    res.send(JSON.parse(data));
+    try{
+      let result = JSON.parse(data);
+      res.send(result);
+    }
+    catch(error){
+      console.log(error);
+    }
   });
 
   pythonProcess.stderr.on('data', (data) => {

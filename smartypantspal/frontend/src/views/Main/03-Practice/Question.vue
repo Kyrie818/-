@@ -288,7 +288,8 @@ const uploadTextAnswer = async (question_id, student_answer, practiceTime, pract
     let gpt_answer = textAnswer.data.gpt_answer;
     let gpt_explain = textAnswer.data.gpt_explain;
     let correct_answer = textAnswer.data.correct_answer;
-    items.value[id].answer = correct_answer
+    items.value[id].correctAnswer = correct_answer;
+    items.value[id].answer = gpt_answer
     items.value[id].explain = gpt_explain
     try {
       // For detecting Prompt injection
