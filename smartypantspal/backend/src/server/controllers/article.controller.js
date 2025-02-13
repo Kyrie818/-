@@ -1033,7 +1033,7 @@ const articlTextToVector = (req, res) => {
 
   const fileName = req.body.params.fileName;
   const content = req.body.params.content;
-  
+
   // product version
   // const pythonProcess = exec(
   //   `/usr/src/app/venv/bin/python ./scripts/gpt_textToVector.py '${content}' '${fileName}' `,
@@ -1143,7 +1143,17 @@ const articlFetchConceptFromText = (req, res) => {
 
       try {
 
-        result = result.replace(/```json|```/g, "").trim(); // 移除markdown語法
+        console.log('GPT回應: ', result);
+
+        // 移除markdown語法
+        if (result.includes("```")) {
+          result = result.replace(/```json|```/g, "").trim();
+        }
+        // 若回應有單引號則全部換成雙引號(為了符合json格式)
+        if (result.includes("'")) {
+          result = result.replace(/'/g, '"').trim();
+        }
+
         result = JSON.parse(result); // 轉為array
         console.log('概念: ', result);
 
@@ -1157,7 +1167,7 @@ const articlFetchConceptFromText = (req, res) => {
 
     }
   );
-  
+
 }
 
 
