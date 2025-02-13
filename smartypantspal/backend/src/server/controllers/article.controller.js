@@ -1100,7 +1100,7 @@ const articlFetchConceptFromText = (req, res) => {
 
   // product version
   // const pythonProcess = exec(
-  //   `/usr/src/app/venv/bin/python ./scripts/gpt_textToVector.py '${content}' '${fileName}' `,
+  //   `/usr/src/app/venv/bin/python ./scripts/gpt_fetchConceptFromText.py '${content}' `,
   //   (error, stdout, stderr) => {
   //     if (error) {
   //       console.error(`exec error: ${error}`);
