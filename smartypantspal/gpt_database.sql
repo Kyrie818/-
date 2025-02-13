@@ -163,6 +163,16 @@ CREATE TABLE material_lib
 	PRIMARY KEY (material_id)
 );
 
+CREATE TABLE material_concept
+(
+  material_concept_id INT NOT NULL AUTO_INCREMENT,
+  material_id INT NOT NULL,
+  concept_id INT NOT NULL,
+  PRIMARY KEY (material_concept_id),
+  FOREIGN KEY (material_id) REFERENCES material_lib(material_id) ON DELETE CASCADE,
+  FOREIGN KEY (concept_id) REFERENCES concept_lib(concept_id) ON DELETE CASCADE
+);
+
 -- 教師系統資料表(8/19) END --
 
 
