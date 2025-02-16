@@ -30,6 +30,9 @@ router.get('/get_practice_question_id', practiceCrtl.practiceGetPracticeQeuestio
 router.post('/upload_practice_question', practiceCrtl.practiceUploadPracticeQuestion);
 
 
+// router.get('/test', practiceCrtl.test);
+
+
 
 // 辰翰 8/4 獲取pred_question所有資料
 router.get('/get_allQuestion', articleCtrl.articlGetAllQuestion);

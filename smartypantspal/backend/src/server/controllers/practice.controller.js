@@ -2,6 +2,7 @@ var practiceModule = require('../modules/practice.module');
 // const { exec } = require('child_process'); // product version
 const { spawn } = require('child_process'); // dev version
 const {Encrypt, Decrypt} = require('../controllers/crypto.controller');
+const { resolve } = require('path');
 
 
 
@@ -190,14 +191,85 @@ const practiceGetPractiecRecord = (req, res) => {
 
 
 
-const practiceGetQuestionInformation = (req, res) => {
-  let SearchValues = req.query;
-  practiceModule.GetQuestionInformation(SearchValues).then((result) => {
-    res.send(result);
-  }).catch((error) => {
-    res.send(error);
-  })
+const practiceGetQuestionInformation = async(req, res) => {
+  try{
+    let SearchValues = req.query;
+    let question_id = SearchValues.question_id;
+    let [questions, answers, gpt_responds, student_responds] = await Promise.all([
+      new Promise((resolve, reject) => {
+        try{
+          resolve(practiceModule.GetQuestionDetail(question_id));
+        }catch(error){
+          console.log(error);
+          reject('get question error');
+        }
+      }),
+      new Promise((resolve, reject) => {
+        try{
+          resolve(practiceModule.GetAnswer(SearchValues));
+        }catch(error){
+          console.log(error);
+          reject('get answer error');
+        }
+      }),
+      new Promise((resolve, reject) => {
+        try{
+          resolve(practiceModule.GetGptRespond(SearchValues));
+        }catch(error){
+          console.log(error);
+          reject('get gpt error');
+        }
+      }),
+      new Promise((resolve, reject) => {
+        try{
+          resolve(practiceModule.GetStudentRespond(SearchValues));
+        }catch(error){
+          console.log(error);
+          reject('get student respond error');
+        }
+      })
+    ]);
+    const allQuestion = questions.map((question) => {
+      const answer = answers.find((answer) => answer.question_id === question.question_id);
+      if(answer){
+        if(question.question_type === '選擇題'){
+          question.answer = answer.answer;
+        }
+        else{
+          question.correctAnswer = answer.answer;
+        }
+      }
+      if(gpt_responds && gpt_responds.length > 0){
+        const gpt_respond = gpt_responds.find((respond) => respond.question_id === question.question_id);
+        if(gpt_respond){
+          question.answer = gpt_respond.gpt_answer;
+          question.explain = gpt_respond.gpt_explain;
+          question.student_answer = gpt_respond.student_answer;
+        }
+      }
+      if(student_responds && student_responds.length > 0){
+        const student_respond = student_responds.find((respond) => respond.question_id === question.question_id);
+        if(student_respond){
+          question.student_answer = student_respond.student_answer;
+        }
+      }
+      return question;
+    })
+    res.send(allQuestion);
+  }catch(error){
+    console.log(error);
+    res.send('e04');
+  }
 }
+
+// const practiceGetQuestionInformation = (req, res) => {
+//   let SearchValues = req.query;
+//   practiceModule.GetQuestionInformation(SearchValues).then((result) => {
+//     res.send(result);
+//   }).catch((error) => {
+//     res.send(error);
+//   })
+// }
 
 
 
@@ -238,6 +310,17 @@ const practiceUploadPracticeQuestion = (req, res) => {
 
 
 
+// const test = (req, res) => {
+//   let SearchValues = req.query;
+//   practiceModule.test(SearchValues).then((result) => {
+//     res.send(result);
+//   }).catch((error) => {
+//     res.send(error);
+//   })
+// }
+
+
+
 
 
 module.exports.practiceGetQuestion = practiceGetQuestion;
@@ -252,3 +335,5 @@ module.exports.practiceUploadPracticeRecord = practiceUploadPracticeRecord;
 module.exports.practiceGetQuestionInformation = practiceGetQuestionInformation;
 module.exports.practiceGetPracticeQeuestionId = practiceGetPracticeQeuestionId;
 module.exports.practiceUploadPracticeQuestion = practiceUploadPracticeQuestion;
+
+// module.exports.test = test;

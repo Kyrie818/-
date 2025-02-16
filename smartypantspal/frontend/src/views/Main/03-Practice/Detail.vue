@@ -103,10 +103,11 @@ const validateAccess = async () => {
         let questionResponse = await axios.get(GetQuestionInformationAPI, {
             params: {
                 practice_id: recordData.value,
-                question: question_array
+                question_id: question_array
             }
         });
         questionObj.value = questionResponse.data;
+        console.log(questionObj.value)
         updateItems();
 
     } catch (error) {
@@ -158,6 +159,7 @@ function transformData(questionObj) {
             newItem.options = options;
         }
         else if (item.question_type === '簡答題') {
+            console.log(item)
             newItem.explain = item.explain,
                 newItem.value = item.student_answer;
             //have_text_question = true;

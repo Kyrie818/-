@@ -140,6 +140,7 @@ const textIndices = computed(() => {
 });
 
 const getTextareaStyle = (answerInfo) => {
+    console.log(answerInfo)
     if (answerInfo.answer === '完全正確') {
         return { 'border-color': '#90ee90', 'border-width': '2px', 'border-style': 'solid' };
     }
