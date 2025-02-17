@@ -84,7 +84,7 @@ const login = (loginValue) => {
 
 
 // 註冊帳號
-const signup = (loginValue) => {
+const signup = (username, password) => {
   return new Promise((resolve, reject) => {
     pool.getConnection(async(connectionError, conn) => {
       if(connectionError){
@@ -92,8 +92,6 @@ const signup = (loginValue) => {
         reject(connectionError);
       }
       else{
-        let username = loginValue.username;
-        let password = loginValue.password;
         console.log('username:', username);
         if(username && password){
           let user = await checkUser();
@@ -104,8 +102,9 @@ const signup = (loginValue) => {
           }
           else{
             let sql = 'INSERT INTO login(username, password, isboss, session_id) VALUES(?, ?, ?, ?)';
-            conn.query(sql, [Encrypt(username), password, '使用者', 'NOT Login'], (result, error) => {
+            conn.query(sql, [Encrypt(username), password, '使用者', 'NOT Login'], (error, result) => {
               if(error){
+                console.log('MODULE錯誤!!!!!!!!，錯誤訊息: ', error);
                 reject(error);
               }
               else if(result.affectedRows === 1){
