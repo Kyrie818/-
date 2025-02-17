@@ -329,10 +329,12 @@ REPLACE INTO `login` (`login_id`, `email`, `password`, `username`, `isboss`, `se
 	-- id=2 => 7113056145
   -- id=3 => 7113056031
   -- id=4 => 7113056119
+  -- id=5 => 7112056097
 	(1, NULL, '123456', 'opYgmOXNiVBkeTfEQstMqQ==', '使用者', 'NOT Login'),
   	(2, NULL, '111111', 'yIf+GC10r/in0jXeN0MNCg==', '管理員', 'NOT Login'),
   (3, NULL, '123456', 'K8SSo4uIsOCwJBcZnrhw3A==', '管理員', 'NOT Login'),
-  (4, NULL, '111111', 'EyMc6IgVmE4SuW6n3dGclQ==', '管理員', 'NOT Login');
+  (4, NULL, '111111', 'EyMc6IgVmE4SuW6n3dGclQ==', '管理員', 'NOT Login'),
+  (5, NULL, '111111', '2xhB1CBMNaNwNGAKRstjEg==', '管理員', 'NOT Login');
 -- 建立資料(原gpt_database) END --
 
 
