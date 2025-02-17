@@ -1170,6 +1170,34 @@ const articlFetchConceptFromText = (req, res) => {
 
 }
 
+// 辰翰 2025/2/17 根據 class_id 獲取該課程對應註冊表
+const articlGetRegistryByClassID = (req, res) => {
+
+  const class_id = req.body.params.class_id;
+
+  articleModule.getRegistryByClassid(class_id)
+    .then(
+      (result) => {
+        res.send(result);
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1264,3 +1292,5 @@ module.exports.articlGetRecordByClassid = articlGetRecordByClassid
 module.exports.articlTextToVector = articlTextToVector
 // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
 module.exports.articlFetchConceptFromText = articlFetchConceptFromText
+// 辰翰 2025/2/17 根據 class_id 獲取該課程對應註冊表
+module.exports.articlGetRegistryByClassID = articlGetRegistryByClassID

@@ -101,5 +101,7 @@ router.get('/get_recordByClassid', articleCtrl.articlGetRecordByClassid);
 router.post('/textToVector', articleCtrl.articlTextToVector);
 // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
 router.post('/fetch_conceptFromText', articleCtrl.articlFetchConceptFromText);
+// 辰翰 2025/2/17 根據 class_id 獲取該課程對應註冊表
+router.post('/get_registryByClassID', articleCtrl.articlGetRegistryByClassID);
 
 module.exports = router;

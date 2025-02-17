@@ -2383,6 +2383,7 @@ const addUserToRegistry = (inputValues) => {
 
   const selected_user = inputValues.selected_user;
   const registryTable_data = inputValues.registryTable_data;
+  const class_id = inputValues.class_id;
 
   return new Promise(
     (resolve, reject) => {
@@ -2431,8 +2432,10 @@ const addUserToRegistry = (inputValues) => {
 
                       let mysqlbody =
                         `
-                          INSERT INTO registry_lib (username)
-                          VALUES ('${encrypted}');
+                          INSERT INTO registry_lib
+                            (username, class_id)
+                          VALUES
+                            ('${encrypted}', '${class_id}');
                         `
 
                       conn.query(
@@ -3015,6 +3018,63 @@ const addMaterial = (material_name) => {
 
 }
 
+// 辰翰 2025/2/17 根據 class_id 獲取該課程對應註冊表
+const getRegistryByClassid = (class_id) => {
+
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                *
+              FROM
+                registry_lib
+              WHERE
+                registry_lib.class_id = '${class_id}'
+              ORDER BY
+                registry_lib.registry_id;
+            `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+
+                  result = result.map(
+                    item => {
+                      return {
+                        ...item,
+                        username: Decrypt(item.username)
+                      };
+                    }
+                  );
+
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+          }
+        }
+      )
+    }
+  )
+
+}
+
+
+
 
 
 // 辰翰 8/4
@@ -3083,3 +3143,5 @@ module.exports.GetGptResponse = GetGptResponse;
 module.exports.getRecordByClassid = getRecordByClassid;
 // 辰翰 2025/2/10
 module.exports.addMaterial = addMaterial;
+// 辰翰 2025/2/17 根據 class_id 獲取該課程對應註冊表
+module.exports.getRegistryByClassid = getRegistryByClassid;

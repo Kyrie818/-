@@ -90,6 +90,8 @@ var GetRecordByClassidAPI = BaseRoute + "/api/get_recordByClassid"
 var textToVectorAPI = BaseRoute + "/api/textToVector"
 // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
 var fetchConceptFromTextAPI = BaseRoute + "/api/fetch_conceptFromText"
+// 辰翰 2025/2/17 根據 class_id 獲取該課程對應註冊表
+var getRegistryByClassIDAPI = BaseRoute + "/api/get_registryByClassID"
 
 export {
     BaseRoute,
@@ -149,4 +151,5 @@ export {
     GetRecordByClassidAPI, // 辰翰 12/3
     textToVectorAPI, // 辰翰 2025/2/06 將pdf讀取出的文字轉成向量
     fetchConceptFromTextAPI, // 辰翰 2025/2/06 從pdf讀取出的文字獲取概念
+    getRegistryByClassIDAPI // 辰翰 2025/2/06 根據 class_id 獲取該課程對應註冊表
 }

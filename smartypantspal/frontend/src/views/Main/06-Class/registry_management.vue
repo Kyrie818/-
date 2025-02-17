@@ -47,14 +47,6 @@
             >
 
                 <n-flex vertical justify="center">
-                    <n-form-item label="課程" path="class" >
-                        <n-select
-                            :options="class_options"
-                            v-model:value="addUserForm_value.class_id"
-                            placeholder="請選擇課程"
-                            
-                        />
-                    </n-form-item>
                 
                     <n-form-item label="學號" path="username">
                         <n-input v-model:value="addUserForm_value.username" placeholder="請輸入學號" />
@@ -65,6 +57,7 @@
                             新增
                         </n-button>
                     </n-form-item>
+
                 </n-flex>
 
                 
@@ -84,24 +77,37 @@
             &nbsp;一鍵刪除
         </n-button>
 
-        <n-button-group v-if="show_buttonGroup">
+        <n-flex :size="5">
 
-            <!-- 上傳按鈕 -->
-            <n-upload
-                @change="handleUploadChange"
-                style="margin-right: 5px;"
-                :show-file-list="false"
-                accept=".xlsx"
-            >
-                <n-button>上傳註冊表</n-button>
-            </n-upload>
+            <n-select
+                :options="class_options"
+                v-model:value="addUserForm_value.class_id"
+                placeholder="請選擇課程"
+                style="width: 130px;"
+                v-if="show_classOption"
+                @update:value="classType_updateAction"
+            />
 
-            <!-- 匯出按鈕 -->
-            <n-button animated @click="button_exportXLSX">
-                匯出註冊表
-            </n-button>
+            <n-button-group v-if="show_buttonGroup">
 
-        </n-button-group>
+                <!-- 上傳按鈕 -->
+                <n-upload
+                    @change="handleUploadChange"
+                    style="margin-right: 5px;"
+                    :show-file-list="false"
+                    accept=".xlsx"
+                >
+                    <n-button>上傳註冊表</n-button>
+                </n-upload>
+
+                <!-- 匯出按鈕 -->
+                <n-button animated @click="button_exportXLSX">
+                    匯出註冊表
+                </n-button>
+
+            </n-button-group>
+
+        </n-flex>
 
         <!-- 新增按鈕 -->
         <n-button type="primary" animated @click="button_addQues" v-if="show_addUserButton">
@@ -127,7 +133,7 @@
 
 <script setup>
 
-    import { GetAllRegistryAPI, addUserToRegistry, removeUserFromRegistryAPI, GetAllClassAPI } from '@/config/ApiRoutes';
+    import { GetAllRegistryAPI, addUserToRegistry, removeUserFromRegistryAPI, GetAllClassAPI, getRegistryByClassIDAPI } from '@/config/ApiRoutes';
     import axios from 'axios';
     import { useMessage, NButton, useDialog } from "naive-ui";
     import * as XLSX from 'xlsx';
@@ -292,6 +298,7 @@
             addUserToRegistry, {
                 params: {
 
+                    class_id: addUserForm_value.value.class_id,
                     selected_user: selected_user,
                     registryTable_data: registryTable_data.value // 給後端判斷是否重複
 
@@ -301,7 +308,7 @@
         )
         .then(
             response => {
-                get_allRegistry();   // 成功新增後重新獲取registry_lib內容
+                get_registryByClassID(addUserForm_value.value.class_id);   // 成功新增後重新獲取registry_lib內容
                 show_registryForm_importXLSX.value = false; // 關閉表單
 
                 const successCount = response.data.successCount;
@@ -349,7 +356,7 @@
     const addUserForm_value = ref(
         {
             username: null,
-            class_id: null
+            class_id: 1 // 預設課程為 class_id = 1 的課程
         }
     )
 
@@ -384,6 +391,7 @@
                         addUserToRegistry, {
                             params: {
 
+                                class_id: addUserForm_value.value.class_id,
                                 selected_user: selected_user,
                                 registryTable_data: registryTable_data.value // 給後端判斷是否重複
 
@@ -393,7 +401,7 @@
                     )
                     .then(
                         response => {
-                            get_allRegistry();   // 成功新增後重新獲取registry_lib內容
+                            get_registryByClassID(addUserForm_value.value.class_id);   // 成功新增後重新獲取registry_lib內容
                             show_addUserForm.value = false;
                             addUserForm_value.value.username = '';
                             message.success("匯入成功！")
@@ -464,7 +472,7 @@
             response => {
                 registryTable_value.value.selected_user = [];
                 switch_normalOrBatch('normal');
-                get_allRegistry();
+                get_registryByClassID(addUserForm_value.value.class_id);
                 message.success("刪除成功！")
             }
         )
@@ -486,7 +494,7 @@
         let data;
 
         data = registryTable_data.value.map(
-            ( { registry_id, ...rest} ) => rest  // 過濾掉registry_id欄位
+            ( { registry_id, class_id, group, ...rest} ) => rest  // 過濾掉registry_id欄位
         );
         
         // 創建工作表
@@ -522,6 +530,7 @@
             // 開啟table上方功能按鈕
             show_buttonGroup.value = true;
             show_addUserButton.value = true;
+            show_classOption.value = true;
             // 開啟table中刪除按鈕
             removeButton_isDisable.value = false;
 
@@ -533,6 +542,7 @@
             // 關閉table上方功能按鈕
             show_buttonGroup.value = false;
             show_addUserButton.value = false;
+            show_classOption.value = false;
             // 關閉table中刪除按鈕
             removeButton_isDisable.value = true;
 
@@ -591,11 +601,32 @@
         )
     }
 
+    const show_classOption = ref(true);
 
+    function get_registryByClassID(class_id) {
+        axios.post(
+            getRegistryByClassIDAPI, {
+                params: {
+                    class_id: class_id
+                },
+                withCredentials: true,
+            }
+        )
+        .then(
+            response => {
+                registryTable_data.value = response.data;
+            }
+        )
+        .catch(
+            error => {
+                message.error("錯誤！");
+            }
+        )
+    }
 
-
-
-
+    function classType_updateAction(class_id) {
+        get_registryByClassID(class_id);
+    }
 
 
 
@@ -625,7 +656,8 @@
     onMounted(
         () => {
 
-            get_allRegistry();
+            get_registryByClassID(addUserForm_value.value.class_id);
+            // get_allRegistry();
             get_allClass();
 
             
