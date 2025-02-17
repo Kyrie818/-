@@ -109,7 +109,7 @@ const signup = (username, password) => {
               }
               else if(result.affectedRows === 1){
                 console.log('用戶新增成功');
-                resolve('用戶新增成功');
+                resolve(result.insertId);
               }
               conn.release();
             });
@@ -324,6 +324,45 @@ const checkUser = (username) => {
 
 
 
+// 辰翰 2025/2/10 寫入學生所修習之課程
+const assignUserToCourse = (class_id, login_id) => {
+
+  return new Promise(
+      (resolve, reject) => {
+        pool.getConnection(
+          (connError, conn) => {
+            if (connError) {
+              reject(connError);
+            }
+            else {
+
+              let mysqlbody = `
+                INSERT INTO class_student
+                  (class_id, login_id)
+                VALUES
+                  (${class_id}, ${login_id});
+              `
+              conn.query(
+                mysqlbody,
+                (error, result) => {
+                  if (error) {
+                    console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                    reject(error);
+                  }
+                  else {
+                    resolve(result);
+                  }
+                  conn.release();
+                }
+              )
+            }
+          }
+        )
+      }
+    )
+
+}
+
 
 
 module.exports.login = login;
@@ -334,3 +373,4 @@ module.exports.logout = logout;
 module.exports.GetPermission = GetPermission;
 module.exports.ChangePassword = ChangePassword;
 module.exports.CheckPassword = CheckPassword;
+module.exports.assignUserToCourse = assignUserToCourse;
