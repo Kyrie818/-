@@ -33,7 +33,7 @@
 
     <!-- 單筆匯入表單 -->
     <n-modal v-model:show="show_addUserForm" :style="{ fontSize: fontSize + 'px' }">
-        <n-card style="width: 300px;">
+        <n-card style="width: 250px;">
 
             <h2 style="text-align: center; margin-top: 0px">新增學號</h2>
 
@@ -45,16 +45,29 @@
                 :rules="addUserForm_rules"
                 class="form_style"
             >
-            
-                <n-form-item label="學號" path="username">
-                    <n-input v-model:value="addUserForm_value.username" placeholder="請輸入學號" />
-                </n-form-item>
 
-                <n-form-item>
-                    <n-button @click="submit_addUserForm">
-                        新增
-                    </n-button>
-                </n-form-item>
+                <n-flex vertical justify="center">
+                    <n-form-item label="課程" path="class" >
+                        <n-select
+                            :options="class_options"
+                            v-model:value="addUserForm_value.class_id"
+                            placeholder="請選擇課程"
+                            
+                        />
+                    </n-form-item>
+                
+                    <n-form-item label="學號" path="username">
+                        <n-input v-model:value="addUserForm_value.username" placeholder="請輸入學號" />
+                    </n-form-item>
+
+                    <n-form-item style="display: flex; justify-content: center; height: 40px;">
+                        <n-button @click="submit_addUserForm">
+                            新增
+                        </n-button>
+                    </n-form-item>
+                </n-flex>
+
+                
 
             </n-form>
         </n-card>
@@ -114,7 +127,7 @@
 
 <script setup>
 
-    import { GetAllRegistryAPI, addUserToRegistry, removeUserFromRegistryAPI } from '@/config/ApiRoutes';
+    import { GetAllRegistryAPI, addUserToRegistry, removeUserFromRegistryAPI, GetAllClassAPI } from '@/config/ApiRoutes';
     import axios from 'axios';
     import { useMessage, NButton, useDialog } from "naive-ui";
     import * as XLSX from 'xlsx';
@@ -335,7 +348,8 @@
 
     const addUserForm_value = ref(
         {
-            username: null
+            username: null,
+            class_id: null
         }
     )
 
@@ -560,6 +574,31 @@
         );
     }
 
+    const class_options = ref();
+
+    function get_allClass() {
+        axios.get(GetAllClassAPI).then(
+            response => {
+                class_options.value = response.data.map(
+                    course => (
+                        {
+                            value: course.class_id,
+                            label: course.class_name
+                        }
+                    )
+                );
+            }
+        )
+    }
+
+
+
+
+
+
+
+
+
 
 
 
@@ -587,7 +626,7 @@
         () => {
 
             get_allRegistry();
-
+            get_allClass();
 
             
             document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
@@ -609,7 +648,9 @@
         width: 50%;
         justify-content: space-between;
     }
-
+    .form_style {
+        justify-content: center; /* 水平置中 */
+    }
 
 
 
