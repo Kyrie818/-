@@ -107,7 +107,6 @@ const validateAccess = async () => {
             }
         });
         questionObj.value = questionResponse.data;
-        console.log(questionObj.value)
         updateItems();
 
     } catch (error) {
@@ -159,9 +158,9 @@ function transformData(questionObj) {
             newItem.options = options;
         }
         else if (item.question_type === '簡答題') {
-            console.log(item)
+            newItem.correctAnswer = item.correctAnswer;
             newItem.explain = item.explain,
-                newItem.value = item.student_answer;
+            newItem.value = item.student_answer;
             //have_text_question = true;
         }
 

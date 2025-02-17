@@ -191,43 +191,19 @@ const practiceGetPractiecRecord = (req, res) => {
 
 
 
+// //取得題目的所有資訊，包括答案和選項
 const practiceGetQuestionInformation = async(req, res) => {
   try{
     let SearchValues = req.query;
+    if(!SearchValues){
+      res.send('Missing parameters');
+    }
     let question_id = SearchValues.question_id;
     let [questions, answers, gpt_responds, student_responds] = await Promise.all([
-      new Promise((resolve, reject) => {
-        try{
-          resolve(practiceModule.GetQuestionDetail(question_id));
-        }catch(error){
-          console.log(error);
-          reject('get question error');
-        }
-      }),
-      new Promise((resolve, reject) => {
-        try{
-          resolve(practiceModule.GetAnswer(SearchValues));
-        }catch(error){
-          console.log(error);
-          reject('get answer error');
-        }
-      }),
-      new Promise((resolve, reject) => {
-        try{
-          resolve(practiceModule.GetGptRespond(SearchValues));
-        }catch(error){
-          console.log(error);
-          reject('get gpt error');
-        }
-      }),
-      new Promise((resolve, reject) => {
-        try{
-          resolve(practiceModule.GetStudentRespond(SearchValues));
-        }catch(error){
-          console.log(error);
-          reject('get student respond error');
-        }
-      })
+      practiceModule.GetQuestionDetail(question_id),
+      practiceModule.GetAnswer(SearchValues),
+      practiceModule.GetGptRespond(SearchValues),
+      practiceModule.GetStudentRespond(SearchValues)
     ]);
     const allQuestion = questions.map((question) => {
       const answer = answers.find((answer) => answer.question_id === question.question_id);
@@ -258,18 +234,9 @@ const practiceGetQuestionInformation = async(req, res) => {
     res.send(allQuestion);
   }catch(error){
     console.log(error);
-    res.send('e04');
+    res.send(error);
   }
 }
-
-// const practiceGetQuestionInformation = (req, res) => {
-//   let SearchValues = req.query;
-//   practiceModule.GetQuestionInformation(SearchValues).then((result) => {
-//     res.send(result);
-//   }).catch((error) => {
-//     res.send(error);
-//   })
-// }
 
 
 
@@ -310,18 +277,6 @@ const practiceUploadPracticeQuestion = (req, res) => {
 
 
 
-// const test = (req, res) => {
-//   let SearchValues = req.query;
-//   practiceModule.test(SearchValues).then((result) => {
-//     res.send(result);
-//   }).catch((error) => {
-//     res.send(error);
-//   })
-// }
-
-
-
-
 
 module.exports.practiceGetQuestion = practiceGetQuestion;
 module.exports.practiceGetAnswer = practiceGetAnswer;
@@ -335,5 +290,3 @@ module.exports.practiceUploadPracticeRecord = practiceUploadPracticeRecord;
 module.exports.practiceGetQuestionInformation = practiceGetQuestionInformation;
 module.exports.practiceGetPracticeQeuestionId = practiceGetPracticeQeuestionId;
 module.exports.practiceUploadPracticeQuestion = practiceUploadPracticeQuestion;
-
-// module.exports.test = test;
