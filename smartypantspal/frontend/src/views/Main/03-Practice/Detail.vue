@@ -11,7 +11,7 @@ API), permission verification.
             <div class="fixed-button">
                 <n-flex vertical>
                     <n-button size="tiny" strong secondary circle
-                        @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項', { duration: 5e3 })">
+                        @click="message.info('紅色框為作答錯誤，綠色框為正確，橘色框為部分正確', { duration: 5e3 })">
                         <template #icon>
                             <n-icon size="30px">
                                 <InfoIcon />
