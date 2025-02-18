@@ -18,8 +18,8 @@ var app = express();
 const cookieParser = require('cookie-parser');
 
 // // Swagger UI 路徑
-var server = app.listen(3001, function() {
-    // console.log('Express server listening on port ' + server.address().port);
+var server = app.listen(3001, function () {
+  // console.log('Express server listening on port ' + server.address().port);
 });
 app.use('/api-docs', (req, res, next) => {
   const start = Date.now();
@@ -90,26 +90,26 @@ app.use(session({
   cookie: {
     // secure: process.env.NODE_ENV === "production", // 仅在生产环境中启用
     // secure: false, // 仅在 HTTPS 下使用
-    httpOnly:false,
+    httpOnly: false,
     sameSite: 'lax',
-    maxAge: 60000*200 // 允许在跨站請求中发送 cookie
+    maxAge: 60000 * 200 // 允许在跨站請求中发送 cookie
   }
   // key: 'SESSION_ID',
   //name:'likeid',//返回客户端key的名称，默认为connect_sid
-	// secret: 'secret',//secret(必要選項)：用來簽章 sessionID 的cookie, 可以是一secret字串或是多個secret組成的一個陣列。如果是陣列, 只有第一個元素會被 簽到 sessionID cookie裡。而在驗證請求中的簽名時，才會考慮所有元素。
-	// resave: true,//強制將session存回 session store, 即使它沒有被修改。預設是 true
-	// saveUninitialized: false,//強制將未初始化的session存回 session store，未初始化的意思是它是新的而且未被修改。
+  // secret: 'secret',//secret(必要選項)：用來簽章 sessionID 的cookie, 可以是一secret字串或是多個secret組成的一個陣列。如果是陣列, 只有第一個元素會被 簽到 sessionID cookie裡。而在驗證請求中的簽名時，才會考慮所有元素。
+  // resave: true,//強制將session存回 session store, 即使它沒有被修改。預設是 true
+  // saveUninitialized: false,//強制將未初始化的session存回 session store，未初始化的意思是它是新的而且未被修改。
   // sameSite: 'None'
-//   store:new mongoStore({//将session数据存储到mongo数据库中
-//     url:'mongodb://localhost:27017/college', //数据库地址
-//     touchAfter:24*3600  //多长时间往数据库中更新存储一次，除了在会话数据上更改了某些数据除外
-// })
+  //   store:new mongoStore({//将session数据存储到mongo数据库中
+  //     url:'mongodb://localhost:27017/college', //数据库地址
+  //     touchAfter:24*3600  //多长时间往数据库中更新存储一次，除了在会话数据上更改了某些数据除外
+  // })
 }));
 
 
 // CORS 配置
 const corsOptions = {
-  origin: ['http://localhost','http://127.0.0.1','https://smartypantspal.com', 'http://35.221.230.245'], // 你的前端应用的来源
+  origin: ['http://localhost', 'http://127.0.0.1', 'https://smartypantspal.com', 'http://35.221.230.245', 'http://\b140.120.14.(19[3-9]|2[0-1][0-9]|22[0-2])\b'], // 你的前端应用的来源
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
   credentials: true // 允许发送cookies
 };
@@ -123,7 +123,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public'))); //設定抓取public裡的靜態檔案
-app.get('/', function(request, response) {
+app.get('/', function (request, response) {
   // Execute Redis query
   // redisClient.get('key', function(err, reply) {
   //   if (err) {
@@ -155,11 +155,11 @@ app.use('/users', usersRouter);
 app.use('/api', api);
 // app.use('/img', imgupload);
 // catch 404 and forward to error handler
-app.use(function(req, res, next) {
+app.use(function (req, res, next) {
   next(createError(404));
 });
 
-app.use(function(err, req, res, next) {
+app.use(function (err, req, res, next) {
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
