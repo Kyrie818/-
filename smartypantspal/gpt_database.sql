@@ -122,6 +122,7 @@ CREATE TABLE class_student
   class_student_id INT NOT NULL AUTO_INCREMENT,
   class_id INT NOT NULL,
   login_id INT NOT NULL,
+  `group` text CHARACTER SET utf8mb3 COLLATE utf8mb3_german2_ci DEFAULT 'A',
   PRIMARY KEY (class_student_id),
   FOREIGN KEY (class_id) REFERENCES class_lib(class_id) ON DELETE CASCADE,
   FOREIGN KEY (login_id) REFERENCES login(login_id) ON DELETE CASCADE
@@ -143,7 +144,9 @@ CREATE TABLE registry_lib
 (
 	registry_id INT NOT NULL AUTO_INCREMENT,
 	`username` text CHARACTER SET utf8mb3 COLLATE utf8mb3_german2_ci DEFAULT NULL,
-	PRIMARY KEY (registry_id)
+  class_id INT NOT NULL,
+	PRIMARY KEY (registry_id),
+  FOREIGN KEY (class_id) REFERENCES class_lib(class_id)
 );
 
 CREATE TABLE question_concept

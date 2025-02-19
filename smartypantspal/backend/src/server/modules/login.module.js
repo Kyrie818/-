@@ -84,7 +84,7 @@ const login = (loginValue) => {
 
 
 // 註冊帳號
-const signup = (loginValue) => {
+const signup = (username, password) => {
   return new Promise((resolve, reject) => {
     pool.getConnection(async(connectionError, conn) => {
       if(connectionError){
@@ -92,8 +92,6 @@ const signup = (loginValue) => {
         reject(connectionError);
       }
       else{
-        let username = loginValue.username;
-        let password = loginValue.password;
         console.log('username:', username);
         if(username && password){
           let user = await checkUser();
@@ -104,13 +102,14 @@ const signup = (loginValue) => {
           }
           else{
             let sql = 'INSERT INTO login(username, password, isboss, session_id) VALUES(?, ?, ?, ?)';
-            conn.query(sql, [Encrypt(username), password, '使用者', 'NOT Login'], (result, error) => {
+            conn.query(sql, [Encrypt(username), password, '使用者', 'NOT Login'], (error, result) => {
               if(error){
+                console.log('MODULE錯誤!!!!!!!!，錯誤訊息: ', error);
                 reject(error);
               }
               else if(result.affectedRows === 1){
                 console.log('用戶新增成功');
-                resolve('用戶新增成功');
+                resolve(result.insertId);
               }
               conn.release();
             });
@@ -325,6 +324,45 @@ const checkUser = (username) => {
 
 
 
+// 辰翰 2025/2/10 寫入學生所修習之課程
+const assignUserToCourse = (class_id, login_id) => {
+
+  return new Promise(
+      (resolve, reject) => {
+        pool.getConnection(
+          (connError, conn) => {
+            if (connError) {
+              reject(connError);
+            }
+            else {
+
+              let mysqlbody = `
+                INSERT INTO class_student
+                  (class_id, login_id)
+                VALUES
+                  (${class_id}, ${login_id});
+              `
+              conn.query(
+                mysqlbody,
+                (error, result) => {
+                  if (error) {
+                    console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                    reject(error);
+                  }
+                  else {
+                    resolve(result);
+                  }
+                  conn.release();
+                }
+              )
+            }
+          }
+        )
+      }
+    )
+
+}
+
 
 
 module.exports.login = login;
@@ -335,3 +373,4 @@ module.exports.logout = logout;
 module.exports.GetPermission = GetPermission;
 module.exports.ChangePassword = ChangePassword;
 module.exports.CheckPassword = CheckPassword;
+module.exports.assignUserToCourse = assignUserToCourse;
