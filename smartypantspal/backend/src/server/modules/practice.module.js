@@ -154,11 +154,11 @@ const GetQuestionDetail = (question_id) => {
             reject(error);
           }
           else{
-            console.log('*******/*/*');
-            console.log(result);
+            // console.log('*******/*/*');
+            // console.log(result);
             let allQuestion = [];
             if(result && result.length > 0){
-              console.log(result.length);
+              // console.log(result.length);
               for (let i = 0; i < result.length; i++){
                 let questionInfo = new Object();
                 questionInfo.question_id = result[i].question_id;
@@ -167,7 +167,7 @@ const GetQuestionDetail = (question_id) => {
                 // questionInfo.start_time = start_time;
                 // questionInfo.end_time = end_time;
                 questionInfo.content = result[i].content;
-                console.log(questionInfo.content);
+                // console.log(questionInfo.content);
                 if(result[i].question_type == "選擇題"){
                   let options = await new Promise((resolve, reject) => {
                     sql = 'SELECT option1, option2, option3, option4 FROM choicequestion_detail where question_id = ?';
@@ -188,10 +188,10 @@ const GetQuestionDetail = (question_id) => {
                 }
                 allQuestion[i] = questionInfo;
                 // currentIndex++;
-                console.log(i);
+                // console.log(i);
               }
             }
-            console.log(allQuestion);
+            // console.log(allQuestion);
             resolve(allQuestion);
           }
           conn.release();
@@ -250,40 +250,59 @@ const GetAnswer = (SearchValues) => {
       } 
       else {
         let practice_id = SearchValues.practice_id;
-        console.log(practice_id);
+        // console.log('253', practice_id);
         let question_id = SearchValues.question_id;
-        console.log(question_id);
+        // console.log('255', question_id);
         let sql = 'SELECT question_id, question_type, answer FROM question_lib WHERE question_id in (?)';
-        conn.query(sql, [question_id], (error, result) => {
+        conn.query(sql, [question_id], async(error, result) => {
           if(error){
             reject(error);
           }
           else{
             let answerInfo;
-            if(result && result.length > 0){;
-              answerInfo = Promise.all(result.map((question) => {
+            if(result && result.length > 0){
+              // console.log(result);
+              answerInfo = await Promise.all(result.map((question) => {
                 return new Promise((resolve, reject) => {
                   if(question.question_type === '選擇題'){
                     let index = question.answer.charCodeAt(0) - 64;
                     index = 'option' + index;
-                    console.log(index);
+                    // console.log('269', index);
                     sql = `SELECT ${index}, answer_explain FROM choicequestion_detail WHERE question_id = ?`;
                     conn.query(sql, question.question_id, (error, result) => {
                       if(error){
                         reject(error);
                       }
                       else{
-                        console.log(result);
+                        // console.log('276', result);
                         question.answer = result[0][`${index}`];
                         question.explain = result[0].answer_explain;
-                        console.log(question.answer);
-                        console.log(question.explain);
+                        // console.log(question.answer);
+                        // console.log(question.explain);
                       }
                       resolve(question);
                     });
                   }
+                  else if(question.question_type === '簡答題'){
+                    // console.log('ru03297w')
+                    // console.log('286', question_id)
+                    let sql = 'SELECT answer FROM question_lib where question_lib.question_id = ?';
+                    conn.query(sql, [question.question_id], (error, result) => {
+                      if(error){
+                        reject(error);
+                      }
+                      else{
+                        // console.log('292', result);
+                        if(result != null && result.length > 0){
+                          question.answer = result[0].answer;
+                        }
+                      }
+                      resolve(question);
+                    })
+                  }
                 });
               }));
+              // console.log('302', answerInfo)
               resolve(answerInfo);
             }
             conn.release();
@@ -549,147 +568,77 @@ const UplocadPracticeQuestion = (insertValues) => {
 
 
 
-//取得題目的所有資訊，包括答案和選項
-const GetQuestionInformation = (SearchValues) => {
+const GetGptRespond = (SearchValues) => {
   return new Promise((resolve, reject) => {
-    pool.getConnection(async (connectionError, conn) => { 
-      if (connectionError) {
-        reject(connectionError);
-      } 
-      else {
-        let questionId = SearchValues.question; 
-        let practice_id = SearchValues.practice_id;
-        console.log(questionId);
-        console.log(practice_id);
-        let [studentAnswer, question, studentTextAnswer] = await Promise.all([
-            new Promise((resolve, reject) => {
-              let sql = 'SELECT question_id, student_answer FROM practice_answer WHERE question_id in (?) AND practice_id = ?';
-              conn.query(sql, [questionId, practice_id], (error, result) => {
-                if(error){
-                  reject(error);
-                }
-                else{
-                  console.log('enter');
-                  resolve(result);
-                }
-                conn.release();
-              });
-            }),
-            
-            new Promise((resolve, reject) => {
-              let sql = 'SELECT question_lib.question_id, content, question_type, answer FROM question_lib WHERE question_lib.question_id in (?)';
-              conn.query(sql, [questionId], async (error, result) => {
-                if(error){
-                  reject(error);
-                }
-                else{
-                  console.log('**********')
-                  resolve(result);
-                }
-                conn.release();
-              });
-            }),
-
-            new Promise((resolve, reject) => {
-              let sql = 'SELECT question_id, student_answer FROM practice_text_answer WHERE question_id in (?) AND practice_id = ?';
-              conn.query(sql, [questionId, practice_id], (error, result) => {
-                if(error){
-                  reject(error);
-                }
-                else{
-                  console.log('enter');
-                  resolve(result);
-                }
-                conn.release();
-              })
-            })
-        ]);
-
-        console.log(studentAnswer);
-        let choiceId = studentAnswer.map(answer => answer.question_id);
-        let textId =  studentTextAnswer.map(answer => answer.question_id);
-        console.log('result.length:', question.length);
-        let allInformation = [];
-        if(question && question.length > 0){
-          for (let i = 0; i < question.length; i++){
-            let questionInfo = new Object();
-            questionInfo.question_id = question[i].question_id;
-            questionInfo.question_type = question[i].question_type;
-            questionInfo.answer = '';
-            questionInfo.student_answer = '';
-            questionInfo.content = question[i].content;
-            let answer_explain = '';
-            if(question[i].question_type === "選擇題"){
-              let options = await new Promise((resolve, reject) => {
-                sql = 'SELECT option1, option2, option3, option4, answer_explain FROM choicequestion_detail where question_id = ?';
-                conn.query(sql, question[i].question_id, (error, result) => {
-                  if(error){
-                    reject(error);
-                  }
-                  else{
-                    resolve(result);
-                  }
-                  conn.release();
-                });
-              });
-              
-              console.log(options);
-              if(options){
-                questionInfo.option1 = options[0].option1;
-                questionInfo.option2 = options[0].option2;
-                questionInfo.option3 = options[0].option3;
-                questionInfo.option4 = options[0].option4;
-                answer_explain = options[0].answer_explain;
-              }
-              let index = question[i].answer.charCodeAt(0) - 64;
-              index = 'option' + index;
-              console.log(index);
-              questionInfo.answer = questionInfo[index];
-              console.log(questionInfo.answer);
-              console.log(index);
-              if(choiceId.includes(question[i].question_id)){
-                questionInfo.student_answer = studentAnswer[choiceId.indexOf(question[i].question_id)].student_answer;
-              }
-            }
-            else{
-              let gpt_response = await new Promise((resolve, reject) => {
-                sql = 'SELECT gpt_answer, gpt_explain FROM practice_text_answer where question_id = ? AND practice_id = ?';
-                conn.query(sql, [question[i].question_id, practice_id], (error, result) => {
-                  if(error){
-                    reject(error);
-                  }
-                  else{
-                    resolve(result);
-                  }
-                  conn.release();
-                });
-              });
-              
-              if(gpt_response && gpt_response.length > 0){
-                questionInfo.answer = gpt_response[0].gpt_answer;
-                answer_explain = gpt_response[0].gpt_explain;
-              }
-              if(textId.includes(question[i].question_id)){
-                questionInfo.student_answer = studentTextAnswer[textId.indexOf(question[i].question_id)].student_answer;
-              }
-
-            }
-            
-            questionInfo.explain = answer_explain;
-            allInformation[i] = questionInfo;
-          }
-          console.log("allInformation: " + allInformation);
-          resolve(allInformation);
+    try{
+      pool.getConnection((connectionError, conn) => {
+        if(connectionError){
+          reject(connectionError);
         }
         else{
-          console.log("no answer");
-          resolve(allInformation)
+          let practice_id = SearchValues.practice_id;
+          let question_id = SearchValues.question_id;
+          let sql = 'SELECT question_id, student_answer, gpt_answer, gpt_explain FROM practice_text_answer WHERE practice_id = ? AND question_id in (?)';
+          conn.query(sql, [practice_id, question_id], (error, result) => {
+            if(error){
+              console.log(error);
+              reject(error);
+            }
+            else{
+              if(result && result.length > 0){
+                // console.log(result);
+                resolve(result);
+              }
+              else{
+                resolve({});
+              }
+            }
+            conn.release();
+          })
         }
-        conn.release();
-      }
-    });
+      })
+    }catch(error){
+      console.log(error);
+      reject(error);
+    }
   });
-};
+}
+
+
+
+const GetStudentRespond = (SearchValues) => {
+  return new Promise((resolve, reject) => {
+    try{
+      pool.getConnection((connectionError, conn) => {
+        if(connectionError){
+          console.log(connectionError);
+          reject(connectionError);
+        }
+        else{
+          let question_id = SearchValues.question_id;
+          let practice_id = SearchValues.practice_id;
+          let sql = 'SELECT question_id, student_answer FROM practice_answer WHERE question_id in (?) AND practice_id = ?';
+          conn.query(sql, [question_id, practice_id], (error, result) => {
+            if(error){
+              reject(error);
+            }
+            else{
+              // console.log('enter');
+              resolve(result);
+            }
+            conn.release();
+          });
+        }
+      });
+    }catch(error){
+      console.log(error);
+      reject(error);
+    }
+  });
+}
+
+
+
 
 
 
@@ -707,5 +656,6 @@ module.exports.GetPracticeRecord = GetPracticeRecord;
 module.exports.UploadPracticeRecord = UploadPracticeRecord;
 module.exports.GetPracticeQuestionId = GetPracticeQuestionId;
 module.exports.UplocadPracticeQuestion = UplocadPracticeQuestion;
-module.exports.GetQuestionInformation = GetQuestionInformation;
 module.exports.GetQuestinFrequency = GetQuestinFrequency;
+module.exports.GetGptRespond = GetGptRespond;
+module.exports.GetStudentRespond = GetStudentRespond;

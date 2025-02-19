@@ -11,7 +11,7 @@ API), permission verification.
             <div class="fixed-button">
                 <n-flex vertical>
                     <n-button size="tiny" strong secondary circle
-                        @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項', { duration: 5e3 })">
+                        @click="message.info('紅色框為作答錯誤，綠色框為正確，橘色框為部分正確', { duration: 5e3 })">
                         <template #icon>
                             <n-icon size="30px">
                                 <InfoIcon />
@@ -103,7 +103,7 @@ const validateAccess = async () => {
         let questionResponse = await axios.get(GetQuestionInformationAPI, {
             params: {
                 practice_id: recordData.value,
-                question: question_array
+                question_id: question_array
             }
         });
         questionObj.value = questionResponse.data;
@@ -158,8 +158,9 @@ function transformData(questionObj) {
             newItem.options = options;
         }
         else if (item.question_type === '簡答題') {
+            newItem.correctAnswer = item.correctAnswer;
             newItem.explain = item.explain,
-                newItem.value = item.student_answer;
+            newItem.value = item.student_answer;
             //have_text_question = true;
         }
 
