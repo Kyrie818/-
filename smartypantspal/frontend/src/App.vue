@@ -63,7 +63,7 @@ provide('correctQuestion', correctQuestion);
 let themeOverrides = darkthemeOverrides;
 
 // Function to update permissions based on new values, all user informatin is saved to local here.
-const UpdatePermissions = (value) => {
+const UpdatePermissions = (session) => {
     axios.get(getPermissionAPI, {
         withCredentials: true,
     }).then((result) => {
@@ -76,7 +76,7 @@ const UpdatePermissions = (value) => {
         // localStorage.setItem('UseraName', value.username);
         // localStorage.setItem('login_id', value.login_id);
         PermissionsRef.isboss.value = permission;
-        PermissionsRef.name.value = value.username;
+        PermissionsRef.name.value = session.username;
 
         // PermissionsRef.login_id.value = value.login_id;
     }).catch((error) => {

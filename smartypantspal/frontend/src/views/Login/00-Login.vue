@@ -279,7 +279,7 @@ const handleLogin = async (e) => {
                 message.error(response.data);
             } else {
                 // console.log(response)
-                emit('PermissionsUpdate', response.data[2].authInfo);
+                emit('PermissionsUpdate', response.data.session);
                 // console.log(response.data[2].authInfo)
                 // message.info("登入成功，歡迎使用本系統", { duration: 1e3 })
                 router.replace({
