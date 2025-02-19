@@ -1,18 +1,21 @@
 <template>
-    <n-flex class="body" vertical>
+    <n-flex class="body" vertical ref="tableContainer">
         <!-- Scrollable container for the main content -->
-        <!-- <n-scrollbar style="max-height: 100%;"> -->
-        <n-flex justify="space-around" size="large" style="overflow-x: auto !important;">
-            <n-flex vertical>
-                <!-- Data Table to display records -->
-                <n-data-table class="table" :columns="columns" :data="sortedRecords" size="large" striped
-                    style="table-layout:auto" max-height="500px" minWidth="1000px"/>
+        <n-flex justify="space-around" size="large" class="scroll-wrapper">
+            <n-flex vertical class="table-wrapper">
+                <!-- Data Table -->
+                <n-data-table class="table"
+                    :columns="columns"
+                    :data="sortedRecords"
+                    size="large"
+                    striped
+                    style="table-layout:auto; max-height:500px; min-width: 100%;" />
             </n-flex>
         </n-flex>
-        <!-- </n-scrollbar> -->
     </n-flex>
-
 </template>
+
+
 
 <script setup>
 import { ref, onMounted, computed, watch, inject } from 'vue';
@@ -28,6 +31,7 @@ let records = ref([]);
 let sortType = ref('score');  // Default sorting by 'score'
 let isReverse = ref(false);
 const recordData = inject('recordData');
+const tableContainer = ref(null);
 
 // Function to record student activity
 function add_record(action) {
@@ -48,6 +52,13 @@ watch(fontSize, (newSize) => {
 
 // Fetch records when the component is mounted
 onMounted(() => {
+    // 自動滾動到最左邊
+    if (tableContainer.value) {
+        tableContainer.value.scrollLeft = 0;
+    }
+
+    // 確保頁面縮放為 100%
+    document.documentElement.style.zoom = "100%";
     add_record('進入練習系統');
     axios.get(GetPracticeRecordAPI, {
         params: { student: props.NewPermissions.name.value },
@@ -195,4 +206,22 @@ const columns = [
     line-height: 80px;
     /* Center content vertically */
 }
+
+.scroll-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap; /* 防止換行，確保橫向滾動 */
+    -webkit-overflow-scrolling: touch; /* 讓 iOS 支援流暢滾動 */
+}
+
+/* 確保表格內容不會壓縮 */
+.table-wrapper {
+    min-width: 1000px; /* 強制產生滾動條 */
+}
+
+/* 修正 iPhone 滑動問題 */
+.scroll-wrapper::-webkit-scrollbar {
+    display: none; /* 隱藏滾動條，確保滑動流暢 */
+}
+
 </style>
