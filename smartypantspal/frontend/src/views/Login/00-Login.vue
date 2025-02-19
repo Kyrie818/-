@@ -287,7 +287,7 @@ const handleLogin = async (e) => {
                 });
             }
         } else {
-            message.error('請輸入帳號和密碼');
+            message.error('請輸入正確的格式');
         }
     } catch (error) {
         console.log(error);

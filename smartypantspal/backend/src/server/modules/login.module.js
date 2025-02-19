@@ -66,17 +66,14 @@ const login = (loginValue) => {
 
             }
             else {
-              console.log('帳號密碼錯誤');
-              resolve('帳號密碼錯誤');
+              resolve('密碼錯誤');
             }
           }
           else {
-            console.log('帳號密碼錯誤');
-            resolve('帳號密碼錯誤');
+            resolve('不存在此帳號');
           }
         }
         else {
-          console.log('請輸入您的帳號密碼!')
           resolve('請輸入您的帳號密碼!');
         }
       }
