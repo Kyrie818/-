@@ -1,7 +1,7 @@
 var mariadb = require('mariadb/callback');  // 引入mariadb
 var con = require('../../config/DBconfig');  // 引入資料庫設定
 const { Encrypt, Decrypt } = require('../controllers/crypto.controller');  //加解密函數
-const { addRecord } = require('./article.module'); // 引用教師系統API
+const { addRecord, getCourseInfoByUsername } = require('./article.module'); // 引用教師系統API
 
 
 
@@ -47,6 +47,8 @@ const login = (loginValue) => {
               await conn.query(sql, [session_id, user[0].login_id]);
               conn.release();
 
+
+
               // 設定回傳值
               let returnValue = {
                 session: loginValue.session
@@ -57,12 +59,17 @@ const login = (loginValue) => {
               await addRecord(user[0].login_id, record_action)
 
 
-              console.log('--------------------------------------------------------: ', loginValue.session);
+
+
+
+              const courseInfo = await getCourseInfoByUsername(user[0].login_id);
+              loginValue.session.courseInfo = courseInfo
+
+              console.log('\nsession資訊 ---------------------------------------------------\n\n', loginValue.session, '\n\n----------------------------------------------------------------\n');
+
 
 
               resolve(returnValue);
-
-
 
             }
             else {
