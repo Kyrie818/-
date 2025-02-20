@@ -155,11 +155,31 @@ const practiceGetWeek = (req, res) => {
 
 
 const practiceGetClass = (req, res) => {
-  practiceModule.GetClass().then((result) => {
-  res.send(result);
-  }).catch((error) => {
+  try{
+    let login_id = req.session.login_id;
+    practiceModule.GetClass(login_id).then((result) => {
+      if(result && result.length > 0){
+        let classArray = [];
+        classArray = result.map((classItem) => {
+          let course = new Object();
+          course.label = classItem.class_name;
+          course.value = classItem.class_id;
+          return course
+        });
+        console.log(classArray);
+        res.send(classArray);
+      }
+      else{
+        res.send("沒有課程");
+      }
+    }).catch((error) => {
+      console.log(error);
+      res.send(error);
+    })
+  }catch(error){
+    console.log('error message: ', error);
     res.send(error);
-  })
+  }
 }
 
 

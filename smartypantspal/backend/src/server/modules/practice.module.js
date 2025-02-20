@@ -365,33 +365,23 @@ const GetWeek = (SearchValues) => {
 
 
 //取得所有課程列表
-const GetClass = () => {
+const GetClass = (login_id) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
       if(connectionError){
         reject(connectionError);
       }
       else{
-        let classArray = [];
-        let sql = 'SELECT * FROM class_lib';
-        conn.query(sql, (error, result) => {
+        let sql = 'SELECT class_lib.class_id, class_lib.class_name FROM class_student \
+                   JOIN class_lib ON class_student.class_id = class_lib.class_id \
+                   WHERE login_id = ?';
+        conn.query(sql, login_id, (error, result) => {
           if(error){
+            console.log(error);
             reject(error);
           }
           else{
-            if(result && result.length > 0){
-              for(let i = 0; i < result.length; i++){
-                let course = new Object();
-                course.label = result[i].class_name;
-                course.value = result[i].class_id;
-                classArray[i] = course;
-              }
-              console.log(classArray);
-              resolve(classArray);
-            }
-            else{
-              reject("沒有課程");
-            }
+            resolve(result);
           }
           conn.release();
         });
