@@ -18,64 +18,24 @@ const pool = mariadb.createPool({
 
 
 // 登入
-const login = (loginValue) => {
+const login = (session_id, login_id) => {
   return new Promise((resolve, reject) => {
     pool.getConnection(async (connectionError, conn) => {
       if (connectionError) {
         reject(connectionError);
       }
       else {
-
-        let session_id = loginValue.sessionID;
-        let username = loginValue.body.username;
-        let password = loginValue.body.password;
-
-        if (username) {
-
-          let user = await checkUser(username);
-
-          if (user && user.length > 0) {
-            loginValue.session.loggedin = false;
-            if (user[0].password === password) {
-
-              loginValue.session.isboss = (user[0].isboss === '管理者');
-              loginValue.session.loggedin = true;
-              loginValue.session.login_id = user[0].login_id;
-              loginValue.session.username = username;
-
-              sql = 'UPDATE login SET session_id = ? WHERE login_id = ?';
-              await conn.query(sql, [session_id, user[0].login_id]);
-              conn.release();
-
-              // 設定回傳值
-              let returnValue = {
-                session: loginValue.session
-              }
-
-              // 記錄登入行為
-              const record_action = '登入';
-              await addRecord(user[0].login_id, record_action)
-
-
-              console.log('--------------------------------------------------------: ', loginValue.session);
-
-
-              resolve(returnValue);
-
-
-
-            }
-            else {
-              resolve('密碼錯誤');
-            }
+        let sql = 'UPDATE login SET session_id = ? WHERE login_id = ?';
+        conn.query(sql, [session_id, login_id], (error, result) => {
+          if(error){
+            console.log(error);
+            reject(error);
           }
-          else {
-            resolve('不存在此帳號');
+          else{
+            resolve(result);
           }
-        }
-        else {
-          resolve('請輸入您的帳號密碼!');
-        }
+          conn.release();
+        });
       }
     });
   });

@@ -1,16 +1,63 @@
 var loginModule = require('../modules/login.module');
+var articleModule = require('../modules/article.module');
 const {Encrypt, Decrypt} = require('../controllers/crypto.controller');  //加解密函數
 const { addRecord, GetAllRegistry } = require('../modules/article.module'); // 引用教師系統API
 
 
 
 // 登入
-const login = (req, res) => {
-  loginModule.login(req).then((result) => {
-    res.send(result); 
-  }).catch((error) => { 
-    return res.send(error); 
-  }); 
+const login = async(req, res) => {
+  try{
+    let session_id = req.sessionID;
+    let username = req.body.username;
+    let password = req.body.password;
+    if (username) {
+      // 檢查使用者是否存在資料庫
+      let user = await loginModule.checkUser(username);
+      if (user && user.length > 0) {
+        req.session.loggedin = false;
+        if (user[0].password === password) {
+          req.session.isboss = (user[0].isboss === '管理員');
+          req.session.loggedin = true;
+          req.session.login_id = user[0].login_id;
+          req.session.username = username;
+
+          // 記錄登入資訊
+          await loginModule.login(session_id, user[0].login_id)
+
+          // 記錄登入行為
+          const record_action = '登入';
+          await articleModule.addRecord(user[0].login_id, record_action)
+          
+          // 取得該學生對應的修課資訊
+          const courseInfo = await articleModule.getCourseInfoByUsername(user[0].login_id);
+          req.session.courseInfo = courseInfo
+
+          // 設定回傳值
+          let returnValue = {
+            session: req.session
+          }
+
+          console.log('\nsession資訊 ---------------------------------------------------\n\n', req.session, '\n\n----------------------------------------------------------------\n'); 
+          res.send(returnValue);
+
+
+        }
+        else {
+          res.send('密碼錯誤');
+        }
+      }
+      else {
+        res.send('不存在此帳號');
+      }
+    }
+    else {
+      res.send('請輸入您的帳號密碼!');
+    }
+  }catch(error){
+    console.log('error message: ', error);
+    res.send(error);
+  }
 };
 
 

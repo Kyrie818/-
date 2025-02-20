@@ -3073,7 +3073,46 @@ const getRegistryByClassid = (class_id) => {
 
 }
 
+// 辰翰 2025/2/19 根據 login_id 取得該學生對應的修課資訊
+const getCourseInfoByUsername = (login_id) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
 
+            let mysqlbody = `
+              SELECT
+                class_id, \`group\`
+              FROM
+                class_student
+              WHERE
+                login_id = '${login_id}'
+              `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+          }
+        }
+      )
+    }
+  )
+}
 
 
 
@@ -3145,3 +3184,5 @@ module.exports.getRecordByClassid = getRecordByClassid;
 module.exports.addMaterial = addMaterial;
 // 辰翰 2025/2/17 根據 class_id 獲取該課程對應註冊表
 module.exports.getRegistryByClassid = getRegistryByClassid;
+// 辰翰 2025/2/19 根據 login_id 取得該學生對應的修課資訊
+module.exports.getCourseInfoByUsername = getCourseInfoByUsername;
