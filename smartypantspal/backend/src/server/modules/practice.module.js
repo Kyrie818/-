@@ -316,47 +316,23 @@ const GetAnswer = (SearchValues) => {
 
 
 //取得所有可以練習或測驗的周次
-const GetWeek = (SearchValues) => {
+const GetWeek = (class_id) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
       if(connectionError){
         reject(connectionError);
       }
       else{
-        let weekArray = [];
-        let class_id = SearchValues.class_id;
-        let exam_type = SearchValues.exam_type;
-        console.log(class_id);
-        console.log(exam_type);
-        let sql = 'SELECT week from exam_lib WHERE class_id = ? AND exam_type = ?';
-        if(class_id && exam_type){
-          conn.query(sql, [class_id, exam_type], (error, result) => {
-            if(error){
-              reject(error);
-            }
-            else{
-              console.log(result);
-              if(result && result.length > 0){
-                for(let i = 0; i < 18; i++){
-                  let week = new Object();
-                  week.label = "week" + (i + 1);
-                  week.value = (i + 1);
-                  week.disabled = !result.some(item => item.week === (i + 1));
-                  weekArray[i] = week;
-                }
-                console.log(weekArray);
-                resolve(weekArray);
-              }
-              else{
-                reject("沒有周次");
-              }
-            }
-            conn.release();
-          });
-        }
-        else{
-          reject("請輸入正確資料");
-        }
+        let sql = 'SELECT DISTINCT week FROM week_concept WHERE class_id = ?';
+        conn.query(sql, class_id, (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            resolve(result);
+          }
+          conn.release();
+        });
       }
     });
   });

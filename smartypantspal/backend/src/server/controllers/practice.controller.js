@@ -143,12 +143,31 @@ const practiceUploadPracticeTable = (req, res) => {
 
 
 const practiceGetWeek = (req, res) => {
-  const SearchValues = req.query;
-  practiceModule.GetWeek(SearchValues).then((result) => {
-    res.send(result);
-  }).catch((error) => {
+  try{
+    let class_id = req.query.class_id;
+    if(class_id){
+      practiceModule.GetWeek(class_id).then((result) => {
+        let weekArray = result.map((weekItem) => {
+          let week = new Object();
+          week.label = 'week' + weekItem.week;
+          week.value = weekItem.week;
+          week.disabled = false;
+          return week;
+        });
+        res.send(weekArray);
+      }).catch((error) => {
+        console.log(error);
+        res.send(error);
+      })
+    }
+    else{
+      console.log('未輸入課程編號');
+      res.send('未輸入課程編號');
+    }
+  }catch(error){
+    console.log('error message: ', error);
     res.send(error);
-  })
+  }
 }
 
 
