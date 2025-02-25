@@ -1189,8 +1189,24 @@ const articlGetRegistryByClassID = (req, res) => {
 
 }
 
+// 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
+const articlGetExamByClassId = (req, res) => {
 
+  const class_id = req.body.params.class_id;
 
+  articleModule.getExamByClassId(class_id)
+    .then(
+      (result) => {
+        res.send(result);
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
 
 
 
@@ -1294,3 +1310,5 @@ module.exports.articlTextToVector = articlTextToVector
 module.exports.articlFetchConceptFromText = articlFetchConceptFromText
 // 辰翰 2025/2/17 根據 class_id 獲取該課程對應註冊表
 module.exports.articlGetRegistryByClassID = articlGetRegistryByClassID
+// 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
+module.exports.articlGetExamByClassId = articlGetExamByClassId

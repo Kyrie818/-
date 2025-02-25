@@ -3,6 +3,7 @@ import {
     optionRegenerateAPI,
     textToVectorAPI,
     fetchConceptFromTextAPI,
+    getExamByClassIdAPI,
 } from '@/config/ApiRoutes';
 
 export const option_regenerate = async (question, option) => {
@@ -45,7 +46,7 @@ export const textToVector = async (content, fileName) => {
         );
 
         console.log(response.data);
-        
+
     }
     catch (error) {
         console.log('錯誤！轉換向量失敗，錯誤訊息為: ', error);
@@ -67,10 +68,31 @@ export const fetchConceptFromText = async (content) => {
         );
 
         return response.data;
-        
+
     }
     catch (error) {
         console.log('錯誤！轉換向量失敗，錯誤訊息為: ', error);
     }
 }
 
+export const getExamByClassId = async (class_id) => {
+
+    try {
+
+        const response = await axios.post(
+            getExamByClassIdAPI,
+            {
+                params: {
+                    class_id: class_id
+                },
+                withCredentials: true
+            }
+        );
+
+        return response.data;
+
+    }
+    catch (error) {
+        console.log('錯誤！測驗獲取失敗，錯誤訊息為: ', error);
+    }
+}

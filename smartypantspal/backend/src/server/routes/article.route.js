@@ -104,5 +104,7 @@ router.post('/textToVector', articleCtrl.articlTextToVector);
 router.post('/fetch_conceptFromText', articleCtrl.articlFetchConceptFromText);
 // 辰翰 2025/2/17 根據 class_id 獲取該課程對應註冊表
 router.post('/get_registryByClassID', articleCtrl.articlGetRegistryByClassID);
+// 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
+router.post('/get_examByClassId', articleCtrl.articlGetExamByClassId);
 
 module.exports = router;

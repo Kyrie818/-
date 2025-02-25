@@ -3114,6 +3114,47 @@ const getCourseInfoByUsername = (login_id) => {
   )
 }
 
+// 辰翰 2025/2/19 根據 login_id 取得該學生對應的修課資訊
+const getExamByClassId = (class_id) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                exam_id, start_time, end_time, week
+              FROM
+                exam_lib
+              WHERE
+                class_id = '${class_id}'
+              `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+          }
+        }
+      )
+    }
+  )
+}
+
 
 
 // 辰翰 8/4
@@ -3186,3 +3227,5 @@ module.exports.addMaterial = addMaterial;
 module.exports.getRegistryByClassid = getRegistryByClassid;
 // 辰翰 2025/2/19 根據 login_id 取得該學生對應的修課資訊
 module.exports.getCourseInfoByUsername = getCourseInfoByUsername;
+// 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
+module.exports.getExamByClassId = getExamByClassId;
