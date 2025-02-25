@@ -73,8 +73,8 @@ CREATE TABLE exam_lib
 (
   exam_id INT NOT NULL AUTO_INCREMENT,
   exam_type text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  start_time datetime ,
-  end_time datetime ,
+  start_time text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  end_time text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   week INT ,
   class_id INT NOT NULL,
   PRIMARY KEY (exam_id),
@@ -360,11 +360,7 @@ REPLACE INTO `concept_lib` (`concept_id`, `concept_name`) VALUES
   (6, 'CNN Efficiency');
 
 REPLACE INTO `exam_lib` (`exam_id`, `exam_type`, `start_time`, `end_time`, `week`, `class_id`) VALUES
-	(1, '練習', '2024-08-23 16:52:29', '2024-09-30 16:52:32', 1, 1),
-  (2, '練習', '2024-08-25 15:58:21', '2024-09-30 15:58:23', 2, 1),
-  (3, '練習', '2024-08-26 11:44:04', '2024-09-30 11:44:05', 3, 1),
-  (4, '練習', '2024-09-05 20:55:28', '2024-09-30 20:55:29', 4, 2),
-  (5, '練習', '2024-09-05 20:58:47', '2024-09-30 20:58:48', 16, 3);
+	(1, '練習', '1739211364000', '1739902565000', 1, 1);
 
 REPLACE INTO `question_lib` (`question_id`, `exam_type`, `content`, `question_type`, `answer`, `degree`, `isVerified`) VALUES
   (1, '練習', 'EarlyStopping Callback 的主要功能是什麼？', '選擇題', 'B', '簡單', 1),
