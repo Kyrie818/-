@@ -1,7 +1,7 @@
 <template>
-    <!-- Container with space and alignment settings -->
+    <!-- Space component to align items in the center -->
     <n-space item-style="display: flex; align-items: center;">
-        <!-- Display the countdown timer within a statistic component -->
+        <!-- Statistic component to show countdown -->
         <n-statistic tabular-nums>
             <n-countdown :render="renderCountdown" :duration="time" :active="active" @finish="handleCountdownFinish" />
         </n-statistic>
@@ -12,41 +12,39 @@
 import { ref, defineProps, inject } from 'vue';
 import { useRoute } from 'vue-router';
 
-// Use the Vue Router to get route parameters
+// Access route parameters
 const route = useRoute();
 const { id, class: className, sessionRange } = route.params;
 
-// Inject 'timeData' from the parent component or context
+// Inject 'timeData' from parent component or context
 const timeData = inject('timeData');
 
-// Define props, specifically the 'active' boolean prop
+// Define props with a boolean 'active' for controlling the countdown
 const props = defineProps({
     active: Boolean,
 });
 
-// Create a unique index for the current class and session
+// Create a unique index for the current time entry based on class and session
 const newTimeIndex = className + sessionRange;
-
-// Find the corresponding time data entry and its index
 const found = timeData.value.find((item) => item.index === newTimeIndex);
 const index = timeData.value.findIndex((item) => item.index === newTimeIndex);
 
-// Set the initial countdown duration
+// Set initial countdown duration from the found time entry
 let time = found.time;
 
-// Define emits for communication with parent component
+// Define emits to communicate with parent component
 const emit = defineEmits(['countdown-finished']);
 
-// Handler for when the countdown finishes
+// Function to handle countdown completion
 const handleCountdownFinish = () => {
     emit('countdown-finished');
 };
 
-// Function to render the countdown display
+// Function to render countdown in the desired format
 const renderCountdown = ({ minutes, seconds }) => {
-    // Update the time data with the remaining time in milliseconds
+    // Update time data with the remaining milliseconds
     timeData.value[index].time = 1000 * (minutes * 60 + seconds);
-    // Return the formatted countdown time string
+    // Format the countdown display
     return `Remain Time: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 };
 </script>

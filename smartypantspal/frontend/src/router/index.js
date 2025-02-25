@@ -28,6 +28,33 @@ const routes = [
                 name: 'Home',
                 component: () => import('../views/Main/01-Home.vue'),
             },
+            {
+                path: 'test/',
+                name: 'test',
+                component: () => import('../views/Main/02-Test.vue'),
+                children: [
+                    {
+                        path: 'history',
+                        name: 'history',
+                        component: () => import('../views/Main/02-Test/History.vue'),
+                    },
+                    {
+                        path: 'record',
+                        name: 'record',
+                        component: () => import('../views/Main/02-Test/History.vue'),
+                    },
+                    {
+                        path: 'detail',
+                        name: 'Detail',
+                        component: () => import('../views/Main/02-Test/Detail.vue'),
+                    },
+                    {
+                        path: 'question',
+                        name: 'quiz',
+                        component: () => import('../views/Main/02-Test/Question.vue'),
+                    },
+                ],
+            },
             // {
             //     path: 'test/', // 測驗系統
             //     name: 'test',

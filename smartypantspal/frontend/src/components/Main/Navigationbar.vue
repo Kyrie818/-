@@ -100,7 +100,7 @@ const menuOptions = ref([
       { default: () => '測驗系統' }
     ),
     key: 'test',
-    show: false, 
+    show: true, 
     icon: renderIcon(Book)
   },
   {

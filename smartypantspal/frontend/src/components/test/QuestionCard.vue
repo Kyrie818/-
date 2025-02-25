@@ -1,32 +1,48 @@
 <template>
-    <n-card class="cards">
+    <n-card class="cards" :style="{ fontSize: fontSize + 'px' }">
         <template #header>
             <span class="card_head">{{ item.id + '. ' + item.question_title }}</span>
         </template>
         <!-- If the question type is choice question -->
-        <n-radio-group v-if="item.question_type === 'radio'" v-model:value="item.selectedOption" :name="`radiobuttongroup${item.id}`" :disabled="locked">
-            <n-grid :cols="2" style="gap: 10px">
-                <n-grid-item v-for="(option, i) in item.options" :key="i">
-                    <n-card class="card_body" :bordered="true" :style="getButtonStyle(option.value, item.original_id, item.selectedOption, choice_question_answer)">
-                        <n-radio :value="option.value" :disabled="option.disabled" :label="option.label" />
-                    </n-card>
+        <n-radio-group v-if="item.question_type === 'radio'" v-model:value="item.selectedOption"
+            :name="`radiobuttongroup${item.id}`" :disabled="locked" style="width: 100%;">
+            <n-grid cols="1" style="gap: 10px" :style="{ fontSize: fontSize + 'px' }" item-responsive
+                responsive="screen">
+                <n-grid-item v-for="(option, i) in item.options" :key="i"
+                    :style="{ display: option.label ? 'block' : 'none' }" span="1">
+                    <div v-if="option.label">
+                        <n-card class="card_body" :bordered="true"
+                            :style="getButtonStyle(option.value, item.original_id, item.selectedOption, item.answer)">
+                            <n-radio :value="option.value" :disabled="option.disabled" :label="option.label"
+                                size='large' style="height: 100%;" />
+                        </n-card>
+                    </div>
                 </n-grid-item>
             </n-grid>
         </n-radio-group>
         <!-- If the question type is short answer -->
-        <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(textIndices[item.id])" />
+        <!-- <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea"
+            :disabled="locked" /> -->
+        <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(item)"/>
         <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
         <template #footer>
             <div>
-                <span class="card_footer">degree: {{ item.degree }}</span>
-                <div v-if="isDetailRoute">
-                    <div v-if="item.question_type === 'radio'">
-                        <span>explain: {{ item.explain }}</span>
+                <!-- <span class="card_footer">degree: {{ item.degree }}</span> -->
+                <div>
+                    <div v-if="item.question_type === 'radio' && item.explain">
+                        <span>解析： {{ item.explain }}</span>
                     </div>
-                    <div v-if="item.question_type === 'text'">
-                        <span>{{ item.explain }}</span>
+                    <div v-if="item.question_type === 'text' && item.explain">
+                        <span>解析：{{ item.explain }}</span>
                     </div>
                 </div>
+                <n-collapse>
+                    <div v-if="item.question_type === 'text' && item.answer">
+                        <n-collapse-item title="正確答案" name="1">
+                            <div>{{ item.correctAnswer }}</div>
+                        </n-collapse-item>
+                    </div>
+                </n-collapse>
             </div>
         </template>
     </n-card>
@@ -50,6 +66,9 @@ const props = defineProps({
         required: true,
     },
     locked: {
+        type: Boolean,
+    },
+    islocked: {
         type: Boolean,
     },
 });
@@ -80,26 +99,27 @@ watch(
         deep: true, // Listening for internal changes in objects or arrays
     },
 );
-
-const getButtonStyle = (optionValue, questionId, selectedOption, choice_question_answer, value) => {
+const getButtonStyle = (optionValue, questionId, selectedOption, correctAnswer) => {
     //用來判斷正確答案顯示綠框,學生選錯的顯示紅框
+    // console.log(correctAnswer);          //該題的正確答案
+    // console.log(optionValue);            //該次輪到哪個選項
+    // console.log(selectedOption);         //該次選到的選項
+    // console.log(gpt_results.value);
+    let style = `background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;`;
+    // console.log(route.path);
 
-    let style = 'background-color: hsla(50, 0%, 70%, 0.15); border-width: 2px;';
-    const answer = answer_value.value.find((answer) => answer.question_id === questionId);
-
-    if (answer && route.path.includes('/detail')) {
+    //&& route.path.includes('/detail')
+    if (correctAnswer && selectedOption !== 'None selected' && selectedOption) {
+        // console.log("enter");
         // If the current option is the correct answer
-        if (answer.anwser === optionValue) {
-            return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #90ee90; border-width: 2px;'; // Green border
+        if (correctAnswer === optionValue) {
+            return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #90ee90; border-width: 2px; '; // Green border
         }
         // If the current option is the one selected by the user, but not the correct answer
-        else if (selectedOption === optionValue && answer.anwser !== selectedOption) {
-            return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // Red border
+        else if (selectedOption === optionValue && correctAnswer !== selectedOption) {
+            return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px; '; // Red border
         }
         // Check whether contains the current optionValue and is not the correct answer
-        else if (choice_question_answer.includes(optionValue) && answer.anwser !== optionValue) {
-            return 'background-color: hsla(50, 0%, 70%, 0.15);border-color: #ff6347; border-width: 2px;'; // Red border
-        }
     }
 
     // If there is no match or no selection, no special styles are applied
@@ -119,29 +139,29 @@ const textIndices = computed(() => {
     return indices;
 });
 
-const getTextareaStyle = (index) => {
-    if (route.path.includes('/detail')) {
-        if (gpt_results.value && index < gpt_results.value.length) {
-            const result = gpt_results.value[index];
-
-            if (result === '正確') {
-                return { 'border-color': '#90ee90', 'border-width': '2px', 'border-style': 'solid' };
-            } else if (result === '錯誤') {
-                return { 'border-color': '#ff6347', 'border-width': '2px', 'border-style': 'solid' };
-            }
-        }
+const getTextareaStyle = (answerInfo) => {
+    if (answerInfo.answer === '完全正確') {
+        return { 'border-color': '#90ee90', 'border-width': '2px', 'border-style': 'solid' };
+    }
+    else if (answerInfo.answer === '完全錯誤') {
+        return { 'border-color': '#ff6347', 'border-width': '2px', 'border-style': 'solid' };
+    }
+    else if(answerInfo.answer === '部分正確'){
+        return { 'border-color': '#ffc757', 'border-width': '2px', 'border-style': 'solid' };
     }
     // If the result does not exist or has no answer status, return the default style
     return;
 };
 
 function assignAnswersToItems(items, choice_question_answers) {
+    // console.log(choice_question.value);
 
     let answerIndex = 0;
     // Traverse the items.value array and assign the answer corresponding to the selectedOption attribute of each item
     items.value.forEach((item) => {
         if (item.question_type === 'radio' && answerIndex < choice_question_answers.value.length) {
             item.selectedOption = choice_question_answers.value[answerIndex]; // Assign corresponding answers to questions
+            // console.log('Assigned:', item.selectedOption, 'to text question ID:', item.id);
             answerIndex++; // Move to next answer
         }
     });
@@ -192,13 +212,14 @@ function updateTextAnswers(items, text_question_answer) {
     });
 }
 
-onMounted(() => {
+onMounted(async () => {
+    // console.log(item.value);
     // Check if the route contains 'detail' and call the function
     if (route.fullPath.includes('detail')) {
-        extractQuestionIds();
-        extractChoiceQuestionAnswers();
-        updateTextAnswers(items, text_question_answer);
-        assignAnswersToItems(items, choice_question_answer);
+        //extractQuestionIds();
+        //extractChoiceQuestionAnswers();
+        //updateTextAnswers(items, text_question_answer);
+        //assignAnswersToItems(items, choice_question_answer);
     }
 });
 
@@ -271,44 +292,72 @@ const updateRadioExplanations = () => {
         }
     });
 };
+
+const fontSize = inject('fontSize');
+watch(fontSize, (newSize) => {
+    document.documentElement.style.setProperty('--global-font-size', `${newSize}px`);
+});
+// Set up event listeners and DOM manipulations on component mount
+onMounted(() => {
+    document.documentElement.style.setProperty('--global-font-size', `${fontSize.value}px`);
+});
 </script>
 
 <style scoped>
 .cards {
-    width: 50dvw;
+    width: 93vh;
     background-color: hsla(194, 100%, 75%, 0.1);
 }
 
-.card_head {
-    font-size: 1.2rem;
-}
-.card_body {
-    font-size: 1.2rem;
-}
+.card_head,
+.card_body,
 .card_footer {
-    font-size: 1rem;
+    font-size: 1.2rem;
 }
+
+.card_body {
+    display: flex;
+    justify-content: center;
+    /* height: 150px; */
+}
+
 .n-radio :deep() .n-radio__label {
     font-size: 1.2rem;
 }
+
 @media (max-width: 1380px) {
     .cards {
-        width: 90dvw;
+        width: 90%;
+        margin: auto;
     }
-    .card_head {
-        font-size: 0.9rem;
-    }
+
+    .card_head,
     .card_body {
-        font-size: 0.9rem;
-    }
-    .n-radio :deep() .n-radio__label {
-        font-size: 0.7rem;
-    }
-    .card_footer {
-        font-size: 0.7rem;
+        font-size: 1rem;
     }
 }
-/* For the case of amplification */
-@media screen and (min-resolution: 2dppx) {
+
+@media (max-width: 768px) {
+    .cards {
+        width: 90vw;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .cards {
+        width: 95vw;
+        font-size: 0.9rem;
+    }
+}
+
+:root {
+    --global-font-size: 16px;
+}
+
+.n-card,
+.n-radio-group,
+.n-grid {
+    font-size: var(--global-font-size);
 }
 </style>
