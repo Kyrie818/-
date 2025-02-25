@@ -106,5 +106,11 @@ router.post('/fetch_conceptFromText', articleCtrl.articlFetchConceptFromText);
 router.post('/get_registryByClassID', articleCtrl.articlGetRegistryByClassID);
 // 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
 router.post('/get_examByClassId', articleCtrl.articlGetExamByClassId);
+// 辰翰 2025/2/26 寫入測驗
+router.post('/addExam', articleCtrl.articlAddExam);
+// 辰翰 2025/2/26 透過exam_id刪除測驗
+router.post('/removeExamByExam', articleCtrl.articlremoveExamByExam);
+
+
 
 module.exports = router;

@@ -4,6 +4,9 @@ import {
     textToVectorAPI,
     fetchConceptFromTextAPI,
     getExamByClassIdAPI,
+    GetAllClassAPI,
+    addExamAPI,
+    removeExamByExamIdAPI
 } from '@/config/ApiRoutes';
 
 export const option_regenerate = async (question, option) => {
@@ -89,10 +92,82 @@ export const getExamByClassId = async (class_id) => {
             }
         );
 
+        // 將 timestamp 轉為台北時間
+        response.data.forEach(
+            exam => {
+                exam.start_time = new Date(Number(exam.start_time)).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' });
+                exam.end_time = new Date(Number(exam.end_time)).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' });
+            }
+        );
+
         return response.data;
 
     }
     catch (error) {
         console.log('錯誤！測驗獲取失敗，錯誤訊息為: ', error);
+    }
+}
+
+export const getAllClass = async() => {
+
+    try {
+        const response = await axios.get(GetAllClassAPI);
+        return response.data;
+    }
+    catch (error) {
+        console.log('錯誤！課程獲取失敗，錯誤訊息為: ', error);
+    }
+
+}
+
+export const addExam = async (inputValue) => {
+
+    const class_id = inputValue.class_id;
+    const week = inputValue.week;
+    const start_time = inputValue.start_time;
+    const end_time = inputValue.end_time;
+
+    try {
+
+        const response = await axios.post(
+            addExamAPI,
+            {
+                params: {
+                    class_id: class_id,
+                    week: week,
+                    start_time: start_time,
+                    end_time: end_time
+                },
+                withCredentials: true
+            }
+        );
+
+        return response.data;
+
+    }
+    catch (error) {
+        console.log('錯誤！測驗寫入失敗，錯誤訊息為: ', error);
+    }
+}
+
+export const removeExamByExamId = async (exam_id) => {
+
+    try {
+
+        const response = await axios.post(
+            removeExamByExamIdAPI,
+            {
+                params: {
+                    exam_id: exam_id
+                },
+                withCredentials: true
+            }
+        );
+
+        return response.data;
+
+    }
+    catch (error) {
+        console.log('錯誤！測驗刪除失敗，錯誤訊息為: ', error);
     }
 }

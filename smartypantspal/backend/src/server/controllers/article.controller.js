@@ -1208,6 +1208,46 @@ const articlGetExamByClassId = (req, res) => {
 
 }
 
+// 辰翰 2025/2/26 寫入測驗
+const articlAddExam = (req, res) => {
+
+  const class_id = req.body.params.class_id;
+  const week = req.body.params.week;
+  const start_time = req.body.params.start_time;
+  const end_time = req.body.params.end_time;
+
+  articleModule.addExam(class_id, week, start_time, end_time)
+    .then(
+      (result) => {
+        res.send(result);
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
+
+// 辰翰 2025/2/26 透過exam_id刪除測驗
+const articlremoveExamByExam = (req, res) => {
+
+  const exam_id = req.body.params.exam_id;
+
+  articleModule.removeExamByExam(exam_id)
+    .then(
+      (result) => {
+        res.send('測驗刪除成功');
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
 
 
 
@@ -1312,3 +1352,7 @@ module.exports.articlFetchConceptFromText = articlFetchConceptFromText
 module.exports.articlGetRegistryByClassID = articlGetRegistryByClassID
 // 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
 module.exports.articlGetExamByClassId = articlGetExamByClassId
+// 辰翰 2025/2/26 寫入測驗
+module.exports.articlAddExam = articlAddExam
+// 辰翰 2025/2/26 透過exam_id刪除測驗
+module.exports.articlremoveExamByExam = articlremoveExamByExam

@@ -3155,6 +3155,83 @@ const getExamByClassId = (class_id) => {
   )
 }
 
+// 辰翰 2025/2/26 寫入測驗
+const addExam = (class_id, week, start_time, end_time) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              INSERT INTO exam_lib
+                (class_id, week, start_time, end_time)
+              VALUES
+                ('${class_id}', '${week}', '${start_time}', '${end_time}');
+            `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject('測驗寫入失敗');
+                }
+                else {
+                  resolve('測驗寫入成功');
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 2025/2/26 透過exam_id刪除測驗
+const removeExamByExam = (exam_id) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              DELETE FROM
+                exam_lib
+              WHERE
+                exam_id = ${exam_id};
+            `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject('測驗寫入失敗');
+                }
+                else {
+                  resolve('測驗寫入成功');
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
 
 
 // 辰翰 8/4
@@ -3229,3 +3306,7 @@ module.exports.getRegistryByClassid = getRegistryByClassid;
 module.exports.getCourseInfoByUsername = getCourseInfoByUsername;
 // 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
 module.exports.getExamByClassId = getExamByClassId;
+// 辰翰 2025/2/26 寫入測驗
+module.exports.addExam = addExam;
+// 辰翰 2025/2/26 透過exam_id刪除測驗
+module.exports.removeExamByExam = removeExamByExam;
