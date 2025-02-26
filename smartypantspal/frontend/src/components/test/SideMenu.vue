@@ -8,7 +8,7 @@
                 <!-- Select component for choosing the session; allows multiple selections -->
                 <n-select class="side_content" v-model:value="type_options" multiple :options="options2" placeholder="Select Session" @update:value="typeChange"/>
 
-                <n-select class="side_content" v-model:value="question_type" :options="options3" placeholder="題目類型" @update:value="questionType" default-value="both" />
+                <!-- <n-select class="side_content" v-model:value="question_type" :options="options3" placeholder="題目類型" @update:value="questionType" default-value="both" /> -->
 
                 <!-- Button component with events for starting and stopping the countdown -->
                 <Button
@@ -42,7 +42,7 @@ import { h, computed, ref, onBeforeUnmount, onMounted, inject, watch } from 'vue
 import { NIcon } from 'naive-ui';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
-import { getWeekAPI, getClassAPI} from'@/config/ApiRoutes';
+import { GetTestWeekAPI, getClassAPI} from'@/config/ApiRoutes';
 
 // Get the current route
 const route = useRoute();
@@ -67,20 +67,20 @@ const showTimer = computed(() => {
 
 // Define properties passed to this component
 const props = defineProps(['NewPermissions']);
-const options3 = ref([
-    {
-        label: '選擇 + 簡答',
-        value: 'both'
-    },
-    {
-        label: '選擇題',
-        value: 'choice'
-    },
-    {
-        label: '簡答題',
-        value: 'shortAns'
-    }
-]);
+// const options3 = ref([
+//     {
+//         label: '選擇 + 簡答',
+//         value: 'both'
+//     },
+//     {
+//         label: '選擇題',
+//         value: 'choice'
+//     },
+//     {
+//         label: '簡答題',
+//         value: 'shortAns'
+//     }
+// ]);
 
 const options1 = ref([]);
 
@@ -108,10 +108,9 @@ watch(class_options, () => {
 
 function get_week() {
     // console.log(class_options.value);
-    axios.get(getWeekAPI,{
+    axios.get(GetTestWeekAPI,{
         params: {
             class_id: class_options.value,
-            exam_type: "練習"
         }
     }).then(
         response => {
