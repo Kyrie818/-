@@ -28,7 +28,11 @@ if not API_KEY:
     raise ValueError("請填入OPEN_AI_API_KEY。")
 
 # 向量存儲路徑與 API URL
-VECTORSTORE_PATH = r"C:\1128RAG\vector"
+# 設定向量存儲路徑 (請根據實際情況修改)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Docker 和 GCP 的路徑設置
+VECTORSTORE_PATH = os.path.join(BASE_DIR, "vector")
 API_URL = "https://api.openai.com/v1/chat/completions"
 
 def load_vectorstore(vectorstore_path):
