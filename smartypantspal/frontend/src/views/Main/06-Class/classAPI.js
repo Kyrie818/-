@@ -6,7 +6,8 @@ import {
     getExamByClassIdAPI,
     GetAllClassAPI,
     addExamAPI,
-    removeExamByExamIdAPI
+    removeExamByExamIdAPI,
+    getAllQuestionByClassIdAndWeekAPI
 } from '@/config/ApiRoutes';
 
 export const option_regenerate = async (question, option) => {
@@ -108,7 +109,7 @@ export const getExamByClassId = async (class_id) => {
     }
 }
 
-export const getAllClass = async() => {
+export const getAllClass = async () => {
 
     try {
         const response = await axios.get(GetAllClassAPI);
@@ -169,5 +170,28 @@ export const removeExamByExamId = async (exam_id) => {
     }
     catch (error) {
         console.log('錯誤！測驗刪除失敗，錯誤訊息為: ', error);
+    }
+}
+
+export const getAllQuestionByClassIdAndWeek = async (class_id, week) => {
+
+    try {
+
+        const response = await axios.post(
+            getAllQuestionByClassIdAndWeekAPI,
+            {
+                params: {
+                    class_id: class_id,
+                    week: week
+                },
+                withCredentials: true
+            }
+        );
+
+        return response.data;
+
+    }
+    catch (error) {
+        console.log('錯誤！題目獲取失敗失敗，錯誤訊息為: ', error);
     }
 }

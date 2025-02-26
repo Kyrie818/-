@@ -110,6 +110,8 @@ router.post('/get_examByClassId', articleCtrl.articlGetExamByClassId);
 router.post('/addExam', articleCtrl.articlAddExam);
 // 辰翰 2025/2/26 透過exam_id刪除測驗
 router.post('/removeExamByExam', articleCtrl.articlremoveExamByExam);
+// 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有題目
+router.post('/get_allQuestionByClassIdAndWeek', articleCtrl.articlGetAllQuestionByClassIdAndWeek);
 
 
 

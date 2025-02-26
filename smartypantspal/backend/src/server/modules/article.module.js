@@ -3233,6 +3233,48 @@ const removeExamByExam = (exam_id) => {
 
 }
 
+// 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有概念
+const getAllConceptByClassIdAndWeek = (class_id, week) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                DISTINCT concept_id
+              FROM
+                week_concept
+              WHERE
+                class_id = '${class_id}' AND
+                week = '${week}'
+            `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹測驗寫入失敗!!!!!!!!!!!', error);
+                  reject();
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
 
 // 辰翰 8/4
 module.exports.GetAllQuestion = GetAllQuestion;
@@ -3310,3 +3352,5 @@ module.exports.getExamByClassId = getExamByClassId;
 module.exports.addExam = addExam;
 // 辰翰 2025/2/26 透過exam_id刪除測驗
 module.exports.removeExamByExam = removeExamByExam;
+// 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有概念
+module.exports.getAllConceptByClassIdAndWeek = getAllConceptByClassIdAndWeek;

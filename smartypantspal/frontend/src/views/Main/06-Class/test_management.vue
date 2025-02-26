@@ -7,8 +7,6 @@
 
                 <h2 style="text-align: center; margin: 0px">新增測驗</h2>
 
-
-
                 <n-form
                     ref="examForm_ref"
                     :model="examForm_value"
@@ -69,6 +67,37 @@
         </n-card>
     </n-modal>
 
+    <!-- 修改測驗題目表單 -->
+    <n-modal v-model:show="show_modifyExamQuesForm">
+        <n-card style="width: 400px;">
+            <n-flex vertical>
+
+                <h2 style="text-align: center; margin-top: 0px">修改測驗題目</h2>
+            
+                <n-data-table
+                    :columns="modifyExamQuesForm_columns"
+                    :data="modifyExamQuesForm_data"
+                    v-model:checked-row-keys="modifyExamQuesForm_value.selectedQues"
+                    :rowKey="row => row.question_id"
+
+                    :bordered="true"
+                    :style="{ width: '100%' }"
+                    :width=100
+                    :max-height="250"
+                    virtual-scroll
+                    class="table_style"
+                />
+
+                <n-card style="justify-items: center; align-items: center; border: none;">
+                    <n-button @click="button_submitModifyExamQuesForm">
+                        修改
+                    </n-button>
+                </n-card>
+
+            </n-flex>
+        </n-card>
+    </n-modal>
+
     <div class="actionContainer_style">
 
         <!-- 課程選擇 -->
@@ -106,7 +135,7 @@
 <script setup>
 
     import { ref } from "vue";
-    import { getExamByClassId, getAllClass, addExam, removeExamByExamId } from "./classAPI";
+    import { getExamByClassId, getAllClass, addExam, removeExamByExamId, getAllQuestionByClassIdAndWeek } from "./classAPI";
     import { NButton, useMessage, useDialog } from "naive-ui";
 
     const message = useMessage();
@@ -160,16 +189,29 @@
         ];
     }
 
+    const show_modifyExamQuesForm = ref(false);
+    
     const examTable_columns = create_examTable_columns(
         {
             modifyQuestion(row) {
-                message.info('修改題目  ' + row.exam_id);
+                button_modifyExamQuesForm(examForm_value.value.class_id, row.week);
             },
             remove(row) {
                 remove_exam(row.exam_id);
             }
         }
     );
+
+    async function button_modifyExamQuesForm(class_id, week) {
+        
+        // 顯示修改題目表單
+        show_modifyExamQuesForm.value = true;
+
+        const result = await getAllQuestionByClassIdAndWeek(class_id, week);
+        console.log(result);
+        
+
+    }
 
     function remove_exam(exam_id) {
         dialog.warning(
@@ -331,7 +373,60 @@
         examTable_data.value = await getExamByClassId(class_id);
     }
 
+    const modifyExamQuesForm_value = ref(
+        {
+            selectedQues: []
+        }
+    )
     
+    function create_modifyExamQuesForm_columns() {
+        return [
+            { type: 'selection'},
+            { title: "概念", key: "concepts"},
+            { title: "題目內容", key: "content"},
+            { title: "答案", key: "answer"}
+        ];
+    }
+
+    const modifyExamQuesForm_columns = create_modifyExamQuesForm_columns();
+
+    const modifyExamQuesForm_data = ref(
+        [
+            {
+                question_id: 1,
+                concepts: '概念',
+                content: '題目',
+                answer: '答案'
+            },
+            {
+                question_id: 2,
+                concepts: '概念',
+                content: '題目',
+                answer: '答案'
+            },
+            {
+                question_id: 3,
+                concepts: '概念',
+                content: '題目',
+                answer: '答案'
+            }
+        ]
+    )
+
+    function button_submitModifyExamQuesForm() {
+
+        console.log(modifyExamQuesForm_value.value);
+        
+        
+
+        message.info('幹')
+    }
+
+
+
+
+
+
 
 
 

@@ -1249,7 +1249,31 @@ const articlremoveExamByExam = (req, res) => {
 
 }
 
+// 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有題目
+const articlGetAllQuestionByClassIdAndWeek = async (req, res) => {
 
+  const class_id = req.body.params.class_id;
+  const week = req.body.params.week;
+
+
+  // 根據 class_id 、week 獲取該課程該週所有概念
+  const allConcept = await articleModule.getAllConceptByClassIdAndWeek(class_id, week);
+
+  // const getPromises = allConcept.map(
+  //   concept => {
+  //     return articleModule.getAllQuestionByConcept(concept.concept_id)
+  //   }
+  // )
+
+
+
+
+  console.log(allConcept);
+  res.send(allConcept);
+
+
+
+}
 
 
 
@@ -1356,3 +1380,5 @@ module.exports.articlGetExamByClassId = articlGetExamByClassId
 module.exports.articlAddExam = articlAddExam
 // 辰翰 2025/2/26 透過exam_id刪除測驗
 module.exports.articlremoveExamByExam = articlremoveExamByExam
+// 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有題目
+module.exports.articlGetAllQuestionByClassIdAndWeek = articlGetAllQuestionByClassIdAndWeek
