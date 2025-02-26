@@ -242,17 +242,13 @@ const upload_practice_table = (insertValues) => {
 
 
 //取得題目的答案
-const GetAnswer = (SearchValues) => {
+const GetAnswer = (question_id) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => { 
       if (connectionError) {
         reject(connectionError);
       } 
       else {
-        let practice_id = SearchValues.practice_id;
-        // console.log('253', practice_id);
-        let question_id = SearchValues.question_id;
-        // console.log('255', question_id);
         let sql = 'SELECT question_id, question_type, answer FROM question_lib WHERE question_id in (?)';
         conn.query(sql, [question_id], async(error, result) => {
           if(error){

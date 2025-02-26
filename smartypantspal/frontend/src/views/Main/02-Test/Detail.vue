@@ -1,34 +1,51 @@
-// This page is used to display student test results. Includes scrolling area (displaying test questions and answers), prompt button, using QuestionCard component to display multiple choice and short
-answer questions, data request (obtaining student answer records, questions, answers and GPT evaluation results through API), permission verification.
+// This page is used to display student test results. Includes scrolling area (displaying test questions and answers),
+prompt button, using QuestionCard component to display multiple choice and short
+answer questions, data request (obtaining student answer records, questions, answers and GPT evaluation results through
+API), permission verification.
 
 <template>
     <n-flex class="body" vertical>
         <!-- Scrollable container for the main content -->
-        <n-scrollbar style="flex: 1; overflow-y: auto">
+        <n-scrollbar style="flex: 1; overflow-y: auto; height: 100%;">
             <!-- Fixed button for displaying information message -->
             <div class="fixed-button">
-                <n-button size="tiny" strong secondary circle type="info" @click="message.info('紅色框為作答錯誤的選項，綠色框為正確選項', { duration: 5e3 })">
-                    <template #icon>
-                        <n-icon><InfoIcon /></n-icon>
-                    </template>
-                </n-button>
+                <n-flex vertical>
+                    <n-button size="tiny" strong secondary circle
+                        @click="message.info('紅色框為作答錯誤，綠色框為正確，橘色框為部分正確', { duration: 5e3 })">
+                        <template #icon>
+                            <n-icon size="30px">
+                                <InfoIcon />
+                            </n-icon>
+                        </template>
+                    </n-button>
+                    <!-- <n-button size="tiny" strong secondary circle @click="exit()"  >
+                        
+                        <template #icon>
+                            <n-icon size="30px"><ExitIcon /></n-icon>
+                        </template>
+                        &nbsp;離開
+                    </n-button> -->
+                </n-flex>
             </div>
             <!-- Container for question cards -->
             <n-flex justify="space-around" size="large">
                 <n-flex class="table" vertical justify="space-around" style="margin: 20px">
                     <!-- Loop through items and render QuestionCard for each item -->
-                    <QuestionCard
-                        v-for="(item, index) in items"
-                        :key="index"
-                        :item="item"
-                        :locked="true"
-                        v-model:QuestionObj="questionObj"
-                        v-model:AnswerObj="answer_value"
-                        v-model:StudentAnswer="StudentAnswer"
-                        v-model:items="items"
-                        v-model:gpt_judge="gpt_judge"
-                    />
-                    <div style="text-align: center">-End of test-</div>
+                    <QuestionCard v-for="(item, index) in items" :key="index" :item="item" :locked="true"
+                        v-model:QuestionObj="questionObj" v-model:AnswerObj="answer_value"
+                        v-model:StudentAnswer="StudentAnswer" v-model:items="items" v-model:gpt_judge="gpt_judge"
+                        style="margin-top: 30px;" class="cards" />
+                    <div class="return-button" style="text-align: center; margin-top: 20px; font-size: 20px;">
+                        <n-button @click="exit()">
+
+                            <template #icon>
+                                <n-icon size="30px">
+                                    <ExitIcon />
+                                </n-icon>
+                            </template>
+                            &nbsp;返回
+                        </n-button>
+                    </div>
                 </n-flex>
             </n-flex>
         </n-scrollbar>
@@ -37,13 +54,13 @@ answer questions, data request (obtaining student answer records, questions, ans
 
 <script setup>
 import { ref, computed, inject } from 'vue';
-import { InformationCircleOutline as InfoIcon } from '@vicons/ionicons5';
-import { onMounted, onUnmounted } from 'vue';
-import QuestionCard from '@/components/test/QuestionCard.vue';
-import { NButton, useMessage } from 'naive-ui';
+import { InformationCircleOutline as InfoIcon, ExitOutline as ExitIcon } from '@vicons/ionicons5';
+import { onMounted, onBeforeUnmount } from 'vue';
+import QuestionCard from '@/components/practice/QuestionCard.vue';
+import { idID, NButton, useMessage } from 'naive-ui';
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
-import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI, GetGPTjudgeAPI } from '@/config/ApiRoutes';
+import { GetTestQuestionInformationAPI } from '@/config/ApiRoutes';
 
 const router = useRouter();
 const route = useRoute();
@@ -55,7 +72,7 @@ const choice_question = ref([]);
 const items = ref([]);
 const gpt_judge = ref([]);
 const totalScoreForChoiceQuestions = 100;
-
+const recordData = inject('recordData');
 const props = defineProps({
     NewPermissions: Object, // Define the type of NewPermissions as Object
     totalScoreForChoiceQuestions: Number, // Define the type of totalScoreForChoiceQuestions as Number
@@ -64,78 +81,39 @@ const class_option = defineModel('class_options');
 const type_option = defineModel('type_options');
 const validateAccess = async () => {
     //驗證當前頁面路由參數與組件內資料是否匹配
-    const { id, class: className, sessionRange, score } = route.params;
-    let totalScore = inject('totalScore');
-    const idMatches = id === props.NewPermissions.name.value.toString();
-    if (!idMatches) {
-        router.replace('/403');
-    } else {
-        try {
-            const response = await axios.get(CheckStudentTableAPI, {
-                params: {
-                    class_option: className,
-                    type_option: sessionRange,
-                    student: id,
-                },
-                withCredentials: true,
-            });
-
-            if (response.data.length === 0) {
-                router.replace({ name: '403' });
-            } else {
-                StudentAnswer.value = response.data;
-                console.log(score);
-
-                try {
-                    // 並行發送其他 API 請求
-                    const [questionResponse, answerResponse, gptJudgeResponse] = await Promise.all([
-                        axios.get(GetQuestionAPI, {
-                            params: {
-                                class_option: className,
-                                type_option: sessionRange,
-                            },
-                            withCredentials: true,
-                        }),
-                        axios.get(GetAnswerAPI, {
-                            params: {
-                                class_option: className,
-                                type_option: sessionRange,
-                            },
-                            withCredentials: true,
-                        }),
-                        axios.get(GetGPTjudgeAPI, {
-                            params: {
-                                class_option: className,
-                                type_option: sessionRange,
-                                student: id,
-                            },
-                            withCredentials: true,
-                        }),
-                    ]);
-
-                    questionObj.value = questionResponse.data;
-                    totalScore.value = score;
-
-                    answer_value.value = answerResponse.data;
-                    updateItems();
-
-                    gpt_judge.value = gptJudgeResponse.data;
-                    console.log(gpt_judge.value);
-                } catch (innerError) {
-                    console.error('Error fetching additional data:', innerError);
-                    if (innerError.response && innerError.response.status === 403) {
-                        router.replace('/403');
-                    } else {
-                        message.error('處理過程發生錯誤:額外資料獲取失敗');
-                    }
-                }
+    // const { id, practice_id } = route.params;
+    // const idMatches = id === props.NewPermissions.name.value.toString();
+    // console.log(idMatches);
+    try {
+        // console.log('enter');
+        // let question;
+        // await axios.get(GetTestQuestionIdAPI, {
+        //     params: {
+        //         test_id: recordData.value
+        //     },
+        //     withCredentials: true
+        // }).then((response) => {
+        //     question = response.data
+        // }).catch((error) => {
+        //     console.log(error);
+        // });
+        // // console.log(question);
+        // let question_array = question.map(question => question.question_id);
+        // console.log(question_array);
+        let questionResponse = await axios.get(GetTestQuestionInformationAPI, {
+            params: {
+                test_id: recordData.value,
             }
-        } catch (error) {
-            console.error('Error fetching initial data:', error);
-            message.error('處理過程發生錯誤:作答記錄獲取失敗');
-            router.push({ name: 'history' });
-        }
+        });
+        questionObj.value = questionResponse.data;
+        updateItems();
+
+    } catch (error) {
+        // console.error('Error fetching initial data:', error);
+        // message.error('處理過程發生錯誤:作答記錄獲取失敗');
+        router.replace({ name: 'record' });
     }
+
 };
 
 // Call validateAccess to fetch and validate data
@@ -151,29 +129,38 @@ function transformData(questionObj) {
         message.error('處理過程發生錯誤：資料格式異常');
         return [];
     }
-
+    // console.log(questionObj);
     return questionObj.map((item, index) => {
-        const degreeMap = { 容易: 'easy', 中等: 'medium', 困难: 'hard' };
+        // console.log(item);
         const typeMap = { 選擇題: 'radio', 簡答題: 'text' };
         let newItem = {
             original_id: item.question_id,
-            id: index + 1,
+            id: index + 1, // ID may not reflect original order due to shuffling
             question_title: item.content,
-            degree: degreeMap[item.degree],
+            // explain: item.explain,
+            answer: item.answer,
+            selectedOption: item.student_answer,
             question_type: typeMap[item.question_type],
         };
-
+        // console.log(item.explain);
         if (item.question_type === '選擇題') {
-            const parts = item.content.split(',');
-            newItem.question_title = parts[0]; // Only take the first part as the question title
-            let options = parts.slice(1).map((option, idx) => {
-                const [value, label] = option.trim().split('.'); // Trim unnecessary spaces
-                return { value: label, label }; // Set value to the option content itself
-            });
+            let options = [];
+            for (let i = 0; i < 4; i++) {
+                let index = 'option' + (i + 1);
+                let question = Object();
+                question.value = item[index];
+                question.label = item[index];
+                options.push(question);
+            }
+            // console.log(options);
+            //options = shuffleArray(options); // Shuffle options
             newItem.options = options;
-
-            // Add the original_id of choice question to choice_question
-            choice_question.value.push(item.question_id);
+        }
+        else if (item.question_type === '簡答題') {
+            newItem.correctAnswer = item.correctAnswer;
+            newItem.explain = item.explain,
+            newItem.value = item.student_answer;
+            //have_text_question = true;
         }
 
         return newItem;
@@ -184,6 +171,14 @@ function transformData(questionObj) {
 function updateItems() {
     items.value = transformData(questionObj.value); // Use transformData function to transform data
 }
+
+function exit() {
+    router.replace({ name: 'record' });
+}
+
+
+
+
 </script>
 
 <style scoped>
@@ -201,9 +196,58 @@ function updateItems() {
     }
 }
 
+@media (max-width: 1380px) {
+    .cards {
+        width: 90%;
+        margin: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .cards {
+        width: 90vw;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .cards {
+        width: 90vw;
+        font-size: 0.9rem;
+    }
+}
+
 /* Styles for the fixed button */
 .fixed-button {
+    margin-top: 15px;
+    margin-left: 5px;
     position: absolute;
-    z-index: 1000; /* Ensure the button is at the top layer */
+    z-index: 1000;
+    /* Ensure the button is at the top layer */
 }
+
+/* .n-button{
+    margin-left: 1300px;
+    margin-top: 20px;
+} */
+.exit {
+    margin-left: 930px;
+    margin-top: 663px;
+}
+
+@media (max-width: 1380px) {
+    .return-button {
+        margin-bottom: 40px;
+    }
+}
+
+
+/* 讓小屏幕更適配 */
+@media (max-width: 768px) {
+    .return-button {
+        margin-bottom: 80px;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
 </style>

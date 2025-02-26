@@ -3,6 +3,7 @@ var router = express.Router();
 var articleCtrl = require('../controllers/article.controller');
 var loginCrtl = require('../controllers/login.controller');
 var practiceCrtl = require('../controllers/practice.controller');
+var testCrtl = require('../controllers/test.controller');
 
 
 
@@ -29,6 +30,11 @@ router.get('/get_question_information', practiceCrtl.practiceGetQuestionInformat
 router.get('/get_practice_question_id', practiceCrtl.practiceGetPracticeQeuestionId);
 router.post('/upload_practice_question', practiceCrtl.practiceUploadPracticeQuestion);
 
+
+router.get('/get_test_week', testCrtl.GetTestWeek);
+router.get('/get_test_record', testCrtl.GetTestRecord);
+router.get('/get_test_question_id', testCrtl.GetTestQeuestionId);
+router.get('/get_test_question_information', testCrtl.GetTestQuestionInformation);
 
 
 
