@@ -44,20 +44,7 @@
 
                 </n-form>
 
-
-                
-
-
-
-
-
-
-
-
-
-
-
-                <n-form-item style="display: flex; justify-content: center; height: 40px;;">
+                <n-form-item style="display: flex; justify-content: center; height: 40px;">
                     <n-button @click="button_submitExamForm" >
                         確認
                     </n-button>
@@ -69,7 +56,7 @@
 
     <!-- 修改測驗題目表單 -->
     <n-modal v-model:show="show_modifyExamQuesForm">
-        <n-card style="width: 400px;">
+        <n-card style="width: 1000px;">
             <n-flex vertical>
 
                 <h2 style="text-align: center; margin-top: 0px">修改測驗題目</h2>
@@ -135,8 +122,8 @@
 <script setup>
 
     import { ref } from "vue";
-    import { getExamByClassId, getAllClass, addExam, removeExamByExamId, getAllQuestionByClassIdAndWeek } from "./classAPI";
-    import { NButton, useMessage, useDialog } from "naive-ui";
+    import { getExamByClassId, getAllClass, addExam, removeExamByExamId, getAllQuestionByClassIdAndWeek, modifyExamQues, getQestionIDsByExamID } from "./classAPI";
+    import { NButton, useMessage, useDialog, NTag } from "naive-ui";
 
     const message = useMessage();
     const dialog = useDialog();
@@ -194,7 +181,7 @@
     const examTable_columns = create_examTable_columns(
         {
             modifyQuestion(row) {
-                button_modifyExamQuesForm(examForm_value.value.class_id, row.week);
+                button_modifyExamQuesForm(examForm_value.value.class_id, row.week, row.exam_id);
             },
             remove(row) {
                 remove_exam(row.exam_id);
@@ -202,14 +189,16 @@
         }
     );
 
-    async function button_modifyExamQuesForm(class_id, week) {
-        
-        // 顯示修改題目表單
-        show_modifyExamQuesForm.value = true;
+    async function button_modifyExamQuesForm(class_id, week, exam_id) {
 
-        const result = await getAllQuestionByClassIdAndWeek(class_id, week);
-        console.log(result);
-        
+        // 設定該測驗原本已勾選的題目
+        modifyExamQuesForm_value.value.selectedQues = await getQestionIDsByExamID(exam_id)
+        // 顯示修改測驗題目表單
+        show_modifyExamQuesForm.value = true;
+        // 獲取該課程該週所有簡答題供使用者選擇
+        modifyExamQuesForm_data.value = await getAllQuestionByClassIdAndWeek(class_id, week);
+        // 設定修改測驗題目表單之 exam_id
+        modifyExamQuesForm_value.value.exam_id = exam_id;
 
     }
 
@@ -375,6 +364,7 @@
 
     const modifyExamQuesForm_value = ref(
         {
+            exam_id: null,
             selectedQues: []
         }
     )
@@ -382,7 +372,31 @@
     function create_modifyExamQuesForm_columns() {
         return [
             { type: 'selection'},
-            { title: "概念", key: "concepts"},
+            {
+                title: "概念",
+                key: "concept_names",
+                align: "center",
+
+                render(row) {
+                    const concept_names = row.concept_names.map(
+                        concept => {
+                            return h(
+                                NTag,
+                                {
+                                    style: { marginRight: "6px" },
+                                    type: "info",
+                                    bordered: false
+                                },
+                                {
+                                    default: () => concept
+                                }
+                            );
+                        }
+                    );
+                    return concept_names;
+                }
+                
+            },
             { title: "題目內容", key: "content"},
             { title: "答案", key: "answer"}
         ];
@@ -390,36 +404,18 @@
 
     const modifyExamQuesForm_columns = create_modifyExamQuesForm_columns();
 
-    const modifyExamQuesForm_data = ref(
-        [
-            {
-                question_id: 1,
-                concepts: '概念',
-                content: '題目',
-                answer: '答案'
-            },
-            {
-                question_id: 2,
-                concepts: '概念',
-                content: '題目',
-                answer: '答案'
-            },
-            {
-                question_id: 3,
-                concepts: '概念',
-                content: '題目',
-                answer: '答案'
-            }
-        ]
-    )
+    const modifyExamQuesForm_data = ref()
 
-    function button_submitModifyExamQuesForm() {
+    async function button_submitModifyExamQuesForm() {
 
-        console.log(modifyExamQuesForm_value.value);
+        // 呼叫 API 將所選題目設定到該測驗中
+        const result = await modifyExamQues(modifyExamQuesForm_value.value);
+        if(result == '題目設定成功') {
+            message.success(result);
+        }
         
+        show_modifyExamQuesForm.value = false;
         
-
-        message.info('幹')
     }
 
 

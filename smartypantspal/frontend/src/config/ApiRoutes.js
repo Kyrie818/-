@@ -100,6 +100,11 @@ var addExamAPI = BaseRoute + "/api/addExam"
 var removeExamByExamIdAPI = BaseRoute + "/api/removeExamByExam"
 // 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有題目
 var getAllQuestionByClassIdAndWeekAPI = BaseRoute + "/api/get_allQuestionByClassIdAndWeek"
+// 辰翰 2025/2/27 設定測驗題目
+var modifyExamQuesAPI = BaseRoute + "/api/modify_examQues"
+// 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
+var getQestionIDsByExamIDAPI = BaseRoute + "/api/get_qestionIDsByExamID"
+
 
 
 export {
@@ -164,5 +169,7 @@ export {
     getExamByClassIdAPI, // 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
     addExamAPI, // 辰翰 2025/2/26 寫入測驗
     removeExamByExamIdAPI, // 辰翰 2025/2/26 透過exam_id刪除測驗
-    getAllQuestionByClassIdAndWeekAPI // 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有題目
+    getAllQuestionByClassIdAndWeekAPI, // 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有題目
+    modifyExamQuesAPI, // 辰翰 2025/2/27 設定測驗題目
+    getQestionIDsByExamIDAPI // 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
 }

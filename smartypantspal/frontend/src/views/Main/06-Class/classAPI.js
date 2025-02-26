@@ -7,7 +7,9 @@ import {
     GetAllClassAPI,
     addExamAPI,
     removeExamByExamIdAPI,
-    getAllQuestionByClassIdAndWeekAPI
+    getAllQuestionByClassIdAndWeekAPI,
+    modifyExamQuesAPI,
+    getQestionIDsByExamIDAPI
 } from '@/config/ApiRoutes';
 
 export const option_regenerate = async (question, option) => {
@@ -193,5 +195,53 @@ export const getAllQuestionByClassIdAndWeek = async (class_id, week) => {
     }
     catch (error) {
         console.log('錯誤！題目獲取失敗失敗，錯誤訊息為: ', error);
+    }
+}
+
+export const modifyExamQues = async (inputValues) => {
+
+    const exam_id = inputValues.exam_id
+    const selectedQues = inputValues.selectedQues
+    
+    try {
+
+        const response = await axios.post(
+            modifyExamQuesAPI,
+            {
+                params: {
+                    exam_id: exam_id,
+                    selectedQues: selectedQues
+                },
+                withCredentials: true
+            }
+        );
+
+        return response.data;
+
+    }
+    catch (error) {
+        console.log('錯誤！題目獲取失敗失敗，錯誤訊息為: ', error);
+    }
+}
+
+export const getQestionIDsByExamID = async (exam_id) => {
+    
+    try {
+
+        const response = await axios.post(
+            getQestionIDsByExamIDAPI,
+            {
+                params: {
+                    exam_id: exam_id
+                },
+                withCredentials: true
+            }
+        );
+
+        return response.data;
+
+    }
+    catch (error) {
+        console.log('錯誤！題目獲取失敗，錯誤訊息為: ', error);
     }
 }
