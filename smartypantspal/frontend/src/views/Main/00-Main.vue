@@ -113,7 +113,7 @@
                     <template #default>
                         <!-- 聊天內容區域 -->
                         <!-- <div class="chat-container"> -->
-                            <n-scrollbar ref="scrolldown" style="height: 500px; flex-grow: 1;"  trigger="none">
+                            <n-scrollbar ref="scrolldown" style="height: 400px; flex-grow: 1;"  trigger="none">
                                 <div class="messages">
                                     <div
                                         v-for="(msg, index) in messages"
@@ -709,7 +709,7 @@ function formatDateTime(date) {
     bottom: 20px;
 }
 .n-card{
-    width:1500px;  
+    width: 500px;  
     bottom: 110px;
     right: 10px;
 }
@@ -760,11 +760,11 @@ function formatDateTime(date) {
     }
 
     .n-card {
-        height: 350px;
-        width: 200px;
+        height: 600px;
+        width: 350px;
         bottom: 85px;
     }
-
+    
     .messages {
         font-size: 8.5px;
         /* height: 220px; */
@@ -874,7 +874,7 @@ input {
     font-size: var(--global-font-size);
 }
 .helper-style {
-  width:500px; /* 設置您需要的寬度 */
+  width: 1000px; /* 設置您需要的寬度 */
   position: fixed;
   z-index: 999;
 }
