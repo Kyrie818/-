@@ -2762,22 +2762,23 @@ const UploadUserQuery = (insertValues) => {
         console.log(insertValues);
 
         // 從 insertValues 中解構需要的欄位
-        const { user_id, user_query, user_query_time } = insertValues.params;
-
+        const { user_query, user_query_time } = insertValues.params;
+        const login_id = insertValues.login_id
+        console.log(login_id)
         // 檢查輸入資料
-        if (!user_id || !user_query) {
+        if (!login_id || !user_query) {
           conn.release();
-          return reject(new Error('Missing required fields: user_id or user_query'));
+          return reject(new Error('Missing required fields: login_id or user_query'));
         }
 
         // SQL 插入語句
         const sql = `
-          INSERT INTO helper_conversation_record (user_id, user_query, user_query_time)
+          INSERT INTO helper_conversation_record (login_id, user_query, user_query_time)
           VALUES (?, ?, ?)
         `;
 
         // 執行資料庫插入
-        conn.query(sql, [user_id, user_query, user_query_time], (error, result) => {
+        conn.query(sql, [login_id, user_query, user_query_time], (error, result) => {
           if (error) {
             console.error("Error inserting data:", error);
             reject(error);
@@ -2793,17 +2794,17 @@ const UploadUserQuery = (insertValues) => {
   });
 };
 // 嘉盛 11/12 把用戶的query傳給gpt並得到回應
-const GetGptResponse = (user_id, user_query, user_query_time) => {
+const GetGptResponse = (login_id, user_query, user_query_time) => {
   return new Promise(async (resolve, reject) => {
     console.log("Triggering GPT response process...");
-    console.log(`Received parameters: user_id=${user_id}, user_query=${user_query}, user_query_time=${user_query_time}`);
+    console.log(`Received parameters: login_id=${login_id}, user_query=${user_query}, user_query_time=${user_query_time}`);
 
     try {
       // Step 1: 查詢最近3筆歷史對話，排除當前最新問題
       const sql = `
         SELECT user_query, gpt_response, user_query_time
         FROM helper_conversation_record
-        WHERE user_id = ?
+        WHERE login_id = ?
           AND user_query_time < ? -- 排除最新的這筆紀錄
         ORDER BY user_query_time DESC
         LIMIT 3
@@ -2814,7 +2815,7 @@ const GetGptResponse = (user_id, user_query, user_query_time) => {
           if (connError) {
             return reject(connError);
           }
-          conn.query(sql, [user_id, user_query_time], (error, results) => {
+          conn.query(sql, [login_id, user_query_time], (error, results) => {
             conn.release();
             if (error) {
               return reject(error);
@@ -2835,7 +2836,8 @@ const GetGptResponse = (user_id, user_query, user_query_time) => {
 
       console.log('Conversation History:', conversationHistory);
 
-      // Step 2: 呼叫 Python 腳本
+      
+
       const pythonProcess = spawn('python', ['gpt_response.py', user_query, conversationHistory]);
       // product version
       // const pythonProcess = exec(`/usr/src/app/venv/bin/python gpt_response.py '${user_query}' '${conversationHistory}' `, (error, stdout, stderr) => {
@@ -2874,7 +2876,7 @@ const GetGptResponse = (user_id, user_query, user_query_time) => {
           const updateSql = `
             UPDATE helper_conversation_record
             SET gpt_response = ?, gpt_response_time = ?
-            WHERE user_id = ? AND user_query_time = ?
+            WHERE login_id = ? AND user_query_time = ?
           `;
 
           await new Promise((resolve, reject) => {
@@ -2882,7 +2884,7 @@ const GetGptResponse = (user_id, user_query, user_query_time) => {
               if (connError) {
                 return reject(connError);
               }
-              conn.query(updateSql, [gpt_response, gpt_response_time, user_id, user_query_time], (error, result) => {
+              conn.query(updateSql, [gpt_response, gpt_response_time, login_id, user_query_time], (error, result) => {
                 conn.release();
                 if (error) {
                   return reject(error);
@@ -2915,6 +2917,180 @@ const GetGptResponse = (user_id, user_query, user_query_time) => {
     }
   });
 };
+
+// 必要的模組
+const fs = require('fs');
+const path = require('path');
+
+
+// 如果你需要資料庫pool, 假設你用的是 MySQL (請自行 import 對應的 pool)
+
+
+// 主函式
+// const GetGptResponse = (login_id, user_query, user_query_time) => {
+//   return new Promise(async (resolve, reject) => {
+//     console.log("Triggering GPT response process...");
+//     console.log(`Received parameters: login_id=${login_id}, user_query=${user_query}, user_query_time=${user_query_time}`);
+
+//     try {
+//       // Step 1: 查詢最近3筆歷史對話 (排除當前最新問題)
+//       const sql = `
+//         SELECT user_query, gpt_response, user_query_time
+//         FROM helper_conversation_record
+//         WHERE login_id = ?
+//           AND user_query_time < ?
+//         ORDER BY user_query_time DESC
+//         LIMIT 3
+//       `;
+//       const historyResults = await new Promise((resolveQuery, rejectQuery) => {
+//         pool.getConnection((connError, conn) => {
+//           if (connError) return rejectQuery(connError);
+//           conn.query(sql, [login_id, user_query_time], (error, results) => {
+//             conn.release();
+//             if (error) return rejectQuery(error);
+//             resolveQuery(results);
+//           });
+//         });
+//       });
+//       console.log('History Results:', historyResults);
+
+//       // 格式化對話歷史 (由最舊的對話開始排列)
+//       let conversationHistory = '';
+//       for (let i = historyResults.length - 1; i >= 0; i--) {
+//         const record = historyResults[i];
+//         conversationHistory += `User: ${record.user_query}\nAssistant: ${record.gpt_response}\n`;
+//       }
+//       console.log('Conversation History:', conversationHistory);
+
+//       // Step 2: 呼叫 Python 腳本，並傳入 user_query 與 conversationHistory
+//       // 依照你的錯誤訊息推測，需要往上退三層才能回到 /backend
+//       const pythonScriptPath = path.join(
+//         __dirname,
+//         '..', // modules -> server
+//         '..', // server -> src
+//         '..', // src -> backend
+//         'microsoft_graphrag',
+//         'ragtest',
+//         'query.py'
+//       );
+
+//       // 檢查檔案是否存在
+//       if (!fs.existsSync(pythonScriptPath)) {
+//         console.error('Error: Python script not found at', pythonScriptPath);
+//         process.exit(1);
+//       }
+
+//       console.log('Spawning python script:', pythonScriptPath);
+
+//       // 加上 -u 參數讓 Python 的 stdout/stderr 不被緩衝，並傳入 user_query 與 conversationHistory
+//       const pythonProcess = spawn('python', [
+//         '-u',
+//         pythonScriptPath,
+//         user_query,
+//         conversationHistory
+//       ], {
+//         cwd: path.dirname(pythonScriptPath),
+//         env: process.env
+//       });
+
+//       let result = ''; // 用來累積 Python stdout 的內容
+
+//       // 捕捉 Python stdout
+//       pythonProcess.stdout.on('data', (data) => {
+//         result += data.toString();
+//       });
+
+//       // 捕捉 Python stderr
+//       pythonProcess.stderr.on('data', (data) => {
+//         console.error('[Python error]:', data.toString());
+//       });
+
+//       // 當 Python 程式結束時
+//       pythonProcess.on('close', async (code) => {
+//         console.log(`Python process exited with code ${code}`);
+//         if (code !== 0) {
+//           return reject(new Error('Python script failed with code ' + code));
+//         }
+
+//         // Step 3: 解析 Python 輸出的 JSON
+//         try {
+//           // 假設最後一行為 JSON 格式回應
+//           const lines = result.trim().split('\n');
+//           let jsonStr = "";
+//           for (let i = lines.length - 1; i >= 0; i--) {
+//             if (lines[i].trim().startsWith('{')) {
+//               jsonStr = lines[i].trim();
+//               break;
+//             }
+//           }
+
+//           if (!jsonStr) {
+//             return reject(new Error("No JSON response found in Python output"));
+//           }
+
+//           const responseJson = JSON.parse(jsonStr);
+//           const gpt_response = responseJson.response;
+//           console.log("GPT response received:", gpt_response);
+
+//           // 取得台北時間 (自訂函式)
+//           const gpt_response_time = formatDateTime(new Date());
+
+//           // Step 4: 更新資料庫
+//           const updateSql = `
+//             UPDATE helper_conversation_record
+//             SET gpt_response = ?, gpt_response_time = ?
+//             WHERE login_id = ? AND user_query_time = ?
+//           `;
+//           await new Promise((resolveUpdate, rejectUpdate) => {
+//             pool.getConnection((connError, conn) => {
+//               if (connError) return rejectUpdate(connError);
+//               conn.query(
+//                 updateSql,
+//                 [gpt_response, gpt_response_time, login_id, user_query_time],
+//                 (error, result) => {
+//                   conn.release();
+//                   if (error) return rejectUpdate(error);
+//                   resolveUpdate(result);
+//                 }
+//               );
+//             });
+//           });
+
+//           // 全部完成，回傳 GPT 回應
+//           resolve(gpt_response);
+//         } catch (error) {
+//           console.error('Failed to parse Python script output:', error);
+//           reject(error);
+//         }
+//       });
+
+//     } catch (err) {
+//       reject(err);
+//     }
+
+//     // 格式化台北時間 (自訂函式)
+//     function formatDateTime(date) {
+//       const d = new Date(date);
+//       const taipeiTime = new Date(
+//         d.toLocaleString('en-US', { timeZone: 'Asia/Taipei' })
+//       );
+//       const year = taipeiTime.getFullYear();
+//       const month = `0${taipeiTime.getMonth() + 1}`.slice(-2);
+//       const day = `0${taipeiTime.getDate()}`.slice(-2);
+//       const hour = `0${taipeiTime.getHours()}`.slice(-2);
+//       const minute = `0${taipeiTime.getMinutes()}`.slice(-2);
+//       const second = `0${taipeiTime.getSeconds()}`.slice(-2);
+//       return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+//     }
+//   });
+// };
+
+
+
+
+
+
+
 
 
 

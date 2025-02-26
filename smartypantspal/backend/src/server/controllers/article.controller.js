@@ -877,24 +877,34 @@ const articlModifyQuesVerification = (req, res) => {
 }
 // 嘉盛 11/11 上傳小幫手用戶的query
 const articlUploadUserQuery = (req, res) => {
+  // 先從 req.body 取得 insertValues
   const insertValues = req.body;
-  articleModule.UploadUserQuery(insertValues).then((result) => {
-    res.send(result);
-  }).catch((error) => {
-    res.send(error);
-  })
+
+  // 把 req.session.login_id 加入到 insertValues 物件中
+  insertValues.login_id = req.session.login_id;
+
+  // 接著呼叫 articleModule.UploadUserQuery
+  articleModule.UploadUserQuery(insertValues)
+    .then((result) => {
+      res.send(result);
+    })
+    .catch((error) => {
+      res.send(error);
+    });
 }
 
 // 嘉盛 11/12 把用戶的query傳給gpt並得到回應
 const articlGetGptResponse = (req, res) => {
-  const user_id = req.body.params.user_id;
+  console.log("controller")
+  console.log(req.session.login_id)
+  const login_id = req.session.login_id;
   const user_query = req.body.params.user_query;
   const user_query_time = req.body.params.user_query_time;
-  console.log(user_id)
+  console.log(login_id)
   console.log(user_query)
   console.log(user_query_time)
 
-  articleModule.GetGptResponse(user_id, user_query, user_query_time)
+  articleModule.GetGptResponse(login_id, user_query, user_query_time)
     .then(
       (result) => {
         res.send(result);

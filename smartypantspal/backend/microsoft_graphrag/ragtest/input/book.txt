@@ -1,0 +1,715 @@
+﻿WEEK4:Convolutional Neural 
+Network CNN 介紹我們如何分辨 
+● 許多特徵能讓我們分辨狗和貓 
+● 鬍鬚、臉型、眼睛、毛、顏色等等 
+● 模型可以分辨這些特徵嗎？ 
+CNN 特徵偵測器 
+ 上邊偵測器 
+左邊偵測器 右邊偵測器 
+下邊偵測器 用CNN 預測 
+Convolution ( 卷積)Convolution 運算
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02 1-1
+-11 3
+2 1 1* =Convolution 運算
+Input image Filter or Kernel Output or feature map 1x00x11x00 1
+1x10x00x-11 1
+0x01x11x00 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02 
+ 
+ * =(1 × 0) + (0 × 1) + (1 × 0) + (1 × 1) + (0 × 0) + (0 × −1) + (0 × 0) + (1 × 1) + (1 × 0) = 2 Convolution 運算
+Input image Filter or Kernel Output or feature map 10x01x10x01
+10x10x01x-11
+01x01x10x00
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02 1 
+ 
+ * =(0 × 0) + (1 × 1) + (0 × 0) + (0 × 1) + (0 × 0) + (1 × −1) + (1 × 0) + (1 × 1) + (0 × 0) = 1 Convolution 運算
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02 1-1
+ 
+ * =Convolution 運算
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02 1-1
+-11 3
+2 1 1* =特徵偵測 
+●Filter or kernel 特徵偵測器 
+●Feature map = 偵測結果 
+1 0-1
+1 0-1
+1 0-1= Vertical edge detector Vertical edge detector 
+Input image Filter or Kernel Output or feature map 1 1 0 0 0
+1 1 0 0 0
+1 1 0 0 0
+1 1 0 0 0
+1 1 0 0 01 0-1
+1 0-1
+1 0-13 3 0
+3 3 0
+3 3 0* =各種 feature map 
+Filters 長怎樣？ 
+計算 feature map 的大小 
+5 x 5 
+n x n 3 x 3 
+f x f3 x 3 
+m x m 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02 1-1
+-11 3
+2 1 1* =Feature Map Size = n − f + 1 = m 
+Feature Map Size = 5 − 3 + 1 = 3 如何分類  image 
+如何分類  image 
+Convolution demo 
+https://deeplizard.com/learn/video/YRhxdVk_sIs 
+Convolution on Color Images 如何計算彩色  image 的 convolution 
+我們可以調整不同頻道的  filter 來關注某個顏色的特徵 計算 feature map size 
+計算 feature map size 
+(n × n × nc) * ( f × f × nc) = (n − f + 1) × (n − f + 1) × nf 
+(5 × 5 × 3) * (3 × 3 × 3) = 3 × 3 × 2 Parameters for convolution filter Convolution filter 有哪些超參數 
+●Kernel size (k x k) 
+●Depth 
+●Padding 
+●Stride Kernel size 
+Depth 
+●Channels 
+●Filters / kernels 
+Padding 
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02 1-1
+-11 3
+2 1 1* =隨著convolution 次數增加 .....
+如何避免 image 變太小 
+0000000
+0101010
+0100110
+0011000
+0100100
+0001100
+00000000 1 0
+1 0-1
+0 1 0* =
+Input image Filter or Kernel 如何避免 image 變太小 
+0000000
+0101010
+0100110
+0011000
+0100100
+0001100
+00000000 1 0
+1 0-1
+0 1 02
+* =
+Input image Filter or Kernel Output or feature map 如何避免 image 變太小 
+0000000
+0101010
+0100110
+0011000
+0100100
+0001100
+00000000 1 0
+1 0-1
+0 1 021
+* =
+Input image Filter or Kernel Output or feature map 如何避免 image 變太小 
+0000000
+0101010
+0100110
+0011000
+0100100
+0001100
+00000000 1 0
+1 0-1
+0 1 021-1
+* =
+Input image Filter or Kernel Output or feature map 如何避免 image 變太小 
+Input image Filter or Kernel Output or feature map 0000000
+0101010
+0100110
+0011000
+0100100
+0001100
+00000000 1 0
+1 0-1
+0 1 021-122
+-11321
+21112
+11102
+20231* =Feature Map Size = n − f + 1 = m 
+Feature Map Size = 7 − 3 + 1 = 5 為什麼需要 padding? 
+● 當使用較深的模型時，避免 feature map 持續變小 
+● 增加角落的 pixel 的貢獻 
+1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 0只做一次 convolution 
+好幾次 convolution Stride 
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02 
+ 
+ * =當stride = 1 Stride 
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02 1 
+ 
+ * =當stride = 1 Stride 
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02 1-1
+-11 3
+2 1 1* =當stride = 1 Stride 
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02
+* =當stride = 2 Stride 
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02-1
+ * =當stride = 2 Stride 
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02-1
+2 * =當stride = 2 Stride 
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02-1
+2 1 * =當stride = 2 使用不同 stride 
+● 增加模型訓練效率 
+● 減少重複使用相同的 pixel
+● 控制feature map 的大小 計算feature map 大小
+Input image Filter or Kernel Output or feature map 1 0 1 0 1
+1 0 0 1 1
+0 1 1 0 0
+1 0 0 1 0
+0 0 1 1 00 1 0
+1 0-1
+0 1 02-1
+2 1 * =Stride = 2 
+Padding = 0 
+計算feature map 大小Stride = 1 
+Padding = 1 
+Input image Filter or Kernel Output or feature map 0000000
+0101010
+0100110
+0011000
+0100100
+0001100
+00000000 1 0
+1 0-1
+0 1 021-122
+-11321
+21112
+11102
+20231* =
+Activation layer ReLU Activation layer ReLU 
+ReLU 
+● 將負數轉為 0
+● 保留正數 
+對feature map 使用ReLU 
+Output or feature map 2 1-1
+-11 3
+2 1 12 1 0
+0 1 3
+2 1 1使用ReLU 後的feature map 
+Pooling layer Pooling layer 
+Pooling 
+● 減少feature map 的大小 
+● 在不丟失重要資訊的情況下減少訓練參數 
+● 也叫Subsampling or Downsampling How max pooling works 
+About pooling 
+● 常使用的 pooling layer: 2x2 kernels, strides = 2, no padding 
+●Feature map size = ½ input size 
+● 其他pooling 方法： average pooling, sum pooling 為什麼 pooling 有用
+為什麼 pooling 有用
+● 相鄰的 pixel 通常具有相似的特徵 ( 尤其是初期的 layer) 
+● 避免模型受到微小特徵差異的影響 
+● 在不丟失重要資訊的情況下減少訓練參數 
+● 太大的 stride 會丟失重要資訊 Fully connected layers Fully connected layers 
+Fully connected layers 
+●FC layer 上的所有點都和下一層的每個點連接 
+● 也叫Dense layer Softmax layer Softmax layers 
+Softmax layer 
+Softmax 
+layer Softmax layer 
+Putting together 簡易CNN 
+A 4 layer CNN for MNIST 
+計算參數量 參數vs 超參數 
+● 參數 (parameter) 
+○ 需要在訓練過程中讓模型去學習的變數 
+○ 又叫可學習的參數或權重 (weights) 
+○ 隱藏層中的 convolutional layer 和fully connected layer 都有權重 
+● 超參數  (hyperparameter) 
+○ 在訓練開始前由我們手動設定 
+○ 例如：節點數、 activation function Conv layer 上的參數量 
+Decided by kernel size, depth, and number of 
+filters 
+For one filter: 
+(weight * width * depth) + bias 
+= (3 * 3 * 3) + 1 = 10 
+For 16 filters: 
+((weight * width * depth) + bias) * Nf
+= ((3 * 3 * 3) + 1) * 16 = 160 Simple CNN 的參數量 
+Conv_1: 
+((Height × Width × Depth) + bias) × Nf 
+((3 × 3 × 1) + 1) × 32 = 320 
+Conv_2: 
+((Height × Width × Depth) + bias) × Nf 
+((3 × 3 × 32) + 1) × 64 = 18,496 
+沒有可訓練的參數的層： 
+ReLU, Max Pool, Flatten 
+FC:
+(Length + bias) × Nnodes 
+(9216 + 1) × 128 = 1,179,776 
+Final output (FC): 
+(Length + bias) × Nnodes 
+(128 + 1) × 10 = 1,290 
+Simple CNN 的參數量 
+Conv_1: 
+((Height × Width × Depth) + bias) × Nf 
+((3 × 3 × 1) + 1) × 32 = 320 
+Conv_2: 
+((Height × Width × Depth) + bias) × Nf 
+((3 × 3 × 32) + 1) × 64 = 18,494 
+沒有可訓練的參數的層： 
+ReLU, Max Pool, Flatten 
+FC:
+(Length + bias) × Nnodes 
+(9216 + 1) × 128 = 1,179,776 
+Final output (FC): 
+(Length + bias) × Nnodes 
+(128 + 1) × 10 = 1,290 
+Total = 320 + 18496 + 1179776 + 1290 = 1,199,882 為什麼 CNN 有用？ 如果使用一般的神經網絡 
+● 一張28 x 28 的灰階圖片有 784 個pixels 
+● 參照CNN 裡的Conv_1: 
+32 filters for 26 x 26 feature maps 
+= 21,632 nodes 
+● 參數量  = 784 * 21632 = 16,959,488 ( 一層)
+●Conv_1 參數量： 320
+如果使用一般的神經網絡 
+● 無法擴展到資料量大的輸入  
+Ex: 320 x 320 
+●Overfitting 
+CNN 的優點 
+Parameter sharing: 
+一個filter 的參數可以用在
+image 的不同地方 
+Sparsity of connection: 
+在不丟失重要資訊的情況下捨
+棄一些 pixels 
+Invariance: 
+特徵可以出現在各個位置 CNN 背後的假設 
+● 低階的特徵會靠比較近 
+● 特徵可以出現在不同位置 
+● 高階的特徵是由低階特徵組成 
+訓練CNN Conv filter 學到了什麼 
+前面的層學低階的特徵 
+Ex: 邊緣、線條 
+靠中間的層學中階的特徵 
+Ex: 眼睛
+後面的層學高階的特徵 
+Ex: 鳥、花 Filter 是如何學習的？ 
+● 隨機初始 權重 (weights) 
+● 將單張或多張圖片 前向傳遞  (forward propagation) 
+● 計算 誤差
+● 使用 反向傳遞  (backward propagation) 和梯度下降來更新權重 
+● 傳遞更多圖片  (one epoch )
+● 反覆執行 ，直到訓練損失達到滿意程度 訓練過程 
+訓練過程 
+需要一個方法來告訴模型結果好壞 Loss function Cross entropy 
+進一步細分 
+●Binary cross entropy -> binary class 
+●Categorical cross entropy -> multiclass 
+Cross entropy: 計算兩個機率分佈間的差異 
+正確 值 預測 值其他loss functions 
+● 迴歸任務  (regression): Mean square error (MSE) 
+○Mean Square Error (MSE) = ( 目標 - 預測)2
+● 更多： 
+○L1, L2 
+○Hinge Loss 
+○Mean Absolute Error (MAE) 
+Backward propagation Backward propagation ( 反向傳遞 )
+稍微增加 W5 到0.6001 或稍微減少到 0.5999 ，哪個才能減少訓練損失 Chain rule 
+假設有兩個函式 y = f(u) ，u = f(x) ，則y 的導數為 
+If y is the total loss and x is a weight, then dy/dx = the gradient of x 
+Backward propagation details: https://www.youtube.com/watch?v=iyn2zdALii8 Example 
+稍微改變 W5 會對訓練損失影響多
+少？
+ET = 總訓練損失 W5 = W5old 
+Gradient descent Loss function 
+● 使用反向傳遞更新參數 
+○wx + b 
+● 找到一組 產 生最低訓練損失的參數 
+● 更新的過程就是 梯度下降  (gradient descent) 
+Gradient descent details: https://www.youtube.com/watch?v=sDv4f4s2SB8 Gradient descent 
+● 稍微改變 W 會對損失 E 影響多少？ 
+● 如果gradient 為正數，代表損失隨著權重增加而增加 
+● 如果gradient 為負數，代表損失隨著權重增加而減少 
+●Gradient 的 值 會告訴模型該往哪邊移動 
+If gradient becomes 0 
+●Gradient 為0 代表我們達
+到低點了 
+●Good or bad? 
+Local minimum 
+Global minimum Step size is important 
+Learning rate 
+● 𝜆 is learning rate 
+●Learning rate 決定我們更新的步幅 
+● 找到最佳的 learning rate 可以避免模型卡在區域最佳解以及超過全域最佳解 W5 = W5old 
+Gradient descent 的方法 
+●Batch gradient descent - 每次看完全部資料才更新權重 
+○ 增加計算資源以及時間 
+●Stochastic gradient descent - 每次看完一筆資料就更新權重 
+○ 計算很快 
+○ 不穩定且有可能訓練很久 
+●Mini-batch gradient descent - 每次看完一批資料就更新權重 
+○ 增加訓練速度並達到 global minimum 
+○Batch size → 8~256 Gradient descent 的問題 
+● 需要決定 learning rate 
+● 使用固定的 learning rate 容易使模型卡在區域最佳解以及超過全域最
+佳解Solution 
+●Momentum 
+●Learning rate schedule 
+Source: https://ithelp.ithome.com.tw/articles/10276342 Quiz next week 
+●Scope: CNN 
+●Paper based (bring a pen!) Implementation 
+Download notebook at: 
+https://github.com/albert831229/nchu-computer-vision/tree/main/113/day 
+
+WEEK6:進階影像視覺模型 
+授課老師 : 楊景明 LeNet 
+LeNet 
+●It was developed for handwritten digit recognition for US zip codes (MNIST) 
+●Introduced in 1995 LeNet Architecture 
+Source: http://yann.lecun.com/exdb/publis/pdf/lecun-01a.pdf 
+● 兩個 convolution layers 和 Max Pool (subsampling of 2x2 kernel and stride 2) 
+● 第一個  Conv layer 有 6 個大小為  5x5 的 filters/kernels (stride 1, padding 0) 
+● 第二個  Conv layer 有 16 個大小為  5x5 的 filters/kernels (stride 1, padding 0) 
+● 做完第二次  Max Pool 後, 把 5x5x16 layer 攤平成  400 個節點並連接到第一個有  120 個節點的  
+FC layer ，再接另一格有  84 個節點的  FC layer ，再接最後有  10 個節點的輸出層  (10 classes) 
+●LeNet 在 MNIST 資料上達到  99.3% Accuracy AlexNet 
+●Introduced in 2012 (17 years after LeNet) 
+●Winner of ILSVRX in 2012 
+● 共有 8 層：前  5 層為Convolutional Layers ，後 3 層為 FC Layers 
+● 超過 60 Million parameters 並使用兩個  GPU 訓練了超過一個禮拜 AlexNet Architecture 
+VGGNet 
+●Introduced in 2014 
+●Achieved 92.7% top-5 Accuracy  in ImageNet (1000 classes) 
+●VGG16 has 13 Conv Layers with 3 FC Layers 
+●VGG19 has 16 Conv Layers with 3 FC Layers VGGNet 
+Source: https://www.researchgate.net/figure/Network-structures-of-VGG16-top-and-VGG19-bottom_fig9_343137490 ●VGG 是按照我們現在認為的  “ 典型CNN” 結構
+所設計，也就是在多個  Conv Layers 後接 
+Pooling Layer 
+●Filters/Feature Maps 的數量逐漸增加，直到  
+FC Layers 
+龐大的參數量 
+Source: https://arxiv.org/pdf/1409.1556.pdf ●High accuracy, but very slow to 
+trainVGGNet 優缺點 
+優點： 
+●“ 深度” 網路設計 
+● 規範的結構 缺點： 
+● 計算需求大 
+● 參數冗餘 
+ResNet 
+一般的 CNN 
+● 線性順序的序列 
+● 當模型很深時，效能會下降 
+Exploding and Vanishing Gradients 
+● 在具有  N 層的深度網路中，必須將  N 個導數相乘才能執行梯度更新 
+● 如果導數很大，梯度會呈指數增長或 “ 爆炸”
+● 同樣，如果導數很小，它們就會呈指數下降或 “ 消失”
+如何解決 
+如何解決 
+● 將前一層的輸入連接到前一層的輸出 Why Does ResNets Work? (Mathematics) 
+)●ResNet34 和 ResNet50 具有
+多個連續的  3x3 卷積層，具有
+不同大小特徵圖（ 64 、128 、
+256 、512 ），每  2 個卷積會繞過
+一次
+● 它們的輸出尺寸保持不變
+（padding=1, stride =1 ）
+●ResNet 由多個  residual units 
+建構，並具有多種不同層數
+：18 、34 、50 、101 、152 和 
+1202 
+● 只需要少量甚至不需要  FC 
+Layers ，因此能 夠 使模型更深，
+學習更多特徵 ResNet 優缺點 
+優點： 
+● 有效訓練深層網絡 
+● 更好的性能 
+● 模型擴展性強 缺點： 
+● 計算需求大  (due to 
+deep structure) 
+● 結構複雜  (for mobile 
+or embedding 
+devices) 
+MobileNet 
+●Introduced in 2017 
+●MobileNet 是輕量版的  CNN ，為了能 夠 被用在嵌入式裝置或手機 
+● 好的 CNNs 非常龐大（很難放入嵌入式裝置或手機） 
+● 推論 (Inference) 速度相對較慢  (i.e. forward propagation) MobileNet Use Cases 
+Source: https://arxiv.org/pdf/1704.04861.pdf 針對行動 / 嵌入裝置的  CNNs 
+● 行動或嵌入式系統通常具有較低的運算能力，因為它們成本低廉且節能 
+● 在這些系統上使用  CNNs 需要： 
+○ 訓練較小的模型 
+○ 壓縮模型 
+●MobileNet 透過使用以下方式實現了適合手機的模型： 
+○Depthwise Separable Convolutions 
+○Two Hyper-Parameters 一般 CNNs 的 Convolutions 
+●12x12x3 的輸入圖片與  5x5x3 的 
+Kernel 卷積 產 生大小為  8x8x1 的
+特徵圖 
+● 當步幅為  1 ，我們必須執行  5 * 5 
+* 3 * 64 次操作 
+● 如果我們有  128 個過濾器，結果
+是 75 * 64 * 128 = 614,400 Depth Wise Convolutions 
+● 我們使用  3 個 5x5x1 的 Kernel ，並將
+每個 Kernel 與輸入圖片  (12x12x1) 
+中的單一頻道相乘 
+● 得到 8 x 8 x 3 的特徵圖 
+● 接著使用  Pointwise Convolutions 來
+得到相同的輸出形狀 
+○ 將輸出乘以  1x1x3 層
+○ 將執行  64 次，並得到  8x8x1 輸
+出 
+○ 對輸出進行 線性組合 
+5 x 5 x 3 * 64 = 75 * 64 = 4,800 
+3 x 64 x 128 = 24,576 
+4800 + 24,576 = 29,376 Operations 
+● 大約減少了  20 倍的操作 Two Hyper Parameters 
+●MobileNet 也透過兩個超參數來有效的降低模型大小 
+●Width Multiplier ： 縮減每一層的深度  (filters 數量)
+●Resolution Multiplier ：減少輸入影像的大小，從而減少每個後續層的大小 MobileNet 優缺點 
+優點： 
+● 輕量級 
+● 高效的卷積操作 
+● 靈活性：可調整 width 
+multiplier 和 
+resolution multiplier 缺點： 
+● 準確度相對較低 
+Inception Network 
+● 我們知道 CNN 涉及大量參數調整 
+●Filter Sizes, stride, depth, padding, FC layers etc. 
+●Inception 希望解決  Filter Size 的選擇問題 Inception Network 
+●The Inception V1 (a.k.a GoogleLeNet) Network was introduced by Google in 
+2014 
+● 它在 ImageNet (ILSVRC14) 競賽中取得了最佳的表現 
+使用不同的  Filter Size 
+●Inception Network 讓我們可以同時使用幾種不同大小的  Conv Filters 
+● 使用 ‘same’ padding 和 stride=1 來保持尺寸大小的一致性 
+● 我們可以執行所有大小的  Filters ，甚至是  Max Pool ，然後將它們堆疊在一起 
+● 這使得模型能 夠 學習高階和低階特徵的組合 Heavy Computation 
+Heavy Computation 
+●Use 1x1 Convolutions to reduce the computation cost 使用 Bottleneck Layer 
+● 先縮小再放大 
+● 少了 10 倍的計算成本，現在為  2.4M + 10M = 12.4M ，而之前為  
+120M 
+Inception Block 
+Inception Design 
+Stem Inception Block Auxiliary Classifier ( 非每個版本都有 )Fun Fact: Why is Called Inception 
+● 作者在論文裡引用了這個迷因，並提到需要使用更深的 CNN 
+●Inception Network 讓我們能 夠 非常有效地使用更深的網絡 Inception Network 優缺點 
+優點： 
+● 多尺度特徵提取能力 
+● 高效的計算資源利用  
+(through 1x1 conv) 
+● 深層網絡的可訓練性  
+(e.g. auxiliary 
+classifier) 缺點： 
+● 結構較為複雜 
+● 難以移植到資源有限
+的設備 
+● 參數和架構選擇複雜 
+SqueezeNet 
+●Introduced in 2016 
+● 希望在維持相同  accuracy 情況下，使用較小的  CNN 架構
+○ 在分佈式訓練期間，較小的  CNN 只需要少量的 communication across servers 
+○ 較小的  CNN 可以使用更少的頻寬來透過雲端更快地更新模型 
+○ 較小的  CNN 更適合部署在嵌入式系統 
+● 它的參數比  AlexNet 少 50 倍，執行速度快  3 倍SqueezeNets Architectural Design Strategies 
+● 將 3x3 過濾器替換為  1x1 - 參數比  3x3 過濾器少  9 倍
+● 將輸入到  3x3 Filters 的頻道數減少  - 每層中參數的數量為（輸入頻道  * Filters 數 
+* 3 * 3 ）
+● 晚一點才在網路中進行  Downsampling ，以便卷積層具有更大的  Feature Maps Fire Module - Squeeze and Expand Layers 
+●Fire Module 由以下部分組成： squeeze 
+convolution layer （只有 1×1 filter ），送入 expand 
+layer ，expand layer 混合了 1×1 和3×3 
+convolution filters 
+●Fire module 中有三個可調維度（超參數）
+：s1×1 、e1×1 和e3×3 。
+●s1×1 ：squeeze layer 中1×1 filter 的數量。 
+●e1×1 和 e3×3: expand layer 中1×1 和3×3 filter
+的數量 
+● 當使用  Fire Module 時，我們將 s1×1 設定為小
+於（e1×1+e3×3 ），因此 squeeze layer 有助於限
+制 3×3 Filters 的input channel 數量
+Fire Module with hyperparameters: 
+s1x1 = 3, e1x1 = 4, and e3x3 = 4 
+SqueezeNet 
+SqueezeNet (Left), SqueezeNet with simple bypass 
+(Middle), SqueezeNet with complex bypass (Right) ● 完整的  SqueezeNet 架構由
+一個獨立的  Conv Layer 和
+後面的  8 個 Fire Module 組
+成SqueezeNet Performance 
+SqueezeNet 優缺點 
+優點： 
+● 極小的模型大小 
+● 相對高的分類性能 
+● 方便移植到低資源設
+備缺點： 
+● 性能略低於更大的網
+絡 (compared to 
+VGGNet, Resnet) 
+● 特徵提取能力有限  
+(e.g. space feature) 
+● 相對難以擴展到更
+大、更深的網路  
+(compared to 
+Resnet, DenseNet) 
+EfficientNet 
+●Introduced in 2019 
+●Motivation behind EfficientNet 
+○CNN 通常以固定的資源成本進行設計，然後進行擴展  (e.g. ResNet-18 to 
+ResNet-200) 
+○ 透過增加深度（層數）或寬度（ Filters 數量）來實現縮放 
+○ 實驗通常很繁瑣，需要手動調整並不容易達到最優結果 
+● 我們需要一種更有原則的方法來擴展  CNN 
+●Compound scaling and EfficientNet-B0 Compound Scaling 
+● 使用一組固定的縮放係數統一縮放每個維度（寬度、深度、解析度） 
+○depth=αϕ, width=βϕ, resolution=γϕ
+●EfficientNet 系列模型能 夠 達到 state-of-the-art accurary ，並且效率提高  10 倍
+● 研究人員研究了放大不同維度的影響。 
+● 結果發現，平衡所有維度的縮放會帶來最佳的整體效能 Grid Search ( 網格搜尋 )
+● 使用網格搜尋尋找在固定資源（例如  2 倍以上的  FLOPS ）下，對  Baseline 
+Network 進行不同維度縮放之間的關係 
+● 找到每個維度最合適的縮放係數 
+● 針對這個固定資源，應用係數將  Baseline Network 擴大到所需的目標模型大小 
+EfficientNet-B0 Architecture 
+● 複合縮放方法可以應用於任何  CNN （例如  MobileNet 的準確率提高了  1.4%
+，ResNet 提高了  0.7% ）
+● 模型縮放的有效性在很大程度上取決於  Baseline Network 
+●EfficientNet-B0 是使用  Google 的 (NAS, Neural Architecture Search) 技術設 計
+○ 目的是找到一個在計算資源和性能之間達到平衡的高效卷積神經網路 
+○ 使用了  MobileNetV2 的 MBConv （Mobile Inverted Bottleneck Convolution ）
+○MBConv ≈ depthwise convolution + pointwise convolution + skip connection EfficientNet Architecture 
+EfficientNet Performance 
+EfficientNet 優缺點 
+優點： 
+● 更高的性能 / 計算效率
+比
+● 適應多種應用場景  
+(B0~B7) 缺點： 
+● 設計相對複雜  (e.g. 
+rely on NAS) 
+● 模型訓練難度  
+(especially for B6, 
+B7)
+● 特定於影像分類的優
+化
+DenseNet 
+●ResNet but better 
+●Densely connected convolutional neural networks 
+●Introduced in 2016 and won Best Paper Award at 2017 CVPR conference 
+●It was able to attain higher accuracy than ResNet with fewer parameters 
+Motivations 
+●Training Deep CNNs is problematic due to vanishing gradients 
+● 因為深度網路的路徑變得很長，梯度在完成路徑之前就變為零（ vanish ）
+●DenseNets 透過使用  “Collective Knowledge” 的概念來解決這個問題，其中每
+一層都接收來自所有先前層的信息 Classical CNN 
+ResNet Conolution 
+DenseNet Architecture - Dense Block 
+● 每層接收來自所有先前層的信息 
+● 同一個  Dense Block 裡的特徵圖大小不變 DenseNet Composition Layer 
+● 基本 DenseNet Composition Layer 包含 Batch Norm 、ReLU 和 3x3 Conv 
+Layer Bottleneck Layer 
+●BN-ReLU 1x1 Conv is done before BN-ReLU 3x3 Layer Multiple Dense Blocks with Transition Layers 
+● 使用 1x1 Conv 和 2x2 Average Pooling 作為兩個連續密集區塊之間的 “ 過渡層 ”DenseNet Performance 
+●DenseNet-B - DenseNets with a bottleneck layer 
+●DenseNet-BC - Bottleneck + Compression (C) Factor theta (Controls the feature map reduction) DenseNet 優缺點 
+優點： 
+● 減少梯度消失問題 
+● 促進特徵重用 
+● 更小的參數量 缺點： 
+● 高 內 存需求  ( 需保存
+之前所有層的輸出 )
+● 計算代價較高  (≠ 參數
+量)
+ImageNet 
+● 目前世界上最大的標記影像資料集 
+Source: https://www.image-net.org/ ImageNet - ILSVR 
+●The most highly-used subset of ImageNet is the ImageNet Large Scale Visual 
+Recognition Challenge (ILSVRC) 2012-2017 image classification and 
+localisation dataset 
+● 此資料集涵蓋  1000 個物件類別，包含  1,281,167 個訓練影像、 50,000 個驗證影
+像和 100,000 個測試影像。  此子集可在  Kaggle 上使用 
+● 它是評估新的  CNN 模型時最常用的基準 What Makes ImageNet so Good? 
+●Size
+Source: https://www.image-net.org/static_files/files/imagenet_ilsvrc2017_v1.0.pdf WordNet Hierarchy 
+Source: https://www.image-net.org/static_files/files/imagenet_ilsvrc2017_v1.0.pdf 幫助 AI 理解圖片裡的資訊 
+Source: https://www.image-net.org/static_files/files/imagenet_ilsvrc2017_v1.0.pdf Current State of Art Performance 
+●https://paperswithcode.com/sota/image-classification-on-imagenet Rank-N or Top-N Accuracy 
+●Rank-N Accuracy 是一種具有更多空間的評估分類器準確性的方法 
+● 有時候分類器仍然做得很好，但如果我們只 查 看最上面的預測類別，則不會反映
+出來
+●Rank-N Accuracy 考慮機率最高的前  N   個類別 
+Implementation 
+Download notebook at: 
+https://github.com/albert831229/nchu-computer-vision/tree/main/113/day 

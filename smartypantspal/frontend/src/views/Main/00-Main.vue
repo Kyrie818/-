@@ -408,7 +408,7 @@ const messageRefs = ref([]);
 import { marked } from "marked";
 const sendMessage = async (e) => {
     e.preventDefault();
-    console.log("13231")
+    console.log("11111")
     // if(Event.key!=='ENTER'){return}
     // 1. 檢查用戶輸入是否為空
     if (newMessage.value.trim()) {
@@ -430,7 +430,6 @@ const sendMessage = async (e) => {
             // 4. 上傳用戶訊息到資料庫
             await axios.post(UploadUserQueryAPI, {
                 params: {
-                    user_id: props.NewPermissions.name.value,
                     user_query: messageContent,
                     user_query_time: formatDateTime(date)
                 }
