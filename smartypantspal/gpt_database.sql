@@ -313,7 +313,7 @@ CREATE TABLE inquiry_response
 -- 小幫手 --
 CREATE TABLE IF NOT EXISTS `helper_conversation_record` (
   `conversation_id` int(11) NOT NULL AUTO_INCREMENT,
-  `user_id` text DEFAULT NULL,
+  `login_id` text DEFAULT NULL,
   `user_query` text DEFAULT NULL,
   `gpt_response` text DEFAULT NULL,
   `user_query_time` datetime DEFAULT NULL,
