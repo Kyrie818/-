@@ -35,9 +35,9 @@
 </template>
 
 <script setup>
-import Button from '@/components/practice/SideMenu/Button.vue';
-import Timer from '@/components/practice/SideMenu/Timer.vue';
-import Score from '@/components/practice/SideMenu/Score.vue';
+import Button from '@/components/test/SideMenu/Button.vue';
+import Timer from '@/components/test/SideMenu/Timer.vue';
+import Score from '@/components/test/SideMenu/Score.vue';
 import { h, computed, ref, onBeforeUnmount, onMounted, inject, watch } from 'vue';
 import { NIcon } from 'naive-ui';
 import { useRoute } from 'vue-router';

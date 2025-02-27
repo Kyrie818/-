@@ -22,7 +22,7 @@ import { ExitOutline as LogInIcon} from '@vicons/ionicons5';
 import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
 import { useMessage, useDialog } from 'naive-ui';
-import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI, UpdatePracticeRecordAPI, UploadPracticeRecordAPI, UploadPracticeQuestionAPI } from '@/config/ApiRoutes';
+import { GetTestQuestionAPI, UploadTestRecordAPI, GetSingleTestRecordAPI } from '@/config/ApiRoutes';
 
 // Initialize message and router utilities
 const message = useMessage();
@@ -43,15 +43,15 @@ const currentIndex = inject('currentIndex');
 const answeredQuestions = inject('answeredQuestions');
 const theme = inject('theme');
 const bothSelected = inject('bothSelected');
-const isDisabled = computed(() => route.path !== '/main/practice/question' );
+const isDisabled = computed(() => route.path !== '/main/test/question' );
 let start_time = inject('start_time');
-let practice_id = inject('practice_id');
+let test_id = inject('test_id');
 // console.log(practice_id.value);   
 let question_array;
 
 onMounted(() => {
-    if (route.path === '/main/practice/question') {
-        router.replace('/main/practice/record');
+    if (route.path === '/main/test/question') {
+        router.replace('/main/test/record');
     }
 });
 
@@ -59,74 +59,50 @@ onMounted(() => {
 let questionLength = 0;
 // Handler for starting the quiz 
 const practice = async() => {
-    if(route.path.includes('/question')){
-        updateRecord();
-    }
     correctQuestion.value = 0;
     lock_commit_answer.value = false;
     let date = new Date();
     start_time.value = date;
     try {
-
-        const getQuestionResponse = await axios.get(GetQuestionAPI, {
+        let getQuestionResponse = await axios.get(GetTestQuestionAPI, {
             params: {
                 class_option: class_option.value,
-                type_option: '練習', 
-                class_range: type_option.value,
-                question_type: question_type.value
+                exam_id: type_option.value,
             },
             withCredentials: true,
         });
-        // console.log(getQuestionResponse);
         if(getQuestionResponse.data.length === 0){
             // message.success('題目已做完')
             router.replace({
-                name: 'record', // Navigate to the 'quiz' route
+                name: 'test_record', // Navigate to the 'quiz' route
             });
             message.success('題目已做完');
         }
         else{
-            const uploadPracticeRecord = axios.post(UploadPracticeRecordAPI, {
-                params: {
-                    class_option: class_option.value,
-                    class_range: type_option.value,
-                    date: formatDateTime(date),
-                },
-                withCredentials: true,
-            });
-
-            const [uploadPracticeRecordResponse] = await Promise.all([
-                uploadPracticeRecord,
-            ]);
-            
-            // console.log(uploadPracticeRecordResponse.data.insertId);
-            practice_id.value = uploadPracticeRecordResponse.data.insertId;
-
+            currentIndex.value = 0;
+            answeredQuestions.value.clear();
             // 处理 getQuestionResponse
             questionLength = getQuestionResponse.data.length;
             question_array = getQuestionResponse.data;
-
-            // 上傳 practice questions
-            axios.post(UploadPracticeQuestionAPI, {
+            Question.value = getQuestionResponse.data;
+            let UploadRecordResponse = await axios.post(UploadTestRecordAPI, {
                 params: {
-                    practice_id: practice_id.value,
-                    question_array: getQuestionResponse.data,
+                    class_option: class_option.value,
+                    exam_id: type_option.value,
+                    date: formatDateTime(date),
+                    questionLength: questionLength
                 },
                 withCredentials: true,
             });
 
-            // console.log(question_array);
-            Question.value = getQuestionResponse.data; // Update Question object with response data
-
-            if (currentIndex) {
-                // console.log('currentIndex:', currentIndex);
-                currentIndex.value = 0; // Set currentIndex to 0
-                answeredQuestions.value.clear();
-            }
+            // 紀錄測驗id
+            test_id.value = UploadRecordResponse.data.insertId; 
 
             button1Clicked.value = true;
+
+            // 轉換去作答頁面
             router.replace({
-                name: 'quiz', // Navigate to the 'quiz' route
+                name: 'test_quiz', 
             });
         }
 
@@ -147,7 +123,9 @@ const exit = () => {
             onPositiveClick: () => message.warning('已取消'),
             onNegativeClick: () => {
                 message.success('已離開');
-                updateRecord();
+                router.replace({
+                    name: 'test_record', 
+                });
             },
         });
     } 
@@ -161,29 +139,14 @@ const exit = () => {
             onPositiveClick: () => message.warning('已取消'),
             onNegativeClick: () => {
                 message.success('已離開');
-                updateRecord();
+                router.replace({
+                    name: 'test_record', 
+                });
             },
         });
     }
 };
 
-function updateRecord(){
-    // console.log(question_array);
-    axios.post(UpdatePracticeRecordAPI, {
-        params: {
-            score: correctQuestion.value + "/" + questionLength,
-            practice_id: practice_id.value,
-        },
-        withCredentials: true,
-    }).then((response) => {
-        // console.log(response);
-        router.replace({
-            name: 'record', 
-        });
-    }).catch((error) => {
-        console.log(error);
-    });
-}
 
 function formatDateTime(date) {
     const d = new Date(date);
