@@ -136,7 +136,7 @@ const columns = [
         }
     },
     {
-        title: '範圍',
+        title: '周次',
         key: 'week',
         sorter: 'default', // Enable sorting
         render(row) {
