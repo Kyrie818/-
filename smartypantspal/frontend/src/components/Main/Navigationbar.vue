@@ -96,7 +96,7 @@ const menuOptions = ref([
   {
     label: () => h(
       RouterLink,
-      { to: { name: "history" }, replace: true },
+      { to: { name: "test_record" }, replace: true },
       { default: () => '測驗系統' }
     ),
     key: 'test',

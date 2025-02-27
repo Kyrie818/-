@@ -111,7 +111,7 @@ function formatDateTime(date) {
 function todetail(record) {
     recordData.value = record.test_id;
     router.push({
-        name: 'Detail',
+        name: 'test_Detail',
         // params: {
         //     // id: props.NewPermissions.name.value,
         //     // practice_id: record.practice_id,

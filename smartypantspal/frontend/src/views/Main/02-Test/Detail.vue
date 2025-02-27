@@ -56,7 +56,7 @@ API), permission verification.
 import { ref, computed, inject } from 'vue';
 import { InformationCircleOutline as InfoIcon, ExitOutline as ExitIcon } from '@vicons/ionicons5';
 import { onMounted, onBeforeUnmount } from 'vue';
-import QuestionCard from '@/components/practice/QuestionCard.vue';
+import QuestionCard from '@/components/test/QuestionCard.vue';
 import { idID, NButton, useMessage } from 'naive-ui';
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
@@ -102,7 +102,7 @@ const validateAccess = async () => {
         // console.log(question_array);
         let questionResponse = await axios.get(GetTestQuestionInformationAPI, {
             params: {
-                test_id: recordData.value,
+                exam_id: recordData.value,
             }
         });
         questionObj.value = questionResponse.data;
@@ -173,7 +173,7 @@ function updateItems() {
 }
 
 function exit() {
-    router.replace({ name: 'record' });
+    router.replace({ name: 'test_record' });
 }
 
 
