@@ -104,5 +104,20 @@ router.post('/textToVector', articleCtrl.articlTextToVector);
 router.post('/fetch_conceptFromText', articleCtrl.articlFetchConceptFromText);
 // 辰翰 2025/2/17 根據 class_id 獲取該課程對應註冊表
 router.post('/get_registryByClassID', articleCtrl.articlGetRegistryByClassID);
+// 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
+router.post('/get_examByClassId', articleCtrl.articlGetExamByClassId);
+// 辰翰 2025/2/26 寫入測驗
+router.post('/addExam', articleCtrl.articlAddExam);
+// 辰翰 2025/2/26 透過exam_id刪除測驗
+router.post('/removeExamByExam', articleCtrl.articlremoveExamByExam);
+// 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有題目
+router.post('/get_allQuestionByClassIdAndWeek', articleCtrl.articlGetAllQuestionByClassIdAndWeek);
+// 辰翰 2025/2/27 設定測驗題目
+router.post('/modify_examQues', articleCtrl.articlModifyExamQues);
+// 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
+router.post('/get_qestionIDsByExamID', articleCtrl.articlGetQestionIDsByExamID);
+
+
+
 
 module.exports = router;

@@ -18,9 +18,9 @@
                 <ques_management />
             </n-tab-pane>
 
-            <!-- <n-tab-pane name="test_management" tab="測驗管理" class="tabPane_style ">
+            <n-tab-pane name="test_management" tab="測驗管理" class="tabPane_style ">
                 <test_management />
-            </n-tab-pane> -->
+            </n-tab-pane>
 
             <n-tab-pane name="materials_upload" tab="教材上傳" class="tabPane_style">
                 <materials_upload />

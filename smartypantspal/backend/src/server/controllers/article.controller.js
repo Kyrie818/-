@@ -1199,14 +1199,166 @@ const articlGetRegistryByClassID = (req, res) => {
 
 }
 
+// 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
+const articlGetExamByClassId = (req, res) => {
+
+  const class_id = req.body.params.class_id;
+
+  articleModule.getExamByClassId(class_id)
+    .then(
+      (result) => {
+        res.send(result);
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
+
+// 辰翰 2025/2/26 寫入測驗
+const articlAddExam = (req, res) => {
+
+  const class_id = req.body.params.class_id;
+  const week = req.body.params.week;
+  const start_time = req.body.params.start_time;
+  const end_time = req.body.params.end_time;
+
+  articleModule.addExam(class_id, week, start_time, end_time)
+    .then(
+      (result) => {
+        res.send(result);
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
+
+// 辰翰 2025/2/26 透過exam_id刪除測驗
+const articlremoveExamByExam = (req, res) => {
+
+  const exam_id = req.body.params.exam_id;
+
+  articleModule.removeExamByExam(exam_id)
+    .then(
+      (result) => {
+        res.send('測驗刪除成功');
+      }
+    )
+    .catch(
+      (err) => {
+        res.send(err);
+      }
+    )
+
+}
+
+// 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有題目
+const articlGetAllQuestionByClassIdAndWeek = async (req, res) => {
+
+  const class_id = req.body.params.class_id;
+  const week = req.body.params.week;
 
 
+  // 根據 class_id 、week 獲取該課程該週所有概念
+  const allConcept = await articleModule.getAllConceptByClassIdAndWeek(class_id, week);
 
+  // 對每個概念獲取該概念所有題目
+  const getPromises = allConcept.map(
+    concept => {
+      return articleModule.getAllQuestionByConcept(concept.concept_id)
+    }
+  )
 
+  // 當所有 Promise 都完成
+  Promise.all(getPromises)
+    .then(
+      (result) => {
 
+        // 合併所有 Promise 的結果(合併所有子陣列)
+        result = result.flat();
 
+        // 將 concept_names 轉換為陣列
+        result = result.map(
+          item => (
+            {
+              ...item,
+              concept_names: item.concept_names.split(',').map(name => name.trim()) // 分割並去除前後空白
+            }
+          )
+        );
 
+        // 回傳結果
+        res.send(result);
 
+      }
+    )
+    .catch(
+      (error) => {
+        res.send(error);
+      }
+    );
+
+}
+
+// 辰翰 2025/2/27 設定測驗題目
+const articlModifyExamQues = async(req, res) => {
+
+  const exam_id = req.body.params.exam_id;
+  const selectedQues = req.body.params.selectedQues;
+
+  try {
+
+    // 清空該測驗所有題目
+    await articleModule.clearExamQues(exam_id);
+
+    // 將所選題目寫入該測驗
+    const InsertPromises = selectedQues.map(
+      question_id => {
+        return articleModule.addExamQues(exam_id, question_id)
+      }
+    )
+
+    Promise.all(InsertPromises).then(
+      (result) => {
+        res.send('題目設定成功');
+      }
+    )
+
+  }
+  catch(error) {
+    console.log('幹設定測驗題目錯誤了!!!!!!!!!!!!!!!!', error);
+    res.send(error);
+  }
+
+}
+
+// 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
+const articlGetQestionIDsByExamID = async(req, res) => {
+
+  const exam_id = req.body.params.exam_id;
+
+  try {
+
+    // 呼叫 module 獲取該測驗所有題目的question_id
+    let result = await articleModule.getQestionIDsByExamID(exam_id);
+    // 將結果整理成一陣列
+    result = result.map(item => item.question_id);
+    // 回傳結果
+    res.send(result);
+    
+  }
+  catch(error) {
+    res.send(error);
+  }
+
+}
 
 
 
@@ -1304,3 +1456,15 @@ module.exports.articlTextToVector = articlTextToVector
 module.exports.articlFetchConceptFromText = articlFetchConceptFromText
 // 辰翰 2025/2/17 根據 class_id 獲取該課程對應註冊表
 module.exports.articlGetRegistryByClassID = articlGetRegistryByClassID
+// 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
+module.exports.articlGetExamByClassId = articlGetExamByClassId
+// 辰翰 2025/2/26 寫入測驗
+module.exports.articlAddExam = articlAddExam
+// 辰翰 2025/2/26 透過exam_id刪除測驗
+module.exports.articlremoveExamByExam = articlremoveExamByExam
+// 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有題目
+module.exports.articlGetAllQuestionByClassIdAndWeek = articlGetAllQuestionByClassIdAndWeek
+// 辰翰 2025/2/27 設定測驗題目
+module.exports.articlModifyExamQues = articlModifyExamQues
+// 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
+module.exports.articlGetQestionIDsByExamID = articlGetQestionIDsByExamID

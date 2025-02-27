@@ -3290,6 +3290,341 @@ const getCourseInfoByUsername = (login_id) => {
   )
 }
 
+// 辰翰 2025/2/19 根據 login_id 取得該學生對應的修課資訊
+const getExamByClassId = (class_id) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                exam_id, start_time, end_time, week
+              FROM
+                exam_lib
+              WHERE
+                class_id = '${class_id}'
+              `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject(error);
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+
+          }
+        }
+      )
+    }
+  )
+}
+
+// 辰翰 2025/2/26 寫入測驗
+const addExam = (class_id, week, start_time, end_time) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              INSERT INTO exam_lib
+                (class_id, week, start_time, end_time)
+              VALUES
+                ('${class_id}', '${week}', '${start_time}', '${end_time}');
+            `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject('測驗寫入失敗');
+                }
+                else {
+                  resolve('測驗寫入成功');
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 2025/2/26 透過exam_id刪除測驗
+const removeExamByExam = (exam_id) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              DELETE FROM
+                exam_lib
+              WHERE
+                exam_id = ${exam_id};
+            `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject('測驗寫入失敗');
+                }
+                else {
+                  resolve('測驗寫入成功');
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有概念
+const getAllConceptByClassIdAndWeek = (class_id, week) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                DISTINCT concept_id
+              FROM
+                week_concept
+              WHERE
+                class_id = '${class_id}' AND
+                week = '${week}'
+            `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹測驗寫入失敗!!!!!!!!!!!', error);
+                  reject();
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 2025/2/27 透過 concept_id 獲取該概念所對應的所有題目資訊
+const getAllQuestionByConcept = (concept_id) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                  GROUP_CONCAT(concept_lib.concept_name ORDER BY concept_lib.concept_id SEPARATOR ', ') AS concept_names,
+                  question_lib.question_id,
+                  question_lib.content, 
+                  question_lib.answer 
+              FROM
+                question_lib
+              JOIN question_concept ON
+                question_lib.question_id = question_concept.question_id 
+              JOIN concept_lib ON
+                question_concept.concept_id = concept_lib.concept_id 
+              WHERE
+                question_lib.question_id IN (
+                  SELECT question_id FROM question_concept WHERE concept_id = '${concept_id}'
+                )
+              AND
+                question_lib.question_type = '簡答題' 
+              AND
+                question_lib.isVerified = 1 
+              GROUP BY
+                question_lib.question_id, question_lib.content, question_lib.answer;
+            `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹題目獲取失敗!!!!!!!!!!!', error);
+                  reject();
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 2025/2/27 清空該測驗所有題目
+const clearExamQues = (exam_id) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              DELETE FROM
+                exam_question
+              WHERE 
+                exam_id = ${exam_id};
+            `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹測驗題目清空失敗!!!!!!!!!!!', error);
+                  reject();
+                }
+                else {
+                  resolve();
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 2025/2/27 將題目新增到測驗
+const addExamQues = (exam_id, question_id) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              INSERT INTO exam_question
+                (exam_id, question_id)
+              VALUES
+                ('${exam_id}', '${question_id}');
+            `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹測驗題目新增失敗!!!!!!!!!!!', error);
+                  reject();
+                }
+                else {
+                  resolve();
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
+const getQestionIDsByExamID = (exam_id) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+
+            let mysqlbody = `
+              SELECT
+                question_id
+              FROM
+                exam_question
+              WHERE
+                exam_id = '${exam_id}'
+            `
+
+            conn.query(
+              mysqlbody,
+              (error, result) => {
+                if (error) {
+                  console.log('幹測驗 question_id 失敗!!!!!!!!!!!', error);
+                  reject();
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
 
 
 // 辰翰 8/4
@@ -3362,3 +3697,19 @@ module.exports.addMaterial = addMaterial;
 module.exports.getRegistryByClassid = getRegistryByClassid;
 // 辰翰 2025/2/19 根據 login_id 取得該學生對應的修課資訊
 module.exports.getCourseInfoByUsername = getCourseInfoByUsername;
+// 辰翰 2025/2/25 根據 class_id 獲取該課程對應測驗
+module.exports.getExamByClassId = getExamByClassId;
+// 辰翰 2025/2/26 寫入測驗
+module.exports.addExam = addExam;
+// 辰翰 2025/2/26 透過exam_id刪除測驗
+module.exports.removeExamByExam = removeExamByExam;
+// 辰翰 2025/2/26 透過 class_id 、 week 獲取該課程該週的所有概念
+module.exports.getAllConceptByClassIdAndWeek = getAllConceptByClassIdAndWeek;
+// 辰翰 2025/2/27 透過 concept_id 獲取該概念所對應的所有題目資訊
+module.exports.getAllQuestionByConcept = getAllQuestionByConcept;
+// 辰翰 2025/2/27 清空該測驗所有題目
+module.exports.clearExamQues = clearExamQues;
+// 辰翰 2025/2/27 將題目新增到測驗
+module.exports.addExamQues = addExamQues;
+// 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
+module.exports.getQestionIDsByExamID = getQestionIDsByExamID;

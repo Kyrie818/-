@@ -73,8 +73,8 @@ CREATE TABLE exam_lib
 (
   exam_id INT NOT NULL AUTO_INCREMENT,
   exam_type text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  start_time datetime ,
-  end_time datetime ,
+  start_time text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  end_time text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   week INT ,
   class_id INT NOT NULL,
   PRIMARY KEY (exam_id),
@@ -174,6 +174,16 @@ CREATE TABLE material_concept
   PRIMARY KEY (material_concept_id),
   FOREIGN KEY (material_id) REFERENCES material_lib(material_id) ON DELETE CASCADE,
   FOREIGN KEY (concept_id) REFERENCES concept_lib(concept_id) ON DELETE CASCADE
+);
+
+CREATE TABLE exam_question
+(
+  exam_question_id INT NOT NULL AUTO_INCREMENT,
+  exam_id INT NOT NULL,
+  question_id INT NOT NULL,
+  PRIMARY KEY (exam_question_id),
+  FOREIGN KEY (exam_id) REFERENCES exam_lib(exam_id) ON DELETE CASCADE,
+  FOREIGN KEY (question_id) REFERENCES question_lib(question_id) ON DELETE CASCADE
 );
 
 -- 教師系統資料表(8/19) END --
@@ -360,11 +370,7 @@ REPLACE INTO `concept_lib` (`concept_id`, `concept_name`) VALUES
   (6, 'CNN Efficiency');
 
 REPLACE INTO `exam_lib` (`exam_id`, `exam_type`, `start_time`, `end_time`, `week`, `class_id`) VALUES
-	(1, '練習', '2024-08-23 16:52:29', '2024-09-30 16:52:32', 1, 1),
-  (2, '練習', '2024-08-25 15:58:21', '2024-09-30 15:58:23', 2, 1),
-  (3, '練習', '2024-08-26 11:44:04', '2024-09-30 11:44:05', 3, 1),
-  (4, '練習', '2024-09-05 20:55:28', '2024-09-30 20:55:29', 4, 2),
-  (5, '練習', '2024-09-05 20:58:47', '2024-09-30 20:58:48', 16, 3);
+	(1, '練習', '1739211364000', '1739902565000', 1, 1);
 
 REPLACE INTO `question_lib` (`question_id`, `exam_type`, `content`, `question_type`, `answer`, `degree`, `isVerified`) VALUES
   (1, '練習', 'EarlyStopping Callback 的主要功能是什麼？', '選擇題', 'B', '簡單', 1),
@@ -376,7 +382,9 @@ REPLACE INTO `question_lib` (`question_id`, `exam_type`, `content`, `question_ty
   (7, '練習', '電腦視覺技術在人工智慧中扮演著「眼」的角色，藉由辨識及處理影像資料所得出的資訊，可以發展更多有價值的應用。請問下列哪一種不為常見電腦視覺技術的應用之一？', '選擇題', 'B', '簡單', 1),
   (8, '練習', '相較於傳統的全連接網路，卷積神經網路 (CNN) 在處理圖像資料時有哪項主要優勢？', '選擇題', 'B', '簡單', 1),
   (9, '練習', '在設計和訓練 CNN 模型時，為了提高計算效率，最常用的策略是什麼？', '選擇題', 'B', '簡單', 1),
-  (10, '練習', '在訓練 CNN 模型時，哪一種方法可以有效防止模型過擬合並提升訓練效率？', '選擇題', 'B', '簡單', 1);
+  (10, '練習', '在訓練 CNN 模型時，哪一種方法可以有效防止模型過擬合並提升訓練效率？', '選擇題', 'B', '簡單', 1),
+  (11, '練習', 'Autoencoders 在數據壓縮中如何處理相關特徵？', '簡答題', 'Autoencoders 通過瓶頸層限制資訊量，強制模型學習輸入數據中的相關特徵，去除冗餘訊息以實現壓縮', '簡單', 1),
+  (12, '練習', 'Autoencoders 的局限有哪些?', '簡答題', '有損性壓縮、數據特定性', '簡單', 1);
 
 REPLACE INTO `choicequestion_detail` (`detail_id`, `option1`, `option2`, `option3`, `option4`, `answer_explain`, `question_id`) VALUES
   (1, '增加學習率來加快訓練。', '根據驗證集的表現提前停止訓練。', '隨機選擇訓練數據樣本。', '儲存每一個 Epoch 的模型。', 'EarlyStopping 會在驗證損失或其他指定指標不再改善時提前停止訓練，從而避免過擬合並節省計算資源。', 1),
@@ -400,4 +408,10 @@ REPLACE INTO `question_concept` (`question_concept_id`, `question_id`, `concept_
   (7, 7, 3),
   (8, 8, 6),
   (9, 9, 6),
-  (10, 10, 6);
+  (10, 10, 6),
+  (11, 11, 6),
+  (12, 12, 6);
+
+  REPLACE INTO `exam_question` (`exam_question_id`, `exam_id`, `question_id`) VALUES
+  (1, 1, 11),
+  (2, 1, 12);
