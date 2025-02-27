@@ -34,23 +34,18 @@ const routes = [
                 component: () => import('../views/Main/02-Test.vue'),
                 children: [
                     {
-                        path: 'history',
-                        name: 'history',
-                        component: () => import('../views/Main/02-Test/History.vue'),
-                    },
-                    {
                         path: 'record',
-                        name: 'record',
+                        name: 'test_record',
                         component: () => import('../views/Main/02-Test/History.vue'),
                     },
                     {
                         path: 'detail',
-                        name: 'Detail',
+                        name: 'test_Detail',
                         component: () => import('../views/Main/02-Test/Detail.vue'),
                     },
                     {
                         path: 'question',
-                        name: 'quiz',
+                        name: 'test_quiz',
                         component: () => import('../views/Main/02-Test/Question.vue'),
                     },
                 ],
