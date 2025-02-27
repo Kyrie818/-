@@ -154,20 +154,14 @@ const GetQuestionDetail = (question_id) => {
             reject(error);
           }
           else{
-            // console.log('*******/*/*');
-            // console.log(result);
             let allQuestion = [];
             if(result && result.length > 0){
-              // console.log(result.length);
               for (let i = 0; i < result.length; i++){
                 let questionInfo = new Object();
                 questionInfo.question_id = result[i].question_id;
                 questionInfo.question_type = result[i].question_type;
                 questionInfo.degree = result[i].degree;
-                // questionInfo.start_time = start_time;
-                // questionInfo.end_time = end_time;
                 questionInfo.content = result[i].content;
-                // console.log(questionInfo.content);
                 if(result[i].question_type == "選擇題"){
                   let options = await new Promise((resolve, reject) => {
                     sql = 'SELECT option1, option2, option3, option4 FROM choicequestion_detail where question_id = ?';
@@ -187,11 +181,8 @@ const GetQuestionDetail = (question_id) => {
                   questionInfo.option4 = options[0].option4;
                 }
                 allQuestion[i] = questionInfo;
-                // currentIndex++;
-                // console.log(i);
               }
             }
-            // console.log(allQuestion);
             resolve(allQuestion);
           }
           conn.release();
@@ -240,6 +231,31 @@ const upload_practice_table = (insertValues) => {
 }
 
 
+//上傳學生簡答題答案
+const UploadPracticeTextAnswer = (answerInfo, practice_id, answer_time) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        sql = "insert into practice_text_answer(question_id, student_answer, gpt_answer, gpt_explain, answer_time, practice_id) values(?, ?, ?, ?, ?, ?)";
+        conn.query(sql, [answerInfo.question_id, answerInfo.student_answer, answerInfo.gpt_answer, answerInfo.gpt_explain, answer_time, practice_id], (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            console.log("success");
+            resolve(result);
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+}
+
+
 
 //取得題目的答案
 const GetAnswer = (question_id) => {
@@ -263,18 +279,14 @@ const GetAnswer = (question_id) => {
                   if(question.question_type === '選擇題'){
                     let index = question.answer.charCodeAt(0) - 64;
                     index = 'option' + index;
-                    // console.log('269', index);
                     sql = `SELECT ${index}, answer_explain FROM choicequestion_detail WHERE question_id = ?`;
                     conn.query(sql, question.question_id, (error, result) => {
                       if(error){
                         reject(error);
                       }
                       else{
-                        // console.log('276', result);
                         question.answer = result[0][`${index}`];
                         question.explain = result[0].answer_explain;
-                        // console.log(question.answer);
-                        // console.log(question.explain);
                       }
                       resolve(question);
                     });
@@ -621,3 +633,4 @@ module.exports.UplocadPracticeQuestion = UplocadPracticeQuestion;
 module.exports.GetQuestinFrequency = GetQuestinFrequency;
 module.exports.GetGptRespond = GetGptRespond;
 module.exports.GetStudentRespond = GetStudentRespond;
+module.exports.UploadPracticeTextAnswer = UploadPracticeTextAnswer;

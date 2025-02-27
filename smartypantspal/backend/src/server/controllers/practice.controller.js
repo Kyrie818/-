@@ -77,9 +77,9 @@ const practiceGetQuestion = async (req, res) => {
 
 
 const practiceGetAnswer = (req, res) => {
-  const SearchValues = req.query;
-  console.log(SearchValues, '@@@')
-  practiceModule.GetAnswer(SearchValues).then((result) => {
+  const question_id = req.query.question_id;
+  console.log(question_id, '@@@')
+  practiceModule.GetAnswer(question_id).then((result) => {
     res.send(result); // 成功回傳result結果
   }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
 };
@@ -104,11 +104,12 @@ const gpt_response_table = (req, res) => {
   // dev version
   const pythonProcess = spawn('python', ['gpt.py', JSON.stringify(insertValues)]);
 
-  pythonProcess.stdout.on('data', (data) => {
+  pythonProcess.stdout.on('data', async(data) => {
     console.log(`stdout: ${data}`);
     try{
-      let result = JSON.parse(data);
-      res.send(result);
+      let answerInfo = JSON.parse(data);
+      await practiceModule.UploadPracticeTextAnswer(answerInfo, insertValues.practice_id, insertValues.answer_time)
+      res.send(answerInfo);
     }
     catch(error){
       console.log(error);
@@ -240,7 +241,7 @@ const practiceGetQuestionInformation = async(req, res) => {
     let question_id = SearchValues.question_id;
     let [questions, answers, gpt_responds, student_responds] = await Promise.all([
       practiceModule.GetQuestionDetail(question_id),
-      practiceModule.GetAnswer(SearchValues),
+      practiceModule.GetAnswer(question_id),
       practiceModule.GetGptRespond(SearchValues),
       practiceModule.GetStudentRespond(SearchValues)
     ]);
