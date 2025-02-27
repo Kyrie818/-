@@ -127,7 +127,9 @@ const GetWeek = (class_id) => {
                 let quiz = new Object();
                 quiz.label = "week" + item.week;
                 quiz.value = item.exam_id;
-                quiz.disabled = (!(date >= item.start_time && date <= item.end_time));
+                let start_time = new Date(item.start_time);
+                let end_time = new Date(item.end_time);
+                quiz.disabled = (!(date >= start_time && date <= end_time));
                 return quiz;
               });
               resolve(quizArray);
