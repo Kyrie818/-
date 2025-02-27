@@ -197,21 +197,6 @@ CREATE TABLE exam_question
 
 
 
-CREATE TABLE IF NOT EXISTS `test_answer` (
-  `anwser_id` int(11) NOT NULL AUTO_INCREMENT,
-  `class` int(11) unsigned DEFAULT NULL,
-  `week` int(11) DEFAULT NULL,
-  `degree` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `student` text CHARACTER SET utf8mb3 COLLATE utf8mb3_german2_ci DEFAULT NULL,
-  `student_anwser` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `score` int(11) DEFAULT NULL,
-  `question_id_csv` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `anwser_date` datetime DEFAULT NULL,
-  `total_score` int(11) DEFAULT NULL,
-  PRIMARY KEY (`anwser_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
-
 -- 傾印  資料表 gpt_database.practice_lib 結構
 CREATE TABLE IF NOT EXISTS `practice_lib` (
   `practice_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
@@ -336,19 +321,6 @@ CREATE TABLE IF NOT EXISTS `helper_conversation_record` (
 
 -- 測驗系統  --
 
-CREATE TABLE IF NOT EXISTS `test_answer` (
-  `answer_id` int(11) NOT NULL AUTO_INCREMENT,
-  `question_id` int(11) DEFAULT NULL,
-  `student_answer` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `answer_time` float unsigned DEFAULT NULL,
-  `test_id` int(11) unsigned DEFAULT NULL,
-  PRIMARY KEY (`answer_id`) USING BTREE,
-  KEY `FK_practice_answer_question_lib` (`question_id`) USING BTREE,
-  KEY `FK_practice_answer_practice_lib` (`test_id`) USING BTREE,
-  CONSTRAINT `FK_test_answer_test_lib` FOREIGN KEY (`test_id`) REFERENCES `test_lib` (`test_id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `test_answer_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `question_lib` (`question_id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=117 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=DYNAMIC;
-
 
 CREATE TABLE IF NOT EXISTS `test_lib` (
   `test_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
@@ -366,6 +338,19 @@ CREATE TABLE IF NOT EXISTS `test_lib` (
   CONSTRAINT `test_lib_ibfk_2` FOREIGN KEY (`login_id`) REFERENCES `login` (`login_id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=194 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=DYNAMIC;
 
+
+CREATE TABLE IF NOT EXISTS `test_answer` (
+  `answer_id` int(11) NOT NULL AUTO_INCREMENT,
+  `question_id` int(11) DEFAULT NULL,
+  `student_answer` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `answer_time` float unsigned DEFAULT NULL,
+  `test_id` int(10) unsigned DEFAULT NULL,
+  PRIMARY KEY (`answer_id`) USING BTREE,
+  KEY `FK_practice_answer_question_lib` (`question_id`) USING BTREE,
+  KEY `FK_practice_answer_practice_lib` (`test_id`) USING BTREE,
+  CONSTRAINT `FK_test_answer_test_lib` FOREIGN KEY (`test_id`) REFERENCES `test_lib` (`test_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `test_answer_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `question_lib` (`question_id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=117 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=DYNAMIC;
 
 CREATE TABLE IF NOT EXISTS `test_text_answer` (
   `answer_id` int(11) unsigned NOT NULL AUTO_INCREMENT,
