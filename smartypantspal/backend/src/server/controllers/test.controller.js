@@ -15,8 +15,13 @@ const GetTestQuestion = async (req, res) => {
     let exam_id = req.query.exam_id;
     if(exam_id){
       testModule.GetQuestionId(exam_id).then(async(result) => {
-        allQuestion = await practiceModule.GetQuestionDetail(result);
-        res.send(allQuestion);
+        if(result && result.length > 0){
+          allQuestion = await practiceModule.GetQuestionDetail(result);
+          res.send(allQuestion);
+        }
+        else{
+          res.send(result);
+        }
       }).catch((error) => {
         console.log(error);
         res.send(error);

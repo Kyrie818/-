@@ -61,7 +61,6 @@ onMounted(() => {
     document.documentElement.style.zoom = "100%";
     add_record('進入練習系統');
     axios.get(GetTestRecordAPI).then((response) => {
-        console.log(response);
         records.value = response.data;
     }).catch(() => {
         message.error('處理過程發生錯誤:作答紀錄獲取失敗');

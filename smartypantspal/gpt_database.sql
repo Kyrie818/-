@@ -159,15 +159,6 @@ CREATE TABLE question_concept
   FOREIGN KEY (concept_id) REFERENCES concept_lib(concept_id) ON DELETE CASCADE
 );
 
-CREATE TABLE exam_question
-(
-  exam_question_id INT NOT NULL AUTO_INCREMENT,
-  exam_id INT NOT NULL,
-  question_id INT NOT NULL,
-  PRIMARY KEY (exam_question_id),
-  FOREIGN KEY (exam_id) REFERENCES exam_lib(exam_id) ON DELETE CASCADE,
-  FOREIGN KEY (question_id) REFERENCES question_lib(question_id) ON DELETE CASCADE
-);
 
 CREATE TABLE material_lib
 (
