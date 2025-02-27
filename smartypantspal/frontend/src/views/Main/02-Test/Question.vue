@@ -47,15 +47,15 @@ questions. // Other functions include: collecting answers, grading, uploading da
 
 <script setup>
 import { ref, computed, onBeforeUnmount, onMounted, watch, provide, inject } from 'vue';
-import QuestionCard from '@/components/practice/QuestionCard.vue';
+import QuestionCard from '@/components/test/QuestionCard.vue';
 import { useMessage } from 'naive-ui';
 import axios from 'axios';
 import { useRouter, useRoute } from 'vue-router';
 import {
-  UploadGPTresAPI,
-  UploadstdTableAPI,
+  UploadTestRadioAnswerAPI,
+  UploadTestTextAnswerAPI,
   GetAnswerAPI,
-  UploadPracticeTableAPI,
+  UpdateTestRecordAPI,
   logoutAPI
 } from '@/config/ApiRoutes';
 const router = useRouter();
@@ -168,28 +168,26 @@ let textindex = 0;
 const answeredQuestions = inject('answeredQuestions');
 
 let startTime = inject('start_time');
-let practice_id = inject('practice_id');
-// console.log(practice_id.value);
+let test_id = inject('test_id');
 
 const endPractice = async () => {
   let endTime = new Date();
-  let practiceTime = parseInt(endTime - startTime.value) / 1000;
+  let testTime = parseInt(endTime - startTime.value) / 1000;
   let questionId = logUserInputs();
   answeredQuestions.value.add(items.value[currentIndex.value].original_id);
   if (items.value[currentIndex.value].question_type === 'text') {
-    uploadTextAnswer(questionId, studentShortAnwser[textindex], practiceTime, practice_id);
+    uploadTextAnswer(questionId, studentShortAnwser[textindex], testTime, test_id);
   }
   else {
-    getAnswer(questionId, practiceTime);
+    getAnswer(questionId, testTime);
   }
 };
 
 
-const getAnswer = (questionId, practiceTime) => {
+const getAnswer = (questionId, testTime) => {
   axios.get(GetAnswerAPI, {
     params: {
       question_id: questionId,
-      practice_id: practice_id.value
     },
     withCredentials: true,
   }).then(response => {
@@ -198,12 +196,12 @@ const getAnswer = (questionId, practiceTime) => {
       return item.original_id === questionId;
     });
 
-    let isCorrect = checkAnswer(response.data[0].answer, id);
+    checkAnswer(response.data[0].answer, id);
     // items.value[id].explain = response.data[0].explain;
     let answer = response.data[0].answer;
     items.value[id].answer = answer;
     answer_value.value = response.data;
-    uploadRadioAnswer(questionId, student_answer[index], practiceTime, practice_id, isCorrect);
+    uploadRadioAnswer(questionId, student_answer[index], testTime, test_id);
   }).catch(error => {
     console.log(error)
     message.error("處理過程發生錯誤:答案資訊獲取失敗");
@@ -212,10 +210,19 @@ const getAnswer = (questionId, practiceTime) => {
 
 
 //檢查是否正確並計算答對題數
-const checkAnswer = (answer, id) => {
+const checkAnswer = async(answer, id) => {
   // console.log(answer);
   // console.log(items.value[id]);
   if ((items.value[id].selectedOption === answer) || (answer === '完全正確')) {
+    await axios.post(UpdateTestRecordAPI, {
+      params: {
+        test_id: test_id.value,
+      },
+      withCredentials: true
+    }).catch(error => {
+      console.log(error);
+      message.error("更新答題記錄失敗");
+    });
     correctQuestion.value += 1;
     return 1;
   }
@@ -270,15 +277,15 @@ const logout = async () => {
 
 
 // Upload short answer data
-const uploadTextAnswer = async (question_id, student_answer, practiceTime, practice_id) => {
+const uploadTextAnswer = async (question_id, student_answer, testTime, test_id) => {
   textindex++;
   try {
-    let textAnswer = await axios.post(UploadGPTresAPI, {
+    let textAnswer = await axios.post(UploadTestTextAnswerAPI, {
       params: {
         question_id: question_id,
         student_answer: student_answer,
-        answer_time: practiceTime,
-        practice_id: practice_id.value
+        answer_time: testTime,
+        test_id: test_id.value
       },
       withCredentials: true
     });
@@ -346,15 +353,14 @@ const correctAnswers = () => {
 };
 
 // Upload student answers
-const uploadRadioAnswer = async (question_id, student_answer, practiceTime, practice_id, isCorrect) => {
+const uploadRadioAnswer = async (question_id, student_answer, testTime, test_id) => {
   index++;
-  await axios.post(UploadPracticeTableAPI, {
+  await axios.post(UploadTestRadioAnswerAPI, {
     params: {
       question_id: question_id,
       student_answer: student_answer,
-      answer_time: practiceTime,
-      practice_id: practice_id.value,
-      isCorrect: isCorrect
+      answer_time: testTime,
+      test_id: test_id.value,
     },
     withCredentials: true
   }).then((response) => {
