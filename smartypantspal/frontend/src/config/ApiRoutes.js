@@ -25,7 +25,6 @@ var GetQuestionInformationAPI = BaseRoute + '/api/get_question_information';
 
 var GetTestWeekAPI = BaseRoute + '/api/get_test_week';
 var GetTestRecordAPI = BaseRoute + '/api/get_test_record';
-var GetSingleTestRecordAPI = BaseRoute + '/api/get_single_test_record';
 var GetTestQuestionInformationAPI = BaseRoute + '/api/get_test_question_information';
 var GetTestQuestionAPI = BaseRoute + '/api/get_test_question';
 var UploadTestRecordAPI = BaseRoute + '/api/upload_test_record';
@@ -136,7 +135,6 @@ export {
     UploadTestRadioAnswerAPI,
     UploadTestTextAnswerAPI,
     UpdateTestRecordAPI,
-    GetSingleTestRecordAPI,
     sql,
     GetAllQuestionAPI, // 辰翰 8/4
     GetAllConceptAPI, // 辰翰 8/11

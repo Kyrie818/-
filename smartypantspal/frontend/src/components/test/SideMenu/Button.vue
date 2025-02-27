@@ -22,7 +22,7 @@ import { ExitOutline as LogInIcon} from '@vicons/ionicons5';
 import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
 import { useMessage, useDialog } from 'naive-ui';
-import { GetTestQuestionAPI, UploadTestRecordAPI, GetSingleTestRecordAPI } from '@/config/ApiRoutes';
+import { GetTestQuestionAPI, UploadTestRecordAPI } from '@/config/ApiRoutes';
 
 // Initialize message and router utilities
 const message = useMessage();

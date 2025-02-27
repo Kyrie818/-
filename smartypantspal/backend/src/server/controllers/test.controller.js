@@ -10,14 +10,13 @@ const { resolve } = require('path');
 
 
 /* GET 取得題目 */
-const TestGetQuestion = async (req, res) => {
+const GetTestQuestion = async (req, res) => {
   try{
     let exam_id = req.query.exam_id;
     if(exam_id){
-      testModule.GetQuestionId(exam_id).then((result) => {
-        console.log(result);
-
-        res.send(result);
+      testModule.GetQuestionId(exam_id).then(async(result) => {
+        allQuestion = await practiceModule.GetQuestionDetail(result);
+        res.send(allQuestion);
       }).catch((error) => {
         console.log(error);
         res.send(error);
@@ -35,39 +34,8 @@ const TestGetQuestion = async (req, res) => {
 };
 
 
-const GetQuestionDetail = (question_id) => {
-  try{
-    if(question_id){
-      testModule.GetQuestionDetail(question_id).then((result) => {
-        
-      }).catch((error) => {
-        console.log(error);
-      })
-    }
-    else{
-      return '沒有題目';
-    }
-  }catch(error){
-    console.log('error message: ', error);
-    return error;
-  }
-}
-
-
-
-const practiceGetAnswer = (req, res) => {
-  const SearchValues = req.query;
-  console.log(SearchValues, '@@@')
-  practiceModule.GetAnswer(SearchValues).then((result) => {
-    res.send(result); // 成功回傳result結果
-  }).catch((err) => { return res.send(err); }); // 失敗回傳錯誤訊息
-};
-
-
-
-
 /*改變狀態 POST */
-const gpt_response_table = (req, res) => {
+const UploadTestTextAnswer = (req, res) => {
   // 取得修改參數
   const insertValues = req.body.params;
 
@@ -83,11 +51,12 @@ const gpt_response_table = (req, res) => {
   // dev version
   const pythonProcess = spawn('python', ['gpt.py', JSON.stringify(insertValues)]);
 
-  pythonProcess.stdout.on('data', (data) => {
+  pythonProcess.stdout.on('data', async(data) => {
     console.log(`stdout: ${data}`);
     try{
-      let result = JSON.parse(data);
-      res.send(result);
+      let answerInfo = JSON.parse(data);
+      await testModule.UploadTestTextAnswer(answerInfo, insertValues.test_id, insertValues.answer_time);
+      res.send(answerInfo);
     }
     catch(error){
       console.log(error);
@@ -110,14 +79,13 @@ const gpt_response_table = (req, res) => {
 
 
 // ok
-const UploadTestAnswer = (req, res) => {
+const UploadTestRadioAnswer = (req, res) => {
   try{
     let question_id = req.body.params.question_id;
     let student_anwser = req.body.params.student_answer;
     let answer_time = req.body.params.answer_time;
     let test_id = req.body.params.test_id;
-    testModule.UploadTestAnswer(question_id, student_anwser, answer_time, test_id).then((result) => {
-      console.log(result);
+    testModule.UploadTestRadioAnswer(question_id, student_anwser, answer_time, test_id).then((result) => {
       if(result.affectedRows === 1){
         res.send('上傳成功');
       }
@@ -141,7 +109,6 @@ const GetTestWeek = (req, res) => {
     let class_id = req.query.class_id;
     if(class_id){
       testModule.GetWeek(class_id).then((result) => {
-        console.log(result);
         res.send(result);
       }).catch((error) => {
         console.log(error);
@@ -164,10 +131,8 @@ const GetTestWeek = (req, res) => {
 // ok
 const UpdateTestRecord = (req, res) => {
   try{
-    let score = req.body.params.score;
     let test_id = req.body.params.test_id;
-    testModule.UpdateTestRecord(score, test_id).then((result) => {
-      console.log(result);
+    testModule.UpdateTestRecord(test_id).then((result) => {
       if(result.affectedRows === 1){
         res.send('更新成功');
       }
@@ -190,7 +155,6 @@ const GetTestRecord = (req, res) => {
   try{
     let login_id = req.session.login_id;
     if(login_id){
-      console.log(login_id);
       testModule.GetTestRecord(login_id).then((result) => {
         res.send(result);
       }).catch((error) => {
@@ -264,22 +228,17 @@ const UploadTestRecord = (req, res) => {
     let login_id = req.session.login_id;
     let class_id = req.body.params.class_option;
     let date = req.body.params.date;
-    let week = req.body.params.class_range; 
-    testModule.UploadTestRecord(class_id, login_id, date).then((result) => {
-      let insertId = result;
-      let placeholders = week.map(() => '(?, ?)').join(', ');
-      console.log(placeholders);
-      let weekItems = week.map(week => [insertId, week]);
-      console.log(weekItems)
-      testModule.UploadTestWeek(placeholders, weekItems).then((result) => {
-        console.log(result);
+    let exam_id = req.body.params.exam_id; 
+    let score = '0/' + req.body.params.questionLength;
+    testModule.GetSingleTestRecord(login_id, class_id, exam_id).then(async(result) => {
+      if(result.length > 0){
+        await testModule.DeleteTestRecord(result[0].test_id);
+      }
+      testModule.UploadTestRecord(class_id, login_id, date, exam_id, score).then((result) => {
         res.send(result);
       }).catch((error) => {
-        console.log(error);
         res.send(error);
       });
-    }).catch((error) => {
-      res.send(error);
     })
   }catch(error){
     console.log(error);
@@ -289,40 +248,15 @@ const UploadTestRecord = (req, res) => {
 
 
 
-// 取得該次測驗所有題目id
-const GetTestQeuestionId = (req, res) => {
-  let SearchValues = req.query;
-  testModule.GetTestQeuestionId(SearchValues).then((result) => {
-    res.send(result);
-  }).catch((error) => {
-    res.send(error);
-  })
-}
 
 
 
 
-const practiceUploadPracticeQuestion = (req, res) => {
-  let insertValues = req.body;
-  practiceModule.UplocadPracticeQuestion(insertValues).then((result) => {
-    res.send(result);
-  }).catch((error) => {
-    res.send(error);
-  })
-}
-
-
-
-
-
-module.exports.TestGetQuestion = TestGetQuestion;
-module.exports.practiceGetAnswer = practiceGetAnswer;
-module.exports.gpt_response_table = gpt_response_table;
-module.exports.UploadTestAnswer = UploadTestAnswer;
+module.exports.GetTestQuestion = GetTestQuestion;
+module.exports.UploadTestTextAnswer = UploadTestTextAnswer;
+module.exports.UploadTestRadioAnswer = UploadTestRadioAnswer;
 module.exports.GetTestWeek = GetTestWeek; 
 module.exports.UpdateTestRecord = UpdateTestRecord;
 module.exports.GetTestRecord = GetTestRecord;
 module.exports.UploadTestRecord = UploadTestRecord;
 module.exports.GetTestQuestionInformation = GetTestQuestionInformation;
-module.exports.GetTestQeuestionId = GetTestQeuestionId;
-module.exports.practiceUploadPracticeQuestion = practiceUploadPracticeQuestion;

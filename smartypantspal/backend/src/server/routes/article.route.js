@@ -33,9 +33,12 @@ router.post('/upload_practice_question', practiceCrtl.practiceUploadPracticeQues
 
 router.get('/get_test_week', testCrtl.GetTestWeek);
 router.get('/get_test_record', testCrtl.GetTestRecord);
-router.get('/get_test_question_id', testCrtl.GetTestQeuestionId);
 router.get('/get_test_question_information', testCrtl.GetTestQuestionInformation);
-
+router.post('/upload_test_record', testCrtl.UploadTestRecord);
+router.get('/get_test_question', testCrtl.GetTestQuestion);
+router.post('/upload_test_radioAnswer', testCrtl.UploadTestRadioAnswer);
+router.post('/upload_test_textAnswer', testCrtl.UploadTestTextAnswer);
+router.post('/update_test_record', testCrtl.UpdateTestRecord);
 
 
 // 辰翰 8/4 獲取pred_question所有資料
