@@ -22,6 +22,16 @@ var GetPracticeRecordAPI = BaseRoute + '/api/get_practice_record';
 var GetPracticeQuestionIdAPI = BaseRoute + '/api/get_practice_question_id';
 var UploadPracticeQuestionAPI = BaseRoute + '/api/upload_practice_question';
 var GetQuestionInformationAPI = BaseRoute + '/api/get_question_information';
+
+var GetTestWeekAPI = BaseRoute + '/api/get_test_week';
+var GetTestRecordAPI = BaseRoute + '/api/get_test_record';
+var GetTestQuestionInformationAPI = BaseRoute + '/api/get_test_question_information';
+var GetTestQuestionAPI = BaseRoute + '/api/get_test_question';
+var UploadTestRecordAPI = BaseRoute + '/api/upload_test_record';
+var UploadTestRadioAnswerAPI = BaseRoute + '/api/upload_test_radioAnswer';
+var UploadTestTextAnswerAPI = BaseRoute + '/api/upload_test_textAnswer';
+var UpdateTestRecordAPI = BaseRoute + '/api/update_test_record';
+
 var sql = `${BaseRoute}/api/sql`
 
 // 辰翰 8/4 獲取question_lib所有資料
@@ -131,6 +141,14 @@ export {
     GetPracticeQuestionIdAPI,
     UploadPracticeQuestionAPI,
     GetQuestionInformationAPI,
+    GetTestWeekAPI,
+    GetTestRecordAPI,
+    GetTestQuestionInformationAPI,
+    GetTestQuestionAPI,
+    UploadTestRecordAPI,
+    UploadTestRadioAnswerAPI,
+    UploadTestTextAnswerAPI,
+    UpdateTestRecordAPI,
     sql,
     GetAllQuestionAPI, // 辰翰 8/4
     GetAllConceptAPI, // 辰翰 8/11

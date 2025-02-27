@@ -44,6 +44,7 @@ const ModStatus = ref('normal'); // Status of some modification
 const loadingBarTargetRef = ref(void 0); // Reference for the loading bar
 const fontSize = ref(15);
 const practice_id = ref(0);
+const test_id = ref(0);
 const start_time = ref(0);
 const lock_commit_answer = ref(false);
 const correctQuestion = ref(0);
@@ -56,6 +57,7 @@ provide('placement', placement);
 provide('loadingBarTargetRef', loadingBarTargetRef);
 provide('ModStatus', ModStatus);
 provide('practice_id', practice_id);
+provide('test_id', test_id);
 provide('start_time', start_time);
 provide('lock_commit_answer', lock_commit_answer);
 provide('correctQuestion', correctQuestion);

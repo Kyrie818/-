@@ -10,7 +10,7 @@ import { useRouter } from 'vue-router';
 // Inject the 'totalScore' value from parent component or context
 let totalScore = inject('totalScore');
 
-// Initialize the Vue Router instance (currently not used)
+// Initialize the Vue Router instance
 const router = useRouter();
 
 // Define a model for 'totalScoreForChoiceQuestions'

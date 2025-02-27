@@ -154,20 +154,14 @@ const GetQuestionDetail = (question_id) => {
             reject(error);
           }
           else{
-            // console.log('*******/*/*');
-            // console.log(result);
             let allQuestion = [];
             if(result && result.length > 0){
-              // console.log(result.length);
               for (let i = 0; i < result.length; i++){
                 let questionInfo = new Object();
                 questionInfo.question_id = result[i].question_id;
                 questionInfo.question_type = result[i].question_type;
                 questionInfo.degree = result[i].degree;
-                // questionInfo.start_time = start_time;
-                // questionInfo.end_time = end_time;
                 questionInfo.content = result[i].content;
-                // console.log(questionInfo.content);
                 if(result[i].question_type == "選擇題"){
                   let options = await new Promise((resolve, reject) => {
                     sql = 'SELECT option1, option2, option3, option4 FROM choicequestion_detail where question_id = ?';
@@ -187,11 +181,8 @@ const GetQuestionDetail = (question_id) => {
                   questionInfo.option4 = options[0].option4;
                 }
                 allQuestion[i] = questionInfo;
-                // currentIndex++;
-                // console.log(i);
               }
             }
-            // console.log(allQuestion);
             resolve(allQuestion);
           }
           conn.release();
@@ -240,19 +231,40 @@ const upload_practice_table = (insertValues) => {
 }
 
 
+//上傳學生簡答題答案
+const UploadPracticeTextAnswer = (answerInfo, practice_id, answer_time) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        reject(connectionError);
+      }
+      else{
+        sql = "insert into practice_text_answer(question_id, student_answer, gpt_answer, gpt_explain, answer_time, practice_id) values(?, ?, ?, ?, ?, ?)";
+        conn.query(sql, [answerInfo.question_id, answerInfo.student_answer, answerInfo.gpt_answer, answerInfo.gpt_explain, answer_time, practice_id], (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            console.log("success");
+            resolve(result);
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+}
+
+
 
 //取得題目的答案
-const GetAnswer = (SearchValues) => {
+const GetAnswer = (question_id) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => { 
       if (connectionError) {
         reject(connectionError);
       } 
       else {
-        let practice_id = SearchValues.practice_id;
-        // console.log('253', practice_id);
-        let question_id = SearchValues.question_id;
-        // console.log('255', question_id);
         let sql = 'SELECT question_id, question_type, answer FROM question_lib WHERE question_id in (?)';
         conn.query(sql, [question_id], async(error, result) => {
           if(error){
@@ -267,18 +279,14 @@ const GetAnswer = (SearchValues) => {
                   if(question.question_type === '選擇題'){
                     let index = question.answer.charCodeAt(0) - 64;
                     index = 'option' + index;
-                    // console.log('269', index);
                     sql = `SELECT ${index}, answer_explain FROM choicequestion_detail WHERE question_id = ?`;
                     conn.query(sql, question.question_id, (error, result) => {
                       if(error){
                         reject(error);
                       }
                       else{
-                        // console.log('276', result);
                         question.answer = result[0][`${index}`];
                         question.explain = result[0].answer_explain;
-                        // console.log(question.answer);
-                        // console.log(question.explain);
                       }
                       resolve(question);
                     });
@@ -316,47 +324,23 @@ const GetAnswer = (SearchValues) => {
 
 
 //取得所有可以練習或測驗的周次
-const GetWeek = (SearchValues) => {
+const GetWeek = (class_id) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
       if(connectionError){
         reject(connectionError);
       }
       else{
-        let weekArray = [];
-        let class_id = SearchValues.class_id;
-        let exam_type = SearchValues.exam_type;
-        console.log(class_id);
-        console.log(exam_type);
-        let sql = 'SELECT week from exam_lib WHERE class_id = ? AND exam_type = ?';
-        if(class_id && exam_type){
-          conn.query(sql, [class_id, exam_type], (error, result) => {
-            if(error){
-              reject(error);
-            }
-            else{
-              console.log(result);
-              if(result && result.length > 0){
-                for(let i = 0; i < 18; i++){
-                  let week = new Object();
-                  week.label = "week" + (i + 1);
-                  week.value = (i + 1);
-                  week.disabled = !result.some(item => item.week === (i + 1));
-                  weekArray[i] = week;
-                }
-                console.log(weekArray);
-                resolve(weekArray);
-              }
-              else{
-                reject("沒有周次");
-              }
-            }
-            conn.release();
-          });
-        }
-        else{
-          reject("請輸入正確資料");
-        }
+        let sql = 'SELECT DISTINCT week FROM week_concept WHERE class_id = ?';
+        conn.query(sql, class_id, (error, result) => {
+          if(error){
+            reject(error);
+          }
+          else{
+            resolve(result);
+          }
+          conn.release();
+        });
       }
     });
   });
@@ -649,3 +633,4 @@ module.exports.UplocadPracticeQuestion = UplocadPracticeQuestion;
 module.exports.GetQuestinFrequency = GetQuestinFrequency;
 module.exports.GetGptRespond = GetGptRespond;
 module.exports.GetStudentRespond = GetStudentRespond;
+module.exports.UploadPracticeTextAnswer = UploadPracticeTextAnswer;

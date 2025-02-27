@@ -105,12 +105,7 @@ if __name__ == '__main__':
         gpt_result = json.loads(gpt_result)
         gpt_answer = gpt_result['answer']
         gpt_explain = gpt_result['explain']
-        answerInfo = {"gpt_answer": gpt_answer, "gpt_explain": gpt_explain, "correct_answer": correct_answer}
-        practice_id = insertValue['practice_id']
-        answer_time = insertValue['answer_time']
-        sql = "INSERT INTO practice_text_answer(question_id, student_answer, gpt_answer, gpt_explain, answer_time, practice_id) VALUES(%s ,%s, %s, %s, %s, %s)"
-        cursor.execute(sql, (question_id, student_answer, gpt_answer, gpt_explain, answer_time, practice_id))
-        db.commit()
+        answerInfo = {"question_id": question_id, "gpt_answer": gpt_answer, "gpt_explain": gpt_explain, "correct_answer": correct_answer, "student_answer": student_answer}
         print(json.dumps(answerInfo))
     except:
         print('python file error')
