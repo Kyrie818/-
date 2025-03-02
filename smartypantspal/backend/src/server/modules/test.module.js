@@ -150,15 +150,15 @@ const GetWeek = (class_id) => {
 
 
 //更新測驗紀錄分數 
-const UpdateTestRecord = (test_id) => {
+const UpdateTestRecord = (test_id, score) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
       if(connectionError){
         reject(connectionError);
       } 
       else{
-        let sql = `UPDATE test_lib SET score = CONCAT(SUBSTRING_INDEX(score, '/', 1) + 1, '/', SUBSTRING_INDEX(score, '/', -1)) WHERE test_id = ?`;
-        conn.query(sql, [test_id], (error, result) => {
+        let sql = 'UPDATE test_lib SET score = score + ? WHERE test_id = ?';
+        conn.query(sql, [score, test_id], (error, result) => {
           if(error){
             console.log(error);
             reject(error);
@@ -175,42 +175,18 @@ const UpdateTestRecord = (test_id) => {
 
 
 
-// 刪除測驗紀錄
-const DeleteTestRecord = (test_id) => {
-  return new Promise((resolve, reject) => {
-    pool.getConnection((connectionError, conn) => {
-      if(connectionError){
-        reject(connectionError);
-      }
-      else{
-        let sql = 'DELETE FROM test_lib WHERE test_id = ?';
-        conn.query(sql, test_id, (error, result) => {
-          if(error){
-            console.log(error);
-            reject(error);
-          }
-          else{
-            resolve(result);
-          }
-          conn.release();
-        })
-      }
-    });
-  });
-}
-
-
 
 //儲存測驗紀錄 
-const UploadTestRecord = (class_id, login_id, date, exam_id, score) => {
+const UploadTestRecord = (class_id, login_id, date, exam_id) => {
   return new Promise((resolve, reject) => {
     pool.getConnection((connectionError, conn) => {
       if(connectionError){
         reject(connectionError);
       }
       else{
-        let sql = 'INSERT INTO test_lib(class, login_id, test_date, exam_id, score) VALUES (?, ?, ?, ?, ?)';
-        conn.query(sql, [class_id, login_id, date, exam_id, score], (error, result) => {
+        let sql = 'INSERT INTO test_lib(class, login_id, test_date, exam_id, score) VALUES (?, ?, ?, ?, ?) \
+                   ON DUPLICATE KEY UPDATE score = ?, test_date = ?';
+        conn.query(sql, [class_id, login_id, date, exam_id, 0, 0, date], (error, result) => {
           if(error){
             console.log(error);
             reject(error);
@@ -255,33 +231,6 @@ const GetTestRecord = (login_id) => {
   });
 }
 
-
-
-
-//取得單一測驗紀錄
-const GetSingleTestRecord = (login_id, class_id, exam_id) => {
-  return new Promise((resolve, reject) => {
-    pool.getConnection((connectionError, conn) => {
-      if(connectionError){
-        reject(connectionError);
-      }
-      else{
-        let sql = 'SELECT test_id FROM test_lib \
-                   WHERE login_id = ? AND class = ? AND exam_id = ?';
-        conn.query(sql, [login_id, class_id, exam_id], (error, result) => {
-          if(error){
-            console.log(error);
-            reject(error);
-          }
-          else{
-            resolve(result);
-          }
-          conn.release();
-        });
-      }
-    });
-  });
-}
 
 
 
@@ -391,6 +340,31 @@ const GetStudentRespond = (question_id, test_id) => {
 
 
 
+// 刪除舊的簡答題記錄
+const DeleteOldTextAnswer = (test_id) => {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connectionError, conn) => {
+      if(connectionError){
+        console.log(connectionError)
+        reject(connectionError);
+      }
+      else{
+        let sql = "DELETE FROM test_text_answer WHERE test_id = ?";
+        conn.query(sql, test_id, (error, result) => {
+          if(error){
+            console.log(error);
+            reject(error);
+          }
+          else{
+            resolve(result);
+          }
+          conn.release();
+        });
+      }
+    });
+  });
+}
+
 
 
 
@@ -402,9 +376,8 @@ module.exports.UploadTestTextAnswer = UploadTestTextAnswer;
 module.exports.GetWeek = GetWeek;
 module.exports.UpdateTestRecord = UpdateTestRecord;
 module.exports.GetTestRecord = GetTestRecord;
-module.exports.GetSingleTestRecord = GetSingleTestRecord;
 module.exports.UploadTestRecord = UploadTestRecord;
 module.exports.GetTestQeuestionId = GetTestQeuestionId;
 module.exports.GetGptRespond = GetGptRespond;
 module.exports.GetStudentRespond = GetStudentRespond;
-module.exports.DeleteTestRecord = DeleteTestRecord;
+module.exports.DeleteOldTextAnswer = DeleteOldTextAnswer;

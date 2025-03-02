@@ -137,7 +137,8 @@ const GetTestWeek = (req, res) => {
 const UpdateTestRecord = (req, res) => {
   try{
     let test_id = req.body.params.test_id;
-    testModule.UpdateTestRecord(test_id).then((result) => {
+    let score = req.body.params.score;
+    testModule.UpdateTestRecord(test_id, score).then((result) => {
       if(result.affectedRows === 1){
         res.send('更新成功');
       }
@@ -234,17 +235,16 @@ const UploadTestRecord = (req, res) => {
     let class_id = req.body.params.class_option;
     let date = req.body.params.date;
     let exam_id = req.body.params.exam_id; 
-    let score = '0/' + req.body.params.questionLength;
-    testModule.GetSingleTestRecord(login_id, class_id, exam_id).then(async(result) => {
-      if(result.length > 0){
-        await testModule.DeleteTestRecord(result[0].test_id);
+    testModule.UploadTestRecord(class_id, login_id, date, exam_id).then(async(result) => {
+      // 如果測驗紀錄已存在會去刪除題目紀錄
+      if(result.affectedRows === 2){
+        let test_id = result.insertId;
+        await testModule.DeleteOldTextAnswer(test_id);
       }
-      testModule.UploadTestRecord(class_id, login_id, date, exam_id, score).then((result) => {
-        res.send(result);
-      }).catch((error) => {
-        res.send(error);
-      });
-    })
+      res.send(result);
+    }).catch((error) => {
+      res.send(error);
+    });
   }catch(error){
     console.log(error);
     res.send(error);

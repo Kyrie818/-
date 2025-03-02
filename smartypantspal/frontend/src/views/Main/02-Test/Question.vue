@@ -73,7 +73,6 @@ const message = useMessage();
 const lock_commit_answer = inject('lock_commit_answer');
 const endLock = ref(true);
 const fontSize = inject('fontSize');
-const correctQuestion = inject('correctQuestion');
 
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
@@ -211,21 +210,26 @@ const getAnswer = (questionId, testTime) => {
 
 //檢查是否正確並計算答對題數
 const checkAnswer = async(answer, id) => {
-  // console.log(answer);
-  // console.log(items.value[id]);
-  if ((items.value[id].selectedOption === answer) || (answer === '完全正確')) {
-    await axios.post(UpdateTestRecordAPI, {
-      params: {
-        test_id: test_id.value,
-      },
-      withCredentials: true
-    }).catch(error => {
-      console.log(error);
-      message.error("更新答題記錄失敗");
-    });
-    correctQuestion.value += 1;
-    return 1;
+  
+  let questionLength = items.value.length;
+  let score = 0;
+  if ((items.value[id].selectedOption === answer) || (answer === '完全正確')){
+    score = 100 / questionLength;
   }
+  else if(answer === '部分正確'){
+    score = 100 / questionLength / 2;
+  }
+  await axios.post(UpdateTestRecordAPI, {
+    params: {
+      test_id: test_id.value,
+      score: score
+    },
+    withCredentials: true
+  }).catch(error => {
+    console.log(error);
+    message.error("更新答題記錄失敗");
+  });
+
   return 0;
 }
 
@@ -298,6 +302,8 @@ const uploadTextAnswer = async (question_id, student_answer, testTime, test_id) 
     items.value[id].correctAnswer = correct_answer;
     items.value[id].answer = gpt_answer
     items.value[id].explain = gpt_explain
+    checkAnswer(gpt_answer, id);
+    answer_value.value = textAnswer
     try {
       // For detecting Prompt injection
       // if (textAnswer.data.includes("Prompt injection detected")) {
@@ -309,8 +315,7 @@ const uploadTextAnswer = async (question_id, student_answer, testTime, test_id) 
 
     }
 
-    answer_value.value = textAnswer
-    checkAnswer(gpt_answer, id);
+    
   }
   catch (error) {
     console.log(error);
