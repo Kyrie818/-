@@ -324,19 +324,20 @@ CREATE TABLE IF NOT EXISTS `helper_conversation_record` (
 
 CREATE TABLE IF NOT EXISTS `test_lib` (
   `test_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `class` int(10) DEFAULT NULL,
-  `login_id` int(10) DEFAULT NULL,
-  `score` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'N/A',
+  `class` int(10) NOT NULL DEFAULT 0,
+  `login_id` int(10) NOT NULL DEFAULT 0,
+  `score` int(11) DEFAULT NULL,
   `test_date` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `exam_id` int(11) DEFAULT NULL,
-  PRIMARY KEY (`test_id`) USING BTREE,
+  `exam_id` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`login_id`,`class`,`exam_id`) USING BTREE,
+  UNIQUE KEY `test_id` (`test_id`),
   KEY `FK_practice_lib_class_lib` (`class`) USING BTREE,
   KEY `FK_practice_lib_login` (`login_id`) USING BTREE,
   KEY `FK_test_lib_exam_lib` (`exam_id`),
   CONSTRAINT `FK_test_lib_exam_lib` FOREIGN KEY (`exam_id`) REFERENCES `exam_lib` (`exam_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `test_lib_ibfk_1` FOREIGN KEY (`class`) REFERENCES `class_lib` (`class_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `test_lib_ibfk_2` FOREIGN KEY (`login_id`) REFERENCES `login` (`login_id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=194 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=299 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=DYNAMIC;
 
 
 CREATE TABLE IF NOT EXISTS `test_answer` (
