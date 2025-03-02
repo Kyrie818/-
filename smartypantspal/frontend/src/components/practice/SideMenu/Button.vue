@@ -22,7 +22,7 @@ import { ExitOutline as LogInIcon} from '@vicons/ionicons5';
 import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
 import { useMessage, useDialog } from 'naive-ui';
-import { CheckStudentTableAPI, GetQuestionAPI, GetAnswerAPI, UpdatePracticeRecordAPI, UploadPracticeRecordAPI, UploadPracticeQuestionAPI } from '@/config/ApiRoutes';
+import { GetQuestionAPI, UploadPracticeRecordAPI, UploadPracticeQuestionAPI } from '@/config/ApiRoutes';
 
 // Initialize message and router utilities
 const message = useMessage();
@@ -86,11 +86,16 @@ const practice = async() => {
             message.success('題目已做完');
         }
         else{
+            // 处理 getQuestionResponse
+            questionLength = getQuestionResponse.data.length;
+            question_array = getQuestionResponse.data;
+
             const uploadPracticeRecord = axios.post(UploadPracticeRecordAPI, {
                 params: {
                     class_option: class_option.value,
                     class_range: type_option.value,
                     date: formatDateTime(date),
+                    questionLength: questionLength
                 },
                 withCredentials: true,
             });
@@ -101,10 +106,6 @@ const practice = async() => {
             
             // console.log(uploadPracticeRecordResponse.data.insertId);
             practice_id.value = uploadPracticeRecordResponse.data.insertId;
-
-            // 处理 getQuestionResponse
-            questionLength = getQuestionResponse.data.length;
-            question_array = getQuestionResponse.data;
 
             // 上傳 practice questions
             axios.post(UploadPracticeQuestionAPI, {
@@ -147,7 +148,9 @@ const exit = () => {
             onPositiveClick: () => message.warning('已取消'),
             onNegativeClick: () => {
                 message.success('已離開');
-                updateRecord();
+                router.replace({
+                    name: 'record', 
+                });
             },
         });
     } 
@@ -161,29 +164,14 @@ const exit = () => {
             onPositiveClick: () => message.warning('已取消'),
             onNegativeClick: () => {
                 message.success('已離開');
-                updateRecord();
+                router.replace({
+                    name: 'record', 
+                });
             },
         });
     }
 };
 
-function updateRecord(){
-    // console.log(question_array);
-    axios.post(UpdatePracticeRecordAPI, {
-        params: {
-            score: correctQuestion.value + "/" + questionLength,
-            practice_id: practice_id.value,
-        },
-        withCredentials: true,
-    }).then((response) => {
-        // console.log(response);
-        router.replace({
-            name: 'record', 
-        });
-    }).catch((error) => {
-        console.log(error);
-    });
-}
 
 function formatDateTime(date) {
     const d = new Date(date);

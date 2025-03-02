@@ -56,7 +56,8 @@ import {
   UploadstdTableAPI,
   GetAnswerAPI,
   UploadPracticeTableAPI,
-  logoutAPI
+  logoutAPI,
+  UpdatePracticeRecordAPI
 } from '@/config/ApiRoutes';
 const router = useRouter();
 const route = useRoute();
@@ -73,7 +74,6 @@ const message = useMessage();
 const lock_commit_answer = inject('lock_commit_answer');
 const endLock = ref(true);
 const fontSize = inject('fontSize');
-const correctQuestion = inject('correctQuestion');
 
 var studentShortAnwser = []//學生回答的簡答題 要傳給後端的
 var student_answer = [];
@@ -192,13 +192,13 @@ const getAnswer = (questionId, practiceTime) => {
       practice_id: practice_id.value
     },
     withCredentials: true,
-  }).then(response => {
+  }).then(async(response) => {
     // console.log(response.data);
     let id = items.value.findIndex(function (item) {
       return item.original_id === questionId;
     });
 
-    let isCorrect = checkAnswer(response.data[0].answer, id);
+    let isCorrect = await checkAnswer(response.data[0].answer, id);
     // items.value[id].explain = response.data[0].explain;
     let answer = response.data[0].answer;
     items.value[id].answer = answer;
@@ -212,13 +212,27 @@ const getAnswer = (questionId, practiceTime) => {
 
 
 //檢查是否正確並計算答對題數
-const checkAnswer = (answer, id) => {
+const checkAnswer = async(answer, id) => {
   // console.log(answer);
   // console.log(items.value[id]);
+  let correctQuestion = 0;
   if ((items.value[id].selectedOption === answer) || (answer === '完全正確')) {
-    correctQuestion.value += 1;
-    return 1;
+    correctQuestion = 1;
   }
+  else if(answer === '部分正確'){
+    correctQuestion = 0.5;
+  }
+  await axios.post(UpdatePracticeRecordAPI, {
+    params: {
+      practice_id: practice_id.value,
+      score: correctQuestion
+    },
+    withCredentials: true
+  }).catch(error => {
+    console.log(error);
+    message.error("更新答題記錄失敗");
+  });
+
   return 0;
 }
 

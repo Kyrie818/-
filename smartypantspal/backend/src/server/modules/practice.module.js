@@ -387,7 +387,8 @@ const UpdatePracticeRecord = (insertValues) => {
         insertValues = insertValues.params;
         let score = insertValues.score;
         let practice_id = insertValues.practice_id;
-        let sql = 'UPDATE practice_lib SET score = ? WHERE practice_id = ?';
+        console.log('score: ', score)
+        let sql = `UPDATE practice_lib SET score = CONCAT(SUBSTRING_INDEX(score, '/', 1) + ?, '/', SUBSTRING_INDEX(score, '/', -1)) WHERE practice_id = ?`;
         conn.query(sql, [score, practice_id], (error, result) => {
           if(error){
             console.log(error);
@@ -417,12 +418,13 @@ const UploadPracticeRecord = (insertValues) => {
         let login_id = insertValues.session.login_id;
         insertValues = insertValues.body.params;
         let class_id = insertValues.class_option;
-        //let score = insertValues.score;
+        let questionLength = insertValues.questionLength;
+        let score = '0' + '/' + questionLength;
         let date = insertValues.date;
         let week = insertValues.class_range; 
         console.log('****************:' + week);
-        let sql = 'INSERT INTO practice_lib(class, login_id, practice_date) VALUES (?, ?, ?)';
-        conn.query(sql, [class_id, login_id, date], (error, result) => {
+        let sql = 'INSERT INTO practice_lib(class, login_id, practice_date, score) VALUES (?, ?, ?, ?)';
+        conn.query(sql, [class_id, login_id, date, score], (error, result) => {
           if(error){
             reject(error);
           }
