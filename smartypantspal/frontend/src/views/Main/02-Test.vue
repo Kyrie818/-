@@ -41,7 +41,7 @@ displaying scores, etc.
 
 <script setup>
 import SideMenu from '@/components/test/SideMenu.vue';
-import { ref, onBeforeUnmount, onMounted } from 'vue';
+import { ref, onBeforeUnmount, onMounted, provide } from 'vue';
 import { CaretForwardSharp as MenuIconOpen,
     CaretBackSharp as MenuIconClose
 } from '@vicons/ionicons5';
@@ -59,6 +59,8 @@ const currentIndex = ref(0); // Index of the currently displayed question
 provide('currentIndex', currentIndex);
 const answeredQuestions = ref(new Set());
 provide('answeredQuestions', answeredQuestions);
+const bothSelected = ref(false);
+provide('bothSelected', bothSelected);
 let totalScoreForChoiceQuestions = ref('');
 
 // Function to handle score updates from child components

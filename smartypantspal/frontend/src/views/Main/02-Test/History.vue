@@ -32,6 +32,8 @@ let sortType = ref('score');  // Default sorting by 'score'
 let isReverse = ref(false);
 const recordData = inject('recordData');
 const tableContainer = ref(null);
+const bothSelected = inject('bothSelected');
+const class_option = defineModel('class_options');
 
 // Function to record student activity
 function add_record(action) {
@@ -108,6 +110,7 @@ function formatDateTime(date) {
 
 // Navigate to the detail page
 function todetail(record) {
+    clearSideMenu();
     recordData.value = record.test_id;
     router.push({
         name: 'test_Detail',
@@ -117,6 +120,13 @@ function todetail(record) {
         // },
     });
 }
+
+
+function clearSideMenu() {
+    class_option.value = null
+    bothSelected.value = false;
+}
+
 
 // Define the columns for the n-data-table
 const columns = [
@@ -143,7 +153,7 @@ const columns = [
         }
     },
     {
-        title: '答對題數',
+        title: '測驗分數',
         key: 'score',
         sorter: 'default', // Enable sorting
         render(row) {

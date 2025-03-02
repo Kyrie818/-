@@ -31,7 +31,6 @@ const route = useRoute();
 const dialog = useDialog();  
 
 const lock_commit_answer = inject('lock_commit_answer');
-const correctQuestion = inject('correctQuestion');
 // Define properties passed to this component
 const props = defineProps(['NewPermissions']);
 // Define models for data binding
@@ -59,7 +58,6 @@ onMounted(() => {
 let questionLength = 0;
 // Handler for starting the quiz 
 const practice = async() => {
-    correctQuestion.value = 0;
     lock_commit_answer.value = false;
     let date = new Date();
     start_time.value = date;
@@ -109,6 +107,8 @@ const practice = async() => {
     } catch (error) {
         console.error(error); // Log error to the console
         message.error('處理過程發生錯誤: 題目資訊獲取失敗');
+    }finally{
+        clearSideMenu();
     }
 };
 
@@ -122,6 +122,7 @@ const exit = () => {
             positiveText: '否',
             onPositiveClick: () => message.warning('已取消'),
             onNegativeClick: () => {
+                clearSideMenu();
                 message.success('已離開');
                 router.replace({
                     name: 'test_record', 
@@ -138,6 +139,7 @@ const exit = () => {
             positiveText: '否',
             onPositiveClick: () => message.warning('已取消'),
             onNegativeClick: () => {
+                clearSideMenu();
                 message.success('已離開');
                 router.replace({
                     name: 'test_record', 
@@ -147,6 +149,11 @@ const exit = () => {
     }
 };
 
+
+function clearSideMenu() {
+    class_option.value = null
+    bothSelected.value = false;
+}
 
 function formatDateTime(date) {
     const d = new Date(date);

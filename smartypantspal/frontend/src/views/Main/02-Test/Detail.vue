@@ -79,6 +79,7 @@ const props = defineProps({
 });
 const class_option = defineModel('class_options');
 const type_option = defineModel('type_options');
+const bothSelected = inject('bothSelected');
 const validateAccess = async () => {
     //驗證當前頁面路由參數與組件內資料是否匹配
     // const { id, practice_id } = route.params;
@@ -173,9 +174,15 @@ function updateItems() {
 }
 
 function exit() {
+    clearSideMenu();
     router.replace({ name: 'test_record' });
 }
 
+
+function clearSideMenu() {
+    class_option.value = null
+    bothSelected.value = false;
+}
 
 
 

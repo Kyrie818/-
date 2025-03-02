@@ -6,9 +6,7 @@
                 <n-select class="side_content" v-model:value="class_options" :options="options1" placeholder="Select Subject" @update:value="classChange"/>
 
                 <!-- Select component for choosing the session; allows multiple selections -->
-                <n-select class="side_content" v-model:value="type_options" multiple :options="options2" placeholder="Select Session" @update:value="typeChange"/>
-
-                <!-- <n-select class="side_content" v-model:value="question_type" :options="options3" placeholder="題目類型" @update:value="questionType" default-value="both" /> -->
+                <n-select class="side_content" v-model:value="type_options" :options="options2" placeholder="Select Session" @update:value="typeChange"/>
 
                 <!-- Button component with events for starting and stopping the countdown -->
                 <Button
@@ -19,6 +17,7 @@
                     :class_option="class_options"
                     :type_option="type_options"
                     :question_type="question_type"
+                    v-model:class_option="class_options"
                     v-model:QuestionObj="QuestionObj"
                     v-model:AnswerObj="AnswerObj"
                     :NewPermissions="props.NewPermissions"
@@ -54,9 +53,7 @@ const AnswerObj = defineModel('AnswerObj');
 const class_options = defineModel('class_options');
 const type_options = defineModel('type_options');
 const question_type = defineModel('question_type');
-const bothSelected = ref(false);
-provide('bothSelected',bothSelected);
-
+const bothSelected = inject('bothSelected');
 // Reactive state for managing timer and active status
 const active = ref(false);
 
@@ -150,9 +147,6 @@ const handleCountdownFinished = () => {
 
 const classChange = (value) => {
     classChange.value = true;
-    if(classChange.value && typeChange.value){
-        bothSelected.value = true;
-    }
 };
 
 const typeChange = (value) => {
@@ -170,12 +164,6 @@ const typeChange = (value) => {
     }
 };
 
-const questionType = (value) => {
-    questionType.value = true;
-    if(classChange.value && typeChange.value){
-        bothSelected.value = true;
-    }
-}
 
 // Computed property to show score based on route path
 const showScore = computed(() => route.path.includes('/detail'));
