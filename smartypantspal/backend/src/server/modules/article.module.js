@@ -2836,7 +2836,7 @@ const GetGptResponse = (login_id, user_query, user_query_time) => {
 
       console.log('Conversation History:', conversationHistory);
 
-      
+
 
       const pythonProcess = spawn('python', ['gpt_response.py', user_query, conversationHistory]);
       // product version
@@ -3467,7 +3467,8 @@ const getAllQuestionByConcept = (concept_id) => {
                   GROUP_CONCAT(concept_lib.concept_name ORDER BY concept_lib.concept_id SEPARATOR ', ') AS concept_names,
                   question_lib.question_id,
                   question_lib.content, 
-                  question_lib.answer 
+                  question_lib.answer,
+                  question_lib.exam_type
               FROM
                 question_lib
               JOIN question_concept ON
