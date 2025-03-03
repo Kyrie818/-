@@ -9,7 +9,8 @@ import {
     removeExamByExamIdAPI,
     getAllQuestionByClassIdAndWeekAPI,
     modifyExamQuesAPI,
-    getQestionIDsByExamIDAPI
+    getQestionIDsByExamIDAPI,
+    addMaterialAPI
 } from '@/config/ApiRoutes';
 
 export const option_regenerate = async (question, option) => {
@@ -202,7 +203,7 @@ export const modifyExamQues = async (inputValues) => {
 
     const exam_id = inputValues.exam_id
     const selectedQues = inputValues.selectedQues
-    
+
     try {
 
         const response = await axios.post(
@@ -225,7 +226,7 @@ export const modifyExamQues = async (inputValues) => {
 }
 
 export const getQestionIDsByExamID = async (exam_id) => {
-    
+
     try {
 
         const response = await axios.post(
@@ -243,5 +244,31 @@ export const getQestionIDsByExamID = async (exam_id) => {
     }
     catch (error) {
         console.log('錯誤！題目獲取失敗，錯誤訊息為: ', error);
+    }
+}
+
+export const addMaterial = async (inputValues) => {
+
+    const material_name = inputValues.material_name;
+    const selectedConcept = inputValues.selectedConcept;
+
+    try {
+
+        const response = await axios.post(
+            addMaterialAPI,
+            {
+                params: {
+                    material_name: material_name,
+                    selectedConcept: selectedConcept
+                },
+                withCredentials: true
+            }
+        );
+
+        return response.data;
+
+    }
+    catch (error) {
+        console.log('錯誤！教材寫入失敗，錯誤訊息為: ', error);
     }
 }

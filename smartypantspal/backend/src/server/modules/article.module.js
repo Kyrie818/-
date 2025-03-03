@@ -2836,7 +2836,7 @@ const GetGptResponse = (login_id, user_query, user_query_time) => {
 
       console.log('Conversation History:', conversationHistory);
 
-      
+
 
       const pythonProcess = spawn('python', ['gpt_response.py', user_query, conversationHistory]);
       // product version
@@ -3155,7 +3155,7 @@ const getRecordByClassid = (class_id) => {
 
 }
 
-// 辰翰 2025/2/10 寫入教材
+// 辰翰 2025/2/10 寫入 material_lib
 const addMaterial = (material_name) => {
 
   return new Promise(
@@ -3181,7 +3181,7 @@ const addMaterial = (material_name) => {
                   reject(error);
                 }
                 else {
-                  resolve();
+                  resolve(result.insertId);
                 }
                 conn.release();
               }
@@ -3467,7 +3467,8 @@ const getAllQuestionByConcept = (concept_id) => {
                   GROUP_CONCAT(concept_lib.concept_name ORDER BY concept_lib.concept_id SEPARATOR ', ') AS concept_names,
                   question_lib.question_id,
                   question_lib.content, 
-                  question_lib.answer 
+                  question_lib.answer,
+                  question_lib.exam_type
               FROM
                 question_lib
               JOIN question_concept ON
@@ -3626,6 +3627,92 @@ const getQestionIDsByExamID = (exam_id) => {
 
 }
 
+// 辰翰 2025/3/3 輸入 SQL query，回傳query之結果
+const execute_query = (sqlQuery) => {
+  return new Promise(
+    (resolve, reject) => {
+      pool.getConnection(
+        (connError, conn) => {
+          if (connError) {
+            reject(connError);
+          }
+          else {
+            conn.query(
+              sqlQuery,
+              (error, result) => {
+                if (error) {
+                  console.log('幹SQL錯誤!!!!!!!!!!!', error);
+                  reject();
+                }
+                else {
+                  resolve(result);
+                }
+                conn.release();
+              }
+            )
+          }
+        }
+      )
+    }
+  )
+
+}
+
+// 辰翰 2025/3/3 獲取所有概念
+const getAllConcepts = () => {
+
+  const sqlQuery = `
+    SELECT
+      *
+    FROM
+      concept_lib
+  `
+
+  return execute_query(sqlQuery);
+
+}
+
+// 辰翰 2025/3/3 寫入複數概念
+const addConcepts = (concepts) => {
+
+  const addPromises = concepts.map(
+    concept_name => {
+      return addConcept(concept_name)
+    }
+  )
+
+  return Promise.all(addPromises)
+
+}
+
+// 辰翰 2025/3/3 寫入教材概念關聯(單筆)
+const addMaterialConcept = (material_id, concept_id) => {
+
+  const sqlQuery = `
+    INSERT INTO material_concept
+      (material_id, concept_id)
+    VALUES
+      ('${material_id}', '${concept_id}');
+  `
+
+  return execute_query(sqlQuery);
+
+}
+
+// 辰翰 2025/3/3 寫入教材概念關聯(複數筆)
+const addMaterialConcepts = (material_id, concept_ids) => {
+
+  const addPromises = concept_ids.map(
+    concept_id => {
+      return addMaterialConcept(material_id, concept_id)
+    }
+  )
+
+  return Promise.all(addPromises)
+
+}
+
+
 
 // 辰翰 8/4
 module.exports.GetAllQuestion = GetAllQuestion;
@@ -3713,3 +3800,14 @@ module.exports.clearExamQues = clearExamQues;
 module.exports.addExamQues = addExamQues;
 // 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
 module.exports.getQestionIDsByExamID = getQestionIDsByExamID;
+
+// 辰翰 2025/3/3 輸入 SQL query，回傳query之結果
+module.exports.execute_query = execute_query;
+// 辰翰 2025/3/3
+module.exports.getAllConcepts = getAllConcepts;
+// 辰翰 2025/3/3
+module.exports.addConcepts = addConcepts;
+// 辰翰 2025/3/3
+module.exports.addMaterialConcept = addMaterialConcept;
+// 辰翰 2025/3/3
+module.exports.addMaterialConcepts = addMaterialConcepts;

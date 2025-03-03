@@ -67,16 +67,22 @@
                     v-model:checked-row-keys="modifyExamQuesForm_value.selectedQues"
                     :rowKey="row => row.question_id"
 
-                    :bordered="true"
-                    :style="{ width: '100%' }"
-                    :width=100
+                    :single-line="false"
+                    :single-column="true"
                     :max-height="250"
                     virtual-scroll
                     class="table_style"
-                />
+                    :style="{ width: '100%' }"
+                >
+                    <template #empty>
+                        <div style="text-align: center;">
+                            😱 所選週次沒有題目，請至概念管理確認該週有概念且所對概念有綁定題目！
+                        </div>
+                    </template>
+                </n-data-table>
 
                 <n-card style="justify-items: center; align-items: center; border: none;">
-                    <n-button @click="button_submitModifyExamQuesForm">
+                    <n-button @click="button_submitModifyExamQuesForm" :disabled="modifyExamQuesForm_submitButton_isDisable">
                         修改
                     </n-button>
                 </n-card>
@@ -123,7 +129,7 @@
 
     import { ref } from "vue";
     import { getExamByClassId, getAllClass, addExam, removeExamByExamId, getAllQuestionByClassIdAndWeek, modifyExamQues, getQestionIDsByExamID } from "./classAPI";
-    import { NButton, useMessage, useDialog, NTag } from "naive-ui";
+    import { NButton, useMessage, useDialog, NTag, NEllipsis } from "naive-ui";
 
     const message = useMessage();
     const dialog = useDialog();
@@ -397,14 +403,29 @@
                 }
                 
             },
-            { title: "題目內容", key: "content"},
-            { title: "答案", key: "answer"}
+            { title: "類型", key: "exam_type", align: "center", width: 90},
+            { 
+                title: "題目內容",
+                key: "content",
+                align: "center",
+                render(row) {
+                    return h(NEllipsis, { expandTrigger: 'click', lineClamp: 1 }, () => row.content);
+                }
+            },
+            { 
+                title: "答案",
+                key: "answer",
+                align: "center",
+                render(row) {
+                    return h(NEllipsis, { expandTrigger: 'click', lineClamp: 1 }, () => row.answer);
+                }
+            }
         ];
     }
 
     const modifyExamQuesForm_columns = create_modifyExamQuesForm_columns();
 
-    const modifyExamQuesForm_data = ref()
+    const modifyExamQuesForm_data = ref([])
 
     async function button_submitModifyExamQuesForm() {
 
@@ -418,7 +439,13 @@
         
     }
 
+    const modifyExamQuesForm_submitButton_isDisable = computed(
+        () => Boolean(modifyExamQuesForm_data.value.length === 0)
+    );
 
+
+
+    
 
 
 
@@ -448,7 +475,8 @@
             // console.log(new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }));
 
 
-
+            
+            
 
 
 

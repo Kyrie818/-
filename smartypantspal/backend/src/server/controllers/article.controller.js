@@ -1308,7 +1308,7 @@ const articlGetAllQuestionByClassIdAndWeek = async (req, res) => {
 }
 
 // 辰翰 2025/2/27 設定測驗題目
-const articlModifyExamQues = async(req, res) => {
+const articlModifyExamQues = async (req, res) => {
 
   const exam_id = req.body.params.exam_id;
   const selectedQues = req.body.params.selectedQues;
@@ -1332,7 +1332,7 @@ const articlModifyExamQues = async(req, res) => {
     )
 
   }
-  catch(error) {
+  catch (error) {
     console.log('幹設定測驗題目錯誤了!!!!!!!!!!!!!!!!', error);
     res.send(error);
   }
@@ -1340,7 +1340,7 @@ const articlModifyExamQues = async(req, res) => {
 }
 
 // 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
-const articlGetQestionIDsByExamID = async(req, res) => {
+const articlGetQestionIDsByExamID = async (req, res) => {
 
   const exam_id = req.body.params.exam_id;
 
@@ -1352,9 +1352,83 @@ const articlGetQestionIDsByExamID = async(req, res) => {
     result = result.map(item => item.question_id);
     // 回傳結果
     res.send(result);
-    
+
   }
-  catch(error) {
+  catch (error) {
+    res.send(error);
+  }
+
+}
+
+// 辰翰 2025/3/3 新增教材
+const articalAddMaterial = async (req, res) => {
+
+  const material_name = req.body.params.material_name;
+  const selectedConcept = req.body.params.selectedConcept;
+
+  try {
+
+    // 獲取所有現有概念
+    let original_concepts = await articleModule.getAllConcepts();
+
+    // 從 selectedConcept 取出已存在的概念
+    const existedConcepts = original_concepts.filter(concept => selectedConcept.includes(concept.concept_name));
+
+    // 取出 concept_id
+    const existedConceptIDs = existedConcepts.map(item => item.concept_id);
+
+    // 把query的結果整理成array
+    const original_concepts_array = original_concepts.map(item => item.concept_name);
+
+    // 從 selectedConcept 取出不存在於現有概念的概念
+    const conceptsToBeAdd = selectedConcept.filter(concept => !original_concepts_array.includes(concept));
+
+    // 將不存在的概念寫入
+    const addResult = await articleModule.addConcepts(conceptsToBeAdd);
+
+    // 取出所有寫入概念的 concept_id
+    const InsertedConcepts = addResult.map(item => item.insertId);
+
+    // 合併
+    const combinedConcepts = existedConceptIDs.concat(InsertedConcepts);
+
+    console.log('已存在概念: ', existedConceptIDs);
+    console.log('新增概念: ', InsertedConcepts);
+    console.log('該教材所關聯概念: ', combinedConcepts);
+
+    // 寫入 material_lib 並獲取 material_id
+    const material_id = await articleModule.addMaterial(material_name)
+
+    // 寫入該教材與概念關聯
+    await articleModule.addMaterialConcepts(material_id, combinedConcepts)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    res.send();
+
+  }
+  catch (error) {
+    console.log(error);
     res.send(error);
   }
 
@@ -1468,3 +1542,5 @@ module.exports.articlGetAllQuestionByClassIdAndWeek = articlGetAllQuestionByClas
 module.exports.articlModifyExamQues = articlModifyExamQues
 // 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
 module.exports.articlGetQestionIDsByExamID = articlGetQestionIDsByExamID
+// 辰翰 2025/3/3 新增教材
+module.exports.articalAddMaterial = articalAddMaterial

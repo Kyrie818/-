@@ -125,6 +125,9 @@ router.post('/get_allQuestionByClassIdAndWeek', articleCtrl.articlGetAllQuestion
 router.post('/modify_examQues', articleCtrl.articlModifyExamQues);
 // 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
 router.post('/get_qestionIDsByExamID', articleCtrl.articlGetQestionIDsByExamID);
+// 辰翰 2025/3/3 新增教材
+router.post('/add_material', articleCtrl.articalAddMaterial);
+
 
 
 
