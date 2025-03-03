@@ -365,7 +365,7 @@ const customCommands = {
         message.info('working.');
     },
 };
-// const { handleKeydown, commands } = useTerminal(customCommands);
+const { handleKeydown, commands } = useTerminal(customCommands);
 onMounted(() => {
     window.addEventListener('keydown', handleKeydown);
 });

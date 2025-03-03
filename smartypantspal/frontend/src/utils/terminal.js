@@ -21,6 +21,7 @@ export function useTerminal(customCommands = {}) {
     };
 
     const handleKeydown = (event) => {
+        return
         if (event.key === '/' && dialogReactiveList.value.length === 0 && router.currentRoute.value.name !== 'question') {
             dialog.warning({
                 title: '>_',
@@ -52,7 +53,7 @@ export function useTerminal(customCommands = {}) {
                 showIcon: false,
             });
         }
-        else if(event.key === 'Escape') {
+        else if (event.key === 'Escape') {
             dialog.destroyAll();
         }
     };
