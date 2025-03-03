@@ -2837,8 +2837,9 @@ const GetGptResponse = (login_id, user_query, user_query_time) => {
       console.log('Conversation History:', conversationHistory);
 
 
-
+      // dev version
       const pythonProcess = spawn('python', ['gpt_response.py', user_query, conversationHistory]);
+
       // product version
       // const pythonProcess = exec(`/usr/src/app/venv/bin/python gpt_response.py '${user_query}' '${conversationHistory}' `, (error, stdout, stderr) => {
       //   if (error) {

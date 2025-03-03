@@ -5,7 +5,7 @@ services:
       backend:
         condition: service_started
         required: true
-    image: aids902/smartypantspal-frontend:v1.7.8
+    image: aids902/smartypantspal-frontend:v1.7.9
     build:
       context: ./frontend
       dockerfile: Dockerfile
@@ -22,7 +22,7 @@ services:
     container_name: nodemon-backend
     extra_hosts:
       - host.docker.internal=host-gateway
-    image: aids902/smartypantspal-backend:v1.7.8
+    image: aids902/smartypantspal-backend:v1.7.9
     build:
       context: ./backend
       dockerfile: Dockerfile
