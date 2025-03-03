@@ -127,6 +127,9 @@ router.post('/modify_examQues', articleCtrl.articlModifyExamQues);
 router.post('/get_qestionIDsByExamID', articleCtrl.articlGetQestionIDsByExamID);
 // 辰翰 2025/3/3 新增教材
 router.post('/add_material', articleCtrl.articalAddMaterial);
+// 辰翰 2025/3/3 修改測驗開始時間
+router.post('/modify_examStartTime', articleCtrl.articalModifyExamStartTime);
+
 
 
 

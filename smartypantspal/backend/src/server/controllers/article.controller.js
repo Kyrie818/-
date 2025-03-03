@@ -1434,6 +1434,25 @@ const articalAddMaterial = async (req, res) => {
 
 }
 
+// 辰翰 2025/3/3 修改測驗開始時間
+const articalModifyExamStartTime = async (req, res) => {
+
+  const exam_id = req.body.params.exam_id;
+  const newStartTime = req.body.params.newStartTime;
+
+  try {
+
+    // 呼叫 module 修改該測驗的開始時間
+    await articleModule.modifyExamStartTime(exam_id, newStartTime);
+    res.send('開始時間修改成功');
+
+  }
+  catch (error) {
+    res.send(error);
+  }
+
+}
+
 
 
 
@@ -1544,3 +1563,5 @@ module.exports.articlModifyExamQues = articlModifyExamQues
 module.exports.articlGetQestionIDsByExamID = articlGetQestionIDsByExamID
 // 辰翰 2025/3/3 新增教材
 module.exports.articalAddMaterial = articalAddMaterial
+// 辰翰 2025/3/3
+module.exports.articalModifyExamStartTime = articalModifyExamStartTime

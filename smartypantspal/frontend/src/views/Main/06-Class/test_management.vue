@@ -128,13 +128,13 @@
 <script setup>
 
     import { ref } from "vue";
-    import { getExamByClassId, getAllClass, addExam, removeExamByExamId, getAllQuestionByClassIdAndWeek, modifyExamQues, getQestionIDsByExamID } from "./classAPI";
+    import { getExamByClassId, getAllClass, addExam, removeExamByExamId, getAllQuestionByClassIdAndWeek, modifyExamQues, getQestionIDsByExamID, modifyExamStartTime } from "./classAPI";
     import { NButton, useMessage, useDialog, NTag, NEllipsis } from "naive-ui";
 
     const message = useMessage();
     const dialog = useDialog();
 
-    function create_examTable_columns( {modifyQuestion, remove} ) {
+    function create_examTable_columns( {startExam, modifyQuestion, remove} ) {
         return [
             {
                 title: "週次",
@@ -163,6 +163,14 @@
                                 NButton, {
                                     style: { margin: '5px'},
                                     tertiary: true,
+                                    onClick: () => startExam(row)
+                                }, 
+                                { default: () => "開始測驗" }
+                            ),
+                            h(
+                                NButton, {
+                                    style: { margin: '5px'},
+                                    tertiary: true,
                                     onClick: () => modifyQuestion(row)
                                 }, 
                                 { default: () => "修改題目" }
@@ -186,6 +194,9 @@
     
     const examTable_columns = create_examTable_columns(
         {
+            startExam(row) {
+                button_startExam(row.exam_id);
+            },
             modifyQuestion(row) {
                 button_modifyExamQuesForm(examForm_value.value.class_id, row.week, row.exam_id);
             },
@@ -194,6 +205,38 @@
             }
         }
     );
+
+    async function button_startExam(exam_id) {
+
+        const timestamp = new Date().getTime(); // 獲取現在時間
+        const formattedTime = new Date(Number(timestamp)).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' });
+        const dialogContent = "測驗將於 " + formattedTime + " 開始"
+
+        dialog.warning(
+            {
+                title: "確認要開始測驗？",
+                content: dialogContent,
+                positiveText: "確認",
+                negativeText: "取消",
+                
+                onPositiveClick: async() => {
+
+                    // 呼叫 API 將 start_time 修改為現在時間
+                    const modifyResult = await modifyExamStartTime(exam_id, timestamp);
+
+                    if(modifyResult == '開始時間修改成功') {
+                        
+                        message.success(modifyResult);
+
+                        // 重新獲取測驗
+                        examTable_data.value = await getExamByClassId(examForm_value.value.class_id);
+
+                    }
+                }
+            }
+        );
+        
+    }
 
     async function button_modifyExamQuesForm(class_id, week, exam_id) {
 
@@ -471,6 +514,7 @@
 
 
 
+            
             
             // console.log(new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }));
 

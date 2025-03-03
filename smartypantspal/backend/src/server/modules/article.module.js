@@ -3712,6 +3712,22 @@ const addMaterialConcepts = (material_id, concept_ids) => {
 
 }
 
+// 辰翰 2025/3/3 修改測驗開始時間
+const modifyExamStartTime = (material_id, newStartTime) => {
+
+  const sqlQuery = `
+    UPDATE
+      exam_lib
+    SET
+      start_time = '${newStartTime}'
+    WHERE
+      exam_id = ${material_id};
+  `
+
+  return execute_query(sqlQuery);
+
+}
+
 
 
 // 辰翰 8/4
@@ -3811,3 +3827,5 @@ module.exports.addConcepts = addConcepts;
 module.exports.addMaterialConcept = addMaterialConcept;
 // 辰翰 2025/3/3
 module.exports.addMaterialConcepts = addMaterialConcepts;
+// 辰翰 2025/3/3
+module.exports.modifyExamStartTime = modifyExamStartTime;

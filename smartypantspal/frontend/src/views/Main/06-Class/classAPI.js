@@ -10,7 +10,8 @@ import {
     getAllQuestionByClassIdAndWeekAPI,
     modifyExamQuesAPI,
     getQestionIDsByExamIDAPI,
-    addMaterialAPI
+    addMaterialAPI,
+    modifyExamStartTimeAPI
 } from '@/config/ApiRoutes';
 
 export const option_regenerate = async (question, option) => {
@@ -270,5 +271,28 @@ export const addMaterial = async (inputValues) => {
     }
     catch (error) {
         console.log('錯誤！教材寫入失敗，錯誤訊息為: ', error);
+    }
+}
+
+export const modifyExamStartTime = async (exam_id, newStartTime) => {
+
+    try {
+
+        const response = await axios.post(
+            modifyExamStartTimeAPI,
+            {
+                params: {
+                    exam_id: exam_id,
+                    newStartTime: newStartTime
+                },
+                withCredentials: true
+            }
+        );
+
+        return response.data;
+
+    }
+    catch (error) {
+        console.log('錯誤！時間修改失敗，錯誤訊息為: ', error);
     }
 }
