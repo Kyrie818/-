@@ -63,7 +63,7 @@
     import { NButton, NInput, useMessage } from "naive-ui";
     import { getDocument } from "pdfjs-dist";
     import { GlobalWorkerOptions } from "pdfjs-dist";
-    import { textToVector, fetchConceptFromText } from "./classAPI";
+    import { textToVector, fetchConceptFromText, addMaterial } from "./classAPI";
     const message = useMessage();
     
     function create_materialTable_columns( {download, modify, remove} ) {
@@ -260,17 +260,17 @@
         const textContent = await getTextFromFile(file);
 
         // 獲取教材所有概念
-        const concepts = await fetchConceptFromText(textContent);
+        // const concepts = await fetchConceptFromText(textContent);
         
         // 測試資料
-        // const concepts = [
-        //     'Training Data',
-        //     'Validation Data',
-        //     'Test Data'
-        // ]
+        const concepts = [
+            'Training Data',
+            'Validation Data',
+            'Test Data'
+        ]
 
         const formattedConcepts = reformatConcepts(concepts)
-        console.log(formattedConcepts);
+        // console.log(formattedConcepts);
 
 
         
@@ -289,10 +289,21 @@
 
     };
 
-    function submit_materialForm() {
-        console.log(materialForm_value.value.selectedConcept);
-        show_materialForm.value = false;
-        materialForm_value.value.selectedConcept = []; // 清空所選概念
+    async function submit_materialForm() {
+
+        console.log(materialForm_value.value);
+        
+        // materialForm_value.value.selectedConcept = []; // 清空所選概念
+
+        await addMaterial(materialForm_value.value)
+        
+        
+
+
+
+        // 關閉表單
+        // show_materialForm.value = false;
+
     }
 
 
