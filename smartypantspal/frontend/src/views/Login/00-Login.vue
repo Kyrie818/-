@@ -34,12 +34,7 @@
                                 <n-form-item-gi :span="8" label="Password" path="password">
                                     <n-tooltip trigger="hover">
                                         <template #trigger>
-                                            <n-input
-                                                @keyup.enter="handleLogin"
-                                                v-model:value="loginData.password"
-                                                :type="passwordVisible ? 'text' : 'password'"
-                                                placeholder="密碼"
-                                            >
+                                            <n-input @keyup.enter="handleLogin" v-model:value="loginData.password" :type="passwordVisible ? 'text' : 'password'" placeholder="密碼">
                                                 <!-- Use suffix slot to add icon for toggling password visibility -->
                                                 <template #suffix>
                                                     <n-icon @click="togglePasswordVisibility">
@@ -76,12 +71,7 @@
                                 <n-form-item-gi :span="8" label="Password" path="password">
                                     <n-tooltip trigger="hover">
                                         <template #trigger>
-                                            <n-input 
-                                                @input="handlePasswordInput" 
-                                                v-model:value="signupData.password" 
-                                                :type="passwordVisible ? 'text' : 'password'" 
-                                                placeholder="密碼" 
-                                            >
+                                            <n-input @input="handlePasswordInput" v-model:value="signupData.password" :type="passwordVisible ? 'text' : 'password'" placeholder="密碼">
                                                 <template #suffix>
                                                     <n-icon @click="togglePasswordVisibility">
                                                         <template v-if="passwordVisible">
@@ -99,12 +89,12 @@
                                 </n-form-item-gi>
                                 <!-- Remove label from Repeat Password -->
                                 <n-form-item-gi first ref="rPasswordFormItemRef" :span="8" path="Rpassword" label="Repeat Password">
-                                    <n-input 
-                                        @keyup.enter="handleSignUp" 
-                                        :disabled="!signupData.password" 
-                                        v-model:value="signupData.Rpassword" 
-                                        :type="repeatPasswordVisible ? 'text' : 'password'" 
-                                        placeholder="再次輸入密碼" 
+                                    <n-input
+                                        @keyup.enter="handleSignUp"
+                                        :disabled="!signupData.password"
+                                        v-model:value="signupData.Rpassword"
+                                        :type="repeatPasswordVisible ? 'text' : 'password'"
+                                        placeholder="再次輸入密碼"
                                     >
                                         <template #suffix>
                                             <n-icon @click="toggleRepeatPasswordVisibility">
@@ -207,7 +197,7 @@ const signupRules = {
                     return new Error('格式不符');
                 }
                 get_allRegistry();
-                if (!registryUsername.value.some(user => user.username === value)) {
+                if (!registryUsername.value.some((user) => user.username === value)) {
                     return new Error('修課名單中沒有您的資訊，請聯繫老師');
                 }
                 return true;
@@ -324,22 +314,17 @@ const check_username = async (username) => {
 const registryUsername = ref();
 
 function get_allRegistry() {
-    axios.get(GetAllRegistryAPI)
-        .then(
-            response => {
-                registryUsername.value = response.data.map(
-                    item => {
-                        const { registry_id, ...rest } = item;
-                        return rest;
-                    }
-                );
-            }
-        )
-        .catch(
-            error => {
-                message.error("錯誤!!!!!，註冊表獲取失敗");
-            }
-        );
+    axios
+        .get(GetAllRegistryAPI)
+        .then((response) => {
+            registryUsername.value = response.data.map((item) => {
+                const { registry_id, ...rest } = item;
+                return rest;
+            });
+        })
+        .catch((error) => {
+            message.error('錯誤!!!!!，註冊表獲取失敗');
+        });
 }
 
 const handleSignUp = async () => {
@@ -380,7 +365,7 @@ const customCommands = {
         message.info('working.');
     },
 };
-const { handleKeydown, commands } = useTerminal(customCommands);
+// const { handleKeydown, commands } = useTerminal(customCommands);
 onMounted(() => {
     window.addEventListener('keydown', handleKeydown);
 });
