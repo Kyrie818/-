@@ -11,7 +11,8 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 
 # 設定 API key
-API_KEY = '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'
+# API_KEY = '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'
+API_KEY = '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'
 
 def textToVector(content, fileName):
 
