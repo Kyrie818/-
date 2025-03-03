@@ -22,7 +22,8 @@ const router = useRouter();
 const message = useMessage()
 const PermissionsRef = inject('PermissionsRef')
 if(!PermissionsRef.isboss.value){
-    router.replace('/main/practice/record')
+    // router.replace('/main/practice/record')
+    router.replace('/main/test/record')
     message.warning('權限不足')
 }
 

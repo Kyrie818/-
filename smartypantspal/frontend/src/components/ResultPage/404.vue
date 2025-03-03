@@ -45,7 +45,8 @@ const progress = ref(0); // Percentage of progress bar
 // Method to jump to the homepage
 const gohome = () => {
     loadingBar.finish(); // End loading bar
-    router.replace('/main/practice/record');
+    // router.replace('/main/practice/record')
+    router.replace('/main/test/record')
 };
 
 // Countdown display
