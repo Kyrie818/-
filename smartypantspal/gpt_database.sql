@@ -337,7 +337,7 @@ CREATE TABLE IF NOT EXISTS `test_lib` (
   CONSTRAINT `FK_test_lib_exam_lib` FOREIGN KEY (`exam_id`) REFERENCES `exam_lib` (`exam_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `test_lib_ibfk_1` FOREIGN KEY (`class`) REFERENCES `class_lib` (`class_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `test_lib_ibfk_2` FOREIGN KEY (`login_id`) REFERENCES `login` (`login_id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=299 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=DYNAMIC;
 
 
 CREATE TABLE IF NOT EXISTS `test_answer` (
@@ -351,7 +351,7 @@ CREATE TABLE IF NOT EXISTS `test_answer` (
   KEY `FK_practice_answer_practice_lib` (`test_id`) USING BTREE,
   CONSTRAINT `FK_test_answer_test_lib` FOREIGN KEY (`test_id`) REFERENCES `test_lib` (`test_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `test_answer_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `question_lib` (`question_id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=117 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=DYNAMIC;
 
 CREATE TABLE IF NOT EXISTS `test_text_answer` (
   `answer_id` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -366,7 +366,7 @@ CREATE TABLE IF NOT EXISTS `test_text_answer` (
   KEY `FK_practice_text_answer_practice_lib` (`test_id`) USING BTREE,
   CONSTRAINT `FK_test_text_answer_test_lib` FOREIGN KEY (`test_id`) REFERENCES `test_lib` (`test_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `test_text_answer_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `question_lib` (`question_id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=43 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=DYNAMIC;
 
 -- --
 
@@ -379,11 +379,13 @@ REPLACE INTO `login` (`login_id`, `email`, `password`, `username`, `isboss`, `se
   -- id=3 => 7113056031
   -- id=4 => 7113056119
   -- id=5 => 7112056097
+  -- id=6 => 7112056098
 	(1, NULL, '123456', 'opYgmOXNiVBkeTfEQstMqQ==', '使用者', 'NOT Login'),
-  	(2, NULL, '111111', 'yIf+GC10r/in0jXeN0MNCg==', '管理員', 'NOT Login'),
+  (2, NULL, '111111', 'yIf+GC10r/in0jXeN0MNCg==', '管理員', 'NOT Login'),
   (3, NULL, '123456', 'K8SSo4uIsOCwJBcZnrhw3A==', '管理員', 'NOT Login'),
   (4, NULL, '111111', 'EyMc6IgVmE4SuW6n3dGclQ==', '管理員', 'NOT Login'),
-  (5, NULL, '111111', '2xhB1CBMNaNwNGAKRstjEg==', '管理員', 'NOT Login');
+  (5, NULL, '111111', '2xhB1CBMNaNwNGAKRstjEg==', '管理員', 'NOT Login'),
+  (6, NULL, '123456', '5bKlTz3zU1uT0l8fL1O+8Q==', '管理員', 'NOT Login');
 -- 建立資料(原gpt_database) END --
 
 
@@ -393,61 +395,10 @@ REPLACE INTO `login` (`login_id`, `email`, `password`, `username`, `isboss`, `se
 -- 建立資料(教師系統)
 
 REPLACE INTO `class_lib` (`class_id`, `class_name`) VALUES
-	(1, '電腦視覺'),
-	(2, '自然語言處理'),
-	(3, '組合語言');
+	(1, '自然語言處理'),
+	(2, '組合語言'),
 
 REPLACE INTO `concept_lib` (`concept_id`, `concept_name`) VALUES
   (1, 'default'),
-  (2, 'Callbacks'),
-  (3, 'Challenges in Computer Vision'),
-  (4, 'DenseNet'),
-  (5, 'Deep Learning'),
-  (6, 'CNN Efficiency');
 
-REPLACE INTO `exam_lib` (`exam_id`, `exam_type`, `start_time`, `end_time`, `week`, `class_id`) VALUES
-	(1, '練習', '1739211364000', '1739902565000', 1, 1);
 
-REPLACE INTO `question_lib` (`question_id`, `exam_type`, `content`, `question_type`, `answer`, `degree`, `isVerified`) VALUES
-  (1, '練習', 'EarlyStopping Callback 的主要功能是什麼？', '選擇題', 'B', '簡單', 1),
-  (2, '練習', 'ModelCheckpoint Callback 的主要功能是什麼？', '選擇題', 'B', '簡單', 1),
-  (3, '練習', '在電腦視覺中，以下哪種技術最適合用於圖像分割(將圖像中的物體從背景中分離出來)？ ', '選擇題', 'D', '簡單', 1),
-  (4, '練習', '資料探索是視覺任務的重要一步，它有助於我們了解資料的特徵和分布。在探索CIFAR10資料集時，通常會執行哪些操作？ ', '選擇題', 'D', '簡單', 1),
-  (5, '練習', '在開始視覺任務之前，通常需要對資料進行一系列的預處理操作，以確保它們適合輸入到模型中。這些預處理的步驟通常包括哪些什麼？ ', '選擇題', 'A', '簡單', 1),
-  (6, '練習', '在視覺任務中，為了測試模型的性能，通常會使用測試資料集來評估模型的準確度。測試資料集通常包括哪些特徵？ ', '選擇題', 'B', '簡單', 1),
-  (7, '練習', '電腦視覺技術在人工智慧中扮演著「眼」的角色，藉由辨識及處理影像資料所得出的資訊，可以發展更多有價值的應用。請問下列哪一種不為常見電腦視覺技術的應用之一？', '選擇題', 'B', '簡單', 1),
-  (8, '練習', '相較於傳統的全連接網路，卷積神經網路 (CNN) 在處理圖像資料時有哪項主要優勢？', '選擇題', 'B', '簡單', 1),
-  (9, '練習', '在設計和訓練 CNN 模型時，為了提高計算效率，最常用的策略是什麼？', '選擇題', 'B', '簡單', 1),
-  (10, '練習', '在訓練 CNN 模型時，哪一種方法可以有效防止模型過擬合並提升訓練效率？', '選擇題', 'B', '簡單', 1),
-  (11, '練習', 'Autoencoders 在數據壓縮中如何處理相關特徵？', '簡答題', 'Autoencoders 通過瓶頸層限制資訊量，強制模型學習輸入數據中的相關特徵，去除冗餘訊息以實現壓縮', '簡單', 1),
-  (12, '練習', 'Autoencoders 的局限有哪些?', '簡答題', '有損性壓縮、數據特定性', '簡單', 1);
-
-REPLACE INTO `choicequestion_detail` (`detail_id`, `option1`, `option2`, `option3`, `option4`, `answer_explain`, `question_id`) VALUES
-  (1, '增加學習率來加快訓練。', '根據驗證集的表現提前停止訓練。', '隨機選擇訓練數據樣本。', '儲存每一個 Epoch 的模型。', 'EarlyStopping 會在驗證損失或其他指定指標不再改善時提前停止訓練，從而避免過擬合並節省計算資源。', 1),
-  (2, '保存每個訓練批次的模型。', '儲存最佳權重的模型版本。', '減少模型的參數數量。', '自動生成新的數據樣本。', 'ModelCheckpoint 用來在訓練過程中自動保存模型的最佳權重，以便後續使用或部署。', 2),
-  (3, '特徵提取', '監督學習', '目標檢測', '像素級分類', '暫無解析', 3),
-  (4, '計算每個類別的圖像數量 ', '視覺化一些圖像範例 ', '驗證數據集的模型標籤是否正確 ', '所有以上的操作', '暫無解析', 4),
-  (5, '通過將圖像大小調整為相同尺寸來標準化輸入數據', '刪除所有圖像中的顏色通道(channels)，只保留灰階影像', '應用高斯模糊來降低圖像的噪聲', '將所有圖像轉換為文本格式以進行模型訓練', '暫無解析', 5),
-  (6, '與訓練數據集相同的圖像和標籤 ', '未在訓練數據集中出現的新圖像和標籤 ', '不包含標籤訊息的圖像 ', '只包含模糊圖像的數據', '暫無解析', 6),
-  (7, '停車場用的車牌辨識系統 ', 'Youtube的自動字幕產生器 ', '無人商店自動結帳 ', 'iPhone上的Face ID', '暫無解析', 7),
-  (8, 'CNN的結構允許它自動學習圖像裡的特徵，而全連接網路沒有辦法。 ', '由於卷積操作，CNN通常具有更少的參數，使訓練更加高效。', 'CNN需要更多的計算資源。', 'CNN只適用於小型圖像資料。', '由於卷積操作，CNN通常具有更少的參數，使訓練更加高效。', 8),
-  (9, '增加卷積核 (filter) 的大小，使模型能夠一次處理更多的數據', '使用更大的卷積步幅 (stride) 和最大池化 (Max Pooling) 來減少特徵圖的大小', '減少卷積層的數量，並增加全連接層的數量，以提升運算速度', '將特徵圖的 depth (深度) 減少到 1，使得計算量最小', 'A 是錯誤的，增加卷積核大小會導致運算量增加，可能降低效率。 C 錯誤，全連接層通常具有更多參數，過多使用可能導致運算量變大，減少效率。 D 錯誤，depth 代表了卷積中的通道數，減少到 1 通常會損失大量的特徵信息，而這並不是提高效率的常見做法。', 9),
-  (10, '增加卷積層的數量，使模型變得更深', '使用 Dropout 技術，隨機丟棄部分神經元來防止過擬合', '將卷積層中的所有激活函數替換為 Sigmoid 函數', '增加 mini-batch 的大小，讓模型更輕鬆地找到全局最小值', '暫無解析', 10);
-
-REPLACE INTO `question_concept` (`question_concept_id`, `question_id`, `concept_id`) VALUES
-  (1, 1, 2),
-  (2, 2, 2),
-  (3, 3, 3),
-  (4, 4, 3),
-  (5, 5, 3),
-  (6, 6, 3),
-  (7, 7, 3),
-  (8, 8, 6),
-  (9, 9, 6),
-  (10, 10, 6),
-  (11, 11, 6),
-  (12, 12, 6);
-
-  REPLACE INTO `exam_question` (`exam_question_id`, `exam_id`, `question_id`) VALUES
-  (1, 1, 11),
-  (2, 1, 12);

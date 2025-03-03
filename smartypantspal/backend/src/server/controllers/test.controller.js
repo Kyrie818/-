@@ -122,7 +122,7 @@ const GetTestWeek = (req, res) => {
     }
     else{
       console.log("未輸入課程代號");
-      res.send("未輸入課程代號");
+      res.send([]);
     }
   }catch(error){
     console.log('error message: ', error);

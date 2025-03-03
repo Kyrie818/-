@@ -190,7 +190,8 @@ const practiceGetClass = (req, res) => {
         res.send(classArray);
       }
       else{
-        res.send("沒有課程");
+        console.log("沒有課程")
+        res.send([]);
       }
     }).catch((error) => {
       console.log(error);
