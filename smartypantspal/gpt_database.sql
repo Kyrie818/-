@@ -396,9 +396,9 @@ REPLACE INTO `login` (`login_id`, `email`, `password`, `username`, `isboss`, `se
 
 REPLACE INTO `class_lib` (`class_id`, `class_name`) VALUES
 	(1, '自然語言處理'),
-	(2, '組合語言'),
+	(2, '組合語言');
 
 REPLACE INTO `concept_lib` (`concept_id`, `concept_name`) VALUES
-  (1, 'default'),
+  (1, 'default');
 
 

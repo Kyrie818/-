@@ -59,9 +59,6 @@ onMounted(() => {
 let questionLength = 0;
 // Handler for starting the quiz 
 const practice = async() => {
-    if(route.path.includes('/question')){
-        updateRecord();
-    }
     correctQuestion.value = 0;
     lock_commit_answer.value = false;
     let date = new Date();
