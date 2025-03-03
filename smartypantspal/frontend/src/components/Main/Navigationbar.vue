@@ -110,7 +110,7 @@ const menuOptions = ref([
       { default: () => '練習系統' }
     ),
     key: 'practice',
-    show: true, 
+    show: props.NewPermissions.isboss, 
     icon: renderIcon(Library)
   },
   {

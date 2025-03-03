@@ -283,7 +283,7 @@ const handleLogin = async (e) => {
                 // console.log(response.data[2].authInfo)
                 // message.info("登入成功，歡迎使用本系統", { duration: 1e3 })
                 router.replace({
-                    name: 'record',
+                    name: 'test_record',
                 });
             }
         } else {
