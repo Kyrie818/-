@@ -25,6 +25,27 @@
             :disabled="locked" /> -->
         <n-input class="card_body" v-else-if="item.question_type === 'text'" v-model:value="item.value" type="textarea" :disabled="locked" :style="getTextareaStyle(item)"/>
         <!-- 其他类型的题目可以再加入其他的v-else-if或v-else -->
+        <template #footer>
+            <div>
+                <!-- <span class="card_footer">degree: {{ item.degree }}</span> -->
+                <div>
+                    <div v-if="item.question_type === 'radio' && item.explain">
+                        <span>解析： {{ item.explain }}</span>
+                    </div>
+                    <div v-if="item.question_type === 'text' && item.explain">
+                        <span>解析：{{ item.explain }}</span>
+                    </div>
+                </div>
+                <n-collapse>
+                    <div v-if="item.question_type === 'text' && item.answer">
+                        <n-collapse-item title="正確答案" name="1">
+                            <div>{{ item.correctAnswer }}</div>
+                        </n-collapse-item>
+                    </div>
+                </n-collapse>
+            </div>
+        </template>
+
     </n-card>
 </template>
 
