@@ -86,33 +86,20 @@ const validateAccess = async () => {
     // const idMatches = id === props.NewPermissions.name.value.toString();
     // console.log(idMatches);
     try {
-        // console.log('enter');
-        // let question;
-        // await axios.get(GetTestQuestionIdAPI, {
-        //     params: {
-        //         test_id: recordData.value
-        //     },
-        //     withCredentials: true
-        // }).then((response) => {
-        //     question = response.data
-        // }).catch((error) => {
-        //     console.log(error);
-        // });
-        // // console.log(question);
-        // let question_array = question.map(question => question.question_id);
-        // console.log(question_array);
-        let questionResponse = await axios.get(GetTestQuestionInformationAPI, {
-            params: {
-                exam_id: recordData.value,
-            }
-        });
-        questionObj.value = questionResponse.data;
-        updateItems();
-
+        if(!recordData.value){
+            router.replace({name: 'test_recore'});
+        }
+        else{
+            let questionResponse = await axios.get(GetTestQuestionInformationAPI, {
+                params: {
+                    exam_id: recordData.value,
+                }
+            });
+            questionObj.value = questionResponse.data;
+            updateItems();
+        }
     } catch (error) {
-        // console.error('Error fetching initial data:', error);
-        // message.error('處理過程發生錯誤:作答記錄獲取失敗');
-        router.replace({ name: 'record' });
+        router.replace({ name: 'test_record' });
     }
 
 };
