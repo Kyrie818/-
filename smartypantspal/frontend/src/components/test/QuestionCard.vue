@@ -28,17 +28,14 @@
         <template #footer>
             <div>
                 <!-- <span class="card_footer">degree: {{ item.degree }}</span> -->
-                <div>
-                    <div v-if="item.question_type === 'radio' && item.explain">
-                        <span>解析： {{ item.explain }}</span>
-                    </div>
-                    <div v-if="item.question_type === 'text' && item.explain">
-                        <span>解析：{{ item.explain }}</span>
-                    </div>
-                </div>
                 <n-collapse>
+                    <div v-if="item.question_type === 'text' && item.explain">
+                        <n-collapse-item title="解析" name="1">
+                            <div>{{ item.explain }}</div>
+                        </n-collapse-item>
+                    </div>
                     <div v-if="item.question_type === 'text' && item.answer">
-                        <n-collapse-item title="正確答案" name="1">
+                        <n-collapse-item title="正確答案" name="2">
                             <div>{{ item.correctAnswer }}</div>
                         </n-collapse-item>
                     </div>
