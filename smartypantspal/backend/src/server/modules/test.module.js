@@ -114,7 +114,7 @@ const GetWeek = (class_id) => {
         reject(connectionError);
       }
       else{
-        let sql = 'SELECT exam_id, start_time, end_time, week from exam_lib WHERE class_id = ?';
+        let sql = 'SELECT exam_id, start_time, end_time, week from exam_lib WHERE class_id = ? ORDER BY week ASC';
         conn.query(sql, class_id, (error, result) => {
           if(error){
             reject(error);

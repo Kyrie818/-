@@ -331,7 +331,7 @@ const GetWeek = (class_id) => {
         reject(connectionError);
       }
       else{
-        let sql = 'SELECT DISTINCT week FROM week_concept WHERE class_id = ?';
+        let sql = 'SELECT DISTINCT week FROM week_concept WHERE class_id = ? ORDER BY week ASC';
         conn.query(sql, class_id, (error, result) => {
           if(error){
             reject(error);
