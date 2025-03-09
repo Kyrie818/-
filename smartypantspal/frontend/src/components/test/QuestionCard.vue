@@ -30,12 +30,12 @@
                 <!-- <span class="card_footer">degree: {{ item.degree }}</span> -->
                 <n-collapse>
                     <div v-if="item.question_type === 'text' && item.explain">
-                        <n-collapse-item title="解析" name="1">
+                        <n-collapse-item title="解析" name="explain">
                             <div>{{ item.explain }}</div>
                         </n-collapse-item>
                     </div>
                     <div v-if="item.question_type === 'text' && item.answer">
-                        <n-collapse-item title="正確答案" name="2">
+                        <n-collapse-item title="正確答案" name="correctAnswer">
                             <div>{{ item.correctAnswer }}</div>
                         </n-collapse-item>
                     </div>
