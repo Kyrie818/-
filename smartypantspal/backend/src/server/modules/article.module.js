@@ -2865,12 +2865,14 @@ const GetGptResponse = (login_id, user_query, user_query_time) => {
 
         try {
           // Step 3: 處理 GPT 回應
-          const responseJson = JSON.parse(result);
+          const responseJson = JSON.parse(result.trim());
           const gpt_response = responseJson.response;
-          const retrieved_docs = responseJson.retrieved_docs
-          let date = new Date()
-          const gpt_response_time = formatDateTime(date)
-          console.log("檢索到的文檔:", retrieved_docs);
+          const verbose_str = responseJson.verbose_str;  // Agent 除錯訊息
+          const extra_stdout = responseJson.extra_stdout; // 其他額外輸出（若有）
+          let date = new Date();
+          const gpt_response_time = formatDateTime(date);
+          console.log("Verbose output:", verbose_str);
+          console.log("Extra stdout:", extra_stdout);
           console.log("GPT response received:", gpt_response);
 
           // Step 4: 更新資料庫
@@ -2920,14 +2922,20 @@ const GetGptResponse = (login_id, user_query, user_query_time) => {
 };
 
 // 必要的模組
-const fs = require('fs');
-const path = require('path');
+// const fs = require('fs');
+// const path = require('path');
 
 
-// 如果你需要資料庫pool, 假設你用的是 MySQL (請自行 import 對應的 pool)
+// // 如果你需要資料庫pool, 假設你用的是 MySQL (請自行 import 對應的 pool)
 
 
-// 主函式
+// // 主函式
+
+
+
+// // 從環境變數中讀取 Python 解釋器路徑，若沒有則預設為 'python'
+// const pythonExecutable = "C:\\Users\\tcc88\\anaconda3\\envs\\myenv\\python.exe";
+
 // const GetGptResponse = (login_id, user_query, user_query_time) => {
 //   return new Promise(async (resolve, reject) => {
 //     console.log("Triggering GPT response process...");
@@ -2983,8 +2991,8 @@ const path = require('path');
 
 //       console.log('Spawning python script:', pythonScriptPath);
 
-//       // 加上 -u 參數讓 Python 的 stdout/stderr 不被緩衝，並傳入 user_query 與 conversationHistory
-//       const pythonProcess = spawn('python', [
+//       // 使用 -u 參數讓 Python 的 stdout/stderr 不被緩衝，並傳入 user_query 與 conversationHistory
+//       const pythonProcess = spawn(pythonExecutable, [
 //         '-u',
 //         pythonScriptPath,
 //         user_query,
@@ -3085,6 +3093,7 @@ const path = require('path');
 //     }
 //   });
 // };
+
 
 
 
@@ -3731,6 +3740,49 @@ const modifyExamStartTime = (material_id, newStartTime) => {
 
 
 
+// 嘉盛 2025/3/10 根據login_id取得小幫手對話紀錄
+const GetHelperRecord = (login_id) => {
+  console.log("login_id:", login_id);
+  const sqlQuery = `
+    SELECT 
+      user_query, 
+      gpt_response, 
+      user_query_time
+    FROM 
+      helper_conversation_record
+    WHERE 
+      login_id = ?
+    ORDER BY 
+      user_query_time ASC
+  `;
+  
+  return new Promise((resolve, reject) => {
+    pool.getConnection((connError, conn) => {
+      if (connError) {
+        return reject(connError);
+      }
+      conn.query(sqlQuery, [login_id], (error, results) => {
+        conn.release();
+        if (error) {
+          return reject(error);
+        }
+        resolve(results);
+      });
+    });
+  });
+};
+
+
+
+
+
+
+
+
+
+
+
+
 // 辰翰 8/4
 module.exports.GetAllQuestion = GetAllQuestion;
 // 辰翰 8/11
@@ -3830,3 +3882,5 @@ module.exports.addMaterialConcept = addMaterialConcept;
 module.exports.addMaterialConcepts = addMaterialConcepts;
 // 辰翰 2025/3/3
 module.exports.modifyExamStartTime = modifyExamStartTime;
+// 嘉盛 2025/3/10 根據login_id取得小幫手對話紀錄
+module.exports.GetHelperRecord = GetHelperRecord;

@@ -1,715 +1,718 @@
-﻿WEEK4:Convolutional Neural 
-Network CNN 介紹我們如何分辨 
-● 許多特徵能讓我們分辨狗和貓 
-● 鬍鬚、臉型、眼睛、毛、顏色等等 
-● 模型可以分辨這些特徵嗎？ 
-CNN 特徵偵測器 
- 上邊偵測器 
-左邊偵測器 右邊偵測器 
-下邊偵測器 用CNN 預測 
-Convolution ( 卷積)Convolution 運算
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02 1-1
--11 3
-2 1 1* =Convolution 運算
-Input image Filter or Kernel Output or feature map 1x00x11x00 1
-1x10x00x-11 1
-0x01x11x00 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02 
- 
- * =(1 × 0) + (0 × 1) + (1 × 0) + (1 × 1) + (0 × 0) + (0 × −1) + (0 × 0) + (1 × 1) + (1 × 0) = 2 Convolution 運算
-Input image Filter or Kernel Output or feature map 10x01x10x01
-10x10x01x-11
-01x01x10x00
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02 1 
- 
- * =(0 × 0) + (1 × 1) + (0 × 0) + (0 × 1) + (0 × 0) + (1 × −1) + (1 × 0) + (1 × 1) + (0 × 0) = 1 Convolution 運算
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02 1-1
- 
- * =Convolution 運算
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02 1-1
--11 3
-2 1 1* =特徵偵測 
-●Filter or kernel 特徵偵測器 
-●Feature map = 偵測結果 
-1 0-1
-1 0-1
-1 0-1= Vertical edge detector Vertical edge detector 
-Input image Filter or Kernel Output or feature map 1 1 0 0 0
-1 1 0 0 0
-1 1 0 0 0
-1 1 0 0 0
-1 1 0 0 01 0-1
-1 0-1
-1 0-13 3 0
-3 3 0
-3 3 0* =各種 feature map 
-Filters 長怎樣？ 
-計算 feature map 的大小 
-5 x 5 
-n x n 3 x 3 
-f x f3 x 3 
-m x m 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02 1-1
--11 3
-2 1 1* =Feature Map Size = n − f + 1 = m 
-Feature Map Size = 5 − 3 + 1 = 3 如何分類  image 
-如何分類  image 
-Convolution demo 
-https://deeplizard.com/learn/video/YRhxdVk_sIs 
-Convolution on Color Images 如何計算彩色  image 的 convolution 
-我們可以調整不同頻道的  filter 來關注某個顏色的特徵 計算 feature map size 
-計算 feature map size 
-(n × n × nc) * ( f × f × nc) = (n − f + 1) × (n − f + 1) × nf 
-(5 × 5 × 3) * (3 × 3 × 3) = 3 × 3 × 2 Parameters for convolution filter Convolution filter 有哪些超參數 
-●Kernel size (k x k) 
-●Depth 
-●Padding 
-●Stride Kernel size 
-Depth 
-●Channels 
-●Filters / kernels 
-Padding 
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02 1-1
--11 3
-2 1 1* =隨著convolution 次數增加 .....
-如何避免 image 變太小 
-0000000
-0101010
-0100110
-0011000
-0100100
-0001100
-00000000 1 0
-1 0-1
-0 1 0* =
-Input image Filter or Kernel 如何避免 image 變太小 
-0000000
-0101010
-0100110
-0011000
-0100100
-0001100
-00000000 1 0
-1 0-1
-0 1 02
-* =
-Input image Filter or Kernel Output or feature map 如何避免 image 變太小 
-0000000
-0101010
-0100110
-0011000
-0100100
-0001100
-00000000 1 0
-1 0-1
-0 1 021
-* =
-Input image Filter or Kernel Output or feature map 如何避免 image 變太小 
-0000000
-0101010
-0100110
-0011000
-0100100
-0001100
-00000000 1 0
-1 0-1
-0 1 021-1
-* =
-Input image Filter or Kernel Output or feature map 如何避免 image 變太小 
-Input image Filter or Kernel Output or feature map 0000000
-0101010
-0100110
-0011000
-0100100
-0001100
-00000000 1 0
-1 0-1
-0 1 021-122
--11321
-21112
-11102
-20231* =Feature Map Size = n − f + 1 = m 
-Feature Map Size = 7 − 3 + 1 = 5 為什麼需要 padding? 
-● 當使用較深的模型時，避免 feature map 持續變小 
-● 增加角落的 pixel 的貢獻 
-1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 0只做一次 convolution 
-好幾次 convolution Stride 
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02 
- 
- * =當stride = 1 Stride 
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02 1 
- 
- * =當stride = 1 Stride 
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02 1-1
--11 3
-2 1 1* =當stride = 1 Stride 
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02
-* =當stride = 2 Stride 
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02-1
- * =當stride = 2 Stride 
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02-1
-2 * =當stride = 2 Stride 
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02-1
-2 1 * =當stride = 2 使用不同 stride 
-● 增加模型訓練效率 
-● 減少重複使用相同的 pixel
-● 控制feature map 的大小 計算feature map 大小
-Input image Filter or Kernel Output or feature map 1 0 1 0 1
-1 0 0 1 1
-0 1 1 0 0
-1 0 0 1 0
-0 0 1 1 00 1 0
-1 0-1
-0 1 02-1
-2 1 * =Stride = 2 
-Padding = 0 
-計算feature map 大小Stride = 1 
-Padding = 1 
-Input image Filter or Kernel Output or feature map 0000000
-0101010
-0100110
-0011000
-0100100
-0001100
-00000000 1 0
-1 0-1
-0 1 021-122
--11321
-21112
-11102
-20231* =
-Activation layer ReLU Activation layer ReLU 
-ReLU 
-● 將負數轉為 0
-● 保留正數 
-對feature map 使用ReLU 
-Output or feature map 2 1-1
--11 3
-2 1 12 1 0
-0 1 3
-2 1 1使用ReLU 後的feature map 
-Pooling layer Pooling layer 
-Pooling 
-● 減少feature map 的大小 
-● 在不丟失重要資訊的情況下減少訓練參數 
-● 也叫Subsampling or Downsampling How max pooling works 
-About pooling 
-● 常使用的 pooling layer: 2x2 kernels, strides = 2, no padding 
-●Feature map size = ½ input size 
-● 其他pooling 方法： average pooling, sum pooling 為什麼 pooling 有用
-為什麼 pooling 有用
-● 相鄰的 pixel 通常具有相似的特徵 ( 尤其是初期的 layer) 
-● 避免模型受到微小特徵差異的影響 
-● 在不丟失重要資訊的情況下減少訓練參數 
-● 太大的 stride 會丟失重要資訊 Fully connected layers Fully connected layers 
-Fully connected layers 
-●FC layer 上的所有點都和下一層的每個點連接 
-● 也叫Dense layer Softmax layer Softmax layers 
-Softmax layer 
-Softmax 
-layer Softmax layer 
-Putting together 簡易CNN 
-A 4 layer CNN for MNIST 
-計算參數量 參數vs 超參數 
-● 參數 (parameter) 
-○ 需要在訓練過程中讓模型去學習的變數 
-○ 又叫可學習的參數或權重 (weights) 
-○ 隱藏層中的 convolutional layer 和fully connected layer 都有權重 
-● 超參數  (hyperparameter) 
-○ 在訓練開始前由我們手動設定 
-○ 例如：節點數、 activation function Conv layer 上的參數量 
-Decided by kernel size, depth, and number of 
-filters 
-For one filter: 
-(weight * width * depth) + bias 
-= (3 * 3 * 3) + 1 = 10 
-For 16 filters: 
-((weight * width * depth) + bias) * Nf
-= ((3 * 3 * 3) + 1) * 16 = 160 Simple CNN 的參數量 
-Conv_1: 
-((Height × Width × Depth) + bias) × Nf 
-((3 × 3 × 1) + 1) × 32 = 320 
-Conv_2: 
-((Height × Width × Depth) + bias) × Nf 
-((3 × 3 × 32) + 1) × 64 = 18,496 
-沒有可訓練的參數的層： 
-ReLU, Max Pool, Flatten 
-FC:
-(Length + bias) × Nnodes 
-(9216 + 1) × 128 = 1,179,776 
-Final output (FC): 
-(Length + bias) × Nnodes 
-(128 + 1) × 10 = 1,290 
-Simple CNN 的參數量 
-Conv_1: 
-((Height × Width × Depth) + bias) × Nf 
-((3 × 3 × 1) + 1) × 32 = 320 
-Conv_2: 
-((Height × Width × Depth) + bias) × Nf 
-((3 × 3 × 32) + 1) × 64 = 18,494 
-沒有可訓練的參數的層： 
-ReLU, Max Pool, Flatten 
-FC:
-(Length + bias) × Nnodes 
-(9216 + 1) × 128 = 1,179,776 
-Final output (FC): 
-(Length + bias) × Nnodes 
-(128 + 1) × 10 = 1,290 
-Total = 320 + 18496 + 1179776 + 1290 = 1,199,882 為什麼 CNN 有用？ 如果使用一般的神經網絡 
-● 一張28 x 28 的灰階圖片有 784 個pixels 
-● 參照CNN 裡的Conv_1: 
-32 filters for 26 x 26 feature maps 
-= 21,632 nodes 
-● 參數量  = 784 * 21632 = 16,959,488 ( 一層)
-●Conv_1 參數量： 320
-如果使用一般的神經網絡 
-● 無法擴展到資料量大的輸入  
-Ex: 320 x 320 
-●Overfitting 
-CNN 的優點 
-Parameter sharing: 
-一個filter 的參數可以用在
-image 的不同地方 
-Sparsity of connection: 
-在不丟失重要資訊的情況下捨
-棄一些 pixels 
-Invariance: 
-特徵可以出現在各個位置 CNN 背後的假設 
-● 低階的特徵會靠比較近 
-● 特徵可以出現在不同位置 
-● 高階的特徵是由低階特徵組成 
-訓練CNN Conv filter 學到了什麼 
-前面的層學低階的特徵 
-Ex: 邊緣、線條 
-靠中間的層學中階的特徵 
-Ex: 眼睛
-後面的層學高階的特徵 
-Ex: 鳥、花 Filter 是如何學習的？ 
-● 隨機初始 權重 (weights) 
-● 將單張或多張圖片 前向傳遞  (forward propagation) 
-● 計算 誤差
-● 使用 反向傳遞  (backward propagation) 和梯度下降來更新權重 
-● 傳遞更多圖片  (one epoch )
-● 反覆執行 ，直到訓練損失達到滿意程度 訓練過程 
-訓練過程 
-需要一個方法來告訴模型結果好壞 Loss function Cross entropy 
-進一步細分 
-●Binary cross entropy -> binary class 
-●Categorical cross entropy -> multiclass 
-Cross entropy: 計算兩個機率分佈間的差異 
-正確 值 預測 值其他loss functions 
-● 迴歸任務  (regression): Mean square error (MSE) 
-○Mean Square Error (MSE) = ( 目標 - 預測)2
-● 更多： 
-○L1, L2 
-○Hinge Loss 
-○Mean Absolute Error (MAE) 
-Backward propagation Backward propagation ( 反向傳遞 )
-稍微增加 W5 到0.6001 或稍微減少到 0.5999 ，哪個才能減少訓練損失 Chain rule 
-假設有兩個函式 y = f(u) ，u = f(x) ，則y 的導數為 
-If y is the total loss and x is a weight, then dy/dx = the gradient of x 
-Backward propagation details: https://www.youtube.com/watch?v=iyn2zdALii8 Example 
-稍微改變 W5 會對訓練損失影響多
-少？
-ET = 總訓練損失 W5 = W5old 
-Gradient descent Loss function 
-● 使用反向傳遞更新參數 
-○wx + b 
-● 找到一組 產 生最低訓練損失的參數 
-● 更新的過程就是 梯度下降  (gradient descent) 
-Gradient descent details: https://www.youtube.com/watch?v=sDv4f4s2SB8 Gradient descent 
-● 稍微改變 W 會對損失 E 影響多少？ 
-● 如果gradient 為正數，代表損失隨著權重增加而增加 
-● 如果gradient 為負數，代表損失隨著權重增加而減少 
-●Gradient 的 值 會告訴模型該往哪邊移動 
-If gradient becomes 0 
-●Gradient 為0 代表我們達
-到低點了 
-●Good or bad? 
-Local minimum 
-Global minimum Step size is important 
-Learning rate 
-● 𝜆 is learning rate 
-●Learning rate 決定我們更新的步幅 
-● 找到最佳的 learning rate 可以避免模型卡在區域最佳解以及超過全域最佳解 W5 = W5old 
-Gradient descent 的方法 
-●Batch gradient descent - 每次看完全部資料才更新權重 
-○ 增加計算資源以及時間 
-●Stochastic gradient descent - 每次看完一筆資料就更新權重 
-○ 計算很快 
-○ 不穩定且有可能訓練很久 
-●Mini-batch gradient descent - 每次看完一批資料就更新權重 
-○ 增加訓練速度並達到 global minimum 
-○Batch size → 8~256 Gradient descent 的問題 
-● 需要決定 learning rate 
-● 使用固定的 learning rate 容易使模型卡在區域最佳解以及超過全域最
-佳解Solution 
-●Momentum 
-●Learning rate schedule 
-Source: https://ithelp.ithome.com.tw/articles/10276342 Quiz next week 
-●Scope: CNN 
-●Paper based (bring a pen!) Implementation 
-Download notebook at: 
-https://github.com/albert831229/nchu-computer-vision/tree/main/113/day 
+﻿Natural Language 
+Processing Teacher, I have questions 
+Lecturer: 
+-Office: science building ( 理學大樓 ) 812 room 
+-Email: albert.yang@nchu.edu.tw 
+TA: 
+- 實驗室 : science building ( 理學大樓 ) 902 room 
+-Email: tcc888818@gmail.com 
+Making an appointment through email in advance is highly 
+recommended!! Grading policy 
+● 期中考  (30%) 
+● 期末考  (30%) 
+● 課堂練習  (10%) 
+● 自主學習活動（ 10% ）
+● 小考 (10%) 
+● 出席 (10%) Couple of Notes 
+●Late assignment submissions 
+○Submission time will be the basis for grading 
+○The maximum score for late submissions is 80 points 
+○Do not withdraw the submission at will 
+●Makeup quiz 
+○Leave must be completed before the class, based on the records in the leave system 
+○Must provide valid documents 
+●Makeup exam 
+○Leave must be completed at least three hours before the class, based on the records in the 
+leave system 
+○Must provide valid documents 
+○Midterm exam: grades will be combined with the final exam. What is Natural Language Processing (NLP) 
+Machine Learning 
+Natural Language 
+Processing 
+(Text and Speech) Computer Vision 
+(Image, Video, …) Other 
+Tabular Data 
+Time Series 
+RL
+Game Tehory What is Natural Language Processing (NLP) 
+Prompt : What is NLP? 
+ChatGPT : NLP stands for Natural Language Processing . It is a branch of 
+artificial intelligence (AI) that focuses on enabling computers to understand, 
+interpret, and generate human language. NLP combines linguistics , machine 
+learning , and computer science  to process and analyze large amounts of natural 
+language data. How is NLP Used? 
+●Spam Detection 
+How is NLP Used? 
+●Spam Detection 
+●Predictive Text 
+How is NLP Used? 
+●Spam Detection 
+●Predictive Text 
+●Speech Recognition 
+How is NLP Used? 
+●Spam Detection 
+●Predictive Text 
+●Speech Recognition 
+●Sentimet Analysis 
+Modern Advancement 
+●Language Translation 
+Modern Advancement 
+●Language Translation 
+●Text Generation 
+How NLP Works? 
+NLP Methods 
+●Vector-Based Models and Text Processing 
+●Probability Models 
+●Machine Learning Models 
+●Deep Learning Models 
+●Large Language Models Vector-Based Models and Text Processing 
+●TF-IDF, Word Embedding Models 
+●Applications: similarity search, document retrieval, summarization 
+Probability Models 
+●Markov Models, N-gram Models, Hidden Markov Models (HMM), Naïve Bayes 
+●Applications: Spell correction, auto-completion, speech recognition 
+●Prerequisites for Transformers (BERT and GPT-3) 
+0.60.10.10.2Machine Learning Models 
+Spam Detection 
+Uses: email filtering, SMS spam detection, 
+phishing detection 
+Method: Naive Bayes, SVM, Random Forest 
+Sentiment Analysis 
+Uses: reputation management, stock market, 
+customer feedback 
+Method: Logistic Regression, SVM, BERT, 
+Random Forest 
+Latent Semantic Indexing 
+Uses: information retrieval, document 
+clustering, search engines 
+Method: PCA / SVD Topic Modeling 
+Uses: legal document classification, news 
+categorization, recommendation systems 
+Method: Latent Dirichlet Allocation ●Training is essential for 
+ML models Deep Learning Models 
+●RNN, LSTM / GRU, Transformer (BERT, GPT-3) 
+●Can do any tasks we previously discussed Can ChatGPT Solve Every NLP Task? 
+●Specialized tasks require domain-specific models 
+○ChatGPT lacks expertise in medical, legal, and financial fields. 
+○BioBERT, FinBERT outperform general AI in these areas. 
+●Privacy & security risks 
+○Public cloud-based AI models pose data privacy concerns. 
+○Local NLP models (e.g., Llama, Mistral) ensure data control. 
+●Resource & cost constraints 
+○Running ChatGPT is expensive & resource-intensive. 
+○Task-specific NLP models are faster, cheaper, and more efficient. Automatic Question Generation (AQG) Challenge 
+●If you can input the lecture slides into ChatGPT (or another commercial LLM) 
+and craft a prompt that consistently generates valid exam questions (of 
+course with specific criteria), you will receive full credit for the final exam. 😊
+Syllabus (May Change in the Future) 
+Vector Models and Text Processing 
+Probabilistic Models 
+Article Spinner & Cipher Decryption 
+Machine Learning Models 
+Spam Detection Sentiment Analysis 
+Text Summarization 
+Topic Modeling 
+Deep Learning Models 
+Large Language Models Schedule 
+2025/4/2: holiday 
+2025/4/9: midterm exam 
+2025/5/21: no class 
+2025/6/4: final exam 
 
-WEEK6:進階影像視覺模型 
-授課老師 : 楊景明 LeNet 
-LeNet 
-●It was developed for handwritten digit recognition for US zip codes (MNIST) 
-●Introduced in 1995 LeNet Architecture 
-Source: http://yann.lecun.com/exdb/publis/pdf/lecun-01a.pdf 
-● 兩個 convolution layers 和 Max Pool (subsampling of 2x2 kernel and stride 2) 
-● 第一個  Conv layer 有 6 個大小為  5x5 的 filters/kernels (stride 1, padding 0) 
-● 第二個  Conv layer 有 16 個大小為  5x5 的 filters/kernels (stride 1, padding 0) 
-● 做完第二次  Max Pool 後, 把 5x5x16 layer 攤平成  400 個節點並連接到第一個有  120 個節點的  
-FC layer ，再接另一格有  84 個節點的  FC layer ，再接最後有  10 個節點的輸出層  (10 classes) 
-●LeNet 在 MNIST 資料上達到  99.3% Accuracy AlexNet 
-●Introduced in 2012 (17 years after LeNet) 
-●Winner of ILSVRX in 2012 
-● 共有 8 層：前  5 層為Convolutional Layers ，後 3 層為 FC Layers 
-● 超過 60 Million parameters 並使用兩個  GPU 訓練了超過一個禮拜 AlexNet Architecture 
-VGGNet 
-●Introduced in 2014 
-●Achieved 92.7% top-5 Accuracy  in ImageNet (1000 classes) 
-●VGG16 has 13 Conv Layers with 3 FC Layers 
-●VGG19 has 16 Conv Layers with 3 FC Layers VGGNet 
-Source: https://www.researchgate.net/figure/Network-structures-of-VGG16-top-and-VGG19-bottom_fig9_343137490 ●VGG 是按照我們現在認為的  “ 典型CNN” 結構
-所設計，也就是在多個  Conv Layers 後接 
-Pooling Layer 
-●Filters/Feature Maps 的數量逐漸增加，直到  
-FC Layers 
-龐大的參數量 
-Source: https://arxiv.org/pdf/1409.1556.pdf ●High accuracy, but very slow to 
-trainVGGNet 優缺點 
-優點： 
-●“ 深度” 網路設計 
-● 規範的結構 缺點： 
-● 計算需求大 
-● 參數冗餘 
-ResNet 
-一般的 CNN 
-● 線性順序的序列 
-● 當模型很深時，效能會下降 
-Exploding and Vanishing Gradients 
-● 在具有  N 層的深度網路中，必須將  N 個導數相乘才能執行梯度更新 
-● 如果導數很大，梯度會呈指數增長或 “ 爆炸”
-● 同樣，如果導數很小，它們就會呈指數下降或 “ 消失”
-如何解決 
-如何解決 
-● 將前一層的輸入連接到前一層的輸出 Why Does ResNets Work? (Mathematics) 
-)●ResNet34 和 ResNet50 具有
-多個連續的  3x3 卷積層，具有
-不同大小特徵圖（ 64 、128 、
-256 、512 ），每  2 個卷積會繞過
-一次
-● 它們的輸出尺寸保持不變
-（padding=1, stride =1 ）
-●ResNet 由多個  residual units 
-建構，並具有多種不同層數
-：18 、34 、50 、101 、152 和 
-1202 
-● 只需要少量甚至不需要  FC 
-Layers ，因此能 夠 使模型更深，
-學習更多特徵 ResNet 優缺點 
-優點： 
-● 有效訓練深層網絡 
-● 更好的性能 
-● 模型擴展性強 缺點： 
-● 計算需求大  (due to 
-deep structure) 
-● 結構複雜  (for mobile 
-or embedding 
-devices) 
-MobileNet 
-●Introduced in 2017 
-●MobileNet 是輕量版的  CNN ，為了能 夠 被用在嵌入式裝置或手機 
-● 好的 CNNs 非常龐大（很難放入嵌入式裝置或手機） 
-● 推論 (Inference) 速度相對較慢  (i.e. forward propagation) MobileNet Use Cases 
-Source: https://arxiv.org/pdf/1704.04861.pdf 針對行動 / 嵌入裝置的  CNNs 
-● 行動或嵌入式系統通常具有較低的運算能力，因為它們成本低廉且節能 
-● 在這些系統上使用  CNNs 需要： 
-○ 訓練較小的模型 
-○ 壓縮模型 
-●MobileNet 透過使用以下方式實現了適合手機的模型： 
-○Depthwise Separable Convolutions 
-○Two Hyper-Parameters 一般 CNNs 的 Convolutions 
-●12x12x3 的輸入圖片與  5x5x3 的 
-Kernel 卷積 產 生大小為  8x8x1 的
-特徵圖 
-● 當步幅為  1 ，我們必須執行  5 * 5 
-* 3 * 64 次操作 
-● 如果我們有  128 個過濾器，結果
-是 75 * 64 * 128 = 614,400 Depth Wise Convolutions 
-● 我們使用  3 個 5x5x1 的 Kernel ，並將
-每個 Kernel 與輸入圖片  (12x12x1) 
-中的單一頻道相乘 
-● 得到 8 x 8 x 3 的特徵圖 
-● 接著使用  Pointwise Convolutions 來
-得到相同的輸出形狀 
-○ 將輸出乘以  1x1x3 層
-○ 將執行  64 次，並得到  8x8x1 輸
-出 
-○ 對輸出進行 線性組合 
-5 x 5 x 3 * 64 = 75 * 64 = 4,800 
-3 x 64 x 128 = 24,576 
-4800 + 24,576 = 29,376 Operations 
-● 大約減少了  20 倍的操作 Two Hyper Parameters 
-●MobileNet 也透過兩個超參數來有效的降低模型大小 
-●Width Multiplier ： 縮減每一層的深度  (filters 數量)
-●Resolution Multiplier ：減少輸入影像的大小，從而減少每個後續層的大小 MobileNet 優缺點 
-優點： 
-● 輕量級 
-● 高效的卷積操作 
-● 靈活性：可調整 width 
-multiplier 和 
-resolution multiplier 缺點： 
-● 準確度相對較低 
-Inception Network 
-● 我們知道 CNN 涉及大量參數調整 
-●Filter Sizes, stride, depth, padding, FC layers etc. 
-●Inception 希望解決  Filter Size 的選擇問題 Inception Network 
-●The Inception V1 (a.k.a GoogleLeNet) Network was introduced by Google in 
-2014 
-● 它在 ImageNet (ILSVRC14) 競賽中取得了最佳的表現 
-使用不同的  Filter Size 
-●Inception Network 讓我們可以同時使用幾種不同大小的  Conv Filters 
-● 使用 ‘same’ padding 和 stride=1 來保持尺寸大小的一致性 
-● 我們可以執行所有大小的  Filters ，甚至是  Max Pool ，然後將它們堆疊在一起 
-● 這使得模型能 夠 學習高階和低階特徵的組合 Heavy Computation 
-Heavy Computation 
-●Use 1x1 Convolutions to reduce the computation cost 使用 Bottleneck Layer 
-● 先縮小再放大 
-● 少了 10 倍的計算成本，現在為  2.4M + 10M = 12.4M ，而之前為  
-120M 
-Inception Block 
-Inception Design 
-Stem Inception Block Auxiliary Classifier ( 非每個版本都有 )Fun Fact: Why is Called Inception 
-● 作者在論文裡引用了這個迷因，並提到需要使用更深的 CNN 
-●Inception Network 讓我們能 夠 非常有效地使用更深的網絡 Inception Network 優缺點 
-優點： 
-● 多尺度特徵提取能力 
-● 高效的計算資源利用  
-(through 1x1 conv) 
-● 深層網絡的可訓練性  
-(e.g. auxiliary 
-classifier) 缺點： 
-● 結構較為複雜 
-● 難以移植到資源有限
-的設備 
-● 參數和架構選擇複雜 
-SqueezeNet 
-●Introduced in 2016 
-● 希望在維持相同  accuracy 情況下，使用較小的  CNN 架構
-○ 在分佈式訓練期間，較小的  CNN 只需要少量的 communication across servers 
-○ 較小的  CNN 可以使用更少的頻寬來透過雲端更快地更新模型 
-○ 較小的  CNN 更適合部署在嵌入式系統 
-● 它的參數比  AlexNet 少 50 倍，執行速度快  3 倍SqueezeNets Architectural Design Strategies 
-● 將 3x3 過濾器替換為  1x1 - 參數比  3x3 過濾器少  9 倍
-● 將輸入到  3x3 Filters 的頻道數減少  - 每層中參數的數量為（輸入頻道  * Filters 數 
-* 3 * 3 ）
-● 晚一點才在網路中進行  Downsampling ，以便卷積層具有更大的  Feature Maps Fire Module - Squeeze and Expand Layers 
-●Fire Module 由以下部分組成： squeeze 
-convolution layer （只有 1×1 filter ），送入 expand 
-layer ，expand layer 混合了 1×1 和3×3 
-convolution filters 
-●Fire module 中有三個可調維度（超參數）
-：s1×1 、e1×1 和e3×3 。
-●s1×1 ：squeeze layer 中1×1 filter 的數量。 
-●e1×1 和 e3×3: expand layer 中1×1 和3×3 filter
-的數量 
-● 當使用  Fire Module 時，我們將 s1×1 設定為小
-於（e1×1+e3×3 ），因此 squeeze layer 有助於限
-制 3×3 Filters 的input channel 數量
-Fire Module with hyperparameters: 
-s1x1 = 3, e1x1 = 4, and e3x3 = 4 
-SqueezeNet 
-SqueezeNet (Left), SqueezeNet with simple bypass 
-(Middle), SqueezeNet with complex bypass (Right) ● 完整的  SqueezeNet 架構由
-一個獨立的  Conv Layer 和
-後面的  8 個 Fire Module 組
-成SqueezeNet Performance 
-SqueezeNet 優缺點 
-優點： 
-● 極小的模型大小 
-● 相對高的分類性能 
-● 方便移植到低資源設
-備缺點： 
-● 性能略低於更大的網
-絡 (compared to 
-VGGNet, Resnet) 
-● 特徵提取能力有限  
-(e.g. space feature) 
-● 相對難以擴展到更
-大、更深的網路  
-(compared to 
-Resnet, DenseNet) 
-EfficientNet 
-●Introduced in 2019 
-●Motivation behind EfficientNet 
-○CNN 通常以固定的資源成本進行設計，然後進行擴展  (e.g. ResNet-18 to 
-ResNet-200) 
-○ 透過增加深度（層數）或寬度（ Filters 數量）來實現縮放 
-○ 實驗通常很繁瑣，需要手動調整並不容易達到最優結果 
-● 我們需要一種更有原則的方法來擴展  CNN 
-●Compound scaling and EfficientNet-B0 Compound Scaling 
-● 使用一組固定的縮放係數統一縮放每個維度（寬度、深度、解析度） 
-○depth=αϕ, width=βϕ, resolution=γϕ
-●EfficientNet 系列模型能 夠 達到 state-of-the-art accurary ，並且效率提高  10 倍
-● 研究人員研究了放大不同維度的影響。 
-● 結果發現，平衡所有維度的縮放會帶來最佳的整體效能 Grid Search ( 網格搜尋 )
-● 使用網格搜尋尋找在固定資源（例如  2 倍以上的  FLOPS ）下，對  Baseline 
-Network 進行不同維度縮放之間的關係 
-● 找到每個維度最合適的縮放係數 
-● 針對這個固定資源，應用係數將  Baseline Network 擴大到所需的目標模型大小 
-EfficientNet-B0 Architecture 
-● 複合縮放方法可以應用於任何  CNN （例如  MobileNet 的準確率提高了  1.4%
-，ResNet 提高了  0.7% ）
-● 模型縮放的有效性在很大程度上取決於  Baseline Network 
-●EfficientNet-B0 是使用  Google 的 (NAS, Neural Architecture Search) 技術設 計
-○ 目的是找到一個在計算資源和性能之間達到平衡的高效卷積神經網路 
-○ 使用了  MobileNetV2 的 MBConv （Mobile Inverted Bottleneck Convolution ）
-○MBConv ≈ depthwise convolution + pointwise convolution + skip connection EfficientNet Architecture 
-EfficientNet Performance 
-EfficientNet 優缺點 
-優點： 
-● 更高的性能 / 計算效率
-比
-● 適應多種應用場景  
-(B0~B7) 缺點： 
-● 設計相對複雜  (e.g. 
-rely on NAS) 
-● 模型訓練難度  
-(especially for B6, 
-B7)
-● 特定於影像分類的優
-化
-DenseNet 
-●ResNet but better 
-●Densely connected convolutional neural networks 
-●Introduced in 2016 and won Best Paper Award at 2017 CVPR conference 
-●It was able to attain higher accuracy than ResNet with fewer parameters 
-Motivations 
-●Training Deep CNNs is problematic due to vanishing gradients 
-● 因為深度網路的路徑變得很長，梯度在完成路徑之前就變為零（ vanish ）
-●DenseNets 透過使用  “Collective Knowledge” 的概念來解決這個問題，其中每
-一層都接收來自所有先前層的信息 Classical CNN 
-ResNet Conolution 
-DenseNet Architecture - Dense Block 
-● 每層接收來自所有先前層的信息 
-● 同一個  Dense Block 裡的特徵圖大小不變 DenseNet Composition Layer 
-● 基本 DenseNet Composition Layer 包含 Batch Norm 、ReLU 和 3x3 Conv 
-Layer Bottleneck Layer 
-●BN-ReLU 1x1 Conv is done before BN-ReLU 3x3 Layer Multiple Dense Blocks with Transition Layers 
-● 使用 1x1 Conv 和 2x2 Average Pooling 作為兩個連續密集區塊之間的 “ 過渡層 ”DenseNet Performance 
-●DenseNet-B - DenseNets with a bottleneck layer 
-●DenseNet-BC - Bottleneck + Compression (C) Factor theta (Controls the feature map reduction) DenseNet 優缺點 
-優點： 
-● 減少梯度消失問題 
-● 促進特徵重用 
-● 更小的參數量 缺點： 
-● 高 內 存需求  ( 需保存
-之前所有層的輸出 )
-● 計算代價較高  (≠ 參數
-量)
-ImageNet 
-● 目前世界上最大的標記影像資料集 
-Source: https://www.image-net.org/ ImageNet - ILSVR 
-●The most highly-used subset of ImageNet is the ImageNet Large Scale Visual 
-Recognition Challenge (ILSVRC) 2012-2017 image classification and 
-localisation dataset 
-● 此資料集涵蓋  1000 個物件類別，包含  1,281,167 個訓練影像、 50,000 個驗證影
-像和 100,000 個測試影像。  此子集可在  Kaggle 上使用 
-● 它是評估新的  CNN 模型時最常用的基準 What Makes ImageNet so Good? 
-●Size
-Source: https://www.image-net.org/static_files/files/imagenet_ilsvrc2017_v1.0.pdf WordNet Hierarchy 
-Source: https://www.image-net.org/static_files/files/imagenet_ilsvrc2017_v1.0.pdf 幫助 AI 理解圖片裡的資訊 
-Source: https://www.image-net.org/static_files/files/imagenet_ilsvrc2017_v1.0.pdf Current State of Art Performance 
-●https://paperswithcode.com/sota/image-classification-on-imagenet Rank-N or Top-N Accuracy 
-●Rank-N Accuracy 是一種具有更多空間的評估分類器準確性的方法 
-● 有時候分類器仍然做得很好，但如果我們只 查 看最上面的預測類別，則不會反映
-出來
-●Rank-N Accuracy 考慮機率最高的前  N   個類別 
-Implementation 
-Download notebook at: 
-https://github.com/albert831229/nchu-computer-vision/tree/main/113/day 
+NLP Introduction Vector Models & Text Preprocessing Vector Models & Text Preprocessing 
+●We want to study how Machine Learning is applied to language 
+●However, ML works on numbers , and language is made of text 
+●How to convert language to numbers, so that ML can be applied? 
+●Text Preprocessing !Outline 
+●Basic definitions: token, character, vocabulary, etc. 
+●What is vector ?
+●Text preprocessing: tokenization, stopwords, stemming, lemmatization 
+●Count vectors 
+●Limitations of counting and TF-IDF 
+●Build a TF-IDF recommendation system 
+●Neural word embeddings (word2vec, GloVe) Basic Definitions 
+●Sentence: a sequence of words 
+●A sentence typically begins with a capital letter and ends with punctuation 
+(e.g. period, question mark) 
+Sentence: I love dogs. Tokens 
+●We may also consider a sentence to be a sequence of tokens 
+●Tokens can be words, but can also be punctuation, or sub-unit of words 
+●Note: it is common to use “tokens” in replace of “words” 
+Sentence: I love dogs. 
+Tokens: [I, love, dogs, .] Letters and Characters 
+●English is made up of 26 lettes (A-Z) 
+●A more general term: “character” 
+●Characters can represent punctuation and whitespace too (e.g. “\n”) 
+●In C++, Java, and others, the “character” is a fundamental data type 
+●Sometimes, NLP models will be build on words, but other times, they wiil be in 
+terms of characters 
+Vocabulary 
+●Vocabulary: the set of “all” words 
+●In most cases, vocabulary won’t contain every possible word, but rather, just a 
+“reasonable” subset of words 
+●How many to keep? 1000s? 10k’s? 100k’s? 1M’s? 
+●Depends on your application! 
+●Unless you are using a pretrained model (has been decided) 
+Corpus 
+●“A large collection of writings of a specific kind or on a specific subject” 
+●Here, it will simply refer to our ML dataset 
+N-Gram 
+●Refers to N consecutive items (e.g. words, subwords, characters) 
+●Single item: unigram 
+●Two items: bigram 
+●Three items: trigram 
+What is a Vector? 
+●Vectors are how we will represent text numerically 
+●They are also the foundation of many ML techniques 
+What is a Vector? 
+●An array of scalars (e.g. (3, 4)) 
+●Vectors can have 100s or 1000s of 
+components. It is easier to think of 
+each component as the “amount” on 
+orthogonal axes 
+Why are Vectors Useful? 
+●To imagine why vectors are useful, think about  what you would do if you did 
+not use vectors 
+●Task: write a computer program that takes an email as input, and output 
+whether or not the email is spam 
+●What would you do? 
+○Keywords 
+●If the email contains “Nigerian Prince”, “insurance”, “credit”, “make money”, 
+etc. mark it as spam Why are Vectors Useful? 
+●What if you are interested in courses about computing credit score? You 
+cannot filter on the word “credit” 
+●What if you taking a course on NLP, and the instructor uses the “Nigerian 
+Prince” example? You cannot filter this phrase either 
+●What conditions makes an email safe? (NCHU?) Spammer can still send fake 
+emails pretending to be from NCHU 
+●Overall problems: what to do if rules conflict? 
+●That’s why we need ML (data-driven automated decision-making) Spam Detection with Vectors 
+●Supose there is a way to map text into vectors, such that the vector for each 
+class fall into their own clusters 
+●Then we can simply draw a line between the 2 clusters 
+Spam Detection with Vectors 
+●Supose there is a way to map text into vectors, such that the vector for each 
+class fall into their own clusters 
+●Then we can simply draw a line between the 2 clusters 
+●Suppose we have a new email whose 
+spam status is unknown 
+●The question now is simple: which 
+side of the line is it on? Organizing Documents 
+●Suppose a company has a large collection of document that needs to be 
+organize, but there are way too many to read one-by-one 
+●We can automate this using Clustering 
+●But only if we convert the documents to vectors first 
+Is it Possible? 
+●In reality, our vectors will not be so nicely separated 
+Bag of Words 
+●Text is sequential 
+●The specific sequence of words gives the text meaning 
+●If we randomized  the words in a sentence, we would change its meaning, or 
+more likely, make it incomprehensible 
+●Despite this, many NLP approaches do not consider word order 
+●We will call this “bag of words” representations 
+Order Matters: Example 
+Where is Bag of Words Used? 
+●Vector models and classic ML models use bag of words 
+●Probabalistic models and deep learning do not 
+●This is just a rough categorization: we can still find probabilistic and neural 
+models that also use bag of words 
+Count Vectorizer 
+●This method is simply called counting 
+●It is a “bag of words” approach Documents 
+●Consider a simple classification task: discriminate between 
+documents about biology and documents about physics 
+●But wait… what is a “document”? 
+●The dataset might consist of journal papers (1 paper = 1 document) 
+●A document could just be a single sentence 
+●There are a wide range of possibilities Data Format 
+●Excel spreadsheet / CSV / Pandas dataframe (pre-requisite) 
+Data Format 
+●Excel spreadsheet / CSV / Pandas dataframe 
+Our first goal is to convert the inputs 
+to numerical values (vectors) for ML 
+models Determining Vocabulary Size 
+●Let V = number of unique words in training corpus 
+●Each document will be converted into a vector of size  V
+●The vector components will contain the counts for each word 
+A Simple Example 
+●V (vocabulary size) = 6 
+How Does Counting Help? 
+●Given a new document, count up # 
+Mitochondria, # Gravity, plot it on this 
+graph, and determine which side of the 
+line the vector falls on! CountVectorizer in Code (Scikit-Learn) 
+Why Scipy Instead of Numpy 
+●Scipy contains sparse  matrices 
+●N documents, vocabulary size V 
+●Count data is a matrix of size N x V 
+●Most documents will not contain most words 
+●Check out the Scipy docs to learn more 
+Normalization 
+●What if our corpus has very long and very short documents? 
+●Count vectors will have size disparities (more words = higher counts) 
+Tokenization 
+●Tokenization: splitting strings into words 
+●Basic approach: s.split() → ["I", "like", "cats"] 
+●Better approach: Use NLP libraries (SpaCy, NLTK) 
+Method Output 
+s.split() ["I", "like", "cats."] 
+NLTK word_tokenize() ["I", "like", "cats", "."] 
+SpaCy Tokenizer ["I", "like", "cats", "."] Tokenization: Words-Based VS. Character-Based 
+Cons  of word-based tokenization: 
+●Up to 1 million words (hence, 1 million embeddings, or dimensionality) 
+●Must have # outputs equal to vocabulary size (1 million dimension probability 
+distribution) 
+●This corresponds to a very large weight matrix 
+Pros of word-based tokenization: 
+●Words have meaning / contain lots of information Tokenization: Words-Based VS. Character-Based 
+Cons  of charater-based tokenization: 
+●Characters do not contain lots of information 
+Pros of character-based tokenization: 
+●In English, there are only 26 letters, + some characters for white space and 
+punctuation 
+●Thus, the “vocabulary” size is small, easy to represent in a computer Subword-Based Tokenization 
+●A middle ground between word-based and character-based 
+●Ex: “walking” → “walk” + “ing” 
+●“Walk” is closely related to “walking” - we’d like them to have some shared 
+representation in our model (via the token “walk”) 
+●“ing” is a meaningful token - it has the same meaning whether it’s applied to 
+“walking”, “eating”, etc. Subword-Based Tokenization 
+●What if we didn’t split “walking” into “walk” + “ing”? 
+●Each vector component (count) is separate, so “walk” is no closer to “walking” 
+than it is to “tree” 
+●We can only hope our model learn the similarity through the data 
+●Do we want our model to learn “walk”, “walks”, “walking”, “walked”, etc. 
+independently? Or should we connect them via a shared representation? In Scikit-Learn 
+Word-based tokenization 
+CountVectorizer(analyzer=”word”) 
+Character-based tokenization 
+CountVectorizer(analyzer=”char”) 
+Punctuation 
+●Punctuation may be important for downstream NLP tasks 
+●Ex: “I hate cats.” vs. “I hate cats?” 
+●Tokenizing punctuation: “I hate cats?” → [“I”, “hate”, “cats”, “?”] 
+●Should you use it? Thats dependent on your experimental results 
+○Semtiment analysis → Yes (affect meaning) 
+○Topic modeling → No (add noise) 
+●Note: SKLearn CountVectorizer ignores punctuation Casing 
+●Consider sentiment analysis or spam detection 
+●Does “cat” have the same meaning as “Cat”? 
+●Simply call string.lower()  in Python 
+●With SKLearn: CountVectorizer(lowercase=True) Accents 
+●Less common in English 
+●“Naive” and “Náive” are both correct 
+●Map the character yourself, or use 
+CountVectorizer(strip_accents=True) Stopwords 
+●What we know so far: how to build vector using counting 
+●Tokenization → Count the tokens → Put them into a vector 
+Why do We Need Stopwords? 
+●When we perform counting procedure, what happen with very common 
+words? such as “and”, “the”, “it”, “is”, etc. 
+●Are these words useful? 
+●Any text will contain these words 
+Dimensionality 
+●High dimensionality is bad 
+●More dimensions → more computation 
+●Could it be beneficial to simply not include stopwords? 
+Distance Consideration 
+●Recall that our understanding of feature vectors involves theirs distance to 
+each other 
+●If we count all the “and”s, “the”s, etc. the vectors which will be close will 
+simply by the ones with similar numbers of these words 
+●The might overshadow more important words, like “mitochondria” or “voltage” 
+●Thus, stopwords  are the words we wish to ignore 
+Stopwords in CountVectorizer 
+CountVectorizer(stop_words=”english”) 
+CountVectorizer(stop_words=list_of_user_defined_words) 
+CountVectorizer(stop_words=None) # default NLTK Stopwords 
+import nltk 
+nltk.download(‘stopwords’) 
+from nltk.corpus import stopwords 
+stopwords.words(‘english’) 
+stopwords.words(‘german’) 
+中文需使用自定義的  stopwords 或使
+用 jieba 進行 tokenization Stemming & Lemmatization 
+●With basic word tokenization, each variation of a word will have its own vector 
+component: “walk”, “walking”, “walks”, “walked”, … 
+●“Walk” is no closer to “walking” than it is to “cartwheel” (unless similarity can 
+be learned from the data) 
+●This also leads to high-dimensional vectors 
+●Practical issue: imagine we’re building a search engine, and search for 
+“running” (what about “ran” and “run”? How to match them?) 
+●Solution: convert words to their root word 
+●2 methods: stemming and lemmatization Stemming & Lemmatization 
+●Stemming is very crude  - it just cut off the end of the word 
+●The result is not necessarily a real word 
+●Lemmatization is more sophisticated  - it uses actual rules of language 
+●The true root word will be returned Stemming 
+●Based on single heuristics 
+●Ex: ends with “sses” → remove “es” 
+●Ex: “Bosses” → “Boss” 
+●Ex: “Replacement” → “Replac” 
+●Multiple stemming algorithms 
+○Porter Stemmer 
+○Lancaster Stemmer 
+○Snowball Stemmer 
+from nltk.stem import PorterStemmer 
+porter = PorterStemmer() 
+porter.stem(“walking”) # returns “walk” Lemmatization 
+●Think of it as a lookup table 
+●Stemming: “Better” → “Better” 
+●Lemmatization: “Better” → “Good” 
+●Note: “Was” is the past-tense of “Is”, both are derivatives of “Be” 
+●Stemming: “Was” → “Wa” 
+●Lemmatization: “Was” / “Is” → “Be” 
+●Stemming: “Mice” → “Mice” 
+●Lemmatization: “Mice” → “Mouse” How to Use Lemmatization 
+●Appear in NLTK, spaCy, and others 
+Why Does the Part-of-Speech Matter? 
+“Donal Trump has a devoted following” 
+“The cat was following the bird as it flew by” Noun 
+Verb
+Why Stemming & Lemmatization Still Matter in NLP? 
+●Misconception : Are These Techniques Outdated? 
+○Some believe that NLP today is all about “throwing everything at deep learning”—but this 
+approach is inefficient and lacks interpretability .
+●Reality : Stemming & Lemmatization Are Still Essential! 
+○These techniques remain crucial preprocessing steps in various NLP applications, such as: 
+○Search Engines / Document Retrieval (Google, Bing) 
+○Online Advertising (Google Ads, Meta Ads) 
+○Social Media Tagging (Twitter, Instagram) 
+●Why? 
+○They reduce word variations , improve text normalization , and enhance computational 
+efficiency —helping both traditional NLP models and modern AI systems. 
+
+Vector-Based ModelsVector Similarity
+●How is it useful? Given some document, find the “most similar” document●E.g. Researchers looking for papers on a subject●If we have word vectors: we may find “king” and “queen” are similar●“Car”, “vehicle”, “automobile” → similar●“Car”, “giraff” → dismilar
+Application: Article Spinning●Rewrite an existing article by replacing every few words●Who wants to do this? Marketers who want to build content, but don’t have the time/knowledge to do it themselves, no funds to pay others●It’s a way to generate content automatically, but won’t be penalized for being too similar to existing content (may leads to ethical issues)●i.e. “Word replacement” can be done using vector similarityEuclidean Distance●We typically assume a Eulcidean space, and that each vector component is just the length of in one of the directions●Thus, we can use distance to define similarity
+Euclidean Distance●Could also use the squared Euclidean distance (no need to take square root)●It works since square is the monotonically increasing function
+Cosine Similarity
+Cosine Similarity
+Cosine Distance
+Which One Should We Use?
+Which One Should We Use?
+Which One Should We Use?
+TF-IDF●Improve the count vectorizer●TF-IDF is popular for document retrieval and text mining●Why we need it and how it worksWhat’s Wrong with the Count Vectorizer?●Why don’t we want to keep stopwords?●They’re unlikely to be helpful for NLP tasks●If you’re building a search engine:○Probably every document contain these words●If you’re doing spam detection or sentiment analysis:○Probably every document contain these wordsStopwords●How do we know our list of stopwords is correct?●They may be application-specific●“Mitochondria” might be useful to differentiate biology and physics●But what if all documents are about biology●Can we automatically determine which words are important, and which to ignore?The Main Idea Behind TF-IDF ●Words that we want to ignore appear in many different documents●They won’t help us differentiate between documents●We want to somehow scale down these word countsTF-IDF: Intuitive Idea●“Term Frequency - Inverse Document Frequency”
+TF-IDF Formula
+TF-IDF●Term Frequency-This is what we get with the CountVectorizer (after calling “transform”)●Inverse Document Frequency-Let N(t) be the number of documents term t appears in and N be the number of documents 
+Why Take the Log?●The log is a monotonic function: if N/N(t) gets larger, so too will its log●i.e. TF-IDF goes down as t appears in more documents●The log function squashes its argument●Suppose N(t) = 1, and N = 106, if we didn’t take the log, TF-IDF would increase by 1 million (relative to TF)●With logging, this goes down to 13.8 (better for ML)●Deeper reasons: information theory
+How to Use TF-IDF in Python
+Term Frequency Variations●Binary (1 if word appears, 0 otherwise)○Can be used with CountVectorizer as well●Normalize the count ●Take the log
+Inver Document Frequency Variations●Smooth IDF●IDF Max●Probabalistic IDF
+Normalizing TF-IDF●Unlike CountVectorizer, TfidfVectorizer supports it●TfidfVectorizer(norm=’l2’) (or ‘l1’; L2 is the default)
+Exercise - TF-IDF Recommendation system●Data: movie info (keywords, genre. title, synopsis, tagline, production, …)●Key step: how to combine movie data into a single string?○Recall: TfidfVectorizer expects one string per “Document”●Transform the strings using TF-IDF●Assume the query is always an existing movie in the database●E.g. query = “Scream 3”, then recommend other movies based on this●Get TF-IDF representation of Scream 3●Compute similarity between Scream 3 and all other vectors●Sort by similarity●Print out the top 5 closest movies●Try movies from other genresNeural Word Embeddings●Previously, we saw how to convert whole documents into vectors●Neural word embeddings convert single word into vectors●Thus, a document becomes a sequence of vectors●More information than “bag of words”
+Just think of “word embedding” the same as “word vector”Sequence of Vectors●Specialized models are designed to handle sequences, including:○CNNs ○RNNs ○Transformers●Cutting-edge applications include:○Language translation○Question answering○Chatbots○Speech-to-text and text-to-speech○Biological sequence analysis
+Embedding Methods●Word2Vec (Google) – Predicts word context using neural networks.●GloVe (Stanford) – Uses word co-occurrence statistics for embeddings.●BERT – Contextual embeddings with bidirectional transformer models.Word2vec●A word embedding model developed by Google.●Represents words as dense vectors in a continuous space.●Captures semantic relationships based on word context.●Unlike deep learning models, it only uses a single embedding matrix.Archtechture of Word2vec (Skip-Gram)
+Learning Word Embeddings●Word2Vec learns word representations by predicting word relationships.●Uses a simple neural network with only one hidden layer.●Two training methods:○Continuous Bag of Words (CBOW): Predicts a target word from surrounding words.○Skip-Gram: Predicts surrounding words given a target word.●Once trained, only the embedding matrix is used.Word2vec
+What is the Embedding Matrix?●A  V x N matrix storing word embeddings.○V = Vocabulary size○N = Embedding dimension●Each row represents a word vector.●Words with similar meanings have similar vectors.WordLearned Word Vector (Embedding Matrix)king[0.27, -0.63, 0.89, ...]queen[0.31, -0.60, 0.85, ...]apple[0.12, -0.78, 0.35, ...]Pros & Cons of Word2VecStrengths:●Efficient and scalable for large datasets.●Captures semantic meaning and word relationships.●Works well for tasks like document classification and sentiment analysis.●Efficient for pretrained embeddings.Limitations:●Cannot handle out-of-vocabulary words.●Ignores subword information (e.g. run vs ran vs running, solved by FastText).●Does not understand context variations (solved by BERT).GloVe●A word embedding model developed by Stanford University.●Uses co-occurrence statistics to learn word relationships.●Captures global word meaning by analyzing entire corpora.●Unlike Word2Vec, it does not use a neural network.Learning Word Embeddings with GloVe●Step 1: Build a word co-occurrence matrix from a large corpus.●Step 2: Compute word co-occurrence ratios to determine word relationships.●Step 3: Apply matrix factorization to generate dense word vectors.Example of Co-Occurrence:●If "ice" appears 20 times with "cold" but only 1 time with "steam", GloVe assigns a higher similarity between "ice" and "cold".●Context words like "winter" or "freeze" will also be closer to "ice" in vector space.●Word relationships emerge from co-occurrence patterns.https://medium.com/@rebirth4vali/implementing-matrix-factorization-technique-for-recommender-systems-from-scratch-7828c9166d3cGloVe●“jumps” is 1 word away from “fox”: score = 1/1●“jumps” is 2 words away from “brown”: score = ½●i.e. our “ratios” are based on the distance between words
+Pros & Cons of GloVeStrengths:●Similar to Word2Vec●Captures both global and local word relationships.Limitations:●Requires pre-computing a co-occurrence matrix (memory-intensive).●Cannot learn new words dynamically after training.●Does not understand context variations (solved by BERT).What can We Do with Word Vectors?●Can convert a document into a vector (but not sparse like counting/TFIDF)●Embeddings are dense and low dimensional (20, 50, 100, 300, … << V)
+Word Analogies●We can do arithmetic on vectors (+ and -)●King : Man :: ??? : Woman●Answer: Queen●In math: King - Man ≈ Queen - Woman●In code: x = King - Man + Woman○Find the closest word vector to x○The result will be Queen
+Word Analogies●France : Paris :: Italy : Rome●Japn : Japanese :: China : Chinese●Miami : Florida :: Dallas : Texas●December : November :: July : June●Man : Woman :: He : She●Why does this matter?○Helps models understand word relationships in NLP tasks.○Useful in applications like sentiment analysis, spam detection, and translation.○Word embeddings act as a foundation for deep learning models. (input dimensions significantly affect the efficiency of DL models)○Pretrained embeddings are often highly effective and require minimal fine-tuning.Vector Models & Text Preprocessing Summary●Connection between text (strings) and numbers, i.e., turning text into vectors-Counting-TF-IDF-Neural word embeddings (word2vec, GloVe)●Text preprocessing:-Tokenization-Bag of words-Stopwords-Stemming and lemmatizationNLP in Other Languages●Everything in this course can be applied to any language●Reminder: many NLP techniques are applied in bioinformatics / genomics●Strings of DNA / RNA / etc.
+Steps of a Typical NLP Analysis●Get the text (strings)●Tokenize the text●Stopwords, stemming / lemmatization●Convert text into count vectors / TF-IDF●Do ML task (recommend, detect spam, summarize, topic model)When Working with a New Language …●Some questions to ask-What is a “word”?-What is a “sentence”? How does punctuation work?-Boundaries between sentences?-Boundaries between words?-Stopwords?●Find a tokenizer built by others or build one yourself●Learn the language!Multilingual Models●Idea: try to make embedding consistent across languages
+Multilingual Models●Challenge: Different languages have unique grammar, word order, and cultural nuances.●Methods:○Supervised Alignment: Uses parallel corpora (e.g., translations) to align embeddings.○Unsupervised Alignment: Learns alignment without direct translations, relying on statistical patterns.○Joint Training: Trains embeddings on multiple languages at the same time.
+
+Probabilistic ModelsIntroduction to N-Gram Models●An N-Gram model predicts words based on the previous  words.●Used in speech recognition, autocomplete, translation, and spell checking.●Larger N = more context, but higher complexity.Example:●Unigram (N=1): “I | love | NLP”●Bigram (N=2): “I love | love NLP”●Trigram (N=3): “I love NLP”How Does an N-Gram Model Predict Words?●Predicts the probability of a word given its previous words.●Formula:○Bigram Model: P(w3|w2)P(w2|w1)○Trigram Model: P(w4|w3, w2)P(w3|w2, w1)●Uses frequency counts from a training corpus.●More training data = better accuracy.Example: If past sentences include:●“I love NLP” (40%)●“I love AI” (30%)●“I love machine learning” (30%)●Then P(NLP | I love) = 0.4.Strengths & Limitations✅
+ Advantages:●Simple & efficient: Easy to compute●Works well for small datasets.●Useful for autocomplete & spelling correction.❌
+ Limitations:●Limited context: Only considers N-1 words.●Data sparsity: Uncommon phrases have zero probability.●Computational cost: Higher N requires more memory.Where Are N-Gram Models Used?●Speech Recognition → Predicts missing words.●Autocomplete & Spell Checking → Suggests next words.●Machine Translation → Improves word prediction accuracy.●Text Generation → Creates realistic sentences (e.g., Markov Chains).Markov Models - Section Introduction●Markov models are everywhere!●Reinforcement Learning: Markov Decision Process (MDP)●Hidden Markov Model (speech recognition, computational biology)●Markov Chain Monte Carlo (MCMC): numerical approximationApplications of Markov Models●Building a text classifier using Bayes rule & Generating poetry●These are two fundamentally different ways to apply ML●Supervised: predict a target from a dataset of inputs + labels●Unsupervised: learn structure of data, create new examples having the same structure
+The Markov Property
+“The probability of transitioning to the next state depends only on the current state, not past states.”The Markov Property●The Markov property is a very restrictive assumption on the dependency structure of the joint distribution (arrows denote dependency)●This implies that the joint distribution takes the form: 
+The Markov Property
+What if the Markov Property Were Not True?●In general, each term depends on all preceding terms
+Why is the Markov Property Useful?●Consider a Markov model of the English language●Suppose we choose 2000 of the most common words ●Suppose we want to get the probability distribution for the 10th word in a sentence given the previous nine words●Our model is p(x10 | x9, x8, …, x1)●Each “x” has 2000 possible values (words)●How many probabilities to estimate? 2000 x 2000 x 2000… = 200010●Q: Do we have a sufficient amount of data?The Markov “Asumption”●We assume the Markov property holds, even when it does not
+●Do “ham” and “Python” only depend on “and”? No!●“All models are wrong, but some are useful” - George Box
+The Markov Model●In this section, we’ll consider sequences of categorical symbols, which we’ll refer to as “states”●Example, weather: {sunny, rainy, cloudy}●Example, POS tags: {noun, verb, adjective}
+Notation●We’ll use s for “state”●Time will also be discrete (t = 1, 2, ...) (e.g., no such thing as t = 1.5)●We’ll number the states from 1, 2, …, M●M = total number of possible states (e.g., M = 3 for sunny/rainy/cloudy)●We use i or j to index the state space
+State Distribution●We have p(st = 1), p(st = 2), …, p(st = M)●This is M probability values - together they form a distribution●Ex: “What is the probability that it will be rainy on Sunday?”Ans: p(ssunday = rainy)
+State Transitions●“Probability that state at time t is j, given that the state at time t-1 was i”●How many of these probability values exist? (for all i and j)●Since both i and j can take any value from 1…M, there are M2 values
+State Transition Matrix●A is an MxM matrix●Convention: first index (row) = previous state, second index (column) = next state
+State Transition MatrixBut where is t?●In general, we could have Aij(t)●When A doesn’t depend on t: time-homogeneous Markov process
+Initial State
+●To quantify the probability of the first state in a sequence, we use the initial state distribution
+Recap
+●Given A and 𝜋, and a sequence {s1, s2, …, st}, what is a probability of seeing that sequence?●How do we find A and 𝜋 given a dataset?
+Probability of a Sequence
+Training a Markov Model●Suppose we flip a coin a bunch of times - how do we estimate p(heads)?●That’s just the binary case. What if we have M>2?
+Estimating A and 𝜋 (Training)
+Note: the ‘hat’ means ‘estimate’N = number of sequences in dataset
+Example: count(“the cat”) / count(“the”)Probability of a Sequence
+●Only involves multiplication●What if one of the value is 0? Transition never appears in training set●The result becomes 0!
+Add-One Smoothing●Give a small probability to every possible transition●Add a “fake count” of 1 for each (i, j) transition
+Adding M to the denominator ensures that each row of A sums to 1Add-One Smoothing●We can do this for the initial state distribution too
+Add-Epsilon Smoothing●We can make it more smooth (𝜀 > 1) or less smooth (𝜀 < 1)
+Computing the Probability of a Sequence
+●This involves multiplying many small numbers together●Common to use 20k - 50k vocabulary size in English●As you multiply small numbers together, they approach 0!●Computers don’t have infinite precision; eventually it just rounds to 0●Problematic: what if we want to compare 2 sequences?
+Working with Log Probabilities●Solution: compute log probabilities instead●We don’t need the actual probability value, since what we usually want to do is compare (e.g., is one sequence more likely than another?)
+Working with Log Probabilities
+●Since log(AB) = log(A) + log(B)●Note: do not compute the product and then take the log
+Build a Text Classifier Using Markov Models
+Supervised or Unsupervised?●Text classification is an example of supervised learning, but Markov models are unsupervised (training data is just text; no labels)●Answer: We must apply Bayes’ rule (and build a Bayes classifier)
+Bayes Classifier
+Bayes Classifier
+Applying Bayes’ Rule ●We have p(poem | author), but we want p (author | poem) (a probability distribution)●Then we can apply the following decision rule:
+How to Find the Probability Distribution
+How to Find the Probability Distribution
+PosteriorLiklihoodPriorSimplifying the Decision Rule
+Simplifying the Decision Rule
+p(poem) can be ignoredSimplifying the Decision Rule
+Apply log functionSimplifying the Decision Rule
+Can be computed by Markov modelMaximum Likelihood●We can simply take the argmax of the likelihood if the prior is uniform (i.e. we have no reason to believe, given no other info, that one author is more likely than another)
+If p(author) is uniformRecap●We train a separate Markov model for each class●Each model gives us p(x | class = k) for all k●General form of decision rule using Bayes’ rule: k* = argmaxkp(class = k | x)●Posterior can be simplified since we don’t need its actual value●Maximum a posteriori (MAP): k* = argmaxklogp(x | class = k) + logp(class = k)●Maximum likelihood: k* = k* = argmaxklogp(x | class = k)Text Classifier Exercise Prompt●You’ll be given poems by 2 authors: Edgar Allan Poe and Robert Frost●Build a classifier that can distinguish between the 2 authors●Compute train and test accuracy●Check for class imbalance, compute F1-score if imbalancedDetails●Loop through each file, save each line to a list (one line == one samlpe)●Save the labels too●Train-test split●Create a mapping from unique word to unique integer index●Loop through data, tokenize each line (string split should suffice)●Assign each unique word a unique integer index●Create a special index for unknown words (words in the test set but not the train set)Details●Convert each line of text (the samples) into integer lists●Train a Markov model for each class (Edgar Allan Poe / Robert Frost)●Use smoothing (e.g., add-one smoothing)●Consider whether you need A and 𝜋, or log(A) and log(𝜋)●For Bayes’ rule, compute the priors: p(class = k) Details●Write a function to compute the posterior for each class, given an input●Take the argmax over the posteriors to get the predicted class●Make predictions for both train and test sets●Compute accuracy for train/test●Check for class imbalance●If imbalance, check confusion matrix and F1-scoreUsing Markov Models to Generate Text●Classifying text: supervised learning (we have labels)●Generating text: unsupervised learning (no labels)Bayes Classifier
+Problem with Markov Assumption●Recall: the next word only on a single preceding word
+Extending the Markov Model●Instead of depending only on one past state, depend on two
+2nd-Order Markov Model Implementation●This is a 3-D array●Its shape is MxMxM = M3●3rd-order: M4, 4th-order: M5, etc. This grows exponentially!
+The Full Model
+Storing Word Probabilities in Dictionaries●We will not use add-one smoothing, so many words will have zero probability (and they will simply not appear in the dictionary)●Thus, although there will be V words in the vocabulary, the dictionary will not store V items
+Why Use Dictionaries?●Sparsity!●We use add-one smoothing since many possible transition don’t appear in the training corpus●This gets worse as the model order gets larger●i.e. Transition array will be mostly zeros (out of VxVxV total elements)-It’s more efficient to store only the transition which were seen!First Order Transitions●Recall: used only to model the 2nd word in each line
+First Order Transitions●Recall: used only to model the 2nd word in each line
+p(cat | the) = 0.05Exercise: how would you store second-order transitions?Sampling from a Probability Dictionary●How do we sample words from a dictionary with probabilities stored as dictionary values (with words as keys)?
+Example●The area covered by each of these ranges is exactlythe assigned probabilities (0.2, 0.5, 0.3)●Notice: we must calculate the cumulative sum0 + 0.2: first boundary0.2 + 0.5 = 0.7: second boundary0.7 + 0.3 = 1: third boundary
+Start by drawing a number x ~ U(0, 1)If 0 < x < 0.2, then “a” If 0.2 < x < 0.7, then “b” If 0.7 < x < 1, then “c” 
+Pros & Cons of Markov Models✅
+ Advantages:●Simple & Efficient → Easy to implement and compute.●Interpretable → Probabilities are clear and easy to analyze.●Good for structured sequences → POS tagging, DNA sequence analysis.❌
+ Limitations:●Lacks long-term memory → Only considers the current state.●Fails with ambiguous words → Struggles when context matters.●Neural models (like Transformers) perform better → Capture long-range dependencies.Quiz Next Week●Scope: C0~C3●簡答●時間地點：last session at 336 and 338 （待定）
+
+Article Spinner and Cipher 
+Decryption Several Popular NLP Applications 
+●Sentiment analysis 
+○Project Description: Develop a model to identify sentiment in text (such as tweets, comments, 
+or product reviews) and determine whether it is positive, negative, or neutral. 
+●Chatbot Development 
+○Project Description: Design a basic conversational chatbot focused on a specific domain  (e.g., 
+customer service, health advice). 
+●Text Summarization 
+○Project Description: Implement an automatic text summarization tool that extracts key 
+information from lengthy articles or reports to produce a concise summary. 
+●Named Entity Recognition (NER) 
+○Project Description: Develop a model to identify named entities in text, such as names of 
+people, places, or organizations. 
+Several Popular NLP Applications 
+●Language Modeling and Text Generation 
+○Project Description: Use pre-trained language models like GPT or BERT to generate text, 
+which could be stories, news articles, or poetry. 
+●Machine Translation 
+○Project Description: Build a simple machine translation tool that can translate text from one 
+language to another. 
+●Speech Recognition and Processing 
+○Project Description: Develop a system that converts speech to text (speech recognition) or text 
+to speech (text-to-speech). 
+●Fake News Detection 
+○Project Description: Build a model to identify and flag fake news or misleading content. What is Article Spinning 
+●Definition : The process of rewriting articles , often using software, to make 
+them appear unique to search engines. 
+●Purpose : Helps website owners by reducing content creation efforts, saving 
+time and costs, and boosting SEO through link-building. 
+●Objective  of this topic: Not to create an article spinning tool, but to explore 
+probabilistic models (QQ). 
+人工智慧（ AI ）正在迅速改變我們的生活方式。從語音助手到
+自動駕駛技術， AI 已經滲透到我們日常生活的各個領域。許多
+企業利用  AI 來提高效率，改善客 戶 體驗，甚至進行預測分析。
+隨著技術的不斷發展， AI 的應用範圍將會越來越廣泛。 人工智慧（ AI ）正以驚人的速度改變著現代社會。從智慧語音
+助手到自駕技術， AI 的影響無處不在。企業紛紛採用  AI 來增
+強作業效率，改善使用者體驗，並預測市場趨勢。隨著技術的
+飛速發展， AI 的應用將變得更加普遍。 Example 
+假設你經營一個有關健身的網站，你希望這個網站在  Google 上的排名更高。你可以
+：
+1. 撰寫一篇文章，例如「 10 個提升肌肉增長的秘訣」。 
+2. 使用 Article Spinning 來創造多個不同版本的這篇文章， 內 容大致相同但用詞不
+同。
+3. 發佈這些文章到不同的部落格或論壇，並在裡面加上回到你網站的連結。 
+4. 搜尋引擎會看到你的網站被很多不同的網站連結，認為你的 內 容有價 值 ，於是提
+升排名。 N-Gram Markov Models 
+●First-order Markov model 
+●Secod-order Markov model 
+Predicting the Middle Word 
+●For generating poetry, we take the two previous words and use them to 
+generate the next word 
+●For article spinning, we don’t want to generate text from start to end 
+●We want to replace text , such that it makes sense in the context of what came 
+before and what comes after 
+●Idea: use a trigram to predict the middle word from surrounding words 
+Estimating the Middle Word Distribution 
+●Maximum likelyhood estimation as usual 
+Does it Work? 
+Does it Work? 
+Potential problem: 
+not all middle words have the 
+same part-of-speech, which 
+may cause grammatical issue Exercise Prompt 
+●Dataset: BBC News Data 
+●We’ll use business articles only 
+●Feel free to use all articles, or even a different dataset (e.g. wikipedia) 
+●Build the model (VxVxV matrix or Python dictionary) Details 
+●What should we consider as tokens? 
+●Drop punctuation vs. NLTK word_tokenize() vs. string.split() 
+●We’ll use NLTK word_tokenize() in this example (e.g. [“Do”, “you”, “like”, 
+“Dog”, “?”]) 
+○Replace with other words also coming from a question sentence 
+○Punctuation will be useful in putting sentences back together from tokens 
+○Otherwise, we wouldn’t know where each sentence starts / ends 
+●Also, might want to keep units (e.g. $150) Details 
+●How to spin article? 
+●Which words to replace? How often to replace words? 
+●Every words? 2 words in a row? 
+●How to know if a word can be replaced? Some words may be unique Details 
+●How to put a tokenized document (a list of tokens) back together? 
+●The Python join() function will put spaces between words (good), but will also 
+put spaces between punctuation (bad) 
+●We’ll use TreebankWordDetokenizer from NLTK 
+●After spinning, print out the spun article with the original words Cipher Decryption 
+●Decrypt an encoded message 
+●Applies multiple important topics: 
+○Probabilistic language modeling 
+○Genetic algorithms 
+●Applications: warfare, espionage 
+Section Outline 
+●What is a cipher? 
+○Encode and decode a message 
+●Language modeling 
+○What is the probability of a sentence? 
+●Genetic algorithm / evolutionary algorithm 
+○Optimization based on biological evolution 
+●Our decoded message should have the highest likelihood if the model is 
+trained on the English language 
+●A message not in English should have a smaller likelihood Substitution Cipher 
+●We encode the message by substituting each letter with a different letter 
+High-Level Picture 
+●Sender  sends a message to the receiver 
+●A spy / intruder  has intercepted the message, but it is encrypted 
+●The receiver decrypts the message 
+●Both sender/receiver can encrypt/decrypt using a key (dictionary that maps 
+plaintext to ciphertext) 
+Example (Sender) 
+●Plaintext message: “I LIKE CATS” 
+●Substitution: 
+○I→Y, L→W, I→Y, K→R, E→N, C→J, A→L, T→O, S→B 
+●Ciphertext message: “Y WYRN JLOB” 
+Example (Receiver) 
+●Ciphertext message: “Y WYRN JLOB” 
+●Substitution: 
+○Y→I, W→L, Y→I, R→K, N→E, J→C, L→A, O→T, B→S 
+●Plaintext message: “I LIKE CATS” 
+Language Modeling 
+●Intuition: build a model that assigns high probability to real words / sentences, 
+and low probability to unreal words / sentences 
+●MyModel(“I LIKE CATS”) → big number 
+●MyModel(“Y WYRN JLOB”) → small number 
+●So, if we decrypt the message correctly , our model should return a high 
+probability (and a low probability if decrypt incorrectly )N-Gram Models in Cipher Decryption 
+●N-gram: A sequence of N tokens (letters in this 
+case) 
+●Tokens usually refer to words, but here we use 
+individual letters 
+●Why use N-grams for cipher decryption? 
+○Unigrams (1-gram): Helps identify likely letter frequencies 
+(e.g., "E" is most common in English) 
+○Bigrams (2-gram): Captures common letter sequences to 
+improve accuracy 
+■ ✅
+ Common bigrams: TH, HE, ER, IN, AN 
+■ ❌
+ Rare bigrams: ZX, QP, JK, XZ, VQ 
+●We use unigram & bigram models to evaluate 
+decryption quality 
+How to Use the Model 
+●First, we find the individual bigram / unigram probabilities using a large text 
+corpus (e.g. Moby Dick, wikipedia) 
+●Then, we can calculate the probability of any sentence of word 
+●Suppose I translate the message incorrectly: “G BGWQ LRPM” 
+○Model should return low probability 
+●If I translate the message correctly: “I LIKE CATS” 
+○Model should return high probability 
+●I want to find the translation / decryption that yields the maximum likelihood 
+How to Use the Model 
+●First, consider a naive approach 
+How to Use the Model 
+●First, consider a naive approach 
+Problem! How do we find all 
+feasible decryption maps? Infeasible! 
+●We have 26 possible letters 
+●Number of probabilities = 26 x 25 x 24 x … x 2 x 1 = 26! ≅ 4x1026
+●Even if each possibility takes only 1 nanosecond to check, you still have to 
+wait 12.7 billion years 
+Genetic Algorithms 
+●An optimization approach, similar to gradient descent  in ML 
+●Parent passes on DNA to children (offspring) 
+●E.g. if you have black hair, your children will have black hair 
+●Child may not be an exact copy  of the parent Genetic Algorithms 
+●The offspring takes DNA only from the parent, therefore, is a copy 
+●Mistakes can happen 
+●DNA is a string (like in computer programming) 
+●But instead of 26 letters (A-Z) we only have 4: A, T, C, G Types of Mistakes (Mutation) 
+(1) Substitution 
+(2) Insertion 
+(3) Deletion 
+Genetic Algorithms 
+●Overtime, DNA mutations build up - those with the highest “fitness” will 
+persevere 
+●Mutations can be good or bad 
+●Bad mutations = genetic diseases 
+●Objectively, “unfit” genes will not propagate as well to next generation 
+●“Fit” genes procreate more, “unfit” gene less, until we end with the “most fit” 
+genes 
+Numerical Optimization 
+●Think of it as a numerical optimization (maximization, max f(x))
+●Fitness is a function (f) of DNA 
+●At each generation, we create multiple offspring, and check their fitness, and 
+keep only the most fit 
+Numerical Optimization 
+●Optimization is a common task in ML 
+●Why not use gradient descent? 
+●Gradient = derivative of f(x) 
+●Objective = log-likelihood 
+●Parameters = map from coded letter to 
+plaintext letter 
+●It’s not differentiable! 
+Back to Genetic Algorithms 
+●How do we represent our model parameters as a “DNA string”? 
+●Unlike DNA, it’s not just ATCG 
+●Our model is just a mapping / dictionary 
+●The inputs (keys) are the alphabet in alphabetical order 
+●We only need to care about the values (i.e. a string like:  LXJSN…) 
+●Contraints: every letter must appear once, no repetition 
+Genetic Algorithms 
+●What is our function “f”? 
+●Input should be a DNA string (representing the values of map) 
+●Output should be a fitness value (log-likelihood) 
+Convert DNA String to Map 
+●Given a DNA string, write a function that returns the corresponding dictionary 
+mapping 
+●E.g. 
+Input = “LXJSN…” 
+Output = {“A”: “L”, “B”: “X”, “C”: “J”, “D”: “S”, “E”: “N”, …} 
+How to Mutate a DNA String? 
+●So far: 
+○We understand how to represent DNA in code 
+○We understand how genetic algorithm works (at a high-level) 
+●Before pseudocode, we first have to understand what it means to mutate  our 
+DNA 
+●In biology, ATCGs can be mutated by insertion, deletion, substitution 
+●Our “DNA” is the 26 letters of the alphabet 
+○Insertion / deletion: no longer 26 letters → not allowed 
+○Substitution: letters won’t be unique → not allowed 
+Mutation 
+●In order to meet the constraints of our DNA, we can use swapping 
+●Mutation rate should be small , so each child will only swap 1 pair of letters 
+(i.e. switch 2 letters) 
+●Total number of letters is still 26 
+●Letters are still unique and each letter appears just once 
+Genetic Algorithm 
+●First, a basic approach (not the final version) 
+Genetic Algorithm Improvement 
+●Too easy to get stuck in a local optimal 
+●Mathematically, w’d like to search many locations / directions at once 
+●Each generation will consist of multiple DNA strings 
+●Each DNA string will have multiple offspring 
+●At each generation, not every individual will survive to procreate - only the 
+fittest 
+Genetic Algorithm Pseudocode 
+Exercise Details 
+●Generate a random substitution cipher 
+●Read in Moby Dick, create a character-level language model 
+-If alphabet has V letters, then there are V unigrams and VxV bigrams 
+-f(message) → log likelihood 
+●Encoding and decoding functions 
+-Encoding function used to encode message using the true cipher 
+-Decoding function used to test guesses 
+●Genetic algorithm 
+

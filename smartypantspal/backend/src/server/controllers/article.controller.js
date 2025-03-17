@@ -1454,6 +1454,21 @@ const articalModifyExamStartTime = async (req, res) => {
 }
 
 
+// 嘉盛 8/11 獲取concept_lib所有資料
+const articalGetHelperRecord = (req, res) => {
+  const login_id = req.session.login_id;
+  articleModule.GetHelperRecord(login_id)
+    .then(result => {
+      res.send(result);
+    })
+    .catch(err => {
+      res.status(500).send(err);
+    });
+};
+
+
+
+
 
 
 
@@ -1565,3 +1580,5 @@ module.exports.articlGetQestionIDsByExamID = articlGetQestionIDsByExamID
 module.exports.articalAddMaterial = articalAddMaterial
 // 辰翰 2025/3/3
 module.exports.articalModifyExamStartTime = articalModifyExamStartTime
+//嘉盛 2025/3/10
+module.exports.articalGetHelperRecord = articalGetHelperRecord

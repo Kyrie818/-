@@ -118,6 +118,8 @@ var getQestionIDsByExamIDAPI = BaseRoute + "/api/get_qestionIDsByExamID"
 var addMaterialAPI = BaseRoute + "/api/add_material"
 // 辰翰 2025/3/3 修改測驗開始時間
 var modifyExamStartTimeAPI = BaseRoute + "/api/modify_examStartTime"
+// 嘉盛 2025/3/10 獲取小幫手對話紀錄
+var get_HelperRecordAPI = BaseRoute + "/api/get_HelperRecord"
 
 export {
     BaseRoute,
@@ -193,5 +195,6 @@ export {
     modifyExamQuesAPI, // 辰翰 2025/2/27 設定測驗題目
     getQestionIDsByExamIDAPI, // 辰翰 2025/2/27 根據 exam_id 獲取該測驗的所有題目的 question_id
     addMaterialAPI, // 辰翰 2025/3/3 新增教材
-    modifyExamStartTimeAPI // 辰翰 2025/3/3
+    modifyExamStartTimeAPI, // 辰翰 2025/3/3
+    get_HelperRecordAPI//嘉盛 2025/3/10
 }

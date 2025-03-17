@@ -1,0 +1,299 @@
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <graph edgedefault="undirected">
+    <node id="NATURAL LANGUAGE PROCESSING" />
+    <node id="MACHINE LEARNING" />
+    <node id="COMPUTER VISION" />
+    <node id="VECTOR-BASED MODELS" />
+    <node id="TF-IDF" />
+    <node id="WORD EMBEDDING MODELS" />
+    <node id="PROBABILITY MODELS" />
+    <node id="MARKOV MODELS" />
+    <node id="N-GRAM MODELS" />
+    <node id="MACHINE LEARNING MODELS" />
+    <node id="DEEP LEARNING MODELS" />
+    <node id="LARGE LANGUAGE MODELS" />
+    <node id="HIDDEN MARKOV MODELS" />
+    <node id="NA&#207;VE BAYES" />
+    <node id="SVM" />
+    <node id="RANDOM FOREST" />
+    <node id="LOGISTIC REGRESSION" />
+    <node id="RNN" />
+    <node id="LSTM" />
+    <node id="GRU" />
+    <node id="TRANSFORMER" />
+    <node id="CHATGPT" />
+    <node id="LLAMA" />
+    <node id="MISTRAL" />
+    <node id="BERT" />
+    <node id="GPT-3" />
+    <node id="BIOBERT" />
+    <node id="FINBERT" />
+    <node id="VECTOR MODELS" />
+    <node id="TEXT PROCESSING" />
+    <node id="NEURAL WORD EMBEDDINGS" />
+    <node id="SPAM DETECTION" />
+    <node id="SENTIMENT ANALYSIS" />
+    <node id="TEXT SUMMARIZATION" />
+    <node id="TOPIC MODELING" />
+    <node id="TEXT PREPROCESSING" />
+    <node id="CORPUS" />
+    <node id="N-GRAM" />
+    <node id="VECTOR" />
+    <node id="CLUSTERING" />
+    <node id="BAG OF WORDS" />
+    <node id="CLASSIC ML MODELS" />
+    <node id="PROBABILISTIC MODELS" />
+    <node id="DEEP LEARNING" />
+    <node id="COUNT VECTORIZER" />
+    <node id="TOKENIZATION" />
+    <node id="WORD-BASED TOKENIZATION" />
+    <node id="CHARACTER-BASED TOKENIZATION" />
+    <node id="SUBWORD-BASED TOKENIZATION" />
+    <node id="COUNT VECTORS" />
+    <node id="SCIKIT-LEARN" />
+    <node id="NORMALIZATION" />
+    <node id="STEMMING" />
+    <node id="LEMMATIZATION" />
+    <node id="PUNCTUATION TOKENIZATION" />
+    <node id="CASING" />
+    <node id="STOPWORDS" />
+    <node id="DIMENSIONALITY" />
+    <node id="DISTANCE CONSIDERATION" />
+    <node id="PORTER STEMMER" />
+    <node id="LANCASTER STEMMER" />
+    <node id="SNOWBALL STEMMER" />
+    <node id="VECTOR SIMILARITY" />
+    <node id="EUCLIDEAN DISTANCE" />
+    <node id="COSINE SIMILARITY" />
+    <node id="TFIDFVECTORIZER" />
+    <node id="INVERSE DOCUMENT FREQUENCY" />
+    <node id="TERM FREQUENCY" />
+    <node id="LOG FUNCTION" />
+    <node id="TF-IDF RECOMMENDATION SYSTEM" />
+    <node id="SEQUENCE OF VECTORS" />
+    <node id="WORD2VEC" />
+    <node id="EMBEDDING MATRIX" />
+    <node id="CONTINUOUS BAG OF WORDS (CBOW)" />
+    <node id="SKIP-GRAM" />
+    <node id="GLOVE" />
+    <node id="WORD EMBEDDINGS" />
+    <node id="MATRIX FACTORIZATION" />
+    <node id="WORD ANALOGIES" />
+    <node id="MULTILINGUAL MODELS" />
+    <node id="N-GRAM MODEL" />
+    <node id="MARKOV MODEL" />
+    <node id="MARKOV PROPERTY" />
+    <node id="MARKOV CHAIN MONTE CARLO (MCMC)" />
+    <node id="HIDDEN MARKOV MODEL" />
+    <node id="STATE TRANSITION MATRIX" />
+    <node id="TIME-HOMOGENEOUS MARKOV PROCESS" />
+    <node id="INITIAL STATE DISTRIBUTION" />
+    <node id="ADD-ONE SMOOTHING" />
+    <node id="ADD-EPSILON SMOOTHING" />
+    <node id="LOG PROBABILITIES" />
+    <node id="TEXT CLASSIFIER" />
+    <node id="BAYES CLASSIFIER" />
+    <node id="SUPERVISED LEARNING" />
+    <node id="UNSUPERVISED LEARNING" />
+    <node id="BAYES' RULE" />
+    <node id="PROBABILITY DISTRIBUTION" />
+    <node id="MAXIMUM LIKELIHOOD" />
+    <node id="MAXIMUM A POSTERIORI (MAP)" />
+    <node id="SPARSITY" />
+    <node id="2ND-ORDER MARKOV MODEL" />
+    <node id="3RD-ORDER MARKOV MODEL" />
+    <node id="TRANSFORMERS" />
+    <node id="LANGUAGE MODELING AND TEXT GENERATION" />
+    <node id="CHATBOT DEVELOPMENT" />
+    <node id="SPEECH RECOGNITION AND PROCESSING" />
+    <node id="NAMED ENTITY RECOGNITION (NER)" />
+    <node id="MACHINE TRANSLATION" />
+    <node id="FAKE NEWS DETECTION" />
+    <node id="ARTICLE SPINNING" />
+    <node id="SPEECH RECOGNITION" />
+    <node id="TEXT-TO-SPEECH" />
+    <node id="ARTIFICIAL INTELLIGENCE (AI)" />
+    <node id="N-GRAM MARKOV MODELS" />
+    <node id="NLTK WORD_TOKENIZE" />
+    <node id="PREDICTING THE MIDDLE WORD" />
+    <node id="FIRST-ORDER MARKOV MODEL" />
+    <node id="SECOND-ORDER MARKOV MODEL" />
+    <node id="MAXIMUM LIKELIHOOD ESTIMATION" />
+    <node id="TREEBANKWORDDETOKENIZER" />
+    <node id="CIPHER DECRYPTION" />
+    <node id="PROBABILISTIC LANGUAGE MODELING" />
+    <node id="GENETIC ALGORITHMS" />
+    <node id="SUBSTITUTION CIPHER" />
+    <node id="LANGUAGE MODELING" />
+    <node id="MYMODEL" />
+    <node id="UNIGRAM" />
+    <node id="BIGRAM" />
+    <node id="DNA" />
+    <node id="MUTATION" />
+    <node id="FITNESS" />
+    <node id="NUMERICAL OPTIMIZATION" />
+    <node id="GRADIENT DESCENT" />
+    <node id="GENETIC ALGORITHM" />
+    <node id="CHARACTER-LEVEL LANGUAGE MODEL" />
+    <edge source="NATURAL LANGUAGE PROCESSING" target="MACHINE LEARNING" />
+    <edge source="NATURAL LANGUAGE PROCESSING" target="COMPUTER VISION" />
+    <edge source="VECTOR-BASED MODELS" target="TF-IDF" />
+    <edge source="VECTOR-BASED MODELS" target="WORD EMBEDDING MODELS" />
+    <edge source="VECTOR-BASED MODELS" target="VECTOR SIMILARITY" />
+    <edge source="TF-IDF" target="TEXT PREPROCESSING" />
+    <edge source="TF-IDF" target="COUNT VECTORIZER" />
+    <edge source="TF-IDF" target="STOPWORDS" />
+    <edge source="TF-IDF" target="TFIDFVECTORIZER" />
+    <edge source="TF-IDF" target="INVERSE DOCUMENT FREQUENCY" />
+    <edge source="TF-IDF" target="TERM FREQUENCY" />
+    <edge source="TF-IDF" target="LOG FUNCTION" />
+    <edge source="TF-IDF" target="TF-IDF RECOMMENDATION SYSTEM" />
+    <edge source="PROBABILITY MODELS" target="MARKOV MODELS" />
+    <edge source="PROBABILITY MODELS" target="N-GRAM MODELS" />
+    <edge source="PROBABILITY MODELS" target="HIDDEN MARKOV MODELS" />
+    <edge source="PROBABILITY MODELS" target="NA&#207;VE BAYES" />
+    <edge source="MARKOV MODELS" target="LOG PROBABILITIES" />
+    <edge source="MARKOV MODELS" target="TEXT CLASSIFIER" />
+    <edge source="MARKOV MODELS" target="UNSUPERVISED LEARNING" />
+    <edge source="MARKOV MODELS" target="TRANSFORMERS" />
+    <edge source="N-GRAM MODELS" target="PROBABILISTIC MODELS" />
+    <edge source="N-GRAM MODELS" target="LANGUAGE MODELING" />
+    <edge source="N-GRAM MODELS" target="UNIGRAM" />
+    <edge source="N-GRAM MODELS" target="BIGRAM" />
+    <edge source="MACHINE LEARNING MODELS" target="DEEP LEARNING MODELS" />
+    <edge source="MACHINE LEARNING MODELS" target="NA&#207;VE BAYES" />
+    <edge source="MACHINE LEARNING MODELS" target="SVM" />
+    <edge source="MACHINE LEARNING MODELS" target="RANDOM FOREST" />
+    <edge source="MACHINE LEARNING MODELS" target="LOGISTIC REGRESSION" />
+    <edge source="MACHINE LEARNING MODELS" target="TEXT PROCESSING" />
+    <edge source="MACHINE LEARNING MODELS" target="SPAM DETECTION" />
+    <edge source="MACHINE LEARNING MODELS" target="SENTIMENT ANALYSIS" />
+    <edge source="MACHINE LEARNING MODELS" target="TEXT SUMMARIZATION" />
+    <edge source="MACHINE LEARNING MODELS" target="TOPIC MODELING" />
+    <edge source="DEEP LEARNING MODELS" target="LARGE LANGUAGE MODELS" />
+    <edge source="DEEP LEARNING MODELS" target="RNN" />
+    <edge source="DEEP LEARNING MODELS" target="LSTM" />
+    <edge source="DEEP LEARNING MODELS" target="GRU" />
+    <edge source="DEEP LEARNING MODELS" target="TRANSFORMER" />
+    <edge source="LARGE LANGUAGE MODELS" target="CHATGPT" />
+    <edge source="LARGE LANGUAGE MODELS" target="LLAMA" />
+    <edge source="LARGE LANGUAGE MODELS" target="MISTRAL" />
+    <edge source="TRANSFORMER" target="BERT" />
+    <edge source="TRANSFORMER" target="GPT-3" />
+    <edge source="CHATGPT" target="BIOBERT" />
+    <edge source="CHATGPT" target="FINBERT" />
+    <edge source="BERT" target="SEQUENCE OF VECTORS" />
+    <edge source="VECTOR MODELS" target="TEXT PROCESSING" />
+    <edge source="VECTOR MODELS" target="BAG OF WORDS" />
+    <edge source="VECTOR MODELS" target="WORD EMBEDDINGS" />
+    <edge source="VECTOR MODELS" target="TEXT PREPROCESSING" />
+    <edge source="TEXT PROCESSING" target="NEURAL WORD EMBEDDINGS" />
+    <edge source="NEURAL WORD EMBEDDINGS" target="TFIDFVECTORIZER" />
+    <edge source="SPAM DETECTION" target="VECTOR" />
+    <edge source="SENTIMENT ANALYSIS" target="PUNCTUATION TOKENIZATION" />
+    <edge source="SENTIMENT ANALYSIS" target="CASING" />
+    <edge source="SENTIMENT ANALYSIS" target="LANGUAGE MODELING AND TEXT GENERATION" />
+    <edge source="TEXT SUMMARIZATION" target="LANGUAGE MODELING AND TEXT GENERATION" />
+    <edge source="TOPIC MODELING" target="PUNCTUATION TOKENIZATION" />
+    <edge source="CORPUS" target="N-GRAM" />
+    <edge source="CORPUS" target="VECTOR" />
+    <edge source="VECTOR" target="CLUSTERING" />
+    <edge source="CLUSTERING" target="BAG OF WORDS" />
+    <edge source="BAG OF WORDS" target="CLASSIC ML MODELS" />
+    <edge source="BAG OF WORDS" target="PROBABILISTIC MODELS" />
+    <edge source="BAG OF WORDS" target="DEEP LEARNING" />
+    <edge source="BAG OF WORDS" target="COUNT VECTORIZER" />
+    <edge source="PROBABILISTIC MODELS" target="FAKE NEWS DETECTION" />
+    <edge source="PROBABILISTIC MODELS" target="ARTICLE SPINNING" />
+    <edge source="COUNT VECTORIZER" target="TOKENIZATION" />
+    <edge source="COUNT VECTORIZER" target="SCIKIT-LEARN" />
+    <edge source="COUNT VECTORIZER" target="WORD-BASED TOKENIZATION" />
+    <edge source="COUNT VECTORIZER" target="CHARACTER-BASED TOKENIZATION" />
+    <edge source="COUNT VECTORIZER" target="STOPWORDS" />
+    <edge source="TOKENIZATION" target="WORD-BASED TOKENIZATION" />
+    <edge source="TOKENIZATION" target="CHARACTER-BASED TOKENIZATION" />
+    <edge source="TOKENIZATION" target="SUBWORD-BASED TOKENIZATION" />
+    <edge source="TOKENIZATION" target="STOPWORDS" />
+    <edge source="TOKENIZATION" target="LEMMATIZATION" />
+    <edge source="WORD-BASED TOKENIZATION" target="COUNT VECTORS" />
+    <edge source="WORD-BASED TOKENIZATION" target="SCIKIT-LEARN" />
+    <edge source="WORD-BASED TOKENIZATION" target="STEMMING" />
+    <edge source="WORD-BASED TOKENIZATION" target="LEMMATIZATION" />
+    <edge source="CHARACTER-BASED TOKENIZATION" target="COUNT VECTORS" />
+    <edge source="CHARACTER-BASED TOKENIZATION" target="SCIKIT-LEARN" />
+    <edge source="SUBWORD-BASED TOKENIZATION" target="COUNT VECTORS" />
+    <edge source="COUNT VECTORS" target="NORMALIZATION" />
+    <edge source="STEMMING" target="PORTER STEMMER" />
+    <edge source="STEMMING" target="LANCASTER STEMMER" />
+    <edge source="STEMMING" target="SNOWBALL STEMMER" />
+    <edge source="STEMMING" target="LEMMATIZATION" />
+    <edge source="STOPWORDS" target="DIMENSIONALITY" />
+    <edge source="STOPWORDS" target="DISTANCE CONSIDERATION" />
+    <edge source="VECTOR SIMILARITY" target="EUCLIDEAN DISTANCE" />
+    <edge source="VECTOR SIMILARITY" target="COSINE SIMILARITY" />
+    <edge source="WORD2VEC" target="EMBEDDING MATRIX" />
+    <edge source="WORD2VEC" target="CONTINUOUS BAG OF WORDS (CBOW)" />
+    <edge source="WORD2VEC" target="SKIP-GRAM" />
+    <edge source="WORD2VEC" target="GLOVE" />
+    <edge source="WORD2VEC" target="WORD EMBEDDINGS" />
+    <edge source="EMBEDDING MATRIX" target="GLOVE" />
+    <edge source="GLOVE" target="MATRIX FACTORIZATION" />
+    <edge source="GLOVE" target="WORD EMBEDDINGS" />
+    <edge source="WORD EMBEDDINGS" target="WORD ANALOGIES" />
+    <edge source="WORD EMBEDDINGS" target="MULTILINGUAL MODELS" />
+    <edge source="N-GRAM MODEL" target="MARKOV MODEL" />
+    <edge source="MARKOV MODEL" target="MARKOV PROPERTY" />
+    <edge source="MARKOV MODEL" target="MARKOV CHAIN MONTE CARLO (MCMC)" />
+    <edge source="MARKOV MODEL" target="HIDDEN MARKOV MODEL" />
+    <edge source="MARKOV MODEL" target="STATE TRANSITION MATRIX" />
+    <edge source="MARKOV MODEL" target="INITIAL STATE DISTRIBUTION" />
+    <edge source="MARKOV MODEL" target="ADD-ONE SMOOTHING" />
+    <edge source="MARKOV MODEL" target="ADD-EPSILON SMOOTHING" />
+    <edge source="MARKOV MODEL" target="LOG PROBABILITIES" />
+    <edge source="MARKOV MODEL" target="TEXT CLASSIFIER" />
+    <edge source="MARKOV MODEL" target="BAYES CLASSIFIER" />
+    <edge source="STATE TRANSITION MATRIX" target="TIME-HOMOGENEOUS MARKOV PROCESS" />
+    <edge source="ADD-ONE SMOOTHING" target="SPARSITY" />
+    <edge source="TEXT CLASSIFIER" target="BAYES CLASSIFIER" />
+    <edge source="TEXT CLASSIFIER" target="SUPERVISED LEARNING" />
+    <edge source="BAYES CLASSIFIER" target="BAYES' RULE" />
+    <edge source="BAYES CLASSIFIER" target="MAXIMUM LIKELIHOOD" />
+    <edge source="BAYES CLASSIFIER" target="MAXIMUM A POSTERIORI (MAP)" />
+    <edge source="SUPERVISED LEARNING" target="UNSUPERVISED LEARNING" />
+    <edge source="BAYES' RULE" target="PROBABILITY DISTRIBUTION" />
+    <edge source="2ND-ORDER MARKOV MODEL" target="3RD-ORDER MARKOV MODEL" />
+    <edge source="LANGUAGE MODELING AND TEXT GENERATION" target="NAMED ENTITY RECOGNITION (NER)" />
+    <edge source="LANGUAGE MODELING AND TEXT GENERATION" target="MACHINE TRANSLATION" />
+    <edge source="LANGUAGE MODELING AND TEXT GENERATION" target="FAKE NEWS DETECTION" />
+    <edge source="CHATBOT DEVELOPMENT" target="SPEECH RECOGNITION AND PROCESSING" />
+    <edge source="FAKE NEWS DETECTION" target="ARTICLE SPINNING" />
+    <edge source="FAKE NEWS DETECTION" target="ARTIFICIAL INTELLIGENCE (AI)" />
+    <edge source="ARTICLE SPINNING" target="ARTIFICIAL INTELLIGENCE (AI)" />
+    <edge source="ARTICLE SPINNING" target="N-GRAM MARKOV MODELS" />
+    <edge source="ARTICLE SPINNING" target="NLTK WORD_TOKENIZE" />
+    <edge source="SPEECH RECOGNITION" target="TEXT-TO-SPEECH" />
+    <edge source="SPEECH RECOGNITION" target="ARTIFICIAL INTELLIGENCE (AI)" />
+    <edge source="TEXT-TO-SPEECH" target="ARTIFICIAL INTELLIGENCE (AI)" />
+    <edge source="N-GRAM MARKOV MODELS" target="PREDICTING THE MIDDLE WORD" />
+    <edge source="N-GRAM MARKOV MODELS" target="FIRST-ORDER MARKOV MODEL" />
+    <edge source="N-GRAM MARKOV MODELS" target="SECOND-ORDER MARKOV MODEL" />
+    <edge source="PREDICTING THE MIDDLE WORD" target="MAXIMUM LIKELIHOOD ESTIMATION" />
+    <edge source="TREEBANKWORDDETOKENIZER" target="CIPHER DECRYPTION" />
+    <edge source="CIPHER DECRYPTION" target="PROBABILISTIC LANGUAGE MODELING" />
+    <edge source="CIPHER DECRYPTION" target="GENETIC ALGORITHMS" />
+    <edge source="CIPHER DECRYPTION" target="SUBSTITUTION CIPHER" />
+    <edge source="PROBABILISTIC LANGUAGE MODELING" target="LANGUAGE MODELING" />
+    <edge source="GENETIC ALGORITHMS" target="LANGUAGE MODELING" />
+    <edge source="GENETIC ALGORITHMS" target="DNA" />
+    <edge source="GENETIC ALGORITHMS" target="MUTATION" />
+    <edge source="GENETIC ALGORITHMS" target="FITNESS" />
+    <edge source="GENETIC ALGORITHMS" target="NUMERICAL OPTIMIZATION" />
+    <edge source="SUBSTITUTION CIPHER" target="GENETIC ALGORITHM" />
+    <edge source="SUBSTITUTION CIPHER" target="CHARACTER-LEVEL LANGUAGE MODEL" />
+    <edge source="LANGUAGE MODELING" target="MYMODEL" />
+    <edge source="DNA" target="MUTATION" />
+    <edge source="MUTATION" target="GENETIC ALGORITHM" />
+    <edge source="NUMERICAL OPTIMIZATION" target="GRADIENT DESCENT" />
+    <edge source="GENETIC ALGORITHM" target="CHARACTER-LEVEL LANGUAGE MODEL" />
+  </graph>
+</graphml>

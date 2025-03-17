@@ -35,7 +35,7 @@
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-vue": "^9.27.0",
     "marked": "^5.0.0",
-    "naive-ui": "^2.37.3",
+    "naive-ui": "^2.41.0",
     "prettier": "^3.3.3",
     "unplugin-auto-import": "^0.17.5",
     "vfonts": "^0.0.3",

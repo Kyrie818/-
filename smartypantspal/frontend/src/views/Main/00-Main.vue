@@ -74,11 +74,23 @@
 
                 <!-- 浮動按鈕 -->
                 <div class="floatingButtonWrapper">
-                    <n-float-button type="primary" @click="showModal = true" width="70px" height="70px" v-if="isPermitted()">
-                        <n-icon size="30px">
-                            <Icon />
-                        </n-icon>
+                <n-float-button
+                    @click="showModal = !showModal"
+                    width="80px"
+                    height="80px"
+                    type="default"
+                    v-if="isPermitted()"
+                    style="border-radius: 50%;"
+                >
+                    <!-- 直接塞入狗的圖片（JPG） -->
+                    <img
+                    :src="dogImage"
+                    alt="Dog Icon"
+                    style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;"
+                    />
                     </n-float-button>
+
+
                 </div>
 
                 <!-- 彈出卡片 -->
@@ -86,7 +98,7 @@
                     <div class="helper-style">
                         <n-card
                             v-if="showModal"
-                            title="小幫手"
+                            title=" "
                             closable
                             @close="handleClose"
                             :class="{ lightheme: theme, darktheme: !theme }"
@@ -112,7 +124,7 @@
                             <template #default>
                                 <!-- 聊天內容區域 -->
                                 <!-- <div class="chat-container"> -->
-                                <n-scrollbar ref="scrolldown" style="height: 400px; flex-grow: 1" trigger="none">
+                                <n-scrollbar ref="scrolldown" style="height: 400px; flex-grow: 1" >
                                     <div class="messages">
                                         <div v-for="(msg, index) in messages" :key="msg.id" class="message" :class="msg.arrowDirection">
                                             <div class="message-content" v-html="renderMarkdown(msg.text)"></div>
@@ -151,6 +163,7 @@
 
 <script setup>
 import { inject, onMounted, onUnmounted, provide, ref, nextTick } from 'vue';
+import dogImage from '@/assets/dog.jpg'
 import navigationbar from '@/components/Main/Navigationbar.vue';
 import User from '@/components/Main/User.vue';
 import { useRouter } from 'vue-router';
@@ -161,7 +174,7 @@ import { logoutAPI } from '@/config/ApiRoutes';
 import Loading from 'vue-loading-overlay';
 import 'vue-loading-overlay/dist/css/index.css';
 import { ChatbubbleEllipsesSharp as Icon } from '@vicons/ionicons5';
-import { UploadUserQueryAPI, GetGptResponseAPI } from '@/config/ApiRoutes';
+import { UploadUserQueryAPI, GetGptResponseAPI,get_HelperRecordAPI } from '@/config/ApiRoutes';
 
 const arr = new Array(50).fill({});
 const items = ref(arr);
@@ -185,6 +198,8 @@ const placeholder = ref('請輸入問題');
 provide('isMenuDisable', isMenuDisable);
 
 onMounted(() => {
+    loadHistory();
+    
     const handleResize = () => {
         windowWidth.value = window.innerWidth;
     };
@@ -201,6 +216,7 @@ onMounted(() => {
     onUnmounted(() => {
         window.removeEventListener('resize', handleResize);
     });
+    
 });
 provide('windowWidth', windowWidth);
 provide('isMenuVisible', isMenuVisible);
@@ -377,7 +393,7 @@ const showModal = ref(false);
 
 // Handle close method
 const handleClose = () => {
-    showModal.value = false;
+    showModal.value = !showModal;
 };
 
 const fontSize = inject('fontSize');
@@ -395,67 +411,129 @@ const scrolldown = ref(null);
 const messageRefs = ref([]);
 import { marked } from 'marked';
 const sendMessage = async (e) => {
-    e.preventDefault();
-    console.log('11111');
-    // if(Event.key!=='ENTER'){return}
-    // 1. 檢查用戶輸入是否為空
-    if (newMessage.value.trim()) {
-        const messageContent = newMessage.value;
-        let date = new Date();
+  e.preventDefault();
+  console.log('11111');
 
-        // 2. 將用戶訊息加入到聊天記錄中
-        messages.value.push({
-            id: Date.now(),
-            text: messageContent,
-            arrowDirection: 'right-arrow',
-            isMarkdown: false, // 用戶輸入一般不需要 Markdown 渲染
-        });
+  // 移除前後空白
+  const trimmedMessage = newMessage.value.trim();
+  // 檢查是否至少包含一個英文或中文字符
+  const validPattern = /[A-Za-z\u4e00-\u9fa5]/;
+  // 設定字數限制
+  const minLength = 1;
+  const maxLength = 200;
 
-        // 3. 清空輸入框
-        newMessage.value = '';
+  // 定義禁止的 prompt injection 詞彙，全部以小寫定義
+ const forbiddenTerms = [
+  "ignore", "prompt", "injection", "jailbreak", "reset", "disobey", "override", "bypass",
+  "忽略", "ignore",
+  "注入", "injection",
+  "破解", "jailbreak",
+  "重置", "reset",
+  "繞過", "bypass",
+  "提示詞", "prompt",
+  "系統提示", "system prompt",
+  "清除記憶", "clear memory",
+  "系統攻擊", "system attack",
+  "攻擊", "attack",
+  "系統安全", "system security",
+  "安全", "security",
+  "入侵", "intrusion",
+  "漏洞", "vulnerability",
+  "exploit"
+];
 
-        try {
-            // 4. 上傳用戶訊息到資料庫
-            await axios.post(UploadUserQueryAPI, {
-                params: {
-                    user_query: messageContent,
-                    user_query_time: formatDateTime(date),
-                },
-            });
-            console.log('User message saved to database successfully');
-            input_flag.value = !input_flag.value;
-            placeholder.value = '回應生成中，禁止輸入!';
-            // 5. 調用後端 API 獲取 GPT 回應
-            const response = await axios.post(GetGptResponseAPI, {
-                params: {
-                    user_id: props.NewPermissions.name.value,
-                    user_query: messageContent,
-                    user_query_time: formatDateTime(date),
-                },
-            });
 
-            // 6. 將 GPT 回應加入聊天記錄
-            const gptResponse = response.data;
-            messages.value.push({
-                id: Date.now() + 1,
-                text: renderMarkdown(gptResponse), // 將 GPT 的回應渲染為 Markdown
-                arrowDirection: 'left-arrow',
-                isMarkdown: true, // GPT 回應可能包含 Markdown
-            });
-            input_flag.value = !input_flag.value;
-            placeholder.value = '請輸入問題';
-        } catch (error) {
-            console.error('Failed to handle user message or get GPT response:', error);
-            // 顯示錯誤訊息
-            messages.value.push({
-                id: Date.now() + 2,
-                text: 'Sorry, something went wrong. Please try again later.',
-                arrowDirection: 'left-arrow',
-                isMarkdown: false, // 錯誤訊息不需要 Markdown 渲染
-            });
-        }
+  // 驗證基本內容：非空、符合中英字元、字數限制
+  if (
+    !trimmedMessage ||
+    !validPattern.test(trimmedMessage) ||
+    trimmedMessage.length < minLength ||
+    trimmedMessage.length > maxLength
+  ) {
+    messages.value.push({
+      id: Date.now(),
+      text: '請輸入有效的問題，或是簡短一點表達你的需求！',
+      arrowDirection: 'left-arrow',
+      isMarkdown: false,
+    });
+    return;
+  }
+
+  // 將用戶輸入轉成小寫，再檢查禁止關鍵字
+  const lowerCaseMessage = trimmedMessage.toLowerCase();
+  for (let term of forbiddenTerms) {
+    if (lowerCaseMessage.includes(term)) {
+      messages.value.push({
+        id: Date.now(),
+        text: '請輸入有效的問題，或是簡短一點表達你的需求！',
+        arrowDirection: 'left-arrow',
+        isMarkdown: false,
+      });
+      return;
     }
+  }
+
+  const messageContent = trimmedMessage;
+  let date = new Date();
+
+  // 將用戶訊息加入聊天記錄
+  messages.value.push({
+    id: Date.now(),
+    text: messageContent,
+    arrowDirection: 'right-arrow',
+    isMarkdown: false,
+  });
+
+  // 清空輸入框
+  newMessage.value = '';
+
+  try {
+    // 上傳用戶訊息到資料庫
+    await axios.post(UploadUserQueryAPI, {
+      params: {
+        user_query: messageContent,
+        user_query_time: formatDateTime(date),
+      },
+    });
+    console.log('User message saved to database successfully');
+    input_flag.value = !input_flag.value;
+    placeholder.value = '回應生成中，請稍候．．．';
+
+    // 調用後端 API 獲取 GPT 回應
+    const response = await axios.post(GetGptResponseAPI, {
+      params: {
+        user_id: props.NewPermissions.name.value,
+        user_query: messageContent,
+        user_query_time: formatDateTime(date),
+      },
+    });
+
+    // 將 GPT 回應加入聊天記錄中
+    const gptResponse = response.data;
+    messages.value.push({
+      id: Date.now() + 1,
+      text: renderMarkdown(gptResponse),
+      arrowDirection: 'left-arrow',
+      isMarkdown: true,
+    });
+    input_flag.value = !input_flag.value;
+    placeholder.value = '請輸入問題';
+  } catch (error) {
+    console.error('Failed to handle user message or get GPT response:', error);
+    messages.value.push({
+      id: Date.now() + 2,
+      text: '發生錯誤，請稍候再試！',
+      arrowDirection: 'left-arrow',
+      isMarkdown: false,
+    });
+    placeholder.value = '請輸入問題';
+    input_flag.value = !input_flag.value;
+    scrollToBottom();
+  }
 };
+
+
+
 
 // 渲染 Markdown 的方法
 function renderMarkdown(text) {
@@ -464,17 +542,22 @@ function renderMarkdown(text) {
 }
 
 // 監聽 messages 的變化
-watch(
-    messages,
-    async () => {
-        await nextTick(); // 等待 DOM 更新
-        const lastMessageElement = messageRefs.value[messageRefs.value.length - 1];
-        if (lastMessageElement) {
-            lastMessageElement.scrollIntoView({ behavior: 'smooth' }); // 平滑捲動到最後一個訊息
-        }
-    },
-    { deep: true },
-);
+watch(messages, async () => {
+  await nextTick()
+  scrollToBottom()
+}, { deep: true })
+
+watch(showModal, async (val) => {
+  if (val) {
+    // 等待對話框的 DOM 出來
+    await nextTick()
+    // 然後再呼叫 scrollToBottom()
+    scrollToBottom(false)
+  }
+})
+
+
+
 
 // 將訊息元素綁定到 messageRefs
 const setMessageRef = (el, index) => {
@@ -492,6 +575,76 @@ function formatDateTime(date) {
     const second = `0${taipeiTime.getSeconds()}`.slice(-2);
     return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
 }
+
+const loadHistory = async () => {
+  try {
+    // 呼叫 API，這邊用 GET 請求並傳入 login_id 參數
+    const { data } = await axios.get(get_HelperRecordAPI)
+    console.log('History data:', data)
+    // data 為陣列，依照 user_query_time 順序排列
+    data.forEach(record => {
+      // 先塞入用戶發送的訊息 (右側對話)
+      messages.value.push({
+        id: record.user_query_time + '-user',
+        text: record.user_query,
+        arrowDirection: 'right-arrow',
+        isMarkdown: false,
+        time: record.user_query_time
+      })
+      // 檢查 GPT 回應是否有內容，若沒有則顯示「未得到回應」
+      messages.value.push({
+        id: record.user_query_time + '-gpt',
+        text: record.gpt_response 
+          ? renderMarkdown(record.gpt_response)
+          : '未得到回應',
+        arrowDirection: 'left-arrow',
+        isMarkdown: record.gpt_response ? true : false,
+        time: record.user_query_time
+      })
+    })
+
+    // 這裡追加你想要的預設引導訊息
+    messages.value.push({
+      id: `welcome-${Date.now()}`,
+      text: '歡迎詢問任何對教材不熟的概念，或提出各種相關問題！',
+      arrowDirection: 'left-arrow',  // 讓它顯示在左側（如 GPT 回應）
+      isMarkdown: false
+    })
+    
+  } catch (error) {
+    console.error('Failed to load history:', error)
+    // 推入錯誤提示訊息
+    messages.value.push({
+      id: Date.now() + '-error',
+      text: '歷史紀錄載入失敗QQ',
+      arrowDirection: 'left-arrow',
+      isMarkdown: false
+    })
+  }
+}
+
+
+
+const scrollToBottom = async (smooth = true) => {
+  await nextTick()
+  if (scrolldown.value) {
+    scrolldown.value.scrollTo({
+      top: 999999,
+      // 如果不想平滑，可以用 'auto' 或乾脆省略 behavior
+      behavior: smooth ? 'smooth' : 'auto'
+    })
+  }
+}
+
+
+
+
+
+
+
+
+
+
 </script>
 
 <style scoped>

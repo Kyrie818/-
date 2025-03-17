@@ -129,7 +129,8 @@ router.post('/get_qestionIDsByExamID', articleCtrl.articlGetQestionIDsByExamID);
 router.post('/add_material', articleCtrl.articalAddMaterial);
 // 辰翰 2025/3/3 修改測驗開始時間
 router.post('/modify_examStartTime', articleCtrl.articalModifyExamStartTime);
-
+// 嘉盛 2025/3/10 根據login_id取得小幫手對話紀錄
+router.get('/get_HelperRecord', articleCtrl.articalGetHelperRecord);
 
 
 
