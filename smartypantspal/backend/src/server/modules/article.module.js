@@ -2794,38 +2794,39 @@ const UploadUserQuery = (insertValues) => {
   });
 };
 // 嘉盛 11/12 把用戶的query傳給gpt並得到回應
-const GetGptResponse = (login_id, user_query, user_query_time) => {
-  return new Promise(async (resolve, reject) => {
-    console.log("Triggering GPT response process...");
-    console.log(`Received parameters: login_id=${login_id}, user_query=${user_query}, user_query_time=${user_query_time}`);
 
+const GetGptResponse = (login_id, user_query, user_query_time, res) => {
+  if (!res) {
+    throw new Error("Response object 'res' is required for SSE streaming.");
+  }
+  console.log("Triggering GPT response process...");
+  console.log(`Received parameters: login_id=${login_id}, user_query=${user_query}, user_query_time=${user_query_time}`);
+
+  (async () => {
     try {
-      // Step 1: 查詢最近3筆歷史對話，排除當前最新問題
+      // Step 1: 查詢歷史對話
+      console.log("[SSE] Starting DB lookup...");
       const sql = `
         SELECT user_query, gpt_response, user_query_time
         FROM helper_conversation_record
         WHERE login_id = ?
-          AND user_query_time < ? -- 排除最新的這筆紀錄
+          AND user_query_time < ?
         ORDER BY user_query_time DESC
         LIMIT 3
       `;
 
       const historyResults = await new Promise((resolve, reject) => {
         pool.getConnection((connError, conn) => {
-          if (connError) {
-            return reject(connError);
-          }
+          if (connError) return reject(connError);
           conn.query(sql, [login_id, user_query_time], (error, results) => {
             conn.release();
-            if (error) {
-              return reject(error);
-            }
+            if (error) return reject(error);
             resolve(results);
           });
         });
       });
 
-      console.log('History Results:', historyResults);
+      console.log('[SSE] DB results:', historyResults);
 
       // 格式化對話歷史
       let conversationHistory = '';
@@ -2834,48 +2835,61 @@ const GetGptResponse = (login_id, user_query, user_query_time) => {
         conversationHistory += `User: ${record.user_query}\nAssistant: ${record.gpt_response}\n`;
       }
 
-      console.log('Conversation History:', conversationHistory);
+      // Step 2: 設定 SSE Header
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive'
+      });
+      res.flushHeaders();
+      console.log("[SSE] Headers flushed, SSE connection established.");
 
-
-      // dev version
+      // Step 3: 呼叫 Python 腳本
+      console.log("[SSE] Spawning Python process...");
       const pythonProcess = spawn('python', ['gpt_response.py', user_query, conversationHistory]);
 
-      // product version
-      // const pythonProcess = exec(`/usr/src/app/venv/bin/python gpt_response.py '${user_query}' '${conversationHistory}' `, (error, stdout, stderr) => {
-      //   if (error) {
-      //     console.error(`exec error: ${error}`);
-      //     return;
-      //   }
-      //   console.log(`Python output: ${stdout}`);
-      // }); 
-      let result = '';
+      let finalStdout = ''; // 用來累積 stdout 的內容（最後一個 JSON）
+      let errorMessages = ''; // 用來累積 stderr 的錯誤訊息
 
+      // 監聽 stdout，同步串流輸出給前端，同時累積結果
       pythonProcess.stdout.on('data', (data) => {
-        result += data.toString();
+        const chunk = data.toString();
+        console.log(`[SSE] [python stdout chunk]:`, chunk);
+        finalStdout += chunk;
+        res.write(`data: ${chunk}\n\n`);
       });
-
+      
+      // 累積 stderr 的輸出
       pythonProcess.stderr.on('data', (data) => {
-        console.error(`Python error: ${data}`);
+        const chunk = data.toString();
+        console.error(`[SSE] [python stderr]:`, chunk);
+        errorMessages += chunk;
       });
-
+      
+      // Python 結束後處理結果
       pythonProcess.on('close', async (code) => {
+        console.log(`[SSE] Python process closed with code = ${code}`);
         if (code !== 0) {
-          return reject(new Error('Python script failed'));
+          // 若有錯誤訊息，將其傳送給前端
+          const errMsg = errorMessages || "Python script failed";
+          res.write(`event: error\ndata: ${JSON.stringify({ error: errMsg })}\n\n`);
+          return res.end();
         }
 
         try {
-          // Step 3: 處理 GPT 回應
-          const responseJson = JSON.parse(result.trim());
-          const gpt_response = responseJson.response;
-          const verbose_str = responseJson.verbose_str;  // Agent 除錯訊息
-          const extra_stdout = responseJson.extra_stdout; // 其他額外輸出（若有）
-          let date = new Date();
-          const gpt_response_time = formatDateTime(date);
-          console.log("Verbose output:", verbose_str);
-          console.log("Extra stdout:", extra_stdout);
-          console.log("GPT response received:", gpt_response);
+          console.log("[SSE] Parsing final python output...");
 
-          // Step 4: 更新資料庫
+          // 從 finalStdout 中找出最後一個 JSON 物件
+          const jsonStart = finalStdout.lastIndexOf('{');
+          if (jsonStart === -1) {
+            throw new Error("No JSON object found in output");
+          }
+          const jsonStr = finalStdout.slice(jsonStart).trim();
+          const responseJson = JSON.parse(jsonStr);
+          const gpt_response = responseJson.response;
+
+          // Step 4: 寫入 DB
+          const gpt_response_time = formatDateTime(new Date());
           const updateSql = `
             UPDATE helper_conversation_record
             SET gpt_response = ?, gpt_response_time = ?
@@ -2884,29 +2898,32 @@ const GetGptResponse = (login_id, user_query, user_query_time) => {
 
           await new Promise((resolve, reject) => {
             pool.getConnection((connError, conn) => {
-              if (connError) {
-                return reject(connError);
-              }
+              if (connError) return reject(connError);
               conn.query(updateSql, [gpt_response, gpt_response_time, login_id, user_query_time], (error, result) => {
                 conn.release();
-                if (error) {
-                  return reject(error);
-                }
+                if (error) return reject(error);
                 resolve(result);
               });
             });
           });
 
-          // 回傳結果
-          resolve(gpt_response);
+          // Step 5: 結束 SSE
+          res.write(`event: end\ndata: ${JSON.stringify({ final_response: gpt_response })}\n\n`);
+          console.log("[SSE] SSE connection ended successfully");
+          res.end();
         } catch (error) {
-          console.error('Failed to parse Python script output:', error);
-          reject(error);
+          console.error('[SSE] Failed to parse Python script output:', error);
+          res.write(`event: error\ndata: ${JSON.stringify({ error: "Failed to parse Python output" })}\n\n`);
+          res.end();
         }
       });
+
     } catch (err) {
-      reject(err);
+      console.error('[SSE] Error occurred:', err);
+      res.write(`event: error\ndata: ${JSON.stringify({ error: err.message })}\n\n`);
+      res.end();
     }
+
     function formatDateTime(date) {
       const d = new Date(date);
       const taipeiTime = new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
@@ -2918,8 +2935,17 @@ const GetGptResponse = (login_id, user_query, user_query_time) => {
       const second = `0${taipeiTime.getSeconds()}`.slice(-2);
       return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
     }
-  });
+  })();
 };
+
+
+
+
+
+
+
+
+
 
 // 必要的模組
 // const fs = require('fs');

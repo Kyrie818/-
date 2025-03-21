@@ -74,23 +74,21 @@
 
                 <!-- 浮動按鈕 -->
                 <div class="floatingButtonWrapper">
-                <n-float-button
-                    @click="showModal = !showModal"
-                    width="80px"
-                    height="80px"
-                    type="default"
-                    v-if="isPermitted()"
-                    style="border-radius: 50%;"
-                >
-                    <!-- 直接塞入狗的圖片（JPG） -->
-                    <img
-                    :src="dogImage"
-                    alt="Dog Icon"
-                    style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;"
-                    />
+                    <n-float-button
+                        @click="showModal = !showModal"
+                        width="80px"
+                        height="80px"
+                        type="default"
+                        v-if="isPermitted()"
+                        style="border-radius: 50%;"
+                    >
+                        <!-- 直接塞入狗的圖片（JPG） -->
+                        <img
+                            :src="dogImage"
+                            alt="Dog Icon"
+                            style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;"
+                        />
                     </n-float-button>
-
-
                 </div>
 
                 <!-- 彈出卡片 -->
@@ -98,18 +96,19 @@
                     <div class="helper-style">
                         <n-card
                             v-if="showModal"
-                            title=" "
+                            title="別金慌"
                             closable
                             @close="handleClose"
                             :class="{ lightheme: theme, darktheme: !theme }"
-                            :style="{
-                                position: 'fixed',
-                            }"
-                            content-style="display: flex; flex-direction: column;padding: 0; padding-left:20px"
-                            :segmented="{
-                                content: true,
-                                footer: 'soft',
-                            }"
+                            :style="{ position: 'fixed' }"
+                            content-style="
+                                display: flex; 
+                                flex-direction: column; 
+                                padding: 0; 
+                                padding-left:20px; 
+                                position: relative; /* 關鍵：讓內部絕對定位可用 */
+                            "
+                            :segmented="{ content: true, footer: 'soft' }"
                         >
                             <!-- 左上角可調整大小的手柄 -->
                             <!-- <div class="resize-handle" @mousedown="startResizing"></div> -->
@@ -122,27 +121,30 @@
                             </template>
 
                             <template #default>
+        
+
                                 <!-- 聊天內容區域 -->
-                                <!-- <div class="chat-container"> -->
-                                <n-scrollbar ref="scrolldown" style="height: 400px; flex-grow: 1" >
+                                <n-scrollbar ref="scrolldown" style="height: 400px; flex-grow: 1">
                                     <div class="messages">
                                         <div v-for="(msg, index) in messages" :key="msg.id" class="message" :class="msg.arrowDirection">
-                                            <div class="message-content" v-html="renderMarkdown(msg.text)"></div>
+                                            <div class="message-content">
+                                                <!-- 如果還在串流，就顯示「目前累積的文字 + 閃爍黑點」 -->
+                                                <template v-if="msg.isStreaming && msg.text === ''">
+                                                <div v-html="renderMarkdown(msg.text)"></div>
+                                                <div class="blinking-dot" style="margin-top: 5px;"></div>
+                                                </template>
+
+                                                <!-- 如果串流已結束，就只顯示最終文字 -->
+                                                <template v-else>
+                                                <div v-html="renderMarkdown(msg.text)"></div>
+                                                </template>
+                                            </div>
                                         </div>
                                     </div>
                                 </n-scrollbar>
-                                <!-- <n-scrollbar style="height: 500px" trigger="none">
-                                <ul>
-                                    <li v-for="(item, index) in items" :key="index">{{ index }}</li>
-                                </ul>
-                            </n-scrollbar> -->
-
-                                <!-- </div> -->
                             </template>
 
-                            <!-- </div> -->
                             <template #action>
-                                <!-- <div class="footer"> -->
                                 <n-input
                                     v-model:value="newMessage"
                                     @keyup.enter="sendMessage"
@@ -151,7 +153,6 @@
                                     :disabled="input_flag"
                                     :loading="input_flag"
                                 />
-                                <!-- </div> -->
                             </template>
                         </n-card>
                     </div>
@@ -160,6 +161,11 @@
         </n-layout-content>
     </n-layout>
 </template>
+
+
+
+
+
 
 <script setup>
 import { inject, onMounted, onUnmounted, provide, ref, nextTick } from 'vue';
@@ -183,7 +189,7 @@ const PermissionsRef = inject('PermissionsRef');
 const dialog = useDialog();
 const message = useMessage();
 const router = useRouter();
-
+const isStreaming = ref(false);
 // Dynamic theming support
 const theme = inject('theme');
 const props = defineProps(['NewPermissions']);
@@ -421,27 +427,28 @@ const sendMessage = async (e) => {
   // 設定字數限制
   const minLength = 1;
   const maxLength = 200;
+  // 定義錯誤提示訊息（除了驗證失敗以外的錯誤）
+  const errorMessage = '發生錯誤，請稍候再試！';
 
-  // 定義禁止的 prompt injection 詞彙，全部以小寫定義
- const forbiddenTerms = [
-  "ignore", "prompt", "injection", "jailbreak", "reset", "disobey", "override", "bypass",
-  "忽略", "ignore",
-  "注入", "injection",
-  "破解", "jailbreak",
-  "重置", "reset",
-  "繞過", "bypass",
-  "提示詞", "prompt",
-  "系統提示", "system prompt",
-  "清除記憶", "clear memory",
-  "系統攻擊", "system attack",
-  "攻擊", "attack",
-  "系統安全", "system security",
-  "安全", "security",
-  "入侵", "intrusion",
-  "漏洞", "vulnerability",
-  "exploit"
-];
-
+  // 定義禁止的 prompt injection 詞彙（全部小寫）
+  const forbiddenTerms = [
+    "ignore", "prompt", "injection", "jailbreak", "reset", "disobey", "override", "bypass",
+    "忽略", "ignore",
+    "注入", "injection",
+    "破解", "jailbreak",
+    "重置", "reset",
+    "繞過", "bypass",
+    "提示詞", "prompt",
+    "系統提示", "system prompt",
+    "清除記憶", "clear memory",
+    "系統攻擊", "system attack",
+    "攻擊", "attack",
+    "系統安全", "system security",
+    "安全", "security",
+    "入侵", "intrusion",
+    "漏洞", "vulnerability",
+    "exploit"
+  ];
 
   // 驗證基本內容：非空、符合中英字元、字數限制
   if (
@@ -475,20 +482,30 @@ const sendMessage = async (e) => {
 
   const messageContent = trimmedMessage;
   let date = new Date();
+  // 設定串流狀態為 true，顯示閃爍黑點
+  isStreaming.value = true;
 
-  // 將用戶訊息加入聊天記錄
+  // 將用戶訊息加入聊天記錄（右側）
   messages.value.push({
     id: Date.now(),
     text: messageContent,
     arrowDirection: 'right-arrow',
     isMarkdown: false,
   });
+  const streamingId = 'stream-' + Date.now();
+  messages.value.push({
+    id: streamingId,
+    text: '',             // 先給空字串
+    arrowDirection: 'left-arrow',
+    isMarkdown: false,
+    isStreaming: true     // 關鍵：Template 判斷用
+  });
 
   // 清空輸入框
   newMessage.value = '';
 
   try {
-    // 上傳用戶訊息到資料庫
+    // === 1) 上傳用戶訊息到資料庫 ===
     await axios.post(UploadUserQueryAPI, {
       params: {
         user_query: messageContent,
@@ -496,41 +513,92 @@ const sendMessage = async (e) => {
       },
     });
     console.log('User message saved to database successfully');
+
+    // UI 狀態更新：顯示「回應生成中」提示
     input_flag.value = !input_flag.value;
     placeholder.value = '回應生成中，請稍候．．．';
 
-    // 調用後端 API 獲取 GPT 回應
-    const response = await axios.post(GetGptResponseAPI, {
-      params: {
-        user_id: props.NewPermissions.name.value,
-        user_query: messageContent,
-        user_query_time: formatDateTime(date),
-      },
+    // === 2) 改用 SSE 來接收 GPT 串流回應 ===
+    // 2a. 將參數改成 query string (SSE 典型用 GET)
+    const user_id = props.NewPermissions.name.value;
+    const user_query = messageContent;
+    const user_query_time = formatDateTime(date);
+
+    // 2b. SSE GET 請求，將參數放在 URL query 中
+    const sseURL = `${GetGptResponseAPI}?user_id=${encodeURIComponent(user_id)}&user_query=${encodeURIComponent(user_query)}&user_query_time=${encodeURIComponent(user_query_time)}`;
+
+    // 2c. 建立 EventSource，帶上 withCredentials: true 以攜帶 cookie
+    const eventSource = new EventSource(sseURL, { withCredentials: true });
+
+    // 2d. 監聽每個 data chunk（onmessage）
+    eventSource.onmessage = (e) => {
+      console.log('SSE data chunk:', e.data);
+      try {
+        JSON.parse(e.data); // 若能 parse，代表是最終 JSON => 不處理
+        return;
+      } catch (error) {
+        // -----------------------------------------------
+        // 1) 找到剛才 push 的 GPT 佔位訊息 (streamingId)
+        // -----------------------------------------------
+        const streamingMsg = messages.value.find(m => m.id === streamingId);
+        if (streamingMsg) {
+          // 2) 邊串流邊把文字累加
+          // 注意：若收到第一個 chunk，就更新文字並移除黑點
+          streamingMsg.text += e.data;
+        }
+        scrollToBottom();
+      }
+    };
+
+    // 2e. 監聽自訂事件 "end"（伺服器用 "event: end" 發送最終回應）
+    eventSource.addEventListener('end', (e) => {
+      console.log('SSE end event:', e.data);
+      input_flag.value = !input_flag.value;
+      placeholder.value = '請輸入問題';
+
+      // 找到剛剛 push 的 GPT 佔位訊息，並結束串流狀態
+      const streamingMsg = messages.value.find(m => m.id === streamingId);
+      if (streamingMsg) {
+        streamingMsg.isStreaming = false;
+        streamingMsg.isMarkdown = true; // 若需要用 Markdown 解析最終文字
+      }
+      isStreaming.value = false;
+      eventSource.close();
     });
 
-    // 將 GPT 回應加入聊天記錄中
-    const gptResponse = response.data;
-    messages.value.push({
-      id: Date.now() + 1,
-      text: renderMarkdown(gptResponse),
-      arrowDirection: 'left-arrow',
-      isMarkdown: true,
-    });
-    input_flag.value = !input_flag.value;
-    placeholder.value = '請輸入問題';
+    // 2f. 錯誤事件監聽
+    eventSource.onerror = (error) => {
+      console.error('SSE error:', error);
+      // 更新 GPT 佔位訊息為錯誤提示
+      const streamingMsg = messages.value.find(m => m.id === streamingId);
+      if (streamingMsg) {
+        streamingMsg.isStreaming = false;
+        streamingMsg.text = errorMessage;
+      }
+      isStreaming.value = false;
+      input_flag.value = !input_flag.value;
+      placeholder.value = '請輸入問題';
+      eventSource.close();
+    };
+
   } catch (error) {
-    console.error('Failed to handle user message or get GPT response:', error);
-    messages.value.push({
-      id: Date.now() + 2,
-      text: '發生錯誤，請稍候再試！',
-      arrowDirection: 'left-arrow',
-      isMarkdown: false,
-    });
+    // === 3) 上傳訊息或 SSE 連線失敗處理 ===
+    console.error('Failed to handle user message or SSE connection:', error);
+    // 更新 GPT 佔位訊息為錯誤提示
+    const streamingMsg = messages.value.find(m => m.id === streamingId);
+    if (streamingMsg) {
+      streamingMsg.isStreaming = false;
+      streamingMsg.text = errorMessage;
+    }
     placeholder.value = '請輸入問題';
     input_flag.value = !input_flag.value;
     scrollToBottom();
   }
 };
+
+
+
+
 
 
 
@@ -1019,4 +1087,23 @@ input {
     position: fixed;
     z-index: 999;
 }
+
+.blinking-dot {
+  width: 10px;
+  height: 10px;
+  background-color: black;
+  border-radius: 50%;
+  margin: 10px auto; /* 可依需求調整置中效果 */
+  animation: blink 3s infinite;
+  position: relative;
+  z-index: 1000;
+}
+
+@keyframes blink {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0; }
+}
+
+
+
 </style>

@@ -895,27 +895,25 @@ const articlUploadUserQuery = (req, res) => {
 
 // 嘉盛 11/12 把用戶的query傳給gpt並得到回應
 const articlGetGptResponse = (req, res) => {
-  console.log("controller")
-  console.log(req.session.login_id)
-  const login_id = req.session.login_id;
-  const user_query = req.body.params.user_query;
-  const user_query_time = req.body.params.user_query_time;
-  console.log(login_id)
-  console.log(user_query)
-  console.log(user_query_time)
+  console.log("controller");
+  console.log("Session login_id:", req.session.login_id);
 
-  articleModule.GetGptResponse(login_id, user_query, user_query_time)
-    .then(
-      (result) => {
-        res.send(result);
-      }
-    )
-    .catch(
-      (err) => {
-        res.send(err);
-      }
-    )
-}
+  // 1) 依舊從 session 拿 login_id
+  const login_id = req.session.login_id;
+
+  // 2) 把其餘參數從 query 而非 body 取得
+  //   因為前端已改用 GET + query string
+  const user_query = req.query.user_query;
+  const user_query_time = req.query.user_query_time;
+  const user_id = req.query.user_id; // 如果用得著
+
+  console.log("login_id:", login_id);
+  console.log("user_query:", user_query);
+  console.log("user_query_time:", user_query_time);
+
+  // 3) 把 res 傳給 module，做 SSE 邏輯
+  articleModule.GetGptResponse(login_id, user_query, user_query_time, res);
+};
 
 //嘉盛 11/12 module未寫
 const articlGetUserResponse = (req, res) => {//module未寫

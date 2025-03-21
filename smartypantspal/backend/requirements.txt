@@ -3,4 +3,3 @@ pymysql
 langchain-openai
 langchain-community
 faiss-cpu
-graphrag
