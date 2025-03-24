@@ -128,15 +128,19 @@
                                     <div class="messages">
                                         <div v-for="(msg, index) in messages" :key="msg.id" class="message" :class="msg.arrowDirection">
                                             <div class="message-content">
-                                                <!-- 如果還在串流，就顯示「目前累積的文字 + 閃爍黑點」 -->
+                                                
                                                 <template v-if="msg.isStreaming && msg.text === ''">
-                                                <div v-html="renderMarkdown(msg.text)"></div>
+                                                <div :key="msg.id + '-' + msg.text" v-html="msg.isMarkdown ? renderMarkdown(msg.text) : msg.text"></div>
+
+
                                                 <div class="blinking-dot" style="margin-top: 5px;"></div>
                                                 </template>
 
-                                                <!-- 如果串流已結束，就只顯示最終文字 -->
+                                               
                                                 <template v-else>
-                                                <div v-html="renderMarkdown(msg.text)"></div>
+                                                <div :key="msg.id + '-' + msg.text" v-html="msg.isMarkdown ? renderMarkdown(msg.text) : msg.text"></div>
+
+
                                                 </template>
                                             </div>
                                         </div>
@@ -532,39 +536,50 @@ const sendMessage = async (e) => {
 
     // 2d. 監聽每個 data chunk（onmessage）
     eventSource.onmessage = (e) => {
-      console.log('SSE data chunk:', e.data);
-      try {
-        JSON.parse(e.data); // 若能 parse，代表是最終 JSON => 不處理
-        return;
-      } catch (error) {
-        // -----------------------------------------------
-        // 1) 找到剛才 push 的 GPT 佔位訊息 (streamingId)
-        // -----------------------------------------------
-        const streamingMsg = messages.value.find(m => m.id === streamingId);
-        if (streamingMsg) {
-          // 2) 邊串流邊把文字累加
-          // 注意：若收到第一個 chunk，就更新文字並移除黑點
-          streamingMsg.text += e.data;
+        console.log('SSE data chunk:', e.data);
+        try {
+            // 嘗試解析 JSON
+            const jsonData = JSON.parse(e.data);
+            // 如果解析成功且有 response 欄位，則用它來覆蓋累積內容
+            if (jsonData.response) {
+            const streamingMsg = messages.value.find(m => m.id === streamingId);
+            if (streamingMsg) {
+                streamingMsg.accumulatedText = jsonData.response;
+                streamingMsg.text = streamingMsg.accumulatedText;
+            }
+            return;
+            }
+        } catch (error) {
+            // 如果解析失敗，就代表這個 chunk 不是 JSON，就累積它
+            const streamingMsg = messages.value.find(m => m.id === streamingId);
+            if (streamingMsg) {
+            streamingMsg.accumulatedText = streamingMsg.accumulatedText || "";
+            streamingMsg.accumulatedText += e.data;
+            streamingMsg.text = streamingMsg.accumulatedText;
+            }
+            scrollToBottom();
         }
-        scrollToBottom();
-      }
     };
 
-    // 2e. 監聽自訂事件 "end"（伺服器用 "event: end" 發送最終回應）
+    // 監聽自訂事件 "end"
     eventSource.addEventListener('end', (e) => {
-      console.log('SSE end event:', e.data);
-      input_flag.value = !input_flag.value;
-      placeholder.value = '請輸入問題';
+        console.log('SSE end event:', e.data);
+        input_flag.value = !input_flag.value;
+        placeholder.value = '請輸入問題';
 
-      // 找到剛剛 push 的 GPT 佔位訊息，並結束串流狀態
-      const streamingMsg = messages.value.find(m => m.id === streamingId);
-      if (streamingMsg) {
-        streamingMsg.isStreaming = false;
-        streamingMsg.isMarkdown = true; // 若需要用 Markdown 解析最終文字
-      }
-      isStreaming.value = false;
-      eventSource.close();
+        // 找到剛剛 push 的 GPT 佔位訊息，並結束串流狀態
+        const streamingMsg = messages.value.find(m => m.id === streamingId);
+        if (streamingMsg) {
+            streamingMsg.isStreaming = false;
+            streamingMsg.isMarkdown = true; // 確保渲染時使用 renderMarkdown
+            // 利用 marked 將累積的原始文字轉成 HTML
+            streamingMsg.text = marked(streamingMsg.accumulatedText);
+        }
+        console.log(JSON.stringify(streamingMsg.accumulatedText));
+        isStreaming.value = false;
+        eventSource.close();
     });
+
 
     // 2f. 錯誤事件監聽
     eventSource.onerror = (error) => {

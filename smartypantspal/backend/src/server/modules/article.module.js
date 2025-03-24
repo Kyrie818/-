@@ -2850,12 +2850,17 @@ const GetGptResponse = (login_id, user_query, user_query_time, res) => {
 
       let finalStdout = ''; // 用來累積 stdout 的內容（最後一個 JSON）
       let errorMessages = ''; // 用來累積 stderr 的錯誤訊息
+      let firstStreamingTime = null;  // 用來記錄收到第一個串流訊息的時間
 
       // 監聽 stdout，同步串流輸出給前端，同時累積結果
       pythonProcess.stdout.on('data', (data) => {
         const chunk = data.toString();
         console.log(`[SSE] [python stdout chunk]:`, chunk);
         finalStdout += chunk;
+        // 記錄第一次收到串流訊息的時間
+        if (!firstStreamingTime) {
+          firstStreamingTime = new Date();
+        }
         res.write(`data: ${chunk}\n\n`);
       });
       
@@ -2889,7 +2894,8 @@ const GetGptResponse = (login_id, user_query, user_query_time, res) => {
           const gpt_response = responseJson.response;
 
           // Step 4: 寫入 DB
-          const gpt_response_time = formatDateTime(new Date());
+          // 使用第一個串流訊息的時間，如果未收到則以當前時間作 fallback
+          const gpt_response_time = formatDateTime(firstStreamingTime ? firstStreamingTime : new Date());
           const updateSql = `
             UPDATE helper_conversation_record
             SET gpt_response = ?, gpt_response_time = ?
