@@ -431,7 +431,7 @@ agent = (
 agent_executor = AgentExecutor(
     agent=agent,
     tools=[textbook_qna_low_tool, textbook_qna_high_tool, grading_tool, example_tool, question_generation_tool, fallback_tool],
-    verbose=True
+    verbose=False
 )
 
 def build_combined_input(user_input, conversation_history):
