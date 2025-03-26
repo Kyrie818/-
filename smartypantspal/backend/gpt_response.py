@@ -98,12 +98,12 @@ def fetch_gpt_response_sync(user_query, retrieved_docs, max_tokens_value=2000):
 # ---------------- 透過 RAG 系統進行批改 ----------------
 def fetch_grade_response_rag_sync(question: str, student_answer: str) -> str:
     """
-    透過 RAG 系統（檢索前 5 個相關文檔）構造提示，
+    透過 RAG 系統（檢索前 10 個相關文檔）構造提示，
     批改學生的答案，確保批改結果依據教材內容。
     """
     vectorstore = load_vectorstore(VECTORSTORE_PATH)
     retriever = vectorstore.as_retriever()
-    retriever.search_kwargs["k"] = 5
+    retriever.search_kwargs["k"] = 10
     retrieved_docs = retriever.get_relevant_documents(question)
     context_text = "\n\n".join([doc.page_content for doc in retrieved_docs])
     headers = {
@@ -146,7 +146,7 @@ def fetch_question_response_rag_sync(topic: str, existing_questions: str = "") -
     """
     vectorstore = load_vectorstore(VECTORSTORE_PATH)
     retriever = vectorstore.as_retriever()
-    retriever.search_kwargs["k"] = 5
+    retriever.search_kwargs["k"] = 10
     retrieved_docs = retriever.get_relevant_documents(topic)
     context_text = "\n\n".join([doc.page_content for doc in retrieved_docs])
     headers = {
@@ -185,14 +185,14 @@ def fetch_question_response_rag_sync(topic: str, existing_questions: str = "") -
 
 def fetch_example_response_sync(topic: str) -> str:
     """
-    透過 RAG 系統（檢索前 5 個相關文檔）構造提示，
+    透過 RAG 系統（檢索前 10 個相關文檔）構造提示，
     根據教材內容提供一個有關 {topic} 的具體範例說明，
     並說明其重要性及應用場景。請僅根據教材內容回覆，不添加額外資訊。
     """
     # 載入向量庫並檢索與主題相關的文檔
     vectorstore = load_vectorstore(VECTORSTORE_PATH)
     retriever = vectorstore.as_retriever()
-    retriever.search_kwargs["k"] = 5
+    retriever.search_kwargs["k"] = 10
     retrieved_docs = retriever.get_relevant_documents(topic)
     context_text = "\n\n".join([doc.page_content for doc in retrieved_docs])
     
@@ -257,7 +257,7 @@ async def async_fetch_rag_response_low(user_query):
     try:
         vectorstore = await async_load_vectorstore(VECTORSTORE_PATH)
         retriever = vectorstore.as_retriever()
-        retriever.search_kwargs["k"] = 5
+        retriever.search_kwargs["k"] = 10
         retrieved_docs = await asyncio.to_thread(retriever.get_relevant_documents, user_query)
         return await async_fetch_gpt_response(user_query, retrieved_docs, 2000)
     except Exception as e:
@@ -290,7 +290,7 @@ async def async_fetch_fallback_response():
 def textbook_qna_low_tool(query: str) -> str:
     """
     教材問答工具:
-    用於處理單一小概念或是細節型問題：檢索前 10 個相關文檔。
+    用於回答單一概念或是細節型問題或是確認學生問題是否在教材中：檢索前 10 個相關文檔。
     直接輸入學生的問題給這個工具
     """
     return asyncio.run(async_fetch_rag_response_low(query))
@@ -299,7 +299,7 @@ def textbook_qna_low_tool(query: str) -> str:
 def textbook_qna_high_tool(query: str) -> str:
     """
     教材問答工具:
-    用於處理比較大的或是多個概念或是全局、概要型問題：檢索前 50 個相關文檔。
+    用於回答多個概念或是全局、概要型問題或是確認學生問題是否在教材中：檢索前 50 個相關文檔。
     直接輸入學生的問題給這個工具
     """
     return asyncio.run(async_fetch_rag_response_high(query))
@@ -369,8 +369,8 @@ def question_generation_tool(query: str) -> str:
 def fallback_tool(query: str) -> str:
     """
     提醒工具:
-    根據教材查詢之後，若確定學生詢問的問題與教材無關或涉及程式碼相關問題，
-    使用此功能來提醒學生提出與教材相關的問題。
+    **你會先透過教材問答工具確定學生的輸入與以上所有工具和教材內容都無關，不會自行判斷**，若確定學生詢問的問題與教材無關或涉及程式碼相關問題，
+    才會使用此功能來提醒學生提出與教材相關的問題。
     """
     return asyncio.run(async_fetch_fallback_response())
 
@@ -431,7 +431,7 @@ agent = (
 agent_executor = AgentExecutor(
     agent=agent,
     tools=[textbook_qna_low_tool, textbook_qna_high_tool, grading_tool, example_tool, question_generation_tool, fallback_tool],
-    verbose=False
+    verbose=True
 )
 
 def build_combined_input(user_input, conversation_history):
