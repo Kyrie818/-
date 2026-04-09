@@ -96,7 +96,7 @@
                     <div class="helper-style">
                         <n-card
                             v-if="showModal"
-                            title="別金慌"
+                            title="   "
                             closable
                             @close="handleClose"
                             :class="{ lightheme: theme, darktheme: !theme }"
@@ -689,7 +689,7 @@ const loadHistory = async () => {
     // 這裡追加你想要的預設引導訊息
     messages.value.push({
       id: `welcome-${Date.now()}`,
-      text: '歡迎詢問任何對教材不熟的概念，或提出各種相關問題！',
+      text: "Feel free to ask about any concepts you're unfamiliar with in the course material, or raise any related questions!",
       arrowDirection: 'left-arrow',  // 讓它顯示在左側（如 GPT 回應）
       isMarkdown: false
     })
